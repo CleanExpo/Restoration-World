@@ -1,0 +1,1 @@
+["python -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py"]

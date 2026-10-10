@@ -1,0 +1,4 @@
+# Approved push targets: one Python regular expression per line, matched against the WHOLE remote URL.
+# Changing this file is a founder decision (it is a protected governance file).
+https://github\.com/CleanExpo/Restoration-World(\.git)?
+git@github\.com:CleanExpo/Restoration-World(\.git)?

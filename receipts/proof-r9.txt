@@ -1,0 +1,3 @@
+RED   (gate that allows everything): {'ran': 33, 'failures': 20, 'errors': 0}, result: failures=20  -> must FAIL by assertion, not by error
+GREEN (real gate): {'ran': 33, 'failures': 0, 'errors': 0}, result: none
+PROOF: RED failed and GREEN passed

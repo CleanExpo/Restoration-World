@@ -1,12 +1,14 @@
 # LEVEL MANIFEST v0.5 — Restoration World (DRAFT change, pending founder ratification)
 
-Status: Supersedes v0.4. The v0.4 structure was ratified by the founder "as written" at gate G2 (recorded in HANDOFF.md). v0.5 changes ONE thing only: the onboarding count, applied as 21 modules (L18 = modules 1–12, L19 = modules 13–21) and D-onboarding removed as a blocker. Every other level, test ID, prerequisite and crosswalk row is unchanged from v0.4. The v0.5 change needs founder ratification before L18 or L19 can be DONE.
+Status: Supersedes v0.4. The v0.4 structure was ratified by the founder "as written" at gate G2 (recorded in HANDOFF.md). v0.5 changes ONE thing only: the onboarding count, applied as 21 modules (L18 = modules 1–12, L19 = modules 13–21) and D-onboarding removed as a blocker. Every other level, test ID, prerequisite and crosswalk row is unchanged from v0.4. The v0.5 change needs founder ratification. Gate G2 stays a global gate: no level (L1–L24) is DONE until the founder has ratified the manifest version in use, which is now v0.5.
 
 Change log v0.4 → v0.5:
 - Onboarding count set to 21, per Spec 03 section 9.5 (Business Owner Path: "21-MODULE NRPG / BUSINESS ONBOARDING") and the founder's answer "build to 21" (GOVERNANCE.md, grill decisions).
 - The Founder Master figure of 24 is not verified. The conflict is logged in DECISION_REGISTER.md (DR-001). If the Founder Master is later shown to say 24, a new manifest version re-scopes L19; nothing else changes.
 - L18: D-onboarding blocker removed.
 - L19: modules 13–24 → 13–21; D-onboarding blocker removed; still BLOCKED through L24 (D-assessors, D-identity).
+- Wording only (review D3 note 3): the D-assessors and D-identity lines now name L19 explicitly. L19 was already blocked through its L24 prerequisite; no prerequisite edge changed.
+- Not applied, queued for the next manifest version (review D3 notes 4 and 5): crosswalk row 9.12 should name D-identity as well as D-assessors and add ACC-24b; PRF-22 needs an allowed stall count stated when the founder confirms it.
 
 Founder decisions recorded 9 October that shape this manifest:
 - Owner first. Technician content is level 2 only; the rest of the technician pathway is CARSI's.
@@ -19,8 +21,8 @@ Not yet approved, so listed as GAP (not deferred): referral and plumbing partner
 
 Scoped decisions (block only the levels that declare them; they are NOT part of manifest ratification):
 - D-onboarding: RESOLVED in v0.5 (21 modules; see change log). No longer blocks any level.
-- D-assessors: named professional assessors. Blocks L24.
-- D-identity: real identity model. Blocks L23, L24.
+- D-assessors: named professional assessors. Blocks L24 directly and L19 through its L24 prerequisite.
+- D-identity: real identity model. Blocks L23, L24 directly and L19 through its L24 prerequisite.
 
 Rules:
 - DONE needs every test for the level to pass on film, with a completion record, material, performance and rules tests passing, a cross-vendor review with no blocking finding, and receipts per BRIEF.
@@ -163,7 +165,7 @@ Test IDs: ACC-n acceptance; RUL-n rules; NEG-n negative (must fail when it shoul
 - ACC-18c art compliance check on this level's screens (quality-bar points 1–7).
 
 ### L19 — NRPG onboarding modules 13–21, eligibility display
-- Prerequisites: L18; L24 (evidence verification). BLOCKED transitively by D-assessors and D-identity (through L24).
+- Prerequisites: L18; L24 (evidence verification). BLOCKED by D-assessors and D-identity via its L24 prerequisite.
 - ACC-19a modules 13–21 completed.
 - ACC-19b NRPG eligibility shown only when all modules and evidence rules are met.
 - NEG-19 eligibility shown with fewer than all modules fails.

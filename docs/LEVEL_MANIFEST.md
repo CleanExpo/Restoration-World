@@ -1,6 +1,12 @@
-# LEVEL MANIFEST v0.4 — Restoration World (DRAFT, pending founder ratification)
+# LEVEL MANIFEST v0.5 — Restoration World (DRAFT change, pending founder ratification)
 
-Status: DRAFT. Supersedes v0.3. Not ratified. No level is DONE until the founder ratifies this version (gate G2).
+Status: Supersedes v0.4. The v0.4 structure was ratified by the founder "as written" at gate G2 (recorded in HANDOFF.md). v0.5 changes ONE thing only: the onboarding count, applied as 21 modules (L18 = modules 1–12, L19 = modules 13–21) and D-onboarding removed as a blocker. Every other level, test ID, prerequisite and crosswalk row is unchanged from v0.4. The v0.5 change needs founder ratification before L18 or L19 can be DONE.
+
+Change log v0.4 → v0.5:
+- Onboarding count set to 21, per Spec 03 section 9.5 (Business Owner Path: "21-MODULE NRPG / BUSINESS ONBOARDING") and the founder's answer "build to 21" (GOVERNANCE.md, grill decisions).
+- The Founder Master figure of 24 is not verified. The conflict is logged in DECISION_REGISTER.md (DR-001). If the Founder Master is later shown to say 24, a new manifest version re-scopes L19; nothing else changes.
+- L18: D-onboarding blocker removed.
+- L19: modules 13–24 → 13–21; D-onboarding blocker removed; still BLOCKED through L24 (D-assessors, D-identity).
 
 Founder decisions recorded 9 October that shape this manifest:
 - Owner first. Technician content is level 2 only; the rest of the technician pathway is CARSI's.
@@ -12,7 +18,7 @@ Founder decisions recorded 9 October that shape this manifest:
 Not yet approved, so listed as GAP (not deferred): referral and plumbing partner; experienced or returning professional; work placement and career entry; restoration disciplines beyond water and drying; CARSI Campus, Disaster Recovery and Synthex districts.
 
 Scoped decisions (block only the levels that declare them; they are NOT part of manifest ratification):
-- D-onboarding: onboarding count, 24 (founder's stated) vs 21 (Spec 03). Blocks L18, L19.
+- D-onboarding: RESOLVED in v0.5 (21 modules; see change log). No longer blocks any level.
 - D-assessors: named professional assessors. Blocks L24.
 - D-identity: real identity model. Blocks L23, L24.
 
@@ -151,14 +157,14 @@ Test IDs: ACC-n acceptance; RUL-n rules; NEG-n negative (must fail when it shoul
 - RUL-17 a mastered scenario yields no repeat major points (farming test).
 
 ### L18 — NRPG onboarding modules 1–12
-- Prerequisites: L1, L3. BLOCKED by D-onboarding for module numbering.
+- Prerequisites: L1, L3.
 - ACC-18a modules 1–12 completed in order.
 - ACC-18b each module records a learned state, never demonstrated.
 - ACC-18c art compliance check on this level's screens (quality-bar points 1–7).
 
-### L19 — NRPG onboarding modules 13–24, eligibility display
-- Prerequisites: L18; L24 (evidence verification). BLOCKED by D-onboarding and transitively by D-assessors and D-identity.
-- ACC-19a modules 13–24 completed.
+### L19 — NRPG onboarding modules 13–21, eligibility display
+- Prerequisites: L18; L24 (evidence verification). BLOCKED transitively by D-assessors and D-identity (through L24).
+- ACC-19a modules 13–21 completed.
 - ACC-19b NRPG eligibility shown only when all modules and evidence rules are met.
 - NEG-19 eligibility shown with fewer than all modules fails.
 - ACC-19c art compliance check on this level's screens.
@@ -240,6 +246,7 @@ Every row names a level and a test ID, or is GAP. Partial and GAP rows must be r
 | 9.4 | Creator and event participant | none | GAP (approved deferral, decision 5) |
 | 9.4 | Role stacking | L3 ACC-3b, L23 | covered |
 | 9.5 | Owner path | ACC-1a, ACC-3a, ACC-4a, ACC-5a, ACC-8, ACC-18a, ACC-19a | covered |
+| 9.5 | 21-module NRPG / business onboarding (added v0.5) | L18 ACC-18a, L19 ACC-19a, ACC-19b, NEG-19 | covered (L19 BLOCKED through L24) |
 | 9.5 | Management, administration, estimator, temporary paths | ACC-10, ACC-11, ACC-12, ACC-13 | covered |
 | 9.5 | Work placement, external provider, returning professional, referral partner | none | GAP (referral, returning, placement not approved); external provider deferred |
 | 9.6 | Interlocking claim | L20 ACC-20a, ACC-20c, RUL-20 | covered |
@@ -266,10 +273,11 @@ Every row names a level and a test ID, or is GAP. Partial and GAP rows must be r
 
 Counts: covered rows and deferred rows are fixed by this table. GAP and partial rows must each be given a test or a founder-approved deferral before ratification.
 
-## Founder ratification (gate G2 — structure only)
-- Ratify manifest v0.4 structure, including the transitive prerequisite rule and the explicit L21 list.
+## Founder ratification
+- Gate G2 (structure): v0.4 structure ratified "as written", including the transitive prerequisite rule and the explicit L21 list.
+- Pending: ratify the v0.5 onboarding change (21 modules; L18 = 1–12, L19 = 13–21).
 - Approve or reject each GAP row listed above (not approved as deferrals).
 - Confirm the PRF-22 threshold (average 60 fps; 1% low 45 fps; stall over 100 ms).
 
 ## Scoped decisions (not part of ratification)
-- D-onboarding, D-assessors, D-identity: see top of this file.
+- D-assessors, D-identity: see top of this file. D-onboarding resolved in v0.5.

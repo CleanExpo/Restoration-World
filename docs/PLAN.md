@@ -1,14 +1,16 @@
-# PLAN v1.4 — Restoration World (for round 3 review)
+# PLAN v1.5 — Restoration World
+
+Change from v1.4: G2 status and scoped decisions updated for LEVEL_MANIFEST v0.5 (onboarding = 21). Nothing else changed.
 
 ## Two kinds of gate (consistent with BRIEF)
 
 GLOBAL GATES (block all protected actions and all levels):
 - G1 Governance: enforcer adapted, fingerprinted and in docs/governance/. Standing loop confirmed. Charter adopted.
-- G2 Manifest ratified: founder ratifies the manifest version in use (currently v0.4, pending).
+- G2 Manifest ratified: founder ratifies the manifest version in use (v0.4 structure ratified; v0.5 onboarding change pending).
 - G3 Approved deferrals: every GAP row in the manifest crosswalk is either tested or founder-approved as deferred.
 
 SCOPED DECISIONS (block only the levels that declare them):
-- D-onboarding: onboarding count 24 vs 21. Blocks L18 and L19 only.
+- D-onboarding: RESOLVED (21 modules, manifest v0.5; DR-001). Blocks nothing.
 - D-assessors: named professional assessors. Blocks L24 and any evidence step that needs a sign-off.
 - D-identity: real identity model. Blocks L23 and L24 only.
 
@@ -52,10 +54,10 @@ Phase 6 — Levels (per manifest order, prerequisites enforced)
 - Tier A L1–L8, Tier B L9–L20, Tier C L21–L22, Tier D L23–L24.
 - Each level declares prerequisites. A BLOCKED prerequisite marks dependents BLOCKED with the reason.
 - Before each level is built: exact checks written and shown to the founder.
-- Scoped decisions block only: D-onboarding (L18, L19), D-assessors (L24), D-identity (L23, L24).
+- Scoped decisions block only: D-assessors (L24, and L19 through L24), D-identity (L23, L24, and L19 through L24).
 
 Stop conditions: money, credentials, identity, production release, founder-intent conflicts, blocking review finding not cleared in three rounds, governance not in place.
 
 Release to Paying Clients is excluded. It needs a separate founder action after staging playtest.
 
-Known open items: onboarding count; assessor names; deferral approvals; enforcer and standing-loop versions; CI status of CleanExpo/Unite-Group main unverified (2 October red; 5 October commit may have cleared it).
+Known open items: ratification of manifest v0.5 onboarding change; assessor names; deferral approvals; enforcer and standing-loop versions; CI status of CleanExpo/Unite-Group main unverified (2 October red; 5 October commit may have cleared it).

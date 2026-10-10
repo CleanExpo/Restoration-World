@@ -22,7 +22,7 @@ Implements: Spec 03 sections 9.12, 10.2, 10.3. Language rules from BRIEF decisio
 - Mentoring raises a mentee's capability more than attendance alone (RUL-9).
 
 ## NRPG eligibility (L19)
-- Shown only when all onboarding modules and evidence rules are met (ACC-19b). Fewer than all fails (NEG-19). Blocked until D-onboarding, D-assessors and D-identity are resolved.
+- Shown only when all onboarding modules and evidence rules are met (ACC-19b). Fewer than all fails (NEG-19). "All modules" means all 21 (LEVEL_MANIFEST v0.5). Blocked until D-assessors and D-identity are resolved (through L24).
 
 ## Anti-engagement-trap rules
 - No streak loss, timers or purchase-to-progress in the first-session flow (NEG-8). Spending buys supplies, not earned value (RUL-15).

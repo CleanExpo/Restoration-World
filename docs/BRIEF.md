@@ -1,4 +1,6 @@
-# RESTORATION WORLD — BRIEF v1.3 (Godot 4.7 client, staged build)
+# RESTORATION WORLD — BRIEF v1.4 (Godot 4.7 client, staged build)
+
+Change from v1.3: decision 12 (onboarding count) updated to 21 and applied in LEVEL_MANIFEST v0.5; open list updated. Nothing else changed.
 
 ## AUTHORITY
 - Authorised: every step PLAN allows, done by the agent on this machine (installs, branches, draft PRs, running, filming, reading frames). The founder does not run commands or edit files.
@@ -24,14 +26,13 @@
 9. Identity: one local test identity. Real identity model not decided; levels 23–24 blocked.
 10. First player: owner first. Technician claim kept only as level 2 as the loop proof; the rest of the technician pathway belongs to CARSI.
 11. Scope: this game covers Business Coaching, the Staff pathways and NRPG onboarding.
-12. Onboarding count: 24, as stated by the founder. Spec 03 says 21. Needs correcting or checking against the Founder Master; not verified here.
+12. Onboarding count: build to 21, per Spec 03 section 9.5 (founder answer recorded in GOVERNANCE.md). The founder's earlier figure of 24 (Founder Master) is unverified; logged as DR-001 in DECISION_REGISTER.md. Applied in LEVEL_MANIFEST v0.5.
 13. Asset generation: included free inference only, with no overage. Metered or rented compute banned. Each asset logged with source and licence.
 
 ## OPEN (blocking)
 - Assessor names for DEMONSTRATED and VERIFIED sign-off (decision 6).
 - Governance files: enforcer-v1 brief to be read and adapted; standing-loop doctrine to be confirmed.
-- Founder ratification of LEVEL_MANIFEST.md v0.4 structure (gate G2) and approval of listed GAP rows.
-- Onboarding count (decision 12).
+- Founder ratification of the LEVEL_MANIFEST.md v0.5 onboarding change (the v0.4 structure is ratified, gate G2) and approval of listed GAP rows (gate G3).
 
 ## ROUND 0 / ROUND 1 / ROUND 2 — CROSS-VENDOR REVIEW GATE
 - Review files: docs/BRIEF.md, docs/PLAN.md, docs/LEVEL_MANIFEST.md, docs/GOVERNANCE.md.

@@ -1,6 +1,6 @@
 # PLAYER PATHWAY MAP (design v0.1, draft for review)
 
-Implements: Spec 03 sections 9.4, 9.5, 9.6, 9.6A, 9.8. Levels and tests are cited from LEVEL_MANIFEST v0.4.
+Implements: Spec 03 sections 9.4, 9.5, 9.6, 9.6A, 9.8. Levels and tests are cited from LEVEL_MANIFEST v0.5.
 
 ## First session, owner (9.6A, L8 ACC-8)
 All seven must complete in one session:
@@ -27,4 +27,4 @@ All seven must complete in one session:
 ## Not mapped here (GAP or deferred)
 - Work placement, career entry, returning professional, referral partner (GAP, not approved). External provider, creator, event participant (deferred).
 ## Open
-- Onboarding count (D-onboarding): BRIEF.md and LEVEL_MANIFEST.md v0.4 still show it open (24 stated by the founder, 21 in Spec 03; 24 not verified against the Founder Master). A later founder answer to build to 21 is recorded in GOVERNANCE.md but is NOT yet applied to the brief or manifest. L18 and L19 stay BLOCKED by D-onboarding until the manifest is updated and ratified. This document does not choose a count.
+- Onboarding count: 21 modules, per Spec 03 section 9.5 and the founder answer recorded in GOVERNANCE.md, applied in LEVEL_MANIFEST v0.5 (L18 = modules 1–12, L19 = modules 13–21). The founder's earlier figure of 24 is unverified and logged as DR-001 in DECISION_REGISTER.md. The v0.5 change awaits founder ratification. L19 remains BLOCKED through L24 (D-assessors, D-identity). This document follows the manifest and does not choose a count.

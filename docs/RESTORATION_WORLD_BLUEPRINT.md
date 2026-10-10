@@ -1,6 +1,6 @@
 # RESTORATION WORLD BLUEPRINT (design v0.1, draft for review)
 
-Implements: Spec 03 sections 9.2, 9.14 (one world state, hub and instance). Source of truth for scope: BRIEF v1.3 and LEVEL_MANIFEST v0.4. Nothing here changes either.
+Implements: Spec 03 sections 9.2, 9.14 (one world state, hub and instance). Source of truth for scope: BRIEF v1.4 and LEVEL_MANIFEST v0.5. Nothing here changes either.
 
 ## What it is
 - A persistent restoration-industry game. The player runs a fictional restoration business and grows it through consequence, not spending.

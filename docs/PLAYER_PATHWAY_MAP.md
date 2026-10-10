@@ -5,7 +5,7 @@ Implements: Spec 03 sections 9.4, 9.5, 9.6, 9.6A, 9.8. Levels and tests are cite
 ## First session, owner (9.6A, L8 ACC-8)
 All seven must complete in one session:
 - Business confirmed -> warehouse seen -> person invited -> baseline seen -> one decision made -> growth effect seen -> next step stated.
-- No registration wall before the world is visible (RUL-8a). No streaks, timers or purchase-to-progress (NEG-8).
+- No registration wall before the world is visible (RUL-8a). No streak loss, timer or purchase-to-progress in the flow (NEG-8).
 
 ## Owner path
 - L1 profile and home base -> L3 workforce and recruitment -> L4 baseline and first resource decision -> L5 claim management and fairness -> L8 coaching session -> L14 growth, finances, succession -> L18/L19 NRPG onboarding.

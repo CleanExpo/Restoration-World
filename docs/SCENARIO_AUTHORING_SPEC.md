@@ -20,7 +20,7 @@ Implements: Spec 03 sections 9.10, 9.15. Scope: validation only. Publishing gove
 - Farming test: repeating a mastered scenario yields no repeat major points (RUL-17).
 
 ## Parity
-- Service semantics follow scenario.ts (codex/uni-2774-world-playtest): command, expectedRevision, replay. A parity test runs the reducer and the service over the same event log and compares state, including revision conflicts and replay.
+- Service semantics follow scenario.ts (codex/uni-2774-world-playtest): command, expectedRevision, replay. A parity test runs the reducer and the service over the same event log and compares state and replay. A separate command-sequence parity test sends the same commands, including stale-revision ones, to both and compares the accept/reject responses, because replaying accepted events alone cannot show conflict rejection.
 
 ## Open
 - Disciplines beyond water and drying (fire, mould, bio, asbestos, electrical, WHS, chemicals) are a GAP until the founder approves or defers them.

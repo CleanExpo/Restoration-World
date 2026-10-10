@@ -27,4 +27,4 @@ All seven must complete in one session:
 ## Not mapped here (GAP or deferred)
 - Work placement, career entry, returning professional, referral partner (GAP, not approved). External provider, creator, event participant (deferred).
 ## Open
-- Onboarding count: build target is 21 modules per Spec 03. Founder Master says 24. L18 and L19 module numbering follows the founder decision recorded in GOVERNANCE.md.
+- Onboarding count (D-onboarding): BRIEF.md and LEVEL_MANIFEST.md v0.4 still show it open (24 stated by the founder, 21 in Spec 03; 24 not verified against the Founder Master). A later founder answer to build to 21 is recorded in GOVERNANCE.md but is NOT yet applied to the brief or manifest. L18 and L19 stay BLOCKED by D-onboarding until the manifest is updated and ratified. This document does not choose a count.

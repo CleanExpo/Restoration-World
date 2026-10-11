@@ -1,0 +1,70 @@
+{
+  "blender": "4.5.10 LTS",
+  "pieces": [
+    {
+      "name": "floor_2x2",
+      "file": "floor_2x2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.15
+      ],
+      "sha256": "64a251e53e1ff518bed6e59b50399cd399f936897aa978b252da19f4c05212aa",
+      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "ceiling_2x2",
+      "file": "ceiling_2x2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.15
+      ],
+      "sha256": "5ad86107279779e2ac0d252b1c64885233adbd7831010460c671bd0507df11c5",
+      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "wall_2",
+      "file": "wall_2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        0.15,
+        3.0
+      ],
+      "sha256": "2a211e3dc8251d84178580f71c7c6a64787be695caf23cdf5d00115c94163013",
+      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "wall_door_2",
+      "file": "wall_door_2.glb",
+      "triangles": 36,
+      "dimensions_m": [
+        2.0,
+        0.15,
+        3.0
+      ],
+      "sha256": "3c5e60adf5d8adda4f750b58fb17c582a67dd68dc621168a8293f1e860fcbdbb",
+      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "corner_post",
+      "file": "corner_post.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        0.3,
+        0.3,
+        3.0
+      ],
+      "sha256": "37a66541619d167f0d7827fde511a598a5e96615a2b1ba15d7b8866d876d2c5b",
+      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    }
+  ]
+}

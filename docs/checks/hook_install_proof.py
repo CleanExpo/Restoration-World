@@ -35,6 +35,29 @@ ok = "PowerShell" in cfg.get("permissions", {}).get("deny", [])
 fails += not ok
 print(f"{'PASS' if ok else 'FAIL'} settings.json denies the PowerShell tool (gate does not inspect it)")
 
+# Review H1 finding 1: a hook that crashes, cannot start or times out must block, not allow.
+ok = cfg["hooks"]["PreToolUse"][0]["hooks"][0].get("onFailure") == "block"
+fails += not ok
+print(f"{'PASS' if ok else 'FAIL'} PreToolUse hook has onFailure=block (Claude Code >= 2.1.295)")
+
+# Review H1 finding 4: MCP servers that can run commands or spend money are denied in this project.
+deny = cfg.get("permissions", {}).get("deny", [])
+for s in ("mcp__codex", "mcp__artlist", "mcp__higgsfield", "mcp__minimax"):
+    ok = s in deny
+    fails += not ok
+    print(f"{'PASS' if ok else 'FAIL'} settings.json denies {s}")
+
+# The gate itself fails closed on bad input (exit 2), so a malformed call never reaches a tool.
+r = subprocess.run(pre, input="not json", capture_output=True, text=True, cwd=ROOT)
+ok = r.returncode == 2
+fails += not ok
+print(f"{'PASS' if ok else 'FAIL'} gate fails closed on unreadable input (got {r.returncode})")
+
+# The interpreter path in settings.json exists (a missing interpreter would trigger onFailure=block).
+ok = os.path.isfile(pre[0])
+fails += not ok
+print(f"{'PASS' if ok else 'FAIL'} hook interpreter exists: {pre[0]}")
+
 r = subprocess.run(start, capture_output=True, text=True, cwd=ROOT)
 ok = r.returncode == 0 and "Production rules" in r.stdout
 fails += not ok

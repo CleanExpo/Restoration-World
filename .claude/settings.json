@@ -1,6 +1,12 @@
 {
   "permissions": {
-    "deny": ["PowerShell"]
+    "deny": [
+      "PowerShell",
+      "mcp__codex",
+      "mcp__artlist",
+      "mcp__higgsfield",
+      "mcp__minimax"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -10,7 +16,8 @@
           {
             "type": "command",
             "command": "C:\\Program Files\\Python311\\python.exe",
-            "args": ["${CLAUDE_PROJECT_DIR}/docs/governance/enforcer/pretool_gate.py"]
+            "args": ["${CLAUDE_PROJECT_DIR}/docs/governance/enforcer/pretool_gate.py"],
+            "onFailure": "block"
           }
         ]
       }

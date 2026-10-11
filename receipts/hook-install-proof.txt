@@ -8,5 +8,12 @@ PASS Edit  want=2 got=2 {"file_path": "C:\\Users\\Disaster Recovery 4\\restorati
 PASS Write want=2 got=2 {"file_path": "C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\r BLOCKED by production gate: governance files, hook settings and the receipt are founder-on
 PASS Write want=0 got=0 {"file_path": "C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\d 
 PASS settings.json denies the PowerShell tool (gate does not inspect it)
+PASS PreToolUse hook has onFailure=block (Claude Code >= 2.1.295)
+PASS settings.json denies mcp__codex
+PASS settings.json denies mcp__artlist
+PASS settings.json denies mcp__higgsfield
+PASS settings.json denies mcp__minimax
+PASS gate fails closed on unreadable input (got 2)
+PASS hook interpreter exists: C:\Program Files\Python311\python.exe
 PASS SessionStart prints PRODUCTION-RULES.md (1061 chars)
 RESULT: ALL PASS

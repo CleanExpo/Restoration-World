@@ -1,0 +1,29 @@
+{
+  "purpose": "Real class dimensions for each equipment prop (R2, docs/REALISM-GROWTH-PLAN.md). tools/check_kit.py reads each .glb's size from its vertex positions and requires every axis within tolerance of size_m. tools/build_equipment.py does not read this file, so the builder cannot set its own target.",
+  "axes": "size_m is [x, y, z] in the GLB (glTF, y up): x = width, y = height, z = depth. In Godot the prop's front faces +z (toward the owner camera).",
+  "tolerance": 0.1,
+  "read_on": "2026-10-12",
+  "pieces": {
+    "air_mover.glb": {
+      "class": "centrifugal (snail-shell) carpet air mover, 1/2 hp, with handle",
+      "reference": "B-Air VP-50H",
+      "published": "16 in x 16 in x 19.5 in (L x W x H)",
+      "source": "https://hdsupplysolutions.com/p/b-air-vp-50h-1-2-hp-air-mover-w-handle-and-caster-wheels-gray-p245890",
+      "size_m": [0.406, 0.495, 0.406]
+    },
+    "dehumidifier.glb": {
+      "class": "low-grain refrigerant (LGR) commercial dehumidifier on wheels",
+      "reference": "Dri-Eaz LGR 3500i (F411)",
+      "published": "24 in W x 40.5 in H x 23 in D",
+      "source": "https://argo.webstaurantstore.com/documents/specsheets/110133_lgr_3500i_spec_sheet.pdf",
+      "size_m": [0.610, 1.029, 0.584]
+    },
+    "moisture_meter.glb": {
+      "class": "hand-held pin moisture meter, lying flat",
+      "reference": "Protimeter Mini (BLD2000)",
+      "published": "180 mm x 28 mm x 49 mm; modelled lying flat: 49 mm wide, 28 mm thick, 180 mm long",
+      "source": "https://tester.co.uk/protimeter-mini-moisture-meter (retailer listing; not the larger Protimeter Digital Mini)",
+      "size_m": [0.049, 0.028, 0.180]
+    }
+  }
+}

@@ -14,7 +14,8 @@ extends SceneTree
 ##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else, and the
 ##     attached material equals the file parsed from disk property by property, so a material that merely took over the
 ##     audited path (take_over_path) is refused (review L1 round 2, finding 1);
-##   - kit pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2 note 3);
+##   - kit and equipment pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2
+##     note 3; equipment since R2);
 ##   - the five area anchors and their labels exist;
 ##   - the on-screen triangle total (every placed instance) is under the 150,000 budget. This is the real scene budget the
 ##     Phase 5 inventory totals deferred to L1.
@@ -105,8 +106,7 @@ func audit(world: Node, label: String) -> int:
 				_fail("%s: %s surface %d has no vertices" % [where, file, s])
 				continue
 			total += (idx.size() if not idx.is_empty() else verts.size()) / 3
-			if src.begins_with(RWHomeBase.KIT):
-				_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
+			_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
 	for id in RWTypes.AREAID_ALL:
 		if world.find_child("area_" + id, true, false) == null:
 			_fail("%s: area %s missing" % [label, id])
@@ -351,3 +351,24 @@ func _controls(scene: RWHomeBase) -> void:
 		print("control UVs at half scale: caught")
 	else:
 		_fail("control not caught: UVs at half scale")
+
+	# R2: equipment carries metre UVs too. A dehumidifier mesh with half-scale UVs, under the audited path, must be
+	# refused by the audit itself; the real mesh gets its path back afterwards so nothing leaks into later controls.
+	w = scene.build_world()
+	var dh := _first(w, "dehumidifier.glb")
+	var dh_path: String = dh.mesh.resource_path
+	var dh_real: Mesh = dh.mesh
+	var fake := ArrayMesh.new()
+	for s in dh_real.get_surface_count():
+		var a := dh_real.surface_get_arrays(s)
+		var half := PackedVector2Array()
+		for uv in a[Mesh.ARRAY_TEX_UV]:
+			half.append(uv * 0.5)
+		a[Mesh.ARRAY_TEX_UV] = half
+		fake.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	fake.take_over_path(dh_path)
+	dh.mesh = fake
+	for s in fake.get_surface_count():
+		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
+	_control("equipment UVs at half scale", w, "not in metres")
+	dh_real.take_over_path(dh_path)

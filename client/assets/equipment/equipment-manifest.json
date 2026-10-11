@@ -4,40 +4,43 @@
     {
       "name": "air_mover",
       "file": "air_mover.glb",
-      "triangles": 68,
+      "triangles": 544,
       "dimensions_m": [
-        0.62,
-        0.44,
-        0.4
+        0.406,
+        0.405,
+        0.495
       ],
-      "sha256": "ad30994c15d5e7c3304a672dc095ffd0037e18ff2e2616de441380c5509db3d8",
-      "source": "tools/build_equipment.py (modelled from primitives)",
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "01e521c216330f8033b3ad58a3a05f8cc2897ff642950e943372bcf05b02de06",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
       "licence": "project-owned, no third-party content"
     },
     {
       "name": "dehumidifier",
       "file": "dehumidifier.glb",
-      "triangles": 24,
+      "triangles": 592,
       "dimensions_m": [
-        0.4,
-        0.3,
-        0.71
+        0.61,
+        0.571,
+        1.029
       ],
-      "sha256": "d188f3bd48ac92230c5ab2c1c35d50b86f6e31fe348c019a080fac6812cd85b4",
-      "source": "tools/build_equipment.py (modelled from primitives)",
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "6077d2fa3b930b0c971487ea41a12b310e525feb2e7887c37758a60250c5fde9",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
       "licence": "project-owned, no third-party content"
     },
     {
       "name": "moisture_meter",
       "file": "moisture_meter.glb",
-      "triangles": 36,
+      "triangles": 136,
       "dimensions_m": [
-        0.07,
-        0.17,
-        0.06
+        0.049,
+        0.18,
+        0.028
       ],
-      "sha256": "5643fd2b81ab5d8fe815fc4a6207cbfc183f7dda52fb5c4b0f6373fcafbe356d",
-      "source": "tools/build_equipment.py (modelled from primitives)",
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "6c2fc683dcdb3f234060dc7eaa228fe97c2d3932bbd1d156874cd1a6e365174d",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
       "licence": "project-owned, no third-party content"
     }
   ]

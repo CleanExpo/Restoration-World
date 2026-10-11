@@ -1,5 +1,5 @@
 {
-  "client_commit": "8f343f5c1e9e94ea394221787925fcbd18b30a9e",
+  "client_commit": "4d6d50dc324b694612a19edd790280420dda1976",
   "service_commit": "21baebd954609db834fa70b03ebfff8b80994427",
   "runs": {
     "control-wrong-assertion": {

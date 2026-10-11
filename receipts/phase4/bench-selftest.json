@@ -1,13 +1,13 @@
 {
-  "avg_fps": 187.629090814079,
-  "avg_frame_ms": 5.32966394316166,
+  "avg_fps": 367.624277521964,
+  "avg_frame_ms": 2.72016855562608,
   "duration_s": 30.0,
-  "frames": 5630,
-  "max_frame_ms": 113.288,
-  "measured_s": 30.006008,
+  "frames": 11029,
+  "max_frame_ms": 4.279,
+  "measured_s": 30.000739,
   "method": "live wall-clock frame times (Time.get_ticks_usec per frame), vsync off, uncapped",
-  "one_percent_low_fps": 112.906165072775,
-  "p99_frame_ms": 6.955,
+  "one_percent_low_fps": 267.463434616033,
+  "p99_frame_ms": 3.552,
   "scene": "res://harness/bench_scene.tscn",
   "scene_verified_running": true,
   "settings": {
@@ -20,7 +20,7 @@
     "vsync": "disabled"
   },
   "stall_threshold_ms": 100.0,
-  "stalls": 1,
+  "stalls": 0,
   "warmup_s": 10.0,
   "thresholds_stated_in_advance": {
     "avg_fps_min": 60,

@@ -1,0 +1,105 @@
+extends Node
+## Live wall-clock performance benchmark (not Movie Maker). Settings are fixed in advance and
+## recorded with the result. Pass/fail is NOT decided here: tools/bench.py compares against the
+## thresholds stated in tools/bench_config.json (record-only until L22, per LEVEL_MANIFEST PRF-22).
+##
+## Args: --rw-bench=<out.json> [--rw-bench-scene=<res path>] [--rw-bench-warmup=60] [--rw-bench-duration=300]
+##       [--rw-bench-stall-ms=100] [--rw-bench-width=1920 --rw-bench-height=1080]
+
+const DEFAULT_SCENE := "res://harness/bench_scene.tscn"
+
+var _out := ""
+var _warmup_s := 60.0
+var _duration_s := 300.0
+var _stall_ms := 100.0
+var _started_us := 0
+var _last_us := 0
+var _frames_ms: PackedFloat64Array = PackedFloat64Array()
+var _measuring := false
+var _done := false
+
+
+func run(out_path: String) -> void:
+	_out = out_path
+	var boot: GDScript = load("res://core/boot.gd")
+	_warmup_s = float(_arg(boot, "--rw-bench-warmup=", "60"))
+	_duration_s = float(_arg(boot, "--rw-bench-duration=", "300"))
+	_stall_ms = float(_arg(boot, "--rw-bench-stall-ms=", "100"))
+	var w := int(_arg(boot, "--rw-bench-width=", "1920"))
+	var h := int(_arg(boot, "--rw-bench-height=", "1080"))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	DisplayServer.window_set_size(Vector2i(w, h))
+	var scene_path := _arg(boot, "--rw-bench-scene=", DEFAULT_SCENE)
+	get_tree().change_scene_to_file(scene_path)
+	_started_us = Time.get_ticks_usec()
+	_last_us = _started_us
+	process_priority = -1000
+
+
+func _process(_delta: float) -> void:
+	if _out == "" or _done:
+		return
+	var now := Time.get_ticks_usec()
+	var elapsed_s := float(now - _started_us) / 1_000_000.0
+	if not _measuring:
+		if elapsed_s >= _warmup_s:
+			_measuring = true
+			_started_us = now
+		_last_us = now
+		return
+	_frames_ms.append(float(now - _last_us) / 1000.0)
+	_last_us = now
+	if elapsed_s >= _duration_s:
+		_finish(elapsed_s)
+
+
+func _finish(measured_s: float) -> void:
+	_done = true
+	var sorted := _frames_ms.duplicate()
+	sorted.sort()
+	var n := sorted.size()
+	var total_ms := 0.0
+	for v in sorted:
+		total_ms += v
+	var worst_count := maxi(1, int(ceil(n * 0.01)))
+	var worst_total := 0.0
+	for i in range(n - worst_count, n):
+		worst_total += sorted[i]
+	var stalls := 0
+	for v in sorted:
+		if v > _stall_ms:
+			stalls += 1
+	var vp := get_viewport().get_visible_rect().size
+	var report := {
+		"method": "live wall-clock frame times (Time.get_ticks_usec per frame), vsync off, uncapped",
+		"warmup_s": _warmup_s,
+		"duration_s": _duration_s,
+		"measured_s": measured_s,
+		"frames": n,
+		"avg_fps": (n / (total_ms / 1000.0)) if total_ms > 0.0 else 0.0,
+		"avg_frame_ms": (total_ms / n) if n > 0 else 0.0,
+		"one_percent_low_fps": (1000.0 / (worst_total / worst_count)) if worst_total > 0.0 else 0.0,
+		"p99_frame_ms": sorted[clampi(int(ceil(n * 0.99)) - 1, 0, n - 1)] if n > 0 else 0.0,
+		"max_frame_ms": sorted[n - 1] if n > 0 else 0.0,
+		"stall_threshold_ms": _stall_ms,
+		"stalls": stalls,
+		"settings": {
+			"resolution": "%dx%d" % [int(vp.x), int(vp.y)],
+			"renderer": String(ProjectSettings.get_setting("rendering/renderer/rendering_method")),
+			"vsync": "disabled",
+			"debug_build": OS.is_debug_build(),
+			"adapter": RenderingServer.get_video_adapter_name(),
+			"driver": RenderingServer.get_current_rendering_driver_name(),
+			"godot_version": Engine.get_version_info().string,
+		},
+	}
+	var f := FileAccess.open(_out, FileAccess.WRITE)
+	f.store_string(JSON.stringify(report, "  "))
+	f.close()
+	get_tree().quit(0)
+
+
+static func _arg(boot: GDScript, prefix: String, fallback: String) -> String:
+	var v: String = boot.user_arg(prefix)
+	return v if v != "" else fallback

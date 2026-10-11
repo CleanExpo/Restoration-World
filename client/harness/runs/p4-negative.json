@@ -1,0 +1,31 @@
+{
+  "run_id": "p4-negative",
+  "purpose": "Phase 4 negative tests: normal commands sent from the client are still checked by the service.",
+  "setup": {"goto": "briefing"},
+  "actions": [
+    {"raw": {"id": "neg-effect", "expectedRevision": 0, "type": "decide", "choice": "seek-support", "availableCapacity": 100}},
+    {"raw": {"id": "neg-stage", "expectedRevision": 0, "type": "complete"}},
+    {"raw": {"id": "neg-state", "expectedRevision": 0, "type": "decide", "choice": "seek-support", "state": {"stage": "complete"}}},
+    {"type": "decide", "choice": "rush-response"},
+    {"raw": {"id": "neg-stale", "expectedRevision": 0, "type": "reflect"}},
+    {"raw": {"id": "p4-negative-4", "expectedRevision": 0, "type": "decide", "choice": "seek-support"}}
+  ],
+  "assertions": [
+    {"after_action": 1, "response": "status", "equals": 400},
+    {"after_action": 1, "response": "code", "equals": "invalid-command"},
+    {"after_action": 1, "path": "revision", "equals": 0},
+    {"after_action": 2, "response": "code", "equals": "invalid-stage"},
+    {"after_action": 3, "response": "code", "equals": "invalid-command"},
+    {"after_action": 3, "path": "stage", "equals": "briefing"},
+    {"after_action": 4, "path": "warehouse.availableCapacity", "equals": 20},
+    {"after_action": 4, "path": "consequence.kind", "equals": "work-stopped"},
+    {"after_action": 5, "response": "status", "equals": 409},
+    {"after_action": 5, "response": "code", "equals": "stale-revision"},
+    {"after_action": 6, "response": "code", "equals": "id-conflict"},
+    {"after_action": 6, "path": "revision", "equals": 1}
+  ],
+  "checkpoints": [
+    {"name": "start", "after_action": 0},
+    {"name": "end", "after_action": 6}
+  ]
+}

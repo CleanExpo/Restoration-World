@@ -1,0 +1,8 @@
+{
+  "run_id": "control-wrong-assertion",
+  "purpose": "CONTROL (must be REJECTED): one assertion is deliberately wrong. Proves the runner rejects a failing run.",
+  "setup": {"goto": "briefing"},
+  "actions": [{"type": "decide", "choice": "rush-response"}],
+  "assertions": [{"after_action": 1, "path": "warehouse.availableCapacity", "equals": 60}],
+  "checkpoints": [{"name": "end", "after_action": 1}]
+}

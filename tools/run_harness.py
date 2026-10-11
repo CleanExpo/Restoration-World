@@ -1,0 +1,109 @@
+"""Run scripted harness runs end to end and check each completion record.
+
+For each run file: start the ISOLATED TEST service (loopback), run the debug client headless with the
+run file, then accept or reject the completion record with check_completion.py.
+Also runs one control: the same client pointed at a LIVE service must refuse to run (privileged controls
+target the isolated test service only).
+
+Usage: python tools/run_harness.py [--service-dir D:\\ug-wt-rw-service] [--out receipts/phase4] run1.json ...
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLIENT = os.path.join(ROOT, "client")
+GODOT = shutil.which("godot_console") or "godot_console"
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import check_completion  # noqa: E402
+
+
+def start_service(service_dir, mode, port):
+    web = os.path.join(service_dir, "apps", "web")
+    tsx = os.path.join(web, "node_modules", ".bin", "tsx.cmd")
+    proc = subprocess.Popen([tsx, "src/lib/restoration-world/service/serve.ts", "--mode", mode, "--port", str(port)],
+                            cwd=web, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, shell=False)
+    url = f"http://127.0.0.1:{port}"
+    for _ in range(100):
+        try:
+            with urllib.request.urlopen(url + "/health", timeout=1) as r:
+                health = json.load(r)
+                if health.get("mode") == mode:
+                    return proc, url
+        except OSError:
+            time.sleep(0.3)
+    proc.kill()
+    raise SystemExit(f"{mode} service did not start")
+
+
+def stop(proc):
+    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+
+
+def run_client(run_file, record, service_url):
+    args = [GODOT, "--headless", "--path", CLIENT, "--", f"--rw-run={run_file}", f"--rw-record={record}",
+            f"--rw-test-service={service_url}"]
+    return subprocess.run(args, capture_output=True, text=True, timeout=180)
+
+
+def git_head(path):
+    r = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "phase4"))
+    ap.add_argument("runs", nargs="+")
+    a = ap.parse_args()
+    a.out = os.path.abspath(a.out)  # Godot resolves relative paths differently; always pass absolute ones.
+    os.makedirs(a.out, exist_ok=True)
+    summary = {"client_commit": git_head(ROOT), "service_commit": git_head(a.service_dir), "runs": {}}
+    ok_all = True
+
+    proc, url = start_service(a.service_dir, "test", 8788)
+    try:
+        for run_file in a.runs:
+            run_file = os.path.abspath(run_file)
+            name = os.path.splitext(os.path.basename(run_file))[0]
+            record = os.path.join(a.out, f"{name}.record.json")
+            if os.path.exists(record):
+                os.remove(record)
+            # Fresh service state per run comes from the run's own setup (goto), via ordinary commands.
+            r = run_client(run_file, record, url)
+            problems = check_completion.check(run_file, record) if os.path.exists(record) else ["no record written"]
+            accepted = not problems
+            ok_all &= accepted
+            summary["runs"][name] = {"client_exit": r.returncode, "accepted": accepted, "problems": problems}
+            print(("ACCEPTED " if accepted else "REJECTED ") + name, problems or "")
+    finally:
+        stop(proc)
+
+    # Control: a live service must be refused by the debug client (exit 2, error recorded).
+    proc, url = start_service(a.service_dir, "live", 8789)
+    try:
+        record = os.path.join(a.out, "control-live-service.record.json")
+        r = run_client(os.path.abspath(a.runs[0]), record, url)
+        rec = json.load(open(record, encoding="utf-8")) if os.path.exists(record) else {}
+        refused = r.returncode == 2 and "not the isolated test service" in str(rec.get("error", ""))
+        ok_all &= refused
+        summary["control_live_service_refused"] = refused
+        print(("PASS " if refused else "FAIL ") + "control: debug client refuses to run against a live service")
+    finally:
+        stop(proc)
+
+    summary["verdict"] = "PASS" if ok_all else "FAIL"
+    with open(os.path.join(a.out, "run-harness.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+    print("RUN HARNESS:", summary["verdict"])
+    return 0 if ok_all else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

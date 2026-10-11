@@ -1,10 +1,62 @@
 {
-  "actions_run": 6,
-  "assertions_passed": 12,
-  "assertions_run": 12,
+  "actions_run": 8,
+  "assertions_passed": 17,
+  "assertions_run": 17,
   "checkpoints_hit": [
     "start",
     "end"
+  ],
+  "commands_sent": [
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0.0,
+      "id": "neg-actor",
+      "type": "decide"
+    },
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0.0,
+      "id": "neg-noactor",
+      "type": "decide"
+    },
+    {
+      "availableCapacity": 100.0,
+      "choice": "seek-support",
+      "expectedRevision": 0.0,
+      "id": "neg-effect",
+      "type": "decide"
+    },
+    {
+      "expectedRevision": 0.0,
+      "id": "neg-stage",
+      "type": "complete"
+    },
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0.0,
+      "id": "neg-state",
+      "state": {
+        "stage": "complete"
+      },
+      "type": "decide"
+    },
+    {
+      "choice": "rush-response",
+      "expectedRevision": 0,
+      "id": "p4-negative-6",
+      "type": "decide"
+    },
+    {
+      "expectedRevision": 0.0,
+      "id": "neg-stale",
+      "type": "reflect"
+    },
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0.0,
+      "id": "p4-negative-6",
+      "type": "decide"
+    }
   ],
   "debug_build": true,
   "final_state": {
@@ -16,7 +68,7 @@
       {
         "choice": "rush-response",
         "expectedRevision": 0.0,
-        "id": "p4-negative-4",
+        "id": "p4-negative-6",
         "type": "decide"
       }
     ],
@@ -39,35 +91,104 @@
   "godot_version": "4.7.2-stable (official)",
   "responses": [
     {
+      "code": "permission-denied",
+      "reason": "unknown-actor",
+      "replayed": false,
+      "status": 403
+    },
+    {
+      "code": "permission-denied",
+      "reason": "unknown-actor",
+      "replayed": false,
+      "status": 403
+    },
+    {
       "code": "invalid-command",
+      "reason": "",
+      "replayed": false,
       "status": 400
     },
     {
       "code": "invalid-stage",
+      "reason": "",
+      "replayed": false,
       "status": 409
     },
     {
       "code": "invalid-command",
+      "reason": "",
+      "replayed": false,
       "status": 400
     },
     {
       "code": "",
+      "reason": "",
+      "replayed": false,
       "status": 200
     },
     {
       "code": "stale-revision",
+      "reason": "",
+      "replayed": false,
       "status": 409
     },
     {
       "code": "id-conflict",
+      "reason": "",
+      "replayed": false,
       "status": 409
     }
   ],
   "results": [
     {
-      "actual": 400,
+      "actual": 403,
       "assertion": {
         "after_action": 1.0,
+        "equals": 403.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "permission-denied",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "permission-denied",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": "unknown-actor",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "unknown-actor",
+        "response": "reason"
+      },
+      "passed": true
+    },
+    {
+      "actual": 403,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 403.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 0.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": 400,
+      "assertion": {
+        "after_action": 3.0,
         "equals": 400.0,
         "response": "status"
       },
@@ -76,7 +197,7 @@
     {
       "actual": "invalid-command",
       "assertion": {
-        "after_action": 1.0,
+        "after_action": 3.0,
         "equals": "invalid-command",
         "response": "code"
       },
@@ -85,7 +206,7 @@
     {
       "actual": 0.0,
       "assertion": {
-        "after_action": 1.0,
+        "after_action": 3.0,
         "equals": 0.0,
         "path": "revision"
       },
@@ -94,7 +215,7 @@
     {
       "actual": "invalid-stage",
       "assertion": {
-        "after_action": 2.0,
+        "after_action": 4.0,
         "equals": "invalid-stage",
         "response": "code"
       },
@@ -103,7 +224,7 @@
     {
       "actual": "invalid-command",
       "assertion": {
-        "after_action": 3.0,
+        "after_action": 5.0,
         "equals": "invalid-command",
         "response": "code"
       },
@@ -112,7 +233,7 @@
     {
       "actual": "briefing",
       "assertion": {
-        "after_action": 3.0,
+        "after_action": 5.0,
         "equals": "briefing",
         "path": "stage"
       },
@@ -121,7 +242,7 @@
     {
       "actual": 20.0,
       "assertion": {
-        "after_action": 4.0,
+        "after_action": 6.0,
         "equals": 20.0,
         "path": "warehouse.availableCapacity"
       },
@@ -130,7 +251,7 @@
     {
       "actual": "work-stopped",
       "assertion": {
-        "after_action": 4.0,
+        "after_action": 6.0,
         "equals": "work-stopped",
         "path": "consequence.kind"
       },
@@ -139,7 +260,7 @@
     {
       "actual": 409,
       "assertion": {
-        "after_action": 5.0,
+        "after_action": 7.0,
         "equals": 409.0,
         "response": "status"
       },
@@ -148,7 +269,7 @@
     {
       "actual": "stale-revision",
       "assertion": {
-        "after_action": 5.0,
+        "after_action": 7.0,
         "equals": "stale-revision",
         "response": "code"
       },
@@ -157,7 +278,7 @@
     {
       "actual": "id-conflict",
       "assertion": {
-        "after_action": 6.0,
+        "after_action": 8.0,
         "equals": "id-conflict",
         "response": "code"
       },
@@ -166,13 +287,216 @@
     {
       "actual": 1.0,
       "assertion": {
-        "after_action": 6.0,
+        "after_action": 8.0,
         "equals": 1.0,
         "path": "revision"
       },
       "passed": true
     }
   ],
-  "run_file_sha256": "8c1e3794e5762d76e736dc99a9ebb0197f15ac2dd1fcaf9b7b06a373b07f7025",
-  "run_id": "p4-negative"
+  "run_file_sha256": "bc209945cc4d503efa4deb5636280f1c7c6c8e22e37f9626ec877591df15c63d",
+  "run_id": "p4-negative",
+  "states": [
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "work-stopped",
+        "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
+      },
+      "history": [
+        {
+          "choice": "rush-response",
+          "expectedRevision": 0.0,
+          "id": "p4-negative-6",
+          "type": "decide"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "consequence",
+      "warehouse": {
+        "availableCapacity": 20.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "work-stopped",
+        "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
+      },
+      "history": [
+        {
+          "choice": "rush-response",
+          "expectedRevision": 0.0,
+          "id": "p4-negative-6",
+          "type": "decide"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "consequence",
+      "warehouse": {
+        "availableCapacity": 20.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "work-stopped",
+        "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
+      },
+      "history": [
+        {
+          "choice": "rush-response",
+          "expectedRevision": 0.0,
+          "id": "p4-negative-6",
+          "type": "decide"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "consequence",
+      "warehouse": {
+        "availableCapacity": 20.0,
+        "name": "Fictional training warehouse"
+      }
+    }
+  ]
 }

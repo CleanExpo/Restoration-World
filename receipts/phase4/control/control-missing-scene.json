@@ -1,0 +1,4 @@
+{
+  "error": "benchmark scene not found: res://harness/does_not_exist.tscn",
+  "scene": "res://harness/does_not_exist.tscn"
+}

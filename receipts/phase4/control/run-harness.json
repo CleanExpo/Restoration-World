@@ -1,13 +1,13 @@
 {
-  "client_commit": "f69213d1e02431d6d74686ba271a424558e9ced1",
-  "service_commit": "4e901d4427c5a8bcbcb2ecd37ce19064bd65b10e",
+  "client_commit": "fb2a016f822e03ff7cd37762ff886c2b6e475435",
+  "service_commit": "427c138bcf44aa819c3e0727cf3963574ac1a400",
   "runs": {
     "control-wrong-assertion": {
       "client_exit": 1,
       "accepted": false,
       "problems": [
-        "assertions_passed 0 != assertions_run 1",
-        "a result is marked failed"
+        "client exited 1",
+        "assertion 1 fails on recomputation: {\"after_action\": 1, \"path\": \"warehouse.availableCapacity\", \"equals\": 60} actual=20.0"
       ]
     }
   },

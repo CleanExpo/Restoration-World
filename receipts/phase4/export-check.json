@@ -1,10 +1,14 @@
 {
   "godot": "4.7.2.stable.official.ed1daf0bf",
+  "types_check": {
+    "ok": true,
+    "output": "TYPES CURRENT: rw_types.gd matches a fresh generation byte for byte"
+  },
   "player": {
     "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "pck_sha256": "592d407ebe7d0dc24537e905c5d35ebad6b1c4826562ed0301ccad5d653e21e2",
+    "pck_sha256": "598453702ab96acf0f4cf3bc56315acdeccc5e8a49f6c1478d3158960bfb49cf",
     "scan": {
-      "files_in_pack": 30,
+      "files_in_pack": 38,
       "forbidden_paths": [],
       "forbidden_strings": [],
       "clean": true
@@ -18,6 +22,7 @@
         "console_script_loads": false,
         "debug_build_flag": false,
         "debug_dir_exists": false,
+        "run_executor_script_exists": false,
         "toggle_key_opened_console": false
       },
       "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/player/RestorationWorld.exe",
@@ -28,9 +33,9 @@
   },
   "debug": {
     "exe_sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
-    "pck_sha256": "6abc73a86e7b9091a34073bd9d1b13eed7a0c6b9d1d6349e7be2dc5c07120e3b",
+    "pck_sha256": "c47d04cd9e81816d96f22c6adb665867adf702217f36a9c176ea95f91073a4d5",
     "scan": {
-      "files_in_pack": 37,
+      "files_in_pack": 45,
       "forbidden_paths": [
         "res://debug/debug_console.gd.remap",
         "res://debug/debug_console.gdc",
@@ -49,6 +54,7 @@
         "console_script_loads": true,
         "debug_build_flag": true,
         "debug_dir_exists": true,
+        "run_executor_script_exists": true,
         "toggle_key_opened_console": true
       },
       "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/debug/RestorationWorld-debug.exe",
@@ -58,11 +64,12 @@
     }
   },
   "checks": {
+    "types_current_before_export": true,
     "player_scan_clean": true,
     "player_probe_ran": true,
-    "player_probe_no_debug_control": true,
+    "player_probe_every_route_failed": true,
     "control_debug_scan_detects_console": true,
-    "control_debug_probe_detects_console": true
+    "control_debug_probe_reaches_each_route": true
   },
   "verdict": "PASS"
 }

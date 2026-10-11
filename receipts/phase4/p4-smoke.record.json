@@ -7,6 +7,24 @@
     "after-decide",
     "end"
   ],
+  "commands_sent": [
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0,
+      "id": "p4-smoke-1",
+      "type": "decide"
+    },
+    {
+      "expectedRevision": 1,
+      "id": "p4-smoke-2",
+      "type": "reflect"
+    },
+    {
+      "expectedRevision": 2,
+      "id": "p4-smoke-3",
+      "type": "complete"
+    }
+  ],
   "debug_build": true,
   "final_state": {
     "consequence": {
@@ -51,14 +69,20 @@
   "responses": [
     {
       "code": "",
+      "reason": "",
+      "replayed": false,
       "status": 200
     },
     {
       "code": "",
+      "reason": "",
+      "replayed": false,
       "status": 200
     },
     {
       "code": "",
+      "reason": "",
+      "replayed": false,
       "status": 200
     }
   ],
@@ -155,5 +179,128 @@
     }
   ],
   "run_file_sha256": "6d0bf36c196d6ee72d80b8cfa90bc825d62381e3723cb047dbcd703114834372",
-  "run_id": "p4-smoke"
+  "run_id": "p4-smoke",
+  "states": [
+    {
+      "consequence": null,
+      "history": [],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "consequence",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "p4-smoke-2",
+          "type": "reflect"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 1.0
+      },
+      "revision": 2.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "reflected",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "p4-smoke-2",
+          "type": "reflect"
+        },
+        {
+          "expectedRevision": 2.0,
+          "id": "p4-smoke-3",
+          "type": "complete"
+        }
+      ],
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 1.0,
+        "reflections": 1.0
+      },
+      "revision": 3.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "complete",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    }
+  ]
 }

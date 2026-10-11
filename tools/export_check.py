@@ -98,17 +98,26 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     result = {"godot": subprocess.run([GODOT, "--version"], capture_output=True, text=True).stdout.strip()}
+    tc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_types.py")], capture_output=True, text=True)
+    result["types_check"] = {"ok": tc.returncode == 0, "output": tc.stdout.strip()}
     for kind in ("player", "debug"):
         exe, pck = export(kind)
         result[kind] = {"exe_sha256": sha256(exe), "pck_sha256": sha256(pck), "scan": scan(pck), "probe": probe(exe, os.path.dirname(exe))}
 
     p, d = result["player"], result["debug"]
+    da = d["probe"].get("attempts") or {}
+    pa = p["probe"].get("attempts") or {}
+    # The control must show the specific routes working, not merely the debug flag (review P1 note 5).
+    control_routes = ["console_script_exists", "console_script_loads", "run_executor_script_exists",
+                      "console_node_present", "boot_holds_console", "toggle_key_opened_console"]
     checks = {
+        "types_current_before_export": result["types_check"]["ok"],
         "player_scan_clean": p["scan"]["clean"],
         "player_probe_ran": p["probe"].get("ran") is True,
-        "player_probe_no_debug_control": p["probe"].get("any_succeeded") is False and p["probe"].get("exit") == 0,
-        "control_debug_scan_detects_console": not d["scan"]["clean"],
-        "control_debug_probe_detects_console": d["probe"].get("any_succeeded") is True,
+        "player_probe_every_route_failed": bool(pa) and not any(pa.values()) and p["probe"].get("any_succeeded") is False
+                                           and p["probe"].get("exit") == 0,
+        "control_debug_scan_detects_console": any("debug_console" in x for x in d["scan"]["forbidden_paths"]),
+        "control_debug_probe_reaches_each_route": all(da.get(k) is True for k in control_routes),
     }
     result["checks"] = checks
     result["verdict"] = "PASS" if all(checks.values()) else "FAIL"

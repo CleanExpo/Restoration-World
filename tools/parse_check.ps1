@@ -1,6 +1,8 @@
 # Parse-check every GDScript file in the client (excluding third-party addons). Exit 1 on any error.
+# -Client lets the control run point this at a throwaway project containing a deliberately broken script.
+param([string]$Client = '')
 $root = Split-Path -Parent $PSScriptRoot
-$client = Join-Path $root 'client'
+$client = if ($Client) { $Client } else { Join-Path $root 'client' }
 $fail = 0
 Get-ChildItem -Path $client -Recurse -Filter *.gd | Where-Object { $_.FullName -notmatch '\\addons\\|\\\.godot\\' } | ForEach-Object {
   $res = 'res://' + ($_.FullName.Substring($client.Length + 1) -replace '\\', '/')

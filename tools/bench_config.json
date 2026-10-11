@@ -2,7 +2,8 @@
   "source": "LEVEL_MANIFEST v0.5, PRF-22 (proposed; pending founder confirmation)",
   "pass_condition_applies_from": "L22",
   "before_L22": "record-only: numbers are recorded, never used as a pass or fail",
-  "settings": {"width": 1920, "height": 1080, "preset": "medium", "vsync": "disabled", "warmup_s": 60, "duration_s": 300},
+  "settings": {"width": 1920, "height": 1080, "vsync": "disabled", "fps_cap": "none", "build": "exported player (release)", "warmup_s": 60, "duration_s": 300},
+  "settings_note": "Quality presets (PRF-22 'medium') do not exist yet; they are L22 work. Until then the project's default render settings are used and every applied setting is recorded in each report.",
   "thresholds": {"avg_fps_min": 60, "one_percent_low_fps_min": 45, "stall_threshold_ms": 100, "allowed_stalls": null},
   "open": "allowed_stalls is not yet stated; founder to confirm with PRF-22 (review D3 note 5)"
 }

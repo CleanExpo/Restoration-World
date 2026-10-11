@@ -3,8 +3,10 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "5af9dda28873b141929efd008e2d599f7ffcd91873931bf4457abe2857666af5"
+const SCHEMA_SHA256 := "feac1a6184467e095433fef965d8427123410e2e9554458a4a0b2fa29ba71c05"
 const SCHEMA_VERSION := 1
+const ACTOR_HEADER := "x-rw-actor"
+const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
 const STAGE_BRIEFING := "briefing"
 const STAGE_CONSEQUENCE := "consequence"
@@ -26,6 +28,13 @@ const RESULTCODE_ID_CONFLICT := "id-conflict"
 const RESULTCODE_STALE_REVISION := "stale-revision"
 const RESULTCODE_INVALID_STAGE := "invalid-stage"
 const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage"]
+
+const SERVICECODE_PERMISSION_DENIED := "permission-denied"
+const SERVICECODE_ALL: Array[String] = ["permission-denied"]
+
+const DENIALREASON_UNKNOWN_ACTOR := "unknown-actor"
+const DENIALREASON_MISSING_ROLE := "missing-role"
+const DENIALREASON_ALL: Array[String] = ["unknown-actor", "missing-role"]
 
 const CONSEQUENCEKIND_SUPPORT_REQUESTED := "support-requested"
 const CONSEQUENCEKIND_WORK_STOPPED := "work-stopped"

@@ -21,9 +21,18 @@ func refresh() -> Dictionary:
 	return r
 
 
+## Acting identity sent with every command. The service decides whether it may act; the client does not.
+var actor := RWTypes.LOCAL_TEST_IDENTITY_ID
+
+
 ## Sends one command built with RWTypes. Returns the service response unchanged.
-func send(command: Dictionary) -> Dictionary:
-	var r: Dictionary = await RWHttp.post_json(self, base_url + "/command", command)
+## `as_actor` overrides the identity for one call (negative tests only); "" sends no identity at all.
+func send(command: Dictionary, as_actor: Variant = null) -> Dictionary:
+	var who: String = actor if as_actor == null else String(as_actor)
+	var headers := PackedStringArray()
+	if who != "":
+		headers.append("%s: %s" % [RWTypes.ACTOR_HEADER, who])
+	var r: Dictionary = await RWHttp.request(self, HTTPClient.METHOD_POST, base_url + "/command", command, headers)
 	if typeof(r.body) == TYPE_DICTIONARY and RWTypes.is_world_state(r.body.get("state")):
 		_accept(r.body.state)
 	return r

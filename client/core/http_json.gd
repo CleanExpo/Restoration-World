@@ -4,11 +4,13 @@ extends RefCounted
 ## status 0 means the request could not be made or completed.
 
 
-static func request(owner: Node, method: HTTPClient.Method, url: String, body: Variant = null) -> Dictionary:
+static func request(owner: Node, method: HTTPClient.Method, url: String, body: Variant = null,
+		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = 10.0
 	owner.add_child(http)
 	var headers := PackedStringArray(["content-type: application/json", "accept: application/json"])
+	headers.append_array(extra_headers)
 	var data := "" if body == null else JSON.stringify(body)
 	var err := http.request(url, headers, method, data)
 	if err != OK:

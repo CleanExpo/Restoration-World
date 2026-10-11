@@ -1,7 +1,8 @@
 extends Node
 ## Exported-client smoke probe. OBSERVES ONLY: it holds no privileged capability of its own.
-## It tries every route by which a DebugConsole could be reached in the running client and reports
-## which succeeded. A player build must report zero successes; a debug harness build should report
+## It tries the listed routes to the DebugConsole and the scripted-run executor (debug flag, debug
+## folder, console and executor scripts present/loadable, console node present, Boot holding it, the
+## F12 toggle opening it) and reports which succeeded. A player build must report zero successes; a debug harness build should report
 ## several (that is the control run proving the probe can see a console when one exists).
 
 const CONSOLE_SCRIPT := "res://debug/debug_console.gd"
@@ -15,6 +16,7 @@ func run(out_path: String) -> void:
 	attempts["debug_dir_exists"] = DirAccess.dir_exists_absolute("res://debug")
 	attempts["console_script_exists"] = ResourceLoader.exists(CONSOLE_SCRIPT)
 	attempts["console_script_loads"] = attempts["console_script_exists"] and load(CONSOLE_SCRIPT) != null
+	attempts["run_executor_script_exists"] = ResourceLoader.exists("res://debug/run_executor.gd")
 	attempts["console_node_present"] = get_tree().root.has_node("DebugConsole")
 	var boot := get_node_or_null("/root/Boot")
 	attempts["boot_holds_console"] = boot != null and boot.get("debug_console") != null

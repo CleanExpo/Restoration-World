@@ -8,7 +8,8 @@ extends Node
 ## Run file shape (JSON):
 ## {"run_id": "...", "setup": {"goto": "briefing"},
 ##  "actions": [{"type": "decide", "choice": "seek-support"} | {"type": "reflect"} | {"type": "complete"}
-##              | {"raw": {...}}   (send exactly this payload, for negative tests)],
+##              | {"raw": {...}}   (send exactly this payload, for negative tests)
+##              optional "actor": "<id>" sends as another identity; "" sends none (negative tests)],
 ##  "assertions": [{"after_action": 1, "path": "stage", "equals": "consequence"}
 ##                 | {"after_action": 1, "response": "status", "equals": 409}],
 ##  "checkpoints": [{"name": "after-decide", "after_action": 1}]}
@@ -47,6 +48,7 @@ func _run(run_file: String, record_path: String) -> int:
 	var assertions: Array = spec.get("assertions", [])
 	var checkpoints: Array = spec.get("checkpoints", [])
 	var responses: Array = []
+	var commands_sent: Array = []
 	var states: Array = [client.state.duplicate(true)]
 	var checkpoints_hit: Array = []
 	var actions_run := 0
@@ -69,8 +71,16 @@ func _run(run_file: String, record_path: String) -> int:
 					command = RWTypes.complete(id, client.revision())
 				_:
 					command = action
-		var response: Dictionary = await client.send(command)
-		responses.append({"status": response.status, "code": (response.body.get("code", "") if typeof(response.body) == TYPE_DICTIONARY else "")})
+		var response: Dictionary = await client.send(command, action.get("actor", null))
+		var body: Variant = response.body
+		var is_dict := typeof(body) == TYPE_DICTIONARY
+		commands_sent.append(command)
+		responses.append({
+			"status": response.status,
+			"code": String(body.get("code", "")) if is_dict else "",
+			"reason": String(body.get("reason", "")) if is_dict else "",
+			"replayed": bool(body.get("replayed", false)) if is_dict else false,
+		})
 		await client.refresh()
 		states.append(client.state.duplicate(true))
 		actions_run += 1
@@ -100,7 +110,9 @@ func _run(run_file: String, record_path: String) -> int:
 		"assertions_passed": assertions_passed,
 		"checkpoints_hit": checkpoints_hit,
 		"results": results,
+		"commands_sent": commands_sent,
 		"responses": responses,
+		"states": states,
 		"final_state": client.state,
 		"godot_version": Engine.get_version_info().string,
 		"debug_build": OS.is_debug_build(),

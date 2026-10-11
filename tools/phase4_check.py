@@ -1,13 +1,17 @@
-"""Phase 4 harness gate: run every harness check (and its control) and write one receipt.
+"""Phase 4 harness gate: run every harness check AND its control, and write one receipt.
 
-Checks, each must pass:
-  1. Service: vitest (scenario + service + schema) and strict type check   [service worktree]
-  2. Generated GDScript types are current for the schema
-  3. Every client script parses (with a control that a broken script fails)
-  4. gdUnit4 client tests pass, AND a deliberately failing control suite is reported as failing
-  5. Completion-record checker unit tests
-  6. Export check: player clean by scan + exported smoke probe; debug control detected by both
-  7. Scripted runs accepted (smoke + negative), live-service control refused, wrong-assertion control rejected
+A control is a deliberately broken input that the check MUST reject. It proves the check can fail.
+
+  1. Service: vitest (scenario + service incl. permissions + schema) and strict type check   [service worktree]
+  2. Generated GDScript types match a fresh generation byte for byte;  control: a tampered copy is rejected
+  3. Every client script parses;  control: a throwaway project with a broken script fails
+  4. gdUnit4 client tests pass;  control: a deliberately failing suite is reported as failing
+  5. Completion-record checker unit tests (including forged and stripped records)
+  6. Export check: player clean by scan + exported smoke probe; debug control reaches each listed route
+  7. Scripted runs accepted against service evidence (smoke + negative incl. permission denials);
+     controls: live service refused; a run with a wrong assertion rejected
+  8. Benchmark runs on the exported player build and records (record-only before L22);
+     control: a missing benchmark scene is refused
 
 Usage: python tools/phase4_check.py      -> receipts/phase4/phase4-check.json and .txt
 """
@@ -16,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
@@ -36,24 +41,41 @@ def gdunit(path):
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    os.makedirs(OUT)
     results = {}
     log = []
 
     def record(name, ok, detail):
         results[name] = ok
-        log.append(f"{'PASS' if ok else 'FAIL'} {name}\n{detail.strip()[-1500:]}\n")
+        log.append(f"{'PASS' if ok else 'FAIL'} {name}\n{detail.strip()[-1800:]}\n")
         print(("PASS " if ok else "FAIL ") + name, flush=True)
 
     code, out = run(["cmd", "/c", os.path.join(SERVICE, r"apps\web\src\lib\restoration-world\service\check.cmd")])
     record("service_tests_and_typecheck", code == 0 and "CHECKS PASSED" in out, out)
 
     code, out = run([PY, "tools/check_types.py"])
-    record("generated_types_current", code == 0, out)
+    record("generated_types_match_fresh_generation", code == 0, out)
+    tmp = tempfile.mkdtemp(prefix="rw-ctl-")
+    try:
+        tampered = os.path.join(tmp, "rw_types.gd")
+        text = open(os.path.join(CLIENT, "core", "rw_types.gd"), encoding="utf-8").read()
+        open(tampered, "w", encoding="utf-8").write(text.replace('STAGE_CONSEQUENCE := "consequence"', 'STAGE_CONSEQUENCE := "complete"'))
+        code, out = run([PY, "tools/check_types.py", "--types", tampered])
+        record("control_tampered_types_rejected", code != 0 and "STALE TYPES" in out, out)
 
-    run([GODOT, "--headless", "--path", CLIENT, "--import"], timeout=300)
-    code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1"])
-    record("client_scripts_parse", code == 0 and "ALL OK" in out, out)
+        run([GODOT, "--headless", "--path", CLIENT, "--import"], timeout=300)
+        code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1"])
+        record("client_scripts_parse", code == 0 and "ALL OK" in out, out)
+        bad = os.path.join(tmp, "badproj")
+        os.makedirs(bad)
+        open(os.path.join(bad, "project.godot"), "w").write("config_version=5\n")
+        open(os.path.join(bad, "broken.gd"), "w").write("extends Node\nfunc broken(:\n")
+        code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1", "-Client", bad])
+        record("control_broken_script_fails_parse", code != 0 and "FAIL res://broken.gd" in out, out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     code, out = gdunit("res://tests")
     record("gdunit_client_tests_pass", code == 0 and " 0 failures" in out and " 0 errors" in out, out)
@@ -68,15 +90,20 @@ def main():
 
     code, out = run([PY, "tools/run_harness.py", "--out", OUT, "client/harness/runs/p4-smoke.json", "client/harness/runs/p4-negative.json"])
     record("scripted_runs_accepted_and_live_control_refused", code == 0 and "RUN HARNESS: PASS" in out, out)
-
     code, out = run([PY, "tools/run_harness.py", "--out", os.path.join(OUT, "control"), "client/harness/runs/control-wrong-assertion.json"])
-    record("control_wrong_assertion_rejected", "REJECTED control-wrong-assertion" in out and "assertions_passed 0 != assertions_run 1" in out, out)
+    record("control_wrong_assertion_rejected", "REJECTED control-wrong-assertion" in out and "fails on recomputation" in out, out)
+
+    code, out = run([PY, "tools/bench.py", "--warmup", "10", "--duration", "30", "--label", "bench-selftest", "--out", OUT])
+    record("benchmark_runs_and_records", code == 0 and "BENCH RECORDED" in out, out)
+    code, out = run([PY, "tools/bench.py", "--warmup", "1", "--duration", "2", "--scene", "res://harness/does_not_exist.tscn",
+                     "--label", "control-missing-scene", "--out", os.path.join(OUT, "control")])
+    record("control_missing_bench_scene_refused", code != 0 and "not found" in out, out)
 
     _, client_head = run(["git", "rev-parse", "HEAD"])
     _, service_head = run(["git", "-C", SERVICE, "rev-parse", "HEAD"])
     summary = {"client_commit": client_head.strip(), "service_commit": service_head.strip(), "checks": results,
                "verdict": "PASS" if all(results.values()) else "FAIL",
-               "note": "Performance benchmark is record-only before L22; see bench-selftest.json (tools/bench.py)."}
+               "note": "Benchmark numbers are record-only before L22 and vary with desktop load; level benchmarks need a quiet machine."}
     with open(os.path.join(OUT, "phase4-check.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     with open(os.path.join(OUT, "phase4-check.txt"), "w", encoding="utf-8") as f:

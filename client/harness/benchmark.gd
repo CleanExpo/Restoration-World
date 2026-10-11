@@ -17,6 +17,8 @@ var _last_us := 0
 var _frames_ms: PackedFloat64Array = PackedFloat64Array()
 var _measuring := false
 var _done := false
+var _scene_path := ""
+var _scene_verified := false
 
 
 func run(out_path: String) -> void:
@@ -30,8 +32,15 @@ func run(out_path: String) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	DisplayServer.window_set_size(Vector2i(w, h))
-	var scene_path := _arg(boot, "--rw-bench-scene=", DEFAULT_SCENE)
-	get_tree().change_scene_to_file(scene_path)
+	_scene_path = _arg(boot, "--rw-bench-scene=", DEFAULT_SCENE)
+	# Refuse to measure anything but the requested scene (review P1 finding 3).
+	if not ResourceLoader.exists(_scene_path):
+		_error("benchmark scene not found: %s" % _scene_path)
+		return
+	var err := get_tree().change_scene_to_file(_scene_path)
+	if err != OK:
+		_error("benchmark scene failed to load: %s (error %d)" % [_scene_path, err])
+		return
 	_started_us = Time.get_ticks_usec()
 	_last_us = _started_us
 	process_priority = -1000
@@ -42,7 +51,20 @@ func _process(_delta: float) -> void:
 		return
 	var now := Time.get_ticks_usec()
 	var elapsed_s := float(now - _started_us) / 1_000_000.0
+	if not _scene_verified:
+		var current := get_tree().current_scene
+		if current != null:
+			if current.scene_file_path != _scene_path:
+				_error("running scene %s is not the requested %s" % [current.scene_file_path, _scene_path])
+				return
+			_scene_verified = true
+		elif elapsed_s > 10.0:
+			_error("benchmark scene never became current: %s" % _scene_path)
+			return
 	if not _measuring:
+		if not _scene_verified:
+			_last_us = now
+			return
 		if elapsed_s >= _warmup_s:
 			_measuring = true
 			_started_us = now
@@ -73,6 +95,8 @@ func _finish(measured_s: float) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var report := {
 		"method": "live wall-clock frame times (Time.get_ticks_usec per frame), vsync off, uncapped",
+		"scene": _scene_path,
+		"scene_verified_running": _scene_verified,
 		"warmup_s": _warmup_s,
 		"duration_s": _duration_s,
 		"measured_s": measured_s,
@@ -98,6 +122,15 @@ func _finish(measured_s: float) -> void:
 	f.store_string(JSON.stringify(report, "  "))
 	f.close()
 	get_tree().quit(0)
+
+
+func _error(reason: String) -> void:
+	_done = true
+	push_error(reason)
+	var f := FileAccess.open(_out, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"error": reason, "scene": _scene_path}, "  "))
+	f.close()
+	get_tree().quit(4)
 
 
 static func _arg(boot: GDScript, prefix: String, fallback: String) -> String:

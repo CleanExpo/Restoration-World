@@ -45,9 +45,13 @@ def main():
             f"--rw-bench-width={s['width']}", f"--rw-bench-height={s['height']}"]
     r = subprocess.run(args, capture_output=True, text=True, timeout=a.warmup + a.duration + 120)
     if r.returncode != 0 or not os.path.exists(report_path):
-        print("BENCH FAILED TO RUN", r.returncode, r.stderr[-1500:])
+        detail = open(report_path, encoding="utf-8").read() if os.path.exists(report_path) else r.stderr[-1500:]
+        print("BENCH FAILED TO RUN", r.returncode, detail)
         return 1
     report = json.load(open(report_path, encoding="utf-8"))
+    if "error" in report or report.get("scene") != a.scene or report.get("scene_verified_running") is not True:
+        print("BENCH REFUSED: did not measure the requested scene:", report.get("error", report.get("scene")))
+        return 1
     report["thresholds_stated_in_advance"] = cfg["thresholds"]
     report["evaluation"] = {"mode": "record-only (before L22)", "would_pass": evaluate(report, cfg)}
     with open(report_path, "w", encoding="utf-8") as f:

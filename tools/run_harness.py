@@ -77,7 +77,12 @@ def main():
                 os.remove(record)
             # Fresh service state per run comes from the run's own setup (goto), via ordinary commands.
             r = run_client(run_file, record, url)
-            problems = check_completion.check(run_file, record) if os.path.exists(record) else ["no record written"]
+            # Independent evidence, fetched by the harness (not the client) straight from the service.
+            evidence = os.path.join(a.out, f"{name}.service-evidence.json")
+            with urllib.request.urlopen(url + "/test/evidence", timeout=5) as resp, open(evidence, "wb") as f:
+                f.write(resp.read())
+            problems = (check_completion.check(run_file, record, evidence, r.returncode)
+                        if os.path.exists(record) else ["no record written"])
             accepted = not problems
             ok_all &= accepted
             summary["runs"][name] = {"client_exit": r.returncode, "accepted": accepted, "problems": problems}

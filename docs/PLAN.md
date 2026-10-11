@@ -6,7 +6,7 @@ Change from v1.4: G2 status and scoped decisions updated for LEVEL_MANIFEST v0.5
 
 GLOBAL GATES (block all protected actions and all levels):
 - G1 Governance: enforcer adapted, fingerprinted and in docs/governance/. Standing loop confirmed. Charter adopted.
-- G2 Manifest ratified: founder ratifies the manifest version in use (v0.4 structure ratified; v0.5 onboarding change pending).
+- G2 Manifest ratified: founder ratifies the manifest version in use (v0.4 structure and v0.5 onboarding change both ratified).
 - G3 Approved deferrals: every GAP row in the manifest crosswalk is either tested or founder-approved as deferred.
 
 SCOPED DECISIONS (block only the levels that declare them):
@@ -62,4 +62,4 @@ Stop conditions: money, credentials, identity, production release, founder-inten
 
 Release to Paying Clients is excluded. It needs a separate founder action after staging playtest.
 
-Known open items: ratification of manifest v0.5 onboarding change; assessor names; deferral approvals; enforcer and standing-loop versions; CI status of CleanExpo/Unite-Group main unverified (2 October red; 5 October commit may have cleared it).
+Known open items: assessor names; deferral approvals; enforcer and standing-loop versions; CI status of CleanExpo/Unite-Group main unverified (2 October red; 5 October commit may have cleared it).

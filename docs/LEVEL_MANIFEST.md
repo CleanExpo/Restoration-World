@@ -1,6 +1,6 @@
-# LEVEL MANIFEST v0.5 — Restoration World (DRAFT change, pending founder ratification)
+# LEVEL MANIFEST v0.5 — Restoration World (RATIFIED by the founder; onboarding change, 21 modules)
 
-Status: Supersedes v0.4. The v0.4 structure was ratified by the founder "as written" at gate G2 (recorded in HANDOFF.md). v0.5 changes ONE thing only: the onboarding count, applied as 21 modules (L18 = modules 1–12, L19 = modules 13–21) and D-onboarding removed as a blocker. Every other level, test ID, prerequisite and crosswalk row is unchanged from v0.4. The v0.5 change needs founder ratification. Gate G2 stays a global gate: no level (L1–L24) is DONE until the founder has ratified the manifest version in use, which is now v0.5.
+Status: Supersedes v0.4. The v0.4 structure was ratified by the founder "as written" at gate G2 (recorded in HANDOFF.md). v0.5 changes ONE thing only: the onboarding count, applied as 21 modules (L18 = modules 1–12, L19 = modules 13–21) and D-onboarding removed as a blocker. Every other level, test ID, prerequisite and crosswalk row is unchanged from v0.4. The v0.5 change was ratified by the founder in chat (recorded below). Gate G2 stays a global gate: no level (L1–L24) is DONE until the founder has ratified the manifest version in use, which is now v0.5.
 
 Change log v0.4 → v0.5:
 - Onboarding count set to 21, per Spec 03 section 9.5 (Business Owner Path: "21-MODULE NRPG / BUSINESS ONBOARDING") and the founder's answer "build to 21" (GOVERNANCE.md, grill decisions).
@@ -277,7 +277,7 @@ Counts: covered rows and deferred rows are fixed by this table. GAP and partial 
 
 ## Founder ratification
 - Gate G2 (structure): v0.4 structure ratified "as written", including the transitive prerequisite rule and the explicit L21 list.
-- Pending: ratify the v0.5 onboarding change (21 modules; L18 = 1–12, L19 = 13–21).
+- G2 (v0.5 onboarding change): RATIFIED by the founder (Phill McGurk) in chat, 11 October 2026: 21 modules; L18 = 1–12, L19 = 13–21. Ratified text is the committed v0.5 file.
 - Approve or reject each GAP row listed above (not approved as deferrals).
 - Confirm the PRF-22 threshold (average 60 fps; 1% low 45 fps; stall over 100 ms).
 

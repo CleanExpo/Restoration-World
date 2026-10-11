@@ -8,4 +8,4 @@ Founder-intent conflicts and how each was handled (BRIEF stop condition 5). A co
 - Source order: Spec 03 says the Founder Master wins on conflict. Because the Founder Master figure is unverified, there is no verified conflict to apply.
 - Founder answer (grill, recorded in GOVERNANCE.md): build to 21 per Spec 03.
 - Applied: LEVEL_MANIFEST v0.5 (L18 = modules 1–12, L19 = modules 13–21).
-- Status: APPLIED, pending founder ratification of manifest v0.5. Reopen only if the Founder Master is checked and says 24; then a new manifest version re-scopes L19.
+- Status: APPLIED and RATIFIED by the founder (manifest v0.5, 11 October 2026). Reopen only if the Founder Master is checked and says 24; then a new manifest version re-scopes L19.

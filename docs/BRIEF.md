@@ -32,7 +32,7 @@ Change from v1.3: decision 12 (onboarding count) updated to 21 and applied in LE
 ## OPEN (blocking)
 - Assessor names for DEMONSTRATED and VERIFIED sign-off (decision 6).
 - Governance files: enforcer-v1 brief to be read and adapted; standing-loop doctrine to be confirmed.
-- Founder ratification of the LEVEL_MANIFEST.md v0.5 onboarding change (the v0.4 structure is ratified, gate G2) and approval of listed GAP rows (gate G3).
+- Approval of listed GAP rows (gate G3). The LEVEL_MANIFEST.md v0.5 onboarding change is ratified (gate G2).
 
 ## ROUND 0 / ROUND 1 / ROUND 2 — CROSS-VENDOR REVIEW GATE
 - Review files: docs/BRIEF.md, docs/PLAN.md, docs/LEVEL_MANIFEST.md, docs/GOVERNANCE.md.

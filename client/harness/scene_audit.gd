@@ -8,7 +8,9 @@ extends SceneTree
 ##   - nothing else renders in its place: no material_override or material_overlay on the instance (round 1, finding 2);
 ##   - the instance is not scaled, so metre UVs stay metres on screen (round 1, note 12);
 ##   - it has geometry (a .glb whose binary chunk was lost has none; review A2 note 4);
-##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else;
+##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else, and the
+##     attached material equals the file parsed from disk property by property, so a material that merely took over the
+##     audited path (take_over_path) is refused (review L1 round 2, finding 1);
 ##   - kit pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2 note 3);
 ##   - the five area anchors and their labels exist;
 ##   - the on-screen triangle total (every placed instance) is under the 150,000 budget. This is the real scene budget the
@@ -23,6 +25,8 @@ const UV_TOL := 0.002
 var fails: Array[String] = []
 ## file name -> sha256 of every surface's arrays, loaded from the audited .glb files themselves (the reference).
 var _reference := {}
+## material path -> the material parsed from disk, bypassing the resource cache (what the material audit audited).
+var _disk := {}
 
 
 func _fail(msg: String) -> void:
@@ -84,6 +88,8 @@ func audit(world: Node, label: String) -> int:
 				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
 			elif mat.resource_path != want:
 				_fail("%s: %s surface %d has the wrong material %s, expected %s" % [where, file, s, mat.resource_path, want])
+			elif not _same_material(mat, _from_disk(want)):
+				_fail("%s: %s surface %d material does not equal the audited material on disk at %s (took over the path?)" % [where, file, s, want])
 			var arrays := mi.mesh.surface_get_arrays(s)
 			if not (_reference.get(file, []) as Array).has(_arrays_hash(arrays)):
 				_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
@@ -145,11 +151,38 @@ static func _arrays_hash(arrays: Array) -> String:
 	return ctx.finish().hex_encode()
 
 
-## The instance's basis in world space (the world root is not in a scene tree, so this walks the parents by hand).
-static func _world_basis(node: Node3D, world: Node) -> Basis:
+## The material as the file on disk defines it, loaded past the cache so a take_over_path forgery cannot answer for it.
+func _from_disk(path: String) -> Material:
+	if not _disk.has(path):
+		_disk[path] = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	return _disk[path]
+
+
+## Same class and every stored property equal (resources compared by their path).
+static func _same_material(a: Material, b: Material) -> bool:
+	if a == null or b == null or a.get_class() != b.get_class():
+		return false
+	for prop in b.get_property_list():
+		var name: String = prop.name
+		if not (prop.usage & PROPERTY_USAGE_STORAGE) or name in ["resource_path", "resource_name", "resource_local_to_scene", "resource_scene_unique_id", "script"]:
+			continue
+		if _comparable(a.get(name)) != _comparable(b.get(name)):
+			return false
+	return true
+
+
+static func _comparable(v: Variant) -> Variant:
+	if v is Resource:
+		return (v as Resource).resource_path
+	return v
+
+
+## The instance's basis in world space, the World root included (review L1 round 2, note 11); the root is not in a
+## scene tree, so this walks the parents by hand.
+static func _world_basis(node: Node3D, _world: Node) -> Basis:
 	var basis := node.transform.basis
 	var p := node.get_parent()
-	while p != null and p != world:
+	while p != null:
 		if p is Node3D:
 			basis = (p as Node3D).transform.basis * basis
 		p = p.get_parent()
@@ -223,6 +256,19 @@ func _controls(scene: RWHomeBase) -> void:
 	w = scene.build_world()
 	_first(w, "floor_2x2.glb").scale = Vector3(2, 2, 2)
 	_control("kit instance scaled by two", w, "is scaled")
+
+	w = scene.build_world()
+	w.scale = Vector3(2, 2, 2)
+	_control("World root scaled by two", w, "is scaled")
+
+	# A ShaderMaterial that takes over the audited floor path (round 2, finding 1). take_over_path replaces the
+	# cached material, so the cache entry is reloaded from disk right after, before the next control builds a world.
+	w = scene.build_world()
+	var forged_mat := ShaderMaterial.new()
+	forged_mat.take_over_path(RWHomeBase.MATERIALS["floor"])
+	_first(w, "floor_2x2.glb").set_surface_override_material(0, forged_mat)
+	_control("ShaderMaterial that took over the audited floor path", w, "does not equal the audited material on disk")
+	ResourceLoader.load(RWHomeBase.MATERIALS["floor"], "", ResourceLoader.CACHE_MODE_REPLACE)
 
 	w = scene.build_world()
 	w.find_child("area_office", true, false).free()

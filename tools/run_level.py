@@ -58,7 +58,8 @@ def run_client_filmed(run_file, record, service_url, out):
 
 def avi_frames(path):
     """(declared, present, jpeg): dwTotalFrames from the AVI main header, the video frame chunks actually present in the
-    movi list, and how many of those carry a JPEG image (Movie Maker writes MJPEG; an empty or foreign payload is not a frame).
+    movi list, and how many of those carry a JPEG image: start marker, a frame header (SOF0/1/2), a scan (SOS) and the end marker,
+    at least 1 KiB (Movie Maker writes MJPEG; an empty payload, or bare markers with nothing between them, is not a frame).
     None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
     header still declares every frame, so the chunks are counted."""
     try:
@@ -83,7 +84,8 @@ def avi_frames(path):
                     if sub[2:4] in (b"dc", b"db") and inner + 8 + sub_size <= len(data):
                         present += 1
                         payload = data[inner + 8:inner + 8 + sub_size]
-                        if sub_size >= 4 and payload[:2] == b"\xff\xd8" and payload.rstrip(b"\x00")[-2:] == b"\xff\xd9":
+                        if (sub_size >= 1024 and payload[:2] == b"\xff\xd8" and payload.rstrip(b"\x00")[-2:] == b"\xff\xd9"
+                                and any(m in payload for m in (b"\xff\xc0", b"\xff\xc1", b"\xff\xc2")) and b"\xff\xda" in payload):
                             jpeg += 1
                     inner += 8 + sub_size + (sub_size & 1)
         pos += 8 + size + (size & 1)
@@ -233,7 +235,7 @@ def check_film(spec, avi, cp_dir):
     elif frames[1] != frames[0]:
         problems.append(f"run.avi declares {frames[0]} frames but holds {frames[1]} frame chunks")
     elif frames[2] != frames[1]:
-        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} are JPEG images")
+        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} carry a JPEG image (markers, frame header and scan)")
     for cp in spec.get("checkpoints", []):
         problem = png_check(os.path.join(cp_dir, f"{cp.get('name', '')}.png"))
         if problem:
@@ -280,6 +282,13 @@ def controls(spec, rec, avi, cp_dir, tmp):
     with open(truncated, "wb") as dst:
         dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
     out.append(("film whose frame chunks hold no images", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    # Bare JPEG markers with nothing between them (review L1 round 2, note 9).
+    bare = b"\xff\xd8\xff\xd9"
+    movi = b"".join(b"00dc" + struct.pack("<I", len(bare)) + bare for _ in range(MIN_FRAMES))
+    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
+    with open(truncated, "wb") as dst:
+        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+    out.append(("film whose frame chunks hold bare JPEG markers", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
     return out
 
 

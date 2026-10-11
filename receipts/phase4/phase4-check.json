@@ -1,5 +1,5 @@
 {
-  "client_commit": "61562b529ed779f4fac0a156cd3fafd3486cbe93",
+  "client_commit": "ddd78232980f3990d7bbca8a656938fa823188df",
   "service_commit": "8deff5f518dbe6c30220977b498d82faca872366",
   "checks": {
     "service_tests_and_typecheck": true,

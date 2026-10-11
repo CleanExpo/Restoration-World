@@ -2,7 +2,11 @@ extends SceneTree
 ## Scene audit for the L1 home base (UNI-2953). Run:
 ##   <godot console exe> --headless --path client --script res://harness/scene_audit.gd [-- --control]
 ## Walks the geometry RWHomeBase.build_world() produces (no service, no scene tree needed) and checks every mesh:
-##   - it comes from an audited kit or equipment .glb (a primitive or any other mesh is a placeholder and fails, ACC-1b);
+##   - it comes from an audited kit or equipment .glb (a primitive or any other mesh is a placeholder and fails, ACC-1b), and its
+##     geometry is byte-identical to a surface of that file loaded from disk, so a mesh that merely carries an audited resource
+##     path is still a placeholder (review L1 round 1, finding 3);
+##   - nothing else renders in its place: no material_override or material_overlay on the instance (round 1, finding 2);
+##   - the instance is not scaled, so metre UVs stay metres on screen (round 1, note 12);
 ##   - it has geometry (a .glb whose binary chunk was lost has none; review A2 note 4);
 ##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else;
 ##   - kit pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2 note 3);
@@ -17,6 +21,8 @@ const BUDGET := 150000
 const UV_TOL := 0.002
 
 var fails: Array[String] = []
+## file name -> sha256 of every surface's arrays, loaded from the audited .glb files themselves (the reference).
+var _reference := {}
 
 
 func _fail(msg: String) -> void:
@@ -30,6 +36,7 @@ func _init() -> void:
 		quit(2)
 		return
 	var scene: RWHomeBase = (load(SCENE) as PackedScene).instantiate()
+	_load_reference()
 	var world := scene.build_world()
 	var triangles := audit(world, "home base")
 	print("SCENE AUDIT: %d meshes, %d triangles on screen (budget %d)" % [RWHomeBase._meshes(world, []).size(), triangles, BUDGET])
@@ -56,6 +63,12 @@ func audit(world: Node, label: String) -> int:
 		if mi.mesh == null:
 			_fail("%s: no mesh" % where)
 			continue
+		if mi.material_override != null or mi.material_overlay != null:
+			_fail("%s: material_override or material_overlay is set (%s); only the audited surface materials may render" % [where,
+				mi.material_override.resource_path if mi.material_override else mi.material_overlay.resource_path])
+		var scale := _world_basis(mi, world).get_scale()
+		if not scale.is_equal_approx(Vector3.ONE):
+			_fail("%s: instance is scaled %s; kit UVs are metres only at scale 1" % [where, scale])
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
 		if not ((src.begins_with(RWHomeBase.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and RWHomeBase.KIND.has(file)):
@@ -72,6 +85,8 @@ func audit(world: Node, label: String) -> int:
 			elif mat.resource_path != want:
 				_fail("%s: %s surface %d has the wrong material %s, expected %s" % [where, file, s, mat.resource_path, want])
 			var arrays := mi.mesh.surface_get_arrays(s)
+			if not (_reference.get(file, []) as Array).has(_arrays_hash(arrays)):
+				_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			if verts.is_empty():
@@ -108,6 +123,37 @@ func _check_uv(arrays: Array, where: String) -> void:
 			if absf(metres - uv) > UV_TOL:
 				_fail("%s: UV edge %.4f != %.4f m (UVs not in metres)" % [where, uv, metres])
 				return
+
+
+## Loads every audited .glb from disk and records the hash of each surface's arrays.
+func _load_reference() -> void:
+	for file in RWHomeBase.KIND:
+		var dir: String = RWHomeBase.EQUIPMENT if RWHomeBase.KIND[file] == "equipment" else RWHomeBase.KIT
+		var hashes: Array = []
+		var piece: Node = (load(dir + file) as PackedScene).instantiate()
+		for mi: MeshInstance3D in RWHomeBase._meshes(piece, []):
+			for s in mi.mesh.get_surface_count():
+				hashes.append(_arrays_hash(mi.mesh.surface_get_arrays(s)))
+		piece.free()
+		_reference[file] = hashes
+
+
+static func _arrays_hash(arrays: Array) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(var_to_bytes(arrays))
+	return ctx.finish().hex_encode()
+
+
+## The instance's basis in world space (the world root is not in a scene tree, so this walks the parents by hand).
+static func _world_basis(node: Node3D, world: Node) -> Basis:
+	var basis := node.transform.basis
+	var p := node.get_parent()
+	while p != null and p != world:
+		if p is Node3D:
+			basis = (p as Node3D).transform.basis * basis
+		p = p.get_parent()
+	return basis
 
 
 func _control(label: String, world: Node, needle: String) -> void:
@@ -158,6 +204,25 @@ func _controls(scene: RWHomeBase) -> void:
 	w = scene.build_world()
 	_first(w, "corner_post.glb").set_surface_override_material(0, null)
 	_control("no material on a post", w, "not an audited material")
+
+	w = scene.build_world()
+	_first(w, "floor_2x2.glb").material_override = StandardMaterial3D.new()
+	_control("material_override on a floor", w, "material_override")
+
+	# A procedural mesh with the floor material and an unused resource path under the audited file (round 1, finding 3).
+	w = scene.build_world()
+	var forged := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
+	am.take_over_path(RWHomeBase.KIT + "floor_2x2.glb::forged")
+	forged.mesh = am
+	forged.set_surface_override_material(0, load(RWHomeBase.MATERIALS["floor"]))
+	w.add_child(forged)
+	_control("procedural mesh carrying an audited path", w, "does not match the audited file")
+
+	w = scene.build_world()
+	_first(w, "floor_2x2.glb").scale = Vector3(2, 2, 2)
+	_control("kit instance scaled by two", w, "is scaled")
 
 	w = scene.build_world()
 	w.find_child("area_office", true, false).free()

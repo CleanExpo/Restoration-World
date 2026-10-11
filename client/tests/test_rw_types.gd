@@ -46,6 +46,21 @@ func test_create_business_builds_exact_wire_shape() -> void:
 	assert_dict(c).is_equal({"id": "b1", "expectedRevision": 0, "type": "create-business", "name": "Fictional Restorers Pty Ltd", "address": address})
 
 
+func test_hud_displayed_reads_the_labels_not_a_cache() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	hud.show_state({"stage": "briefing", "revision": 1, "business": {"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
+		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+	assert_str(hud.displayed().stats["Reputation"]).is_equal("0")
+	# Change what is on screen behind the HUD's back: the snapshot must follow the label, not the state it was given.
+	hud._stat_labels["reputation"].text = "Reputation: 999"
+	hud._values["currency"].text = "USD"
+	hud._nav_buttons[0].text = "Elsewhere"
+	var shown: Dictionary = hud.displayed()
+	assert_str(shown.stats["Reputation"]).is_equal("999")
+	assert_str(shown.currency).is_equal("USD")
+	assert_str(shown.nav[0]).is_equal("Elsewhere")
+
+
 func test_hud_shows_only_values_the_service_holds() -> void:
 	var hud := auto_free(RWHud.new()) as RWHud
 	var shown: Dictionary = hud.displayed()

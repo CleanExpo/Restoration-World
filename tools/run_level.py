@@ -57,8 +57,9 @@ def run_client_filmed(run_file, record, service_url, out):
 
 
 def avi_frames(path):
-    """(declared, present): dwTotalFrames from the AVI main header, and the video frame chunks actually present in the
-    movi list. None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
+    """(declared, present, jpeg): dwTotalFrames from the AVI main header, the video frame chunks actually present in the
+    movi list, and how many of those carry a JPEG image (Movie Maker writes MJPEG; an empty or foreign payload is not a frame).
+    None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
     header still declares every frame, so the chunks are counted."""
     try:
         with open(path, "rb") as f:
@@ -67,7 +68,7 @@ def avi_frames(path):
         return None
     if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"AVI ":
         return None
-    declared, present, pos = None, 0, 12
+    declared, present, jpeg, pos = None, 0, 0, 12
     while pos + 8 <= len(data):
         tag, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
         if tag == b"LIST":
@@ -81,9 +82,12 @@ def avi_frames(path):
                     sub, sub_size = data[inner:inner + 4], struct.unpack("<I", data[inner + 4:inner + 8])[0]
                     if sub[2:4] in (b"dc", b"db") and inner + 8 + sub_size <= len(data):
                         present += 1
+                        payload = data[inner + 8:inner + 8 + sub_size]
+                        if sub_size >= 4 and payload[:2] == b"\xff\xd8" and payload.rstrip(b"\x00")[-2:] == b"\xff\xd9":
+                            jpeg += 1
                     inner += 8 + sub_size + (sub_size & 1)
         pos += 8 + size + (size & 1)
-    return None if declared is None else (declared, present)
+    return None if declared is None else (declared, present, jpeg)
 
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
@@ -228,6 +232,8 @@ def check_film(spec, avi, cp_dir):
         problems.append(f"run.avi declares {frames[0]} frames, fewer than {MIN_FRAMES}")
     elif frames[1] != frames[0]:
         problems.append(f"run.avi declares {frames[0]} frames but holds {frames[1]} frame chunks")
+    elif frames[2] != frames[1]:
+        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} are JPEG images")
     for cp in spec.get("checkpoints", []):
         problem = png_check(os.path.join(cp_dir, f"{cp.get('name', '')}.png"))
         if problem:
@@ -267,6 +273,13 @@ def controls(spec, rec, avi, cp_dir, tmp):
     with open(truncated, "wb") as dst:
         dst.write(b"not a film")
     out.append(("film that is not an AVI", any("run.avi" in p for p in check_film(spec, truncated, cp_dir))))
+    # Declared frames with empty payloads (review L1 round 1, note 11): a complete-looking AVI that holds no images.
+    movi = b"".join(b"00dc" + struct.pack("<I", 0) for _ in range(MIN_FRAMES))
+    hdrl = b"avih" + struct.pack("<I", 56) + struct.pack("<IIIIII", 33333, 0, 0, 0, MIN_FRAMES, 0) + bytes(32)
+    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
+    with open(truncated, "wb") as dst:
+        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+    out.append(("film whose frame chunks hold no images", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
     return out
 
 
@@ -282,7 +295,8 @@ def main():
     name = os.path.splitext(os.path.basename(run_file))[0]
     with open(run_file, encoding="utf-8") as f:
         spec = json.load(f)
-    summary = {"client_commit": rh.git_head(ROOT), "service_commit": rh.git_head(a.service_dir), "run": name,
+    summary = {"client_commit": rh.git_head(ROOT), "client_tree_clean": rh.tree_clean(ROOT),
+               "service_commit": rh.git_head(a.service_dir), "service_tree_clean": rh.tree_clean(a.service_dir), "run": name,
                "film": {"fps": FPS, "resolution": f"{WIDTH}x{HEIGHT}", "note": "Movie Maker recording; record-keeping only, never a performance measure"}}
 
     proc, url = rh.start_service(a.service_dir, "test", 8788)

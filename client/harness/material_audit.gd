@@ -115,9 +115,9 @@ func _audit_untextured(path: String, mat) -> void:
 		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
 		return
 	var m: ORMMaterial3D = mat
-	for slot in ["albedo_texture", "orm_texture", "normal_texture"]:
-		if m.get(slot) != null:
-			_fail("%s: untextured material has a texture in its %s slot" % [path, slot])
+	for slot in BaseMaterial3D.TEXTURE_MAX:  # every slot, not three named ones (review L1 round 1, note 14)
+		if m.get_texture(slot) != null:
+			_fail("%s: untextured material has a texture in its slot %d" % [path, slot])
 	if m.roughness < 0.0 or m.roughness > 1.0:
 		_fail("%s: roughness %f outside 0..1" % [path, m.roughness])
 	if m.uv1_triplanar:

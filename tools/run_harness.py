@@ -70,6 +70,14 @@ def run_client(run_file, record, service_url):
     return subprocess.run(args, capture_output=True, text=True, timeout=180)
 
 
+def tree_clean(path):
+    """True when nothing tracked or untracked differs from HEAD, receipts and the done-gate state aside. Recorded beside the
+    commit hash so evidence names the code it was made from (review L1 round 1, finding 6)."""
+    r = subprocess.run([GIT, "-C", path, "status", "--porcelain", "--untracked-files=all", "--", ".",
+                        ":(exclude)receipts", ":(exclude).claude/done"], capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == ""
+
+
 def git_head(path):
     r = subprocess.run([GIT, "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip()

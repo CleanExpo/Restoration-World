@@ -53,15 +53,21 @@ def run_client_filmed(run_file, record, service_url, out):
     args = [rh.GODOT, "--path", rh.CLIENT, "--write-movie", avi, "--fixed-fps", str(FPS), "--resolution", f"{WIDTH}x{HEIGHT}", "--",
             f"--rw-run={run_file}", f"--rw-record={record}", f"--rw-test-service={service_url}", f"--rw-service={service_url}",
             f"--rw-checkpoints={cp_dir}"]
-    return subprocess.run(args, capture_output=True, text=True, timeout=600), avi, cp_dir
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        out, _ = proc.communicate(timeout=600)
+    except subprocess.TimeoutExpired:
+        # The WinGet shim starts the engine as a child; killing only the shim leaves the engine filming (11 Oct).
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+        out, _ = proc.communicate()
+        out = (out or "") + "\nclient timed out after 600 s; process tree stopped"
+    return subprocess.CompletedProcess(args, proc.returncode, out, ""), avi, cp_dir
 
 
 def avi_frames(path):
-    """(declared, present, jpeg): dwTotalFrames from the AVI main header, the video frame chunks actually present in the
-    movi list, and how many of those carry a JPEG image of the run resolution (jpeg_image; Movie Maker writes MJPEG, so an
-    empty payload, bare markers, markers around padding or a frame of another size is not a frame of this film).
-    None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
-    header still declares every frame, so the chunks are counted."""
+    """(declared, present): dwTotalFrames from the AVI main header and the video frame chunks actually present in the
+    movi list. None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
+    header still declares every frame, so the chunks are counted. Whether each chunk is a picture is film_decode's job."""
     try:
         with open(path, "rb") as f:
             data = f.read()
@@ -69,7 +75,7 @@ def avi_frames(path):
         return None
     if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"AVI ":
         return None
-    declared, present, jpeg, pos = None, 0, 0, 12
+    declared, present, pos = None, 0, 12
     while pos + 8 <= len(data):
         tag, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
         if tag == b"LIST":
@@ -83,58 +89,27 @@ def avi_frames(path):
                     sub, sub_size = data[inner:inner + 4], struct.unpack("<I", data[inner + 4:inner + 8])[0]
                     if sub[2:4] in (b"dc", b"db") and inner + 8 + sub_size <= len(data):
                         present += 1
-                        payload = data[inner + 8:inner + 8 + sub_size]
-                        if jpeg_image(payload, WIDTH, HEIGHT):
-                            jpeg += 1
                     inner += 8 + sub_size + (sub_size & 1)
         pos += 8 + size + (size & 1)
-    return None if declared is None else (declared, present, jpeg)
+    return None if declared is None else (declared, present)
 
 
-def jpeg_image(payload, width, height):
-    """True if payload has the structure of a JPEG image width x height: the start marker, then marker segments whose
-    declared lengths chain exactly (among them a quantisation table, a Huffman table and a frame header SOF0/1/2 carrying
-    that size), at least one scan (SOS) followed by at least 1 KiB of entropy-coded data in total, and the end marker.
-    Nothing is decoded; this is the structure a JPEG writer cannot leave out, so markers with padding between them fail
-    (review L1 round 3, note 12). Bytes after the end marker (chunk padding) are ignored."""
-    if len(payload) < 1024 or payload[:2] != b"\xff\xd8":
-        return False
-    pos, seen, size, entropy = 2, set(), None, 0
-    while pos + 2 <= len(payload):
-        if payload[pos] != 0xFF:
-            return False
-        marker = payload[pos + 1]
-        if marker == 0xD9:
-            return {"DQT", "DHT", "SOF", "SOS"} <= seen and size == (width, height) and entropy >= 1024
-        if marker == 0xFF:  # fill byte before a marker
-            pos += 1
-            continue
-        if marker in (0x01, 0xD8) or 0xD0 <= marker <= 0xD7:  # standalone markers carry no length
-            pos += 2
-            continue
-        if pos + 4 > len(payload):
-            return False
-        length = struct.unpack(">H", payload[pos + 2:pos + 4])[0]
-        if length < 2 or pos + 2 + length > len(payload):
-            return False
-        seg = payload[pos + 4:pos + 2 + length]
-        if marker == 0xDB:
-            seen.add("DQT")
-        elif marker == 0xC4:
-            seen.add("DHT")
-        elif marker in (0xC0, 0xC1, 0xC2):
-            if len(seg) < 5:
-                return False
-            size = (struct.unpack(">H", seg[3:5])[0], struct.unpack(">H", seg[1:3])[0])
-            seen.add("SOF")
-        pos += 2 + length
-        if marker == 0xDA:
-            seen.add("SOS")
-            start = pos
-            while pos + 1 < len(payload) and not (payload[pos] == 0xFF and payload[pos + 1] != 0 and not 0xD0 <= payload[pos + 1] <= 0xD7):
-                pos += 1
-            entropy += pos - start
-    return False
+def film_decode(path):
+    """(decoded, first_bad): how many video frame chunks of the AVI Godot's own JPEG decoder opens as a WIDTH x HEIGHT
+    picture, and the first failure. client/harness/film_decode.gd does the decoding (review L1 round 4, finding 1: a
+    structure walk accepted frames no decoder can open; the gate's Python has no image library, Godot is already the
+    toolchain). Fails closed: if Godot cannot run, nothing counts as decoded."""
+    try:
+        r = subprocess.run([rh.GODOT, "--headless", "--path", rh.CLIENT, "--script", "res://harness/film_decode.gd", "--",
+                            os.path.abspath(path), str(WIDTH), str(HEIGHT)], capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 0, f"film decoder did not run: {type(e).__name__}"
+    for line in r.stdout.splitlines():
+        if line.startswith("{"):
+            out = json.loads(line)
+            bad = out.get("first_bad")
+            return int(out.get("decoded", 0)), (f"frame {bad['index']} {bad['reason']}" if bad else None)
+    return 0, f"film decoder printed no result (exit {r.returncode})"
 
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
@@ -279,9 +254,11 @@ def check_film(spec, avi, cp_dir):
         problems.append(f"run.avi declares {frames[0]} frames, fewer than {MIN_FRAMES}")
     elif frames[1] != frames[0]:
         problems.append(f"run.avi declares {frames[0]} frames but holds {frames[1]} frame chunks")
-    elif frames[2] != frames[1]:
-        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} carry a JPEG image at {WIDTH}x{HEIGHT} "
-                        "(marker segments that chain, tables, frame header, a scan with data, end marker)")
+    else:
+        decoded, bad = film_decode(avi)
+        if decoded != frames[1]:
+            problems.append(f"run.avi holds {frames[1]} frame chunks but only {decoded} decode as a {WIDTH}x{HEIGHT} JPEG picture"
+                            f" ({bad})")
     for cp in spec.get("checkpoints", []):
         problem = png_check(os.path.join(cp_dir, f"{cp.get('name', '')}.png"))
         if problem:
@@ -342,20 +319,31 @@ def controls(spec, rec, avi, cp_dir, tmp):
     with open(truncated, "wb") as dst:
         dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
     out.append(("film whose frames hold JPEG markers around padding", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
-    # A well-formed JPEG structure at half the run resolution.
-    small = fake_jpeg(WIDTH // 2, HEIGHT // 2)
-    assert jpeg_image(fake_jpeg(WIDTH, HEIGHT), WIDTH, HEIGHT), "the synthetic JPEG at the run resolution must pass jpeg_image"
-    movi = b"".join(b"00dc" + struct.pack("<I", len(small)) + small + bytes(len(small) & 1) for _ in range(MIN_FRAMES))  # RIFF pads odd chunks
-    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
-    with open(truncated, "wb") as dst:
-        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+    # Segments that chain but hold nothing: empty tables, a size-only frame header, padding for a scan (round 4, finding 1).
+    hollow = (b"\xff\xd8\xff\xdb\x00\x02\xff\xc4\x00\x02\xff\xc0\x00\x07\x08" + struct.pack(">HH", HEIGHT, WIDTH)
+              + b"\xff\xda\x00\x02" + bytes([0x55] * 1100) + b"\xff\xd9")
+    write_film(truncated, hdrl, hollow)
+    out.append(("film whose frames are hollow JPEG segments", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    # A JPEG that decodes, at half the run resolution.
+    write_film(truncated, hdrl, fake_jpeg(WIDTH // 2, HEIGHT // 2))
     out.append(("film whose frames are JPEGs at half the run resolution", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    # A JPEG that decodes at the run resolution but whose scan is padding: no picture.
+    write_film(truncated, hdrl, fake_jpeg(WIDTH, HEIGHT))
+    out.append(("film whose frames decode but show no picture", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
     return out
 
 
+def write_film(path, hdrl, payload):
+    """An AVI of MIN_FRAMES copies of one frame payload; odd chunks are padded (RIFF rule)."""
+    movi = b"".join(b"00dc" + struct.pack("<I", len(payload)) + payload + bytes(len(payload) & 1) for _ in range(MIN_FRAMES))
+    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
+    with open(path, "wb") as dst:
+        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+
+
 def fake_jpeg(width, height):
-    """A structurally complete baseline JPEG (tables, frame header, one scan of 1,100 entropy bytes) that decodes to nothing
-    useful; it exists so the structure check can be shown to fail on size alone."""
+    """A baseline JPEG (tables, frame header, one scan of 1,100 padding bytes) that Godot decodes to a near-flat image; it
+    shows the decoder check fails on size, and on content when the size is right."""
     dqt = b"\xff\xdb" + struct.pack(">H", 67) + b"\x00" + bytes([16] * 64)
     dht = b"\xff\xc4" + struct.pack(">H", 19) + b"\x00" + bytes(16)
     sof = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"

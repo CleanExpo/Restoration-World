@@ -307,11 +307,19 @@ func _controls(scene: RWHomeBase) -> void:
 	# A ShaderMaterial that takes over the audited floor path (round 2, finding 1). take_over_path replaces the
 	# cached material, so the cache entry is reloaded from disk right after, before the next control builds a world.
 	w = scene.build_world()
+	var real_floor: Material = load(RWHomeBase.MATERIALS["floor"])
 	var forged_mat := ShaderMaterial.new()
 	forged_mat.take_over_path(RWHomeBase.MATERIALS["floor"])
 	_first(w, "floor_2x2.glb").set_surface_override_material(0, forged_mat)
 	_control("ShaderMaterial that took over the audited floor path", w, "does not equal the audited material on disk")
-	ResourceLoader.load(RWHomeBase.MATERIALS["floor"], "", ResourceLoader.CACHE_MODE_REPLACE)
+	# Give the path back to the original object, so later worlds load the real floor (round 4, note 6), and prove it.
+	real_floor.take_over_path(RWHomeBase.MATERIALS["floor"])
+	w = scene.build_world()
+	var clean_from := fails.size()
+	audit(w, "<control aftermath: untouched world after the path takeover>")
+	w.free()
+	if fails.size() != clean_from:
+		_fail("control aftermath: the path takeover leaked into later worlds")
 
 	w = scene.build_world()
 	w.find_child("area_office", true, false).free()

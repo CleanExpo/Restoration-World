@@ -15,6 +15,10 @@ Rejects when ANY of these hold:
   - the run file, the record or the service evidence holds NaN, Infinity, an overflowing number, an integer beyond 2^53,
     or a number written with digits that differ from its value (100.000000000000001 reads as 100.0)
     (JSON cannot carry them exactly: a writer turns the first three into null, and the others merge different values)
+  - the run file, the record or the service evidence is unreadable, is not an object, repeats an object key, or nests deeper
+    than 32 levels (the checker returns that as a reason, it never raises)
+  - a checkpoint's after_action is not a whole number from 0 to the number of actions, or checkpoints_hit is not the run
+    file's checkpoints in the order the client records them (by position, then file order)
   - a recorded response has any field other than status, code, reason, replayed (the only ones the service evidences),
     or an assertion reads a response field other than those
   - the client exited non-zero (when the exit code is supplied)
@@ -76,18 +80,53 @@ NON_FINITE = ("holds a number JSON cannot carry exactly (NaN, Infinity, an overf
               "or digits that differ from the value they read as), so the evidence could lose or merge a value")
 
 
-def _loads(text):
-    """Parse JSON text. Returns (document, inexact): inexact is True if any number is written with digits that differ
-    from the value it parses to (100.000000000000001 reads as 100.0, 1e-400 as 0.0), so the number declared and the
-    number the client reads and sends would differ."""
-    inexact = []
+MAX_DEPTH = 32  # the service refuses a request nested deeper than this, so no honest file is
+
+
+def _depth(root):
+    deepest, pending = 0, [(root, 1)]
+    while pending:
+        v, d = pending.pop()
+        if isinstance(v, (dict, list)):
+            deepest = max(deepest, d)
+            pending.extend((c, d + 1) for c in (v.values() if isinstance(v, dict) else v))
+    return deepest
+
+
+def _read(text, what):
+    """Parse one JSON document the checker will trust. Returns (document, problem): problem is None, or why the file is
+    refused. It never raises: the client's JSON reader accepts text Python refuses, and a raised error would abort the
+    whole harness run instead of rejecting that file. Refused: unreadable, not an object, a number JSON cannot carry
+    exactly (including digits that differ from the value they read as: 100.000000000000001 reads as 100.0, 1e-400 as 0.0),
+    an object that repeats a key, and nesting deeper than the service accepts."""
+    inexact, repeated = [], []
 
     def parse_float(literal):
         value = float(literal)
-        if not math.isfinite(value) or Decimal(literal) != Decimal(repr(value)):
+        try:
+            if not math.isfinite(value) or Decimal(literal) != Decimal(repr(value)):
+                inexact.append(literal)
+        except ArithmeticError:  # an exponent too large for Decimal to hold
             inexact.append(literal)
         return value
-    return json.loads(text, parse_float=parse_float), bool(inexact)
+
+    def pairs(items):
+        if len({k for k, _ in items}) != len(items):
+            repeated.append(True)
+        return dict(items)
+    try:
+        doc = json.loads(text, parse_float=parse_float, object_pairs_hook=pairs)
+    except (ValueError, RecursionError) as e:
+        return None, f"{what} unreadable: {e}"
+    if not isinstance(doc, dict):
+        return None, f"{what} is not an object"
+    if inexact or _non_finite(doc):
+        return None, f"{what} {NON_FINITE}"
+    if repeated:
+        return None, f"{what} repeats an object key, so it cannot be read one way"
+    if _depth(doc) > MAX_DEPTH:
+        return None, f"{what} nests deeper than {MAX_DEPTH} levels"
+    return doc, None
 
 
 def _norm(x):
@@ -219,18 +258,19 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     problems = []
     with open(run_path, "rb") as f:
         raw = f.read()
-    spec, inexact = _loads(raw.decode("utf-8"))
-    if inexact or _non_finite(spec):
-        return [f"run file {NON_FINITE}"]
+    try:
+        spec, bad = _read(raw.decode("utf-8"), "run file")
+    except ValueError as e:  # bytes that are not UTF-8
+        return [f"run file unreadable: {e}"]
+    if bad:
+        return [bad]
     try:
         with open(record_path, encoding="utf-8") as f:
-            rec, inexact = _loads(f.read())
+            rec, bad = _read(f.read(), "record")
     except (OSError, ValueError) as e:
         return [f"record unreadable: {e}"]
-    if not isinstance(rec, dict):
-        return ["record is not an object"]
-    if inexact or _non_finite(rec):
-        return [f"record {NON_FINITE}"]
+    if bad:
+        return [bad]
     if "error" in rec:
         problems.append(f"run reported error: {rec['error']}")
     for k in REQUIRED:
@@ -306,11 +346,11 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     if evidence_path:
         try:
             with open(evidence_path, encoding="utf-8") as f:
-                ev, inexact = _loads(f.read())
+                ev, bad = _read(f.read(), "service evidence")
         except (OSError, ValueError) as e:
             return problems + [f"service evidence unreadable: {e}"]
-        if inexact or _non_finite(ev):
-            return problems + [f"service evidence {NON_FINITE}"]
+        if bad:
+            return problems + [bad]
         if not _eq(ev.get("state"), rec["final_state"]):
             problems.append("service state differs from the record's final state")
         accepted = [c for c, r in zip(rec["commands_sent"], rec["responses"]) if r.get("status") == 200 and not r.get("replayed")]

@@ -386,6 +386,40 @@ class CheckCompletionTests(unittest.TestCase):
             self.assertFalse(any("holds a number JSON cannot carry exactly" in p for p in run_file_problems(literal)), literal)
             self.assertFalse(any("holds a number JSON cannot carry exactly" in p for p in record_problems(literal)), literal)
 
+    def raw_problems(self, run_text=None, rec_text=None, ev_text=None):
+        """Run the checker on files written from raw text, so JSON the Python parser dislikes can be tested."""
+        with open(self.run, "wb") as f:
+            f.write((run_text if run_text is not None else json.dumps(SPEC)).encode("utf-8"))
+        paths = []
+        for text, obj, name in ((rec_text, self.good, "rec_raw.json"), (ev_text, self.evidence, "ev_raw.json")):
+            paths.append(os.path.join(self.dir, name))
+            with open(paths[-1], "w", encoding="utf-8") as f:
+                f.write(text if text is not None else json.dumps(obj))
+        return cc.check(self.run, paths[0], paths[1], 0, attempts_before=0)
+
+    def test_a_file_that_cannot_be_read_one_way_is_refused_with_a_reason_never_a_crash(self):
+        # Sweep findings: Godot reads JSON that Python refuses, so the checker raised and run_harness.py aborted; repeated keys were accepted.
+        self.assertEqual(self.raw_problems(), [])  # the same inputs, plain, are accepted
+        spec = copy.deepcopy(SPEC)
+        spec["actions"][1]["raw"]["extra"] = "@@"
+        deep = json.dumps({"x": [[[[0]]]]}).replace("[[[[0]]]]", "[" * 40 + "0" + "]" * 40)
+        cases = [
+            ("run file repeats an object key", dict(run_text=json.dumps(SPEC).replace('"run_id": "t1"', '"run_id": "t1", "run_id": "t1"'))),
+            ("run file unreadable", dict(run_text=json.dumps(SPEC)[:-1] + ",}")),
+            ("run file unreadable", dict(run_text="[" * 100000)),
+            ("run file is not an object", dict(run_text="[]")),
+            ("run file holds a number JSON cannot carry exactly", dict(run_text=json.dumps(spec).replace('"@@"', "0e99999999999999999999"))),
+            ("run file unreadable", dict(run_text=json.dumps(spec).replace('"@@"', "1" * 5000))),
+            ("run file nests deeper than 32", dict(run_text=json.dumps(spec).replace('"@@"', "[" * 40 + "0" + "]" * 40))),
+            ("record repeats an object key", dict(rec_text=json.dumps(self.good).replace('"run_id": "t1"', '"run_id": "t1", "run_id": "other"'))),
+            ("record nests deeper than 32", dict(rec_text=json.dumps(dict(self.good, deep=json.loads(deep))))),
+            ("service evidence is not an object", dict(ev_text="[]")),
+            ("service evidence unreadable", dict(ev_text="[" * 100000 + "]" * 100000)),
+        ]
+        for text, kwargs in cases:
+            found = self.raw_problems(**kwargs)
+            self.assertTrue(any(text in p for p in found), (text, found))
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

@@ -11,6 +11,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run_harness  # noqa: E402  (tool_env: node on PATH under the done gate)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -23,7 +26,7 @@ def main():
     os.close(fd)
     try:
         r = subprocess.run([os.path.join(web, "node_modules", ".bin", "tsx.cmd"), "src/lib/restoration-world/schema/gen-gdscript.ts", fresh],
-                           cwd=web, capture_output=True, text=True, timeout=120)
+                           cwd=web, capture_output=True, text=True, timeout=120, env=run_harness.tool_env())
         if r.returncode != 0:
             print("GENERATOR FAILED:", r.stderr[-1000:])
             return 1

@@ -18,7 +18,21 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
-GODOT = shutil.which("godot_console") or "godot_console"
+# The done gate runs recipes with a System32-only PATH and no APPDATA, so PATH lookups fall back to where WinGet and the
+# Node installer put things (USERPROFILE survives the gate's environment filter).
+GODOT = shutil.which("godot_console") or os.path.join(os.environ.get("USERPROFILE", ""),
+                                                        "AppData", "Local", "Microsoft", "WinGet", "Links", "godot_console.exe")
+NODE_DIR = "C:/Program Files/nodejs"
+GIT = shutil.which("git") or "C:/Program Files/Git/cmd/git.exe"
+
+
+def tool_env():
+    """The environment for node-based tools (tsx.cmd, vitest.cmd, tsc.cmd call `node` by name): PATH gains the Node install
+    directory when `node` is not already on it."""
+    env = dict(os.environ)
+    if shutil.which("node") is None and os.path.isfile(os.path.join(NODE_DIR, "node.exe")):
+        env["PATH"] = env.get("PATH", "") + os.pathsep + NODE_DIR
+    return env
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import check_completion  # noqa: E402
 
@@ -27,7 +41,7 @@ def start_service(service_dir, mode, port):
     web = os.path.join(service_dir, "apps", "web")
     tsx = os.path.join(web, "node_modules", ".bin", "tsx.cmd")
     proc = subprocess.Popen([tsx, "src/lib/restoration-world/service/serve.ts", "--mode", mode, "--port", str(port)],
-                            cwd=web, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, shell=False)
+                            cwd=web, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, shell=False, env=tool_env())
     url = f"http://127.0.0.1:{port}"
     for _ in range(100):
         try:
@@ -57,7 +71,7 @@ def run_client(run_file, record, service_url):
 
 
 def git_head(path):
-    r = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True)
+    r = subprocess.run([GIT, "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip()
 
 

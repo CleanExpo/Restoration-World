@@ -87,6 +87,41 @@ class CheckCompletionTests(unittest.TestCase):
         self.assertTrue(self.problems(lambda r: r.update(checkpoints_hit=["start"])))
         self.assertTrue(self.problems(lambda r: r["states"].pop()))
 
+    def with_run_file(self, **changes):
+        """Write the run file with some SPEC keys changed; return (spec, its sha256)."""
+        spec = dict(SPEC, **changes)
+        raw = json.dumps(spec).encode("utf-8")
+        with open(self.run, "wb") as f:
+            f.write(raw)
+        return spec, hashlib.sha256(raw).hexdigest()
+
+    def test_checkpoint_positions_must_be_reachable_and_hits_follow_position_order(self):
+        # Sweep finding: the checker never read after_action. A position the run can never reach is refused; so is a bool or fraction.
+        for after in (99, -5, 3, 0.5, "x", True):
+            _, sha = self.with_run_file(checkpoints=[{"name": "start", "after_action": 0}, {"name": "end", "after_action": after}])
+            rec = dict(copy.deepcopy(self.good), run_file_sha256=sha)
+            found = cc.check(self.run, self.write(rec), self.write(self.evidence, "ev.json"), 0, attempts_before=0)
+            self.assertTrue(any("checkpoint" in p and "after_action" in p for p in found), (after, found))
+        # The client records hits by position, then file order, so a run file listing them out of order has that expected order.
+        for after, hits, accepted in ((2.0, ["start", "end"], True), (2, ["end", "start"], False)):
+            _, sha = self.with_run_file(checkpoints=[{"name": "end", "after_action": after}, {"name": "start", "after_action": 0}])
+            rec = dict(copy.deepcopy(self.good), run_file_sha256=sha, checkpoints_hit=hits)
+            found = cc.check(self.run, self.write(rec), self.write(self.evidence, "ev.json"), 0, attempts_before=0)
+            self.assertEqual(found == [], accepted, (after, hits, found))
+
+    def test_a_run_whose_own_command_ids_start_with_goto_is_accepted_but_a_forged_leading_event_is_not(self):
+        # Sweep finding: every event with a goto- id was taken as setup, so a run's own goto-... ids were counted twice.
+        _, sha = self.with_run_file(run_id="goto-t1")
+
+        def rename(obj):
+            return json.loads(json.dumps(obj).replace('"t1-1"', '"goto-t1-1"'))
+        rec, ev = rename(self.good), rename(self.evidence)
+        rec.update(run_id="goto-t1", run_file_sha256=sha)
+        self.assertEqual(cc.check(self.run, self.write(rec), self.write(ev, "ev.json"), 0, attempts_before=0), [])
+        ev["events"].insert(0, {"id": "forged"})
+        found = cc.check(self.run, self.write(rec), self.write(ev, "ev.json"), 0, attempts_before=0)
+        self.assertTrue(any("accepted-command log differs" in p for p in found), found)
+
     def test_record_for_a_different_or_edited_file(self):
         self.assertTrue(self.problems(lambda r: r.update(run_file_sha256="0" * 64)))
         self.assertTrue(self.problems(lambda r: r.update(run_id="other")))

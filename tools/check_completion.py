@@ -64,6 +64,14 @@ def _non_finite(root):
     return False
 
 
+def _position(checkpoint, n):
+    """The action count after which a checkpoint fires, or None if it is not a whole number from 0 to n."""
+    v = checkpoint.get("after_action") if isinstance(checkpoint, dict) else None
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not float(v).is_integer() or not 0 <= v <= n:
+        return None
+    return int(v)
+
+
 NON_FINITE = ("holds a number JSON cannot carry exactly (NaN, Infinity, an overflowing literal, an integer beyond 2^53, "
               "or digits that differ from the value they read as), so the evidence could lose or merge a value")
 
@@ -235,8 +243,13 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
 
     actions = spec.get("actions", [])
     assertions = spec.get("assertions", [])
-    expected_cps = [c["name"] for c in spec.get("checkpoints", [])]
     n = len(actions)
+    cps = spec.get("checkpoints", [])
+    positions = [_position(c, n) for c in cps]
+    if None in positions:
+        problems.append("run file has a checkpoint whose after_action is not a whole number from 0 to the number of actions")
+    # The client records hits by position (launch, then after each action), and in file order within one position.
+    expected_cps = [cps[i]["name"] for i in sorted(range(len(cps)), key=lambda i: (n + 1 if positions[i] is None else positions[i], i))]
 
     if rec["run_id"] != spec.get("run_id"):
         problems.append(f"run_id {rec['run_id']!r} != {spec.get('run_id')!r}")
@@ -304,8 +317,11 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
         denied_ids = [c.get("id") if isinstance(c, dict) else None
                       for c, r in zip(rec["commands_sent"], rec["responses"]) if r.get("code") == "permission-denied"]
         events = ev.get("events", [])
-        setup = [e for e in events if isinstance(e, dict) and str(e.get("id", "")).startswith("goto-")]
-        if not _eq(events, setup + accepted):
+        # Setup events are the leading ones (the goto control replays commands with goto- ids); the rest are this run's own.
+        split = len(events) - len(accepted)
+        setup = events[:split] if split >= 0 else []
+        if split < 0 or not all(isinstance(e, dict) and str(e.get("id", "")).startswith("goto-") for e in setup) \
+                or not _eq(events[split:], accepted):
             problems.append("service accepted-command log differs from setup + commands the record says were accepted")
         # Each recorded state must carry exactly the history the service logged up to that point.
         count = len(setup)

@@ -12,8 +12,8 @@ Rejects when ANY of these hold:
   - assertions_run differs from the number of assertions; results do not list the run file's assertions in order
   - any assertion, recomputed here from the recorded states/responses, fails (whatever the record claims)
   - checkpoints_hit is not exactly the run file's checkpoints, in order
-  - the run file, the record or the service evidence holds NaN, Infinity or an overflowing number (JSON cannot carry
-    them, so a writer turns them into null and the value is lost from the evidence)
+  - the run file, the record or the service evidence holds NaN, Infinity, an overflowing number or an integer beyond 2^53
+    (JSON cannot carry them exactly: a writer turns the first three into null, and the last merges different values)
   - a recorded response has any field other than status, code, reason, replayed (the only ones the service evidences),
     or an assertion reads a response field other than those
   - the client exited non-zero (when the exit code is supplied)
@@ -41,13 +41,19 @@ DEFAULT_ACTOR = "local-test-identity"
 TYPED = ("decide", "reflect", "complete")
 
 
+MAX_SAFE_INTEGER = 2 ** 53 - 1
+
+
 def _non_finite(root):
-    """True if a parsed JSON document holds NaN or an infinite number (including an overflowing literal such as 1e400).
-    JSON cannot carry them, so a writer that serialises one turns it into null: evidence that lost the value."""
+    """True if a parsed JSON document holds a number the service's evidence cannot return exactly: NaN or an infinite
+    number (an overflowing literal such as 1e400 serialises as null), or an integer beyond 2^53 (two different
+    literals become the same number in the service, so the evidence cannot tell them apart)."""
     pending = [root]
     while pending:
         v = pending.pop()
         if isinstance(v, float) and not math.isfinite(v):
+            return True
+        if isinstance(v, int) and not isinstance(v, bool) and abs(v) > MAX_SAFE_INTEGER:
             return True
         if isinstance(v, dict):
             pending.extend(v.values())
@@ -56,7 +62,8 @@ def _non_finite(root):
     return False
 
 
-NON_FINITE = "holds a non-finite number (NaN, Infinity or an overflowing literal), which JSON cannot carry without losing the value"
+NON_FINITE = ("holds a number JSON cannot carry exactly (NaN, Infinity, an overflowing literal, or an integer beyond 2^53), "
+              "so the evidence could lose or merge a value")
 
 
 def _norm(x):

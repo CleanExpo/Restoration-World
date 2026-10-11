@@ -11,6 +11,7 @@ record accepted, replayed against the REAL records and service evidence a harnes
     assertion's expected value; in a fabricated recorded actual
   - F18 (review P7 finding 2): an overflowing number (JSON cannot carry it) in the run file, the record and the evidence, so
     every comparison agrees; the service itself now refuses such a body (HTTP test in the service worktree)
+  - F19 (review P8): the same with an integer beyond 2^53, which the service cannot tell from a neighbouring integer
   - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
     command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
@@ -200,7 +201,23 @@ def main(argv):
     lost[0]["input"]["availableCapacity"] = float("inf")
     expect("F18 run file, record and service evidence all hold an overflowing number: rejected",
            chk(write("f18.run.json", None, raw18), write("f18.rec.json", rec18), write("f18.ev.json", ev18), "p4-negative"),
-           "non-finite number")
+           "number JSON cannot carry exactly")
+
+    # Review P8: an integer beyond 2^53. The service reads 1000000000000000100 and 1000000000000000128 as the same number,
+    # so a run file declaring one while the client sent the other left no trace. Same construction as F18 with the integer.
+    spec19 = load(neg_run)
+    spec19["actions"][2]["raw"]["availableCapacity"] = 1000000000000000100
+    raw19 = json.dumps(spec19).encode("utf-8")
+    rec19 = copy.deepcopy(neg_rec)
+    rec19["run_file_sha256"] = hashlib.sha256(raw19).hexdigest()
+    rec19["commands_sent"][2]["availableCapacity"] = 1000000000000000100
+    ev19 = copy.deepcopy(neg_ev)
+    big = [a for a in ev19["attempts"] if isinstance(a.get("input"), dict) and a["input"].get("id") == "neg-effect"]
+    assert len(big) == 1, "control needs the negative run's neg-effect attempt in the evidence"
+    big[0]["input"]["availableCapacity"] = 1000000000000000100
+    expect("F19 run file, record and service evidence all hold an integer beyond 2^53: rejected",
+           chk(write("f19.run.json", None, raw19), write("f19.rec.json", rec19), write("f19.ev.json", ev19), "p4-negative"),
+           "number JSON cannot carry exactly")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

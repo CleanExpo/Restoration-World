@@ -18,12 +18,13 @@ Rejects when ANY of these hold:
     accepted-command log differs from [setup commands] + [commands the record says were accepted];
     or the service's denial audit differs from the commands the record says were denied
   - with service evidence, against the service's attempt log (every attempt, accepted or rejected, with the
-    state after it): the setup control is not the run file's setup; the number of attempts after setup is not the
-    number of actions; for any action, the command the client says it sent, the command the service received,
+    state after it), taking EVERY attempt after the baseline (the service's attempt count just before the client
+    launched): the first is not the run file's setup control; any other privileged control follows it; the number
+    of attempts after setup is not the number of actions; for any action, the command the client says it sent, the command the service received,
     the actor, the response (status, code, reason, replayed) and the state after it differ; a typed action
     (decide, reflect, complete) was not sent as that type, with the id and revision the client's own prior state implies
 
-Usage: python tools/check_completion.py <run.json> <record.json> <service-evidence.json> [--client-exit=N]
+Usage: python tools/check_completion.py <run.json> <record.json> <service-evidence.json> --attempts-before=N [--client-exit=N]
        python tools/check_completion.py <run.json> <record.json> --no-service-evidence   (record-only, not for acceptance)
 exit 0 = accepted, 1 = rejected
 """
@@ -87,25 +88,35 @@ def evaluate(assertion, states, responses, actions_run):
     return actual, _same(actual, assertion.get("equals"))
 
 
-def bind_attempts(spec, rec, ev):
-    """Bind the record to the service's own attempt log, field for field. Returns a list of problems."""
+def bind_attempts(spec, rec, ev, attempts_before):
+    """Bind the record to the service's own attempt log, field for field. Returns a list of problems.
+
+    `attempts_before` is how many attempts the service had logged just before this run's client launched (the
+    harness reads it from the evidence route). EVERY attempt after it belongs to this run and must be accounted
+    for: the run file's setup control first, then exactly one command attempt per action, and nothing else."""
     problems = []
     attempts = ev.get("attempts")
     if not isinstance(attempts, list) or not all(isinstance(a, dict) for a in attempts):
         return ["service evidence has no attempt log"]
     if [a.get("seq") for a in attempts] != list(range(1, len(attempts) + 1)):
         return ["service attempt log is not a contiguous sequence from 1"]
-    setup_at = max((i for i, a in enumerate(attempts) if a.get("kind") == "control"), default=None)
-    if setup_at is None:
+    if not isinstance(attempts_before, int) or isinstance(attempts_before, bool) or not 0 <= attempts_before <= len(attempts):
+        return [f"attempt baseline {attempts_before!r} is not a count between 0 and the {len(attempts)} attempts the service logged"]
+    window = attempts[attempts_before:]
+    if not window:
         return ["service attempt log has no setup control before the run"]
-    setup = attempts[setup_at]
+    setup = window[0]
     want_stage = spec.get("setup", {}).get("goto", "briefing")
     if not (setup.get("control") == "goto" and setup.get("input") == want_stage and setup.get("outcome") == "accepted"):
-        problems.append(f"the service's last setup control is not an accepted goto {want_stage!r}: "
-                        f"{setup.get('control')!r} {setup.get('input')!r} {setup.get('outcome')!r}")
+        problems.append(f"the first attempt after the client launched is not the run file's setup control (an accepted goto {want_stage!r}): "
+                        f"{setup.get('kind')!r} {setup.get('control')!r} {setup.get('input')!r} {setup.get('outcome')!r}")
+    for a in window[1:]:
+        if a.get("kind") == "control":
+            problems.append(f"the service logged a privileged control after setup, which the run file does not declare: "
+                            f"seq {a.get('seq')} {a.get('control')!r} {a.get('outcome')!r}")
     if not _eq(rec["states"][0], setup.get("state")):
         problems.append("recorded initial state differs from the service state after setup")
-    run_attempts = attempts[setup_at + 1:]
+    run_attempts = window[1:]
     actions = spec.get("actions", [])
     if len(run_attempts) != len(actions):
         problems.append(f"service logged {len(run_attempts)} command attempts after setup; the run file has {len(actions)} actions")
@@ -148,7 +159,7 @@ def bind_attempts(spec, rec, ev):
     return problems
 
 
-def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_evidence=False):
+def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_evidence=False, attempts_before=None):
     problems = []
     with open(run_path, "rb") as f:
         raw = f.read()
@@ -247,7 +258,10 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
             problems.append("record claims more permission denials than the service audited")
         elif denied_ids and audit_ids[-len(denied_ids):] != denied_ids:
             problems.append("service denial audit does not match the commands the record says were denied")
-        problems.extend(bind_attempts(spec, rec, ev))
+        if attempts_before is None:
+            problems.append("no attempt baseline supplied: the checker cannot tell which service attempts belong to this run")
+        else:
+            problems.extend(bind_attempts(spec, rec, ev, attempts_before))
     return problems
 
 
@@ -255,14 +269,18 @@ def main(argv):
     flags = [a for a in argv[1:] if a.startswith("--")]
     args = [a for a in argv[1:] if not a.startswith("--")]
     client_exit = None
+    attempts_before = None
     for a in flags:
         if a.startswith("--client-exit="):
             client_exit = int(a.split("=", 1)[1])
+        if a.startswith("--attempts-before="):
+            attempts_before = int(a.split("=", 1)[1])
     no_evidence = "--no-service-evidence" in flags
     if len(args) not in (2, 3) or (len(args) == 3 and no_evidence):
         print(__doc__)
         return 2
-    problems = check(args[0], args[1], args[2] if len(args) == 3 else None, client_exit, allow_no_evidence=no_evidence)
+    problems = check(args[0], args[1], args[2] if len(args) == 3 else None, client_exit, allow_no_evidence=no_evidence,
+                     attempts_before=attempts_before)
     if problems:
         print("REJECTED")
         for p in problems:

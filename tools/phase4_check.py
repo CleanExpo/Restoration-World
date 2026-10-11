@@ -10,7 +10,8 @@ A control is a deliberately broken input that the check MUST reject. It proves t
   6. Export check: player clean by scan + exported smoke probe; debug control reaches each listed route
   7. Scripted runs accepted against the service's own attempt log (every attempt, accepted or rejected, with
      its state: smoke + negative incl. permission denials); controls: live service refused; a run with a wrong
-     assertion rejected; forged records (changed action, fabricated state, missing rejected attempt) rejected
+     assertion rejected; forged records (changed action, fabricated state, missing rejected attempt, hidden extra
+     attempts or controls after the launch baseline) rejected
   8. Benchmark runs on the exported player build and records (record-only before L22);
      control: a missing benchmark scene is refused
 

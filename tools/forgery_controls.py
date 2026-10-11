@@ -5,6 +5,8 @@ record accepted, replayed against the REAL records and service evidence a harnes
   - F8: the run file's declared choice is changed and the record's file hash updated; the record still shows the original choice
   - F9: an intermediate state is fabricated (capacity -500, completedScenarios 999)
   - F10: a rejected attempt (the negative run's invalid-stage) is removed from the service's evidence
+  - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
+    command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
 Each forgery must be REJECTED, and for the reason that forgery should trigger.
 Usage: python tools/forgery_controls.py <dir with p4-smoke / p4-negative records and service evidence>
@@ -40,6 +42,8 @@ def main(argv):
     smoke_ev = load(os.path.join(out, "p4-smoke.service-evidence.json"))
     neg_rec = load(os.path.join(out, "p4-negative.record.json"))
     neg_ev = load(os.path.join(out, "p4-negative.service-evidence.json"))
+    # The service is shared across runs: each run's checker call needs the attempt count the harness noted before its launch.
+    base = {name: run["attempts_before"] for name, run in load(os.path.join(out, "run-harness.json"))["runs"].items()}
     tmp = tempfile.mkdtemp(prefix="rw-forge-")
     ok = True
 
@@ -56,9 +60,12 @@ def main(argv):
         ok &= good
         print(("PASS " if good else "FAIL ") + label + ("" if good else f"  got {problems}"))
 
+    def chk(run, rec, ev, name):
+        return cc.check(run, rec, ev, attempts_before=base[name])
+
     # Originals are accepted.
-    expect("original smoke record accepted", cc.check(smoke_run, write("a.json", smoke_rec), write("ae.json", smoke_ev)), None)
-    expect("original negative record accepted", cc.check(neg_run, write("b.json", neg_rec), write("be.json", neg_ev)), None)
+    expect("original smoke record accepted", chk(smoke_run, write("a.json", smoke_rec), write("ae.json", smoke_ev), "p4-smoke"), None)
+    expect("original negative record accepted", chk(neg_run, write("b.json", neg_rec), write("be.json", neg_ev), "p4-negative"), None)
 
     # F8: declared choice changed in the run file, record's hash updated, original commands and service evidence untouched.
     spec = load(smoke_run)
@@ -67,7 +74,7 @@ def main(argv):
     rec8 = copy.deepcopy(smoke_rec)
     rec8["run_file_sha256"] = hashlib.sha256(raw).hexdigest()
     expect("F8 declared action changed, record rebound to the new file: rejected",
-           cc.check(write("f8.run.json", None, raw), write("f8.rec.json", rec8), write("f8.ev.json", smoke_ev)),
+           chk(write("f8.run.json", None, raw), write("f8.rec.json", rec8), write("f8.ev.json", smoke_ev), "p4-smoke"),
            "not what the run file's action requires")
 
     # F9: fabricated intermediate state.
@@ -75,7 +82,7 @@ def main(argv):
     rec9["states"][1]["warehouse"]["availableCapacity"] = -500
     rec9["states"][1]["completedScenarios"] = 999
     expect("F9 fabricated intermediate state: rejected",
-           cc.check(smoke_run, write("f9.rec.json", rec9), write("f9.ev.json", smoke_ev)), "state after the action")
+           chk(smoke_run, write("f9.rec.json", rec9), write("f9.ev.json", smoke_ev), "p4-smoke"), "state after the action")
 
     # F10: a rejected attempt removed from the service's own log (the invalid-stage command, action 4).
     ev10 = copy.deepcopy(neg_ev)
@@ -85,7 +92,40 @@ def main(argv):
     for i, a in enumerate(ev10["attempts"]):
         a["seq"] = i + 1
     expect("F10 rejected attempt missing from service evidence: rejected",
-           cc.check(neg_run, write("f10.rec.json", neg_rec), write("f10.ev.json", ev10)), "command attempts after setup")
+           chk(neg_run, write("f10.rec.json", neg_rec), write("f10.ev.json", ev10), "p4-negative"), "command attempts after setup")
+
+    # Review P4 finding 2: attempts the record never mentions, hidden among the service's own. The real sequence the
+    # reviewer used: setup goto, a rejected hidden reflect, a second goto, then the run's own actions. The record and
+    # every action's evidence are untouched, so only accounting for EVERY attempt after the launch baseline catches it.
+    def with_extra(ev, name, extras):
+        forged = copy.deepcopy(ev)
+        at = base[name]
+        forged["attempts"][at + 1:at + 1] = copy.deepcopy(extras)
+        for i, a in enumerate(forged["attempts"]):
+            a["seq"] = i + 1
+        return forged
+
+    setup_state = smoke_ev["attempts"][base["p4-smoke"]]["state"]
+    hidden_reflect = {"seq": 0, "kind": "command", "actor": "local-test-identity", "control": None, "outcome": "rejected",
+                      "input": {"id": "hidden", "expectedRevision": 0, "type": "reflect"}, "code": "stage-conflict", "reason": None,
+                      "status": 409, "state": setup_state}
+    second_goto = {"seq": 0, "kind": "control", "actor": None, "input": "briefing", "control": "goto", "outcome": "accepted",
+                   "code": None, "reason": None, "status": 200, "state": setup_state}
+    transport_reject = {"seq": 0, "kind": "control", "actor": None, "input": None, "control": "reset", "outcome": "rejected",
+                        "code": "invalid-command", "reason": None, "status": 400, "state": setup_state}
+    expect("F11 goto, hidden rejected reflect, second goto, then the run's actions: rejected",
+           chk(smoke_run, write("f11.rec.json", smoke_rec), write("f11.ev.json", with_extra(smoke_ev, "p4-smoke", [hidden_reflect, second_goto])), "p4-smoke"),
+           "privileged control after setup")
+    expect("F12 a rejected privileged control (malformed /test/reset) logged after setup: rejected",
+           chk(smoke_run, write("f12.rec.json", smoke_rec), write("f12.ev.json", with_extra(smoke_ev, "p4-smoke", [transport_reject])), "p4-smoke"),
+           "privileged control after setup")
+    ev13 = copy.deepcopy(smoke_ev)
+    ev13["attempts"].insert(base["p4-smoke"], copy.deepcopy(hidden_reflect))
+    for i, a in enumerate(ev13["attempts"]):
+        a["seq"] = i + 1
+    expect("F13 an attempt between the client launch and its setup: rejected",
+           chk(smoke_run, write("f13.rec.json", smoke_rec), write("f13.ev.json", ev13), "p4-smoke"),
+           "first attempt after the client launched")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

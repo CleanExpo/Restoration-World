@@ -45,6 +45,11 @@ def stop(proc):
     subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
 
 
+def fetch_evidence(url):
+    with urllib.request.urlopen(url + "/test/evidence", timeout=5) as resp:
+        return resp.read()
+
+
 def run_client(run_file, record, service_url):
     args = [GODOT, "--headless", "--path", CLIENT, "--", f"--rw-run={run_file}", f"--rw-record={record}",
             f"--rw-test-service={service_url}"]
@@ -75,17 +80,21 @@ def main():
             record = os.path.join(a.out, f"{name}.record.json")
             if os.path.exists(record):
                 os.remove(record)
+            # The service is shared across runs, so note how many attempts it has logged BEFORE this client launches:
+            # every attempt after that point belongs to this run and must be accounted for by the checker.
+            attempts_before = len(json.loads(fetch_evidence(url))["attempts"])
             # Fresh service state per run comes from the run's own setup (goto), via ordinary commands.
             r = run_client(run_file, record, url)
             # Independent evidence, fetched by the harness (not the client) straight from the service.
             evidence = os.path.join(a.out, f"{name}.service-evidence.json")
-            with urllib.request.urlopen(url + "/test/evidence", timeout=5) as resp, open(evidence, "wb") as f:
-                f.write(resp.read())
-            problems = (check_completion.check(run_file, record, evidence, r.returncode)
+            with open(evidence, "wb") as f:
+                f.write(fetch_evidence(url))
+            problems = (check_completion.check(run_file, record, evidence, r.returncode, attempts_before=attempts_before)
                         if os.path.exists(record) else ["no record written"])
             accepted = not problems
             ok_all &= accepted
-            summary["runs"][name] = {"client_exit": r.returncode, "accepted": accepted, "problems": problems}
+            summary["runs"][name] = {"client_exit": r.returncode, "accepted": accepted, "attempts_before": attempts_before,
+                                     "problems": problems}
             print(("ACCEPTED " if accepted else "REJECTED ") + name, problems or "")
     finally:
         stop(proc)

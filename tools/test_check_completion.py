@@ -58,13 +58,13 @@ class CheckCompletionTests(unittest.TestCase):
             json.dump(obj, f)
         return p
 
-    def problems(self, mutate=None, ev_mutate=None, exit_code=0):
+    def problems(self, mutate=None, ev_mutate=None, exit_code=0, before=0):
         rec, ev = copy.deepcopy(self.good), copy.deepcopy(self.evidence)
         if mutate:
             mutate(rec)
         if ev_mutate:
             ev_mutate(ev)
-        return cc.check(self.run, self.write(rec), self.write(ev, "ev.json"), exit_code)
+        return cc.check(self.run, self.write(rec), self.write(ev, "ev.json"), exit_code, attempts_before=before)
 
     def test_consistent_record_accepted(self):
         self.assertEqual(self.problems(), [])
@@ -107,8 +107,8 @@ class CheckCompletionTests(unittest.TestCase):
 
     # ---- binding to the service's attempt log (review P3 findings 8-10) ----
 
-    def rejected_for(self, text, mutate=None, ev_mutate=None):
-        found = self.problems(mutate, ev_mutate)
+    def rejected_for(self, text, mutate=None, ev_mutate=None, before=0):
+        found = self.problems(mutate, ev_mutate, before=before)
         self.assertTrue(any(text in p for p in found), f"expected a problem containing {text!r}, got {found}")
 
     def test_numbers_written_as_floats_are_the_same_numbers(self):
@@ -172,6 +172,57 @@ class CheckCompletionTests(unittest.TestCase):
         self.rejected_for("setup control", ev_mutate=lambda e: e["attempts"][0].update(input="complete"))
         self.rejected_for("setup control", ev_mutate=lambda e: e["attempts"][0].update(outcome="rejected"))
         self.rejected_for("setup control", ev_mutate=lambda e: e["attempts"][0].update(control="reset"))
+
+    # ---- every attempt after the launch baseline is accounted for (review P4 finding 2) ----
+
+    @staticmethod
+    def renumber(attempts):
+        for i, a in enumerate(attempts):
+            a["seq"] = i + 1
+
+    def hidden_reflect(self):
+        return {"seq": 0, "kind": "command", "actor": "local-test-identity", "input": {"id": "hidden", "expectedRevision": 0, "type": "reflect"},
+                "control": None, "outcome": "rejected", "code": "stage-conflict", "reason": None, "status": 409, "state": S0}
+
+    def goto(self, outcome="accepted"):
+        return {"seq": 0, "kind": "control", "actor": None, "input": "briefing", "control": "goto", "outcome": outcome,
+                "code": None, "reason": None, "status": 200, "state": S0}
+
+    def test_the_review_p4_sequence_goto_hidden_reflect_goto_actions_is_rejected(self):
+        def forge(e):
+            a = e["attempts"]
+            e["attempts"] = [a[0], self.hidden_reflect(), self.goto(), a[1], a[2]]
+            self.renumber(e["attempts"])
+        found = self.problems(ev_mutate=forge)
+        self.assertTrue(any("privileged control after setup" in p for p in found), found)
+        self.assertTrue(any("4 command attempts after setup" in p for p in found), found)
+
+    def test_a_stray_attempt_between_launch_and_setup_is_rejected(self):
+        def forge(e):
+            e["attempts"] = [self.hidden_reflect()] + e["attempts"]
+            self.renumber(e["attempts"])
+        self.rejected_for("first attempt after the client launched", ev_mutate=forge)
+
+    def test_a_logged_transport_reject_of_a_control_after_setup_is_rejected(self):
+        def forge(e):
+            reject = dict(self.goto("rejected"), input=None, status=400, code="invalid-command")
+            e["attempts"].insert(1, reject)
+            self.renumber(e["attempts"])
+        self.rejected_for("privileged control after setup", ev_mutate=forge)
+
+    def test_attempts_from_earlier_runs_before_the_baseline_are_not_this_runs(self):
+        def prepend(e):
+            e["attempts"] = [self.goto(), self.hidden_reflect(), self.goto()] + e["attempts"]
+            self.renumber(e["attempts"])
+        self.assertEqual(self.problems(ev_mutate=prepend, before=3), [])
+        self.rejected_for("privileged control after setup", ev_mutate=prepend, before=2)
+
+    def test_a_baseline_is_required_and_must_fit_the_log(self):
+        rec, ev = self.write(self.good), self.write(self.evidence, "ev.json")
+        self.assertTrue(any("no attempt baseline" in p for p in cc.check(self.run, rec, ev)))
+        self.rejected_for("attempt baseline", before=9)
+        self.rejected_for("attempt baseline", before=-1)
+        self.rejected_for("no setup control", before=3)
 
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")

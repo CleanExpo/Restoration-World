@@ -1,10 +1,10 @@
 {
-  "client_commit": "fb2a016f822e03ff7cd37762ff886c2b6e475435",
+  "client_commit": "cf7f0c5b3106cf061f4d4cb32302ebb34c84131f",
   "service_commit": "427c138bcf44aa819c3e0727cf3963574ac1a400",
   "checks": {
     "service_tests_and_typecheck": true,
     "generated_types_match_fresh_generation": true,
-    "control_tampered_types_rejected": true,
+    "control_edited_types_rejected": true,
     "client_scripts_parse": true,
     "control_broken_script_fails_parse": true,
     "gdunit_client_tests_pass": true,

@@ -1,4 +1,6 @@
-# Phase 4 harness review brief (cross-vendor, round P2 — re-checks receipts/roundP1-codex.md)
+# Phase 4 harness review brief (cross-vendor, round P3 — re-checks receipts/roundP1-codex.md; round P2 produced no verdict)
+
+This is a quality-assurance review of a game's test harness: does each check measure what it claims, and does each control show that the check can fail?
 
 You are an independent reviewer. Round P1 returned BLOCKED with four blocking findings (permission checks missing; completion records trusted; benchmark could measure the wrong scene; stale-types check compared only a hash) and three notes. First state, for each P1 finding, whether it is resolved, with file and line. Then review the whole harness again. Review the Phase 4 playtest harness against docs/BRIEF.md (section PLAYTEST HARNESS and ARCHITECTURE RULE), docs/PLAN.md (Phase 4) and docs/GAME_SYSTEMS_CONTRACT.md. Read only:
 

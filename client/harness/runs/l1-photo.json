@@ -1,0 +1,29 @@
+{
+  "run_id": "l1-photo",
+  "purpose": "R4 photo mode (docs/REALISM-GROWTH-PLAN.md): the owner creates the fictional business, then the camera visits every named view of the home base and one frame is saved per view for review. The L1 checks stay in l1-home-base.json; this run only re-asserts what the frames depend on.",
+  "setup": {"goto": "briefing"},
+  "actions": [
+    {"raw": {"id": "photo-create", "expectedRevision": 0, "type": "create-business", "name": "Fictional Restorers Pty Ltd",
+             "address": {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"}}}
+  ],
+  "assertions": [
+    {"after_action": 0, "path": "business", "equals": null},
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 1, "path": "business.name", "equals": "Fictional Restorers Pty Ltd"},
+    {"after_action": 1, "path": "homeBase.areas", "equals": [
+      {"id": "office", "label": "Office"}, {"id": "dispatch", "label": "Dispatch"}, {"id": "equipment-bay", "label": "Equipment bay"},
+      {"id": "vehicle-area", "label": "Vehicle area"}, {"id": "drying-storage", "label": "Drying storage"}]},
+    {"after_action": 1, "path": "revision", "equals": 1},
+    {"after_action": 1, "path": "source", "equals": "simulation"}
+  ],
+  "checkpoints": [
+    {"name": "wide", "after_action": 1, "camera": "wide"},
+    {"name": "office", "after_action": 1, "camera": "office"},
+    {"name": "dispatch", "after_action": 1, "camera": "dispatch"},
+    {"name": "equipment-bay", "after_action": 1, "camera": "equipment-bay"},
+    {"name": "drying-storage", "after_action": 1, "camera": "drying-storage"},
+    {"name": "vehicle-area", "after_action": 1, "camera": "vehicle-area"},
+    {"name": "equipment-close", "after_action": 1, "camera": "equipment-close"},
+    {"name": "storage-close", "after_action": 1, "camera": "storage-close"}
+  ]
+}

@@ -35,6 +35,9 @@ import check_completion  # noqa: E402
 import run_harness as rh  # noqa: E402
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
+# A filmed L1 run takes about 20 s (55 s inside the done gate). Three runs stalled on 11-12 Oct without a cause found;
+# a short cap turns a stall into a fast failure, and the client's RUN STEP lines show where it stopped.
+CLIENT_TIMEOUT_S = 180
 MIN_FRAMES = 60           # two seconds of film at FPS
 MIN_COLOURS = 200         # a rendered home base has far more; a blank or single-colour frame has one
 NONE = "-"
@@ -55,12 +58,12 @@ def run_client_filmed(run_file, record, service_url, out):
             f"--rw-checkpoints={cp_dir}"]
     proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
-        out, _ = proc.communicate(timeout=600)
+        out, _ = proc.communicate(timeout=CLIENT_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         # The WinGet shim starts the engine as a child; killing only the shim leaves the engine filming (11 Oct).
         subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
         out, _ = proc.communicate()
-        out = (out or "") + "\nclient timed out after 600 s; process tree stopped"
+        out = (out or "") + f"\nclient timed out after {CLIENT_TIMEOUT_S} s; process tree stopped"
     return subprocess.CompletedProcess(args, proc.returncode, out, ""), avi, cp_dir
 
 

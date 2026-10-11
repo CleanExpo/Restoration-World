@@ -48,6 +48,7 @@ const VIEWS := {
 	"office": [Vector3(2.0, 9.0, 6.5), Vector3(2.0, 0.0, 2.0), 50.0],
 	"equipment-bay": [Vector3(6.0, 8.0, 6.5), Vector3(6.0, 0.0, 2.0), 50.0],
 }
+const ENVIRONMENT := "res://assets/environment/training_room_env.tres"
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -67,13 +68,8 @@ var _moving := false
 
 func _ready() -> void:
 	add_child(build_world())
-	var env := WorldEnvironment.new()
-	env.environment = load("res://assets/environment/training_room_env.tres")
-	add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, 35, 0)
-	sun.shadow_enabled = true
-	add_child(sun)
+	add_child(build_environment())
+	add_child(build_sun())
 	_cam = Camera3D.new()
 	add_child(_cam)
 	_cam.make_current()
@@ -91,6 +87,28 @@ func _ready() -> void:
 	add_child(timer)
 	await refresh()
 	await show_view("wide", TILT_ZOOM_S)
+
+
+## The sky, ambient light, tone map and post effects (R1 lighting pass). The look audit (harness/look_audit.gd) checks it.
+static func build_environment() -> WorldEnvironment:
+	var env := WorldEnvironment.new()
+	env.name = "Environment"
+	env.environment = load(ENVIRONMENT)
+	return env
+
+
+## Late-morning Queensland sun: warm, soft-edged shadows (angular distance), shadows out to the vehicle area.
+## The physical sky takes its sun position and colour from this light.
+static func build_sun() -> DirectionalLight3D:
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-55, 35, 0)
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.light_energy = 1.3
+	sun.light_angular_distance = 0.5
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	return sun
 
 
 ## Builds the geometry and the five area anchors with their labels. Deterministic; needs no scene tree or service.

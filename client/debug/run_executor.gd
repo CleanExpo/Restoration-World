@@ -61,7 +61,9 @@ func _run(run_file: String, record_path: String) -> int:
 	_checkpoint_dir = load("res://core/boot.gd").user_arg("--rw-checkpoints=")
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("camera_ready"):
+		_step("camera_ready start")
 		await scene.camera_ready()  # the owner camera's opening move plays before the first command (L1 ACC-1c)
+		_step("camera_ready done")
 
 	await _checkpoint(checkpoints, 0, checkpoints_hit)
 	for i in actions.size():
@@ -146,15 +148,19 @@ func _capture(name: String, view: String) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
+	_step("capture %s: camera to %s" % [name, view])
 	if view != "" and scene.has_method("show_view"):
 		await scene.show_view(view)
+	_step("capture %s: refresh" % name)
 	if scene.has_method("refresh"):
 		await scene.refresh()
 	if scene.has_method("displayed_state"):
 		_display[name] = scene.displayed_state()
 	if DisplayServer.get_name() == "headless":
 		return
+	_step("capture %s: waiting for the frame to draw" % name)
 	await RenderingServer.frame_post_draw
+	_step("capture %s: frame drawn" % name)
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(_checkpoint_dir.path_join(name + ".png"))
 
@@ -188,3 +194,9 @@ func _write(record_path: String) -> void:
 	var f := FileAccess.open(record_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(_record, "  "))
 	f.close()
+
+
+## One line per wait in the filmed run, with the engine frame, so a stalled run shows which wait it stopped at in
+## run_level.py's client output (three filmed runs stalled on 11-12 Oct with no record; cause not yet found).
+func _step(what: String) -> void:
+	print("RUN STEP f=%d %s" % [Engine.get_process_frames(), what])

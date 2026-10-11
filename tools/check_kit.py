@@ -15,15 +15,17 @@ For every .glb under client/assets/kit and client/assets/equipment:
     at a point are separate (review R2 round 1, finding 2).
   - equipment only: the file may use no glTF extension, no sparse accessor, and float positions only, because the
     checks read the buffer values directly and would otherwise measure something other than what is drawn (review R2
-    round 1, finding 1).
+    round 1, finding 1). It must have exactly one scene, no animation or skin, and every mesh must be drawn by a node of
+    that scene; only drawn meshes are measured, so an unused full-size mesh cannot hide a half-size drawn one (review
+    R2 round 2, finding 1).
 The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (no scene
 instantiates the kit yet; a scene check belongs to L1).
 
 Exit 0 pass, 1 fail. `--control` additionally runs in-memory defect controls (a file dropped from the manifest,
 a wrong hash, a wrong triangle count, a primitive without UVs, an equipment swap, an equipment piece at half scale,
 an inside-out equipment piece, one flipped face, normals pointing inward, equipment without UVs, a sparse override that
-halves the piece, a declared extension, an inward shell touching the piece at one vertex) and fails unless every control
-is caught.
+halves the piece, a declared extension, an inward shell touching the piece at one vertex, an unused full-size mesh beside
+a drawn half-size one) and fails unless every control is caught.
 """
 import hashlib
 import json
@@ -138,10 +140,27 @@ def equipment_geometry(f, doc, binary, real):
                 problems.append(f"equipment/{f}: a primitive has morph targets")
             if doc["accessors"][pr["attributes"]["POSITION"]].get("componentType") != 5126:
                 problems.append(f"equipment/{f}: positions are not 32-bit floats")
+    for key in ("animations", "skins"):
+        if doc.get(key):
+            problems.append(f"equipment/{f}: has {key}; they could move or resize what is drawn")
+    scenes = doc.get("scenes", [])
+    drawn = set()
+    if len(scenes) != 1:
+        problems.append(f"equipment/{f}: has {len(scenes)} scenes; exactly one is required")
+    else:
+        stack = list(scenes[0].get("nodes", []))
+        while stack:
+            node = doc["nodes"][stack.pop()]
+            if "mesh" in node:
+                drawn.add(node["mesh"])
+            stack += node.get("children", [])
+    for i in range(len(doc.get("meshes", []))):
+        if i not in drawn:
+            problems.append(f"equipment/{f}: mesh {i} is not drawn by the scene")
     if problems:
         return problems
     tris, normals_in = [], 0
-    for mesh in doc.get("meshes", []):
+    for mesh in (doc["meshes"][i] for i in sorted(drawn)):
         for pr in mesh.get("primitives", []):
             pos = read_accessor(doc, binary, pr["attributes"]["POSITION"])
             idx = [x[0] for x in read_accessor(doc, binary, pr["indices"])] if "indices" in pr else list(range(len(pos)))
@@ -399,7 +418,32 @@ def equipment_controls(eq_files, eq_manifest, real):
         doc["meshes"][0]["primitives"].append({"attributes": {"POSITION": acc0, "NORMAL": acc0 + 1, "TEXCOORD_0": acc0 + 2}})
         doc["buffers"][0]["byteLength"] = len(b)
 
+    def unused_full_size(doc, b):
+        """Review R2 round 2, finding 1: mesh 0 (full size) stays but is not drawn; the node draws a half-size copy."""
+        pr0 = doc["meshes"][0]["primitives"][0]
+        new_attrs = dict(pr0["attributes"])
+        for name in ("POSITION", "TEXCOORD_0"):
+            base, stride, fmt, count = accessor_span(doc, pr0["attributes"][name])
+            off = len(b)
+            vals = [tuple(x * 0.5 for x in struct.unpack_from(fmt, b, base + k * stride)) for k in range(count)]
+            for v in vals:
+                b.extend(struct.pack(fmt, *v))
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(b) - off})
+            acc = {k: v for k, v in doc["accessors"][pr0["attributes"][name]].items() if k not in ("bufferView", "byteOffset", "min", "max")}
+            acc["bufferView"] = len(doc["bufferViews"]) - 1
+            if name == "POSITION":
+                acc["min"] = [min(v[i] for v in vals) for i in range(3)]
+                acc["max"] = [max(v[i] for v in vals) for i in range(3)]
+            doc["accessors"].append(acc)
+            new_attrs[name] = len(doc["accessors"]) - 1
+        doc["meshes"].append({"name": "half", "primitives": [dict(pr0, attributes=new_attrs)]})
+        for node in doc["nodes"]:
+            if node.get("mesh") == 0:
+                node["mesh"] = len(doc["meshes"]) - 1
+        doc["buffers"][0]["byteLength"] = len(b)
+
     cases = [
+        ("unused full-size mesh beside a drawn half-size one", unused_full_size, "is not drawn by the scene"),
         ("sparse override halving the piece", sparse_half, "is sparse"),
         ("declared glTF extension", declare_extension, "declares glTF extensions"),
         ("inward shell touching the piece at one vertex", touching_inward_shell, "inside-out"),

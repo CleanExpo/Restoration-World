@@ -354,10 +354,13 @@ func _controls(scene: RWHomeBase) -> void:
 
 	w = scene.build_world()
 	var post := _first(w, "corner_post.glb")
+	var post_real: Mesh = post.mesh
+	var post_path: String = post.mesh.resource_path
 	var empty := ArrayMesh.new()
-	empty.take_over_path(post.mesh.resource_path)
+	empty.take_over_path(post_path)
 	post.mesh = empty
 	_control("kit mesh with no geometry", w, "has no geometry")
+	post_real.take_over_path(post_path)  # give the path back (review R2 round 2, note 8)
 
 	# UV scale regression inside a kit mesh (review A2 note 3): the same arrays with UVs at half scale.
 	w = scene.build_world()
@@ -422,3 +425,13 @@ func _controls(scene: RWHomeBase) -> void:
 		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
 	_control("equipment at half size with metre UVs", w, "is not within")
 	dh_real.take_over_path(dh_path)
+
+	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
+	w = scene.build_world()
+	var before_end := fails.size()
+	audit(w, "<control aftermath: untouched world after all controls>")
+	w.free()
+	if fails.size() != before_end:
+		_fail("control aftermath: a control leaked into later worlds")
+	else:
+		print("control aftermath after all controls: clean")

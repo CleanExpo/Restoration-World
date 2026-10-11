@@ -1,6 +1,6 @@
 {
-  "client_commit": "2e8b97d52e019d89e43c9d2d6d50bf631fe6c5cb",
-  "service_commit": "fffb45357f5bdbe6b88e319c80ac35857b66f3eb",
+  "client_commit": "60c12c70e050ab9548fe4907072605b8d37c12f5",
+  "service_commit": "8deff5f518dbe6c30220977b498d82faca872366",
   "runs": {
     "control-wrong-assertion": {
       "client_exit": 1,

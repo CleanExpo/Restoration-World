@@ -1,7 +1,7 @@
 {
-  "client_commit": "1ecb1aa424a5c3042823f8279c6a430edc7b2667",
+  "client_commit": "cd43e93b56f55ec86bb1bceb0e92a761109bedb0",
   "client_tree_clean": true,
-  "service_commit": "36e1e6d704770e14881dcc3d02d74b6c88e34c17",
+  "service_commit": "2997428753d722a1f35592b3f266112314ffdfb6",
   "service_tree_clean": true,
   "run": "l1-home-base",
   "film": {
@@ -34,7 +34,8 @@
     "checkpoint frame at the wrong resolution": true,
     "film truncated to its header": true,
     "film that is not an AVI": true,
-    "film whose frame chunks hold no images": true
+    "film whose frame chunks hold no images": true,
+    "film whose frame chunks hold bare JPEG markers": true
   },
   "verdict": "PASS"
 }

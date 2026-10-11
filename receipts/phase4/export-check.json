@@ -6,7 +6,7 @@
   },
   "player": {
     "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "pck_sha256": "6638b644eb7dfe183f18550343f2299fc94ce57b28da66289fdb92cc0e2abf12",
+    "pck_sha256": "d0f870dcc71a6aff6ff0b3a3a3a6e5d385fc9b7c2bb861a0897199a386305a91",
     "scan": {
       "files_in_pack": 111,
       "forbidden_paths": [],
@@ -33,7 +33,7 @@
   },
   "debug": {
     "exe_sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
-    "pck_sha256": "d345cbb674b50fe843abafdfdb3201886da994733d9bd834362c4956c55fb8ea",
+    "pck_sha256": "54576dbce00a031039c7150eb4b483698442a7b3e1f59bfec793fce22886c023",
     "scan": {
       "files_in_pack": 119,
       "forbidden_paths": [

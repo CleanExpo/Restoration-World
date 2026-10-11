@@ -14,7 +14,7 @@ resident; levels only as the manifest defines them. Where a step needs a founder
   props, HUD with six nav items and four stats, owner camera tilt-and-zoom. Scene budget used: 1,032 of
   150,000 triangles. Frame rate on this PC at 1080p: 144.9 fps average, 0 stalls (record-only).
 - Review round 1 returned BLOCKED on checker gaps, not on look. Round 2 is running on eb1b569.
-- The equipment props are procedural stand-ins (boxes); the dehumidifier renders dark (faces inside-out).
+- The equipment props are procedural stand-ins (boxes); the dehumidifier renders dark (first thought inside-out; R2 measured it and its faces point outward, so the dark look came from the pre-R1 lighting).
   No vehicle mesh. No sky, no shadows from a real sky, flat ambient light. This is why the game reads as a
   diagram, not a place.
 

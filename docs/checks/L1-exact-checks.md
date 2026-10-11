@@ -17,7 +17,7 @@ Approved by the founder ("go ahead with L1", 11 October 2026) and built in sessi
 ## Evidence required
 - Run recording (run.avi) and checkpoint PNGs at: wide view, office, equipment bay.
 - Completion record: actions run = 4, assertions run = all of ACC-1a to NEG-1. Mismatch fails the run.
-- Material audit (semantic) on every mesh in the home base.
+- Material audit (semantic) on every mesh in the home base. The scene audit allows no renderer other than MeshInstance3D and Label3D (a CSG shape, MultiMesh, particles, sprite or decal fails), so every mesh is every node that draws.
 - Performance: record numbers only for L1; pass conditions apply from L22.
 - Cross-vendor review of frames and code: no blocking finding.
 

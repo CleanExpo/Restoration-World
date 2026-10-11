@@ -58,8 +58,8 @@ def run_client_filmed(run_file, record, service_url, out):
 
 def avi_frames(path):
     """(declared, present, jpeg): dwTotalFrames from the AVI main header, the video frame chunks actually present in the
-    movi list, and how many of those carry a JPEG image: start marker, a frame header (SOF0/1/2), a scan (SOS) and the end marker,
-    at least 1 KiB (Movie Maker writes MJPEG; an empty payload, or bare markers with nothing between them, is not a frame).
+    movi list, and how many of those carry a JPEG image of the run resolution (jpeg_image; Movie Maker writes MJPEG, so an
+    empty payload, bare markers, markers around padding or a frame of another size is not a frame of this film).
     None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
     header still declares every frame, so the chunks are counted."""
     try:
@@ -84,12 +84,57 @@ def avi_frames(path):
                     if sub[2:4] in (b"dc", b"db") and inner + 8 + sub_size <= len(data):
                         present += 1
                         payload = data[inner + 8:inner + 8 + sub_size]
-                        if (sub_size >= 1024 and payload[:2] == b"\xff\xd8" and payload.rstrip(b"\x00")[-2:] == b"\xff\xd9"
-                                and any(m in payload for m in (b"\xff\xc0", b"\xff\xc1", b"\xff\xc2")) and b"\xff\xda" in payload):
+                        if jpeg_image(payload, WIDTH, HEIGHT):
                             jpeg += 1
                     inner += 8 + sub_size + (sub_size & 1)
         pos += 8 + size + (size & 1)
     return None if declared is None else (declared, present, jpeg)
+
+
+def jpeg_image(payload, width, height):
+    """True if payload has the structure of a JPEG image width x height: the start marker, then marker segments whose
+    declared lengths chain exactly (among them a quantisation table, a Huffman table and a frame header SOF0/1/2 carrying
+    that size), at least one scan (SOS) followed by at least 1 KiB of entropy-coded data in total, and the end marker.
+    Nothing is decoded; this is the structure a JPEG writer cannot leave out, so markers with padding between them fail
+    (review L1 round 3, note 12). Bytes after the end marker (chunk padding) are ignored."""
+    if len(payload) < 1024 or payload[:2] != b"\xff\xd8":
+        return False
+    pos, seen, size, entropy = 2, set(), None, 0
+    while pos + 2 <= len(payload):
+        if payload[pos] != 0xFF:
+            return False
+        marker = payload[pos + 1]
+        if marker == 0xD9:
+            return {"DQT", "DHT", "SOF", "SOS"} <= seen and size == (width, height) and entropy >= 1024
+        if marker == 0xFF:  # fill byte before a marker
+            pos += 1
+            continue
+        if marker in (0x01, 0xD8) or 0xD0 <= marker <= 0xD7:  # standalone markers carry no length
+            pos += 2
+            continue
+        if pos + 4 > len(payload):
+            return False
+        length = struct.unpack(">H", payload[pos + 2:pos + 4])[0]
+        if length < 2 or pos + 2 + length > len(payload):
+            return False
+        seg = payload[pos + 4:pos + 2 + length]
+        if marker == 0xDB:
+            seen.add("DQT")
+        elif marker == 0xC4:
+            seen.add("DHT")
+        elif marker in (0xC0, 0xC1, 0xC2):
+            if len(seg) < 5:
+                return False
+            size = (struct.unpack(">H", seg[3:5])[0], struct.unpack(">H", seg[1:3])[0])
+            seen.add("SOF")
+        pos += 2 + length
+        if marker == 0xDA:
+            seen.add("SOS")
+            start = pos
+            while pos + 1 < len(payload) and not (payload[pos] == 0xFF and payload[pos + 1] != 0 and not 0xD0 <= payload[pos + 1] <= 0xD7):
+                pos += 1
+            entropy += pos - start
+    return False
 
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
@@ -235,7 +280,8 @@ def check_film(spec, avi, cp_dir):
     elif frames[1] != frames[0]:
         problems.append(f"run.avi declares {frames[0]} frames but holds {frames[1]} frame chunks")
     elif frames[2] != frames[1]:
-        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} carry a JPEG image (markers, frame header and scan)")
+        problems.append(f"run.avi holds {frames[1]} frame chunks but only {frames[2]} carry a JPEG image at {WIDTH}x{HEIGHT} "
+                        "(marker segments that chain, tables, frame header, a scan with data, end marker)")
     for cp in spec.get("checkpoints", []):
         problem = png_check(os.path.join(cp_dir, f"{cp.get('name', '')}.png"))
         if problem:
@@ -289,7 +335,32 @@ def controls(spec, rec, avi, cp_dir, tmp):
     with open(truncated, "wb") as dst:
         dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
     out.append(("film whose frame chunks hold bare JPEG markers", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    # The markers the old check looked for, with padding between them and no segment structure (round 3, note 12).
+    padded = b"\xff\xd8\xff\xc0" + bytes(600) + b"\xff\xda" + bytes(600) + b"\xff\xd9"
+    movi = b"".join(b"00dc" + struct.pack("<I", len(padded)) + padded for _ in range(MIN_FRAMES))
+    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
+    with open(truncated, "wb") as dst:
+        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+    out.append(("film whose frames hold JPEG markers around padding", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    # A well-formed JPEG structure at half the run resolution.
+    small = fake_jpeg(WIDTH // 2, HEIGHT // 2)
+    assert jpeg_image(fake_jpeg(WIDTH, HEIGHT), WIDTH, HEIGHT), "the synthetic JPEG at the run resolution must pass jpeg_image"
+    movi = b"".join(b"00dc" + struct.pack("<I", len(small)) + small + bytes(len(small) & 1) for _ in range(MIN_FRAMES))  # RIFF pads odd chunks
+    body = b"AVI " + b"LIST" + struct.pack("<I", 4 + len(hdrl)) + b"hdrl" + hdrl + b"LIST" + struct.pack("<I", 4 + len(movi)) + b"movi" + movi
+    with open(truncated, "wb") as dst:
+        dst.write(b"RIFF" + struct.pack("<I", len(body)) + body)
+    out.append(("film whose frames are JPEGs at half the run resolution", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
     return out
+
+
+def fake_jpeg(width, height):
+    """A structurally complete baseline JPEG (tables, frame header, one scan of 1,100 entropy bytes) that decodes to nothing
+    useful; it exists so the structure check can be shown to fail on size alone."""
+    dqt = b"\xff\xdb" + struct.pack(">H", 67) + b"\x00" + bytes([16] * 64)
+    dht = b"\xff\xc4" + struct.pack(">H", 19) + b"\x00" + bytes(16)
+    sof = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"
+    sos = b"\xff\xda" + struct.pack(">HB", 8, 1) + b"\x01\x00\x00\x3f\x00"
+    return b"\xff\xd8" + dqt + dht + sof + sos + bytes([0x55] * 1100) + b"\xff\xd9"
 
 
 def main():

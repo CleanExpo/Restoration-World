@@ -6,6 +6,9 @@ extends SceneTree
 ##     geometry is byte-identical to a surface of that file loaded from disk, so a mesh that merely carries an audited resource
 ##     path is still a placeholder (review L1 round 1, finding 3);
 ##   - nothing else renders in its place: no material_override or material_overlay on the instance (round 1, finding 2);
+##   - nothing else renders at all: any VisualInstance3D in the world other than a MeshInstance3D or a Label3D (CSG shapes,
+##     MultiMesh instances, particles, sprites, decals) fails, because the audit cannot read its geometry or material and
+##     the triangle count would miss it (review L1 round 3, finding 1);
 ##   - the instance is not scaled, so metre UVs stay metres on screen (round 1, note 12);
 ##   - it has geometry (a .glb whose binary chunk was lost has none; review A2 note 4);
 ##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else, and the
@@ -62,6 +65,9 @@ func audit(world: Node, label: String) -> int:
 	var meshes: Array = RWHomeBase._meshes(world, [])
 	if meshes.is_empty():
 		_fail("%s: no meshes" % label)
+	for node: Node in _visuals(world, []):
+		if not (node is MeshInstance3D or node is Label3D):
+			_fail("%s: %s renders with %s, which the audit cannot check (only MeshInstance3D and Label3D may render)" % [label, node.get_path() if node.is_inside_tree() else node.name, node.get_class()])
 	for mi: MeshInstance3D in meshes:
 		var where := "%s: %s" % [label, mi.get_path() if mi.is_inside_tree() else mi.name]
 		if mi.mesh == null:
@@ -91,7 +97,7 @@ func audit(world: Node, label: String) -> int:
 			elif not _same_material(mat, _from_disk(want)):
 				_fail("%s: %s surface %d material does not equal the audited material on disk at %s (took over the path?)" % [where, file, s, want])
 			var arrays := mi.mesh.surface_get_arrays(s)
-			if not (_reference.get(file, []) as Array).has(_arrays_hash(arrays)):
+			if not (_reference.get(file, []) as Array).has(_arrays_hash(mi.mesh, s)):
 				_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -139,16 +145,27 @@ func _load_reference() -> void:
 		var piece: Node = (load(dir + file) as PackedScene).instantiate()
 		for mi: MeshInstance3D in RWHomeBase._meshes(piece, []):
 			for s in mi.mesh.get_surface_count():
-				hashes.append(_arrays_hash(mi.mesh.surface_get_arrays(s)))
+				hashes.append(_arrays_hash(mi.mesh, s))
 		piece.free()
 		_reference[file] = hashes
 
 
-static func _arrays_hash(arrays: Array) -> String:
+## sha256 of a surface's primitive type and arrays: the same arrays drawn as lines or points are a different surface
+## (review L1 round 3, note 6).
+static func _arrays_hash(mesh: Mesh, s: int) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(var_to_bytes(arrays))
+	ctx.update(var_to_bytes([mesh.surface_get_primitive_type(s), mesh.surface_get_arrays(s)]))
 	return ctx.finish().hex_encode()
+
+
+## Every node that draws, whatever its class.
+static func _visuals(node: Node, out: Array) -> Array:
+	if node is VisualInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		_visuals(child, out)
+	return out
 
 
 ## The material as the file on disk defines it, loaded past the cache so a take_over_path forgery cannot answer for it.
@@ -224,6 +241,32 @@ func _controls(scene: RWHomeBase) -> void:
 	cube.mesh = BoxMesh.new()
 	w.add_child(cube)
 	_control("placeholder cube", w, "not from the audited kit")
+
+	# Renderers that are not MeshInstance3D escaped the mesh walk entirely (round 3, finding 1).
+	w = scene.build_world()
+	w.add_child(CSGBox3D.new())
+	_control("CSG box in the world", w, "cannot check")
+
+	w = scene.build_world()
+	var mmi := MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = 1
+	mmi.multimesh = mm
+	w.add_child(mmi)
+	_control("MultiMesh of boxes in the world", w, "cannot check")
+
+	# The audited floor arrays drawn as lines instead of triangles (round 3, note 6).
+	w = scene.build_world()
+	var lines := MeshInstance3D.new()
+	var lm := ArrayMesh.new()
+	lm.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, _first(w, "floor_2x2.glb").mesh.surface_get_arrays(0))
+	lm.take_over_path(RWHomeBase.KIT + "floor_2x2.glb::lines")
+	lines.mesh = lm
+	lines.set_surface_override_material(0, load(RWHomeBase.MATERIALS["floor"]))
+	w.add_child(lines)
+	_control("audited floor arrays drawn as lines", w, "does not match the audited file")
 
 	w = scene.build_world()
 	var floor := _first(w, "floor_2x2.glb")

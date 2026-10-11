@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "deny": ["PowerShell"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Program Files\\Python311\\python.exe",
+            "args": ["${CLAUDE_PROJECT_DIR}/docs/governance/enforcer/pretool_gate.py"]
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Program Files\\Python311\\python.exe",
+            "args": ["-c", "import sys; print(open(sys.argv[1], encoding='utf-8').read())", "${CLAUDE_PROJECT_DIR}/docs/governance/enforcer/PRODUCTION-RULES.md"]
+          }
+        ]
+      }
+    ]
+  }
+}

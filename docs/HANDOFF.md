@@ -1,6 +1,20 @@
 # HANDOFF — Restoration World
 
-## Session 6, part 2: R2 equipment at real scale (read this first)
+## Session 6, part 3: R4 photo mode and IICRC research (read this first)
+
+Done-gate contract v9 (w_30d324a55062): the seven R2 criteria plus C8, the filmed photo run.
+
+- R3 (textures and the Poly Haven HDRI) waits for the founder: it needs a download, which needs the founder's word. R4 was done first.
+- R4 (71780a8): five new camera views in home_base.gd (dispatch, drying storage, vehicle area, and close-ups from 1.6-1.9 m inside the equipment bay and drying storage). Camera poses only. client/harness/runs/l1-photo.json creates the fictional business and saves one frame per view (8 views).
+- Receipts (08a9c06, receipts/R4): photo run ACCEPTED, 429 film frames decoded, 8 checkpoint frames at 1920x1080, film controls rejected; Phase 4 gate PASS.
+- What the frames show (for the founder): the close-ups show the real-size air movers and LGR dehumidifiers clearly. Still unreal: the floor texture repeats in an obvious ring pattern, the vehicle area has no vehicle, and the yard ends in a grey void.
+- verify on 08a9c06: C1-C4 and C6-C8 exit 0; C5 (the L1 filmed run) exit 1. It was the known stall, and this time the trace was kept: the run stopped at "capture wide: waiting for the frame to draw" (engine frame 153) and the film held 0 frames.
+- Stall found and fixed. A heartbeat thread in run_executor.gd (RUN BEAT, every 5 s) showed that in a stall the engine keeps running (process frames rise about 26 a second) but stops drawing (drawn frames stuck at 18-20, or 155). Its main-thread half (RUN WINDOW) showed the cause: mode=1, can_draw=false, the film window was minimised. Godot does not draw a minimised window, so a capture waits for a frame that never comes. Loops on the uncommitted fix branch: 3 stalls in 8 runs, then 2 in 3 with the window report. The SDFGI/GPU guess was wrong. The founder said the film window kept coming to the front and interrupting other work, which is the likely source of the minimises.
+- Fix: in Movie Maker mode only, the film window takes no focus (project.godot, window/size/no_focus.movie) and the run executor moves it past the right edge of every screen with its minimise button off; if it is still minimised it is restored off-screen and a RUN STEP line says so. run_level.py now keeps the whole client output in client-output.txt in every run's out directory. Controls: a run that minimises its own window at frame 40 fails (exit 1, can_draw=false) without the restore and passes with it (file restored byte for byte both times). With the fix: 6 of 6 and then 4 of 4 normal filmed runs passed; the window sat at x=5320, unfocused, drawing.
+- Rule for later work (founder, 12 Oct): rendering runs stay in the background and must never take focus or come to the front.
+- Research (ebc6260, docs only): docs/research/IICRC-S500-facts.md (S500 2021 facts in our own words with section references, from the founder's Drive; no standard text copied) and docs/research/IICRC-school-media.md (training-video links from IICRC-approved schools, including an Australian flood house; links only, nothing downloaded, titles not yet watched).
+
+## Session 6, part 2: R2 equipment at real scale
 
 Done-gate contract v8 (w_0aff42f806d3): the six R1 criteria plus C7, the mesh inventory check with the R2 rules.
 

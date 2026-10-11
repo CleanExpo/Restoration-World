@@ -20,11 +20,60 @@ extends Node
 var _record := {}
 var _display := {}
 var _checkpoint_dir := ""
+var _beat: Thread
+var _beat_stop := false
 
 
 func run(run_file: String, record_path: String) -> void:
+	_to_background()
+	_beat = Thread.new()
+	_beat.start(_heartbeat)
 	var exit_code := await _run(run_file, record_path)
+	_beat_stop = true
+	_beat.wait_to_finish()
 	get_tree().quit(exit_code)
+
+
+## The film window must stay drawable without getting in the founder's way. During filmed runs it came to the front, was
+## minimised, and the engine stopped drawing (12 Oct: RUN WINDOW showed mode=1, can_draw=false), so a capture waited for
+## a frame that never came. In Movie Maker mode the window takes no focus (project.godot, no_focus.movie) and
+## _to_background() moves it past the right edge of every screen with its minimise button off. If it is still minimised,
+## it is restored on the next frame (off-screen) and the restore is printed.
+func _process(_delta: float) -> void:
+	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		_step("film window was minimised; restored")
+
+
+func _to_background() -> void:
+	if DisplayServer.get_name() == "headless" or Engine.get_write_movie_path() == "":
+		return
+	var right := 0
+	for i in DisplayServer.get_screen_count():
+		right = maxi(right, DisplayServer.screen_get_position(i).x + DisplayServer.screen_get_size(i).x)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_MINIMIZE_DISABLED, true)
+	DisplayServer.window_set_position(Vector2i(right + 200, 0))
+	_step("film window moved off-screen to x=%d" % (right + 200))
+
+
+## A second thread prints the engine's process and drawn frame counts every 5 s. If a filmed run stalls and the
+## counts stop moving, the main loop itself is stuck (inside drawing); if they keep moving, a wait missed its signal.
+func _heartbeat() -> void:
+	var last := Time.get_ticks_msec()
+	while not _beat_stop:
+		OS.delay_msec(100)
+		if Time.get_ticks_msec() - last >= 5000:
+			last = Time.get_ticks_msec()
+			print("RUN BEAT t=%d f=%d drawn=%d" % [last, Engine.get_process_frames(), Engine.get_frames_drawn()])
+			_window_beat.call_deferred()
+
+
+## Main-thread half of the heartbeat: the window state that decides whether the engine draws a frame.
+func _window_beat() -> void:
+	print("RUN WINDOW mode=%d can_draw=%s focused=%s render_loop=%s low_cpu=%s pos=%s no_focus=%s" % [
+		DisplayServer.window_get_mode(), DisplayServer.window_can_draw(), DisplayServer.window_is_focused(),
+		RenderingServer.render_loop_enabled, OS.low_processor_usage_mode, DisplayServer.window_get_position(),
+		DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS)])
 
 
 func _run(run_file: String, record_path: String) -> int:

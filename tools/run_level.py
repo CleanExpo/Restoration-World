@@ -397,8 +397,12 @@ def main():
                     "checkpoints": {str(c.get("name")): os.path.join("checkpoints", f"{c.get('name')}.png") for c in spec.get("checkpoints", [])}})
     accepted = not problems
     print(("ACCEPTED " if accepted else "REJECTED ") + name, problems or "")
+    # The whole client output is kept beside the summary, so a stalled run's RUN STEP, RUN BEAT and RUN WINDOW lines survive.
+    with open(os.path.join(a.out, "client-output.txt"), "w", encoding="utf-8") as f:
+        f.write(r.stdout + r.stderr)
     if r.returncode != 0:
         print("client output (tail):", (r.stdout + r.stderr)[-1500:])
+        print("full client output:", os.path.join(a.out, "client-output.txt"))
 
     ok_controls = True
     if accepted:

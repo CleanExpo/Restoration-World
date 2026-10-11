@@ -1,20 +1,34 @@
 extends SceneTree
 ## Semantic material audit (Phase 5, UNI-2952). Run:
-##   godot_console --headless --path client --script res://harness/material_audit.gd
-## For each ORM material: the three textures must come from files logged in textures-manifest.json, be 1024x1024,
-## the ORM slot must hold the publisher's ARM map (AO=R, Roughness=G, Metallic=B, which is Godot's ORM order),
-## the normal slot must hold the GL (+Y) normal map (Godot's convention), and uv1_scale must equal
-## 1 / texture physical size, because kit UVs are in world metres (tools/build_room_kit.py).
+##   <godot console exe> --headless --path client --script res://harness/material_audit.gd [-- --control]
+## Inventory: every .tres under res://assets/materials must be in MATERIALS and vice versa.
+## For each material: it is an ORMMaterial3D; each slot holds the texture at the canonical path
+## res://assets/textures/<asset>_<suffix>_1k.jpg whose manifest entry has that asset AND that map (albedo = Diffuse,
+## ORM = arm, normal = nor_gl); the image is 1024x1024; uv1_scale = 1 / physical size (kit UVs are in metres);
+## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
+## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
+## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
+## `--control` plants single defects in memory and fails unless each one produces its own named finding.
 ## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
 
 const MATERIALS := {
 	"res://assets/materials/concrete_floor.tres": "anti_slip_concrete",
 	"res://assets/materials/beige_wall.tres": "beige_wall_001",
 }
-const MANIFEST := "res://assets/textures/textures-manifest.json"
+const MATERIAL_DIR := "res://assets/materials"
+const TEXTURE_DIR := "res://assets/textures/"
+const MANIFEST := TEXTURE_DIR + "textures-manifest.json"
 const EXPECTED_PX := 1024
+const SLOTS := {"albedo": ["Diffuse", "diff"], "orm": ["arm", "arm"], "normal": ["nor_gl", "nor_gl"]}
+const IMPORT_PARAMS := {
+	"process/channel_remap/red": 0, "process/channel_remap/green": 1, "process/channel_remap/blue": 2,
+	"process/channel_remap/alpha": 3, "process/normal_map_invert_y": false, "roughness/src_normal": "",
+	"process/size_limit": 0, "mipmaps/generate": true, "compress/mode": 2,
+}
 
 var fails: Array[String] = []
+var logged := {}
+var parsed := {}
 
 
 func _fail(msg: String) -> void:
@@ -22,20 +36,97 @@ func _fail(msg: String) -> void:
 	printerr("FAIL: ", msg)
 
 
-func _check_texture(mat_name: String, slot: String, tex: Texture2D, want_file: String, logged: Dictionary) -> void:
+func _check_texture(mat_name: String, slot: String, tex: Texture2D, asset: String) -> void:
+	var want_map: String = SLOTS[slot][0]
+	var want_path: String = TEXTURE_DIR + asset + "_" + SLOTS[slot][1] + "_1k.jpg"
 	if tex == null:
 		_fail("%s: %s slot is empty" % [mat_name, slot])
 		return
-	var file := tex.resource_path.get_file()
-	if file != want_file:
-		_fail("%s: %s slot holds %s, expected %s" % [mat_name, slot, file, want_file])
+	if tex.resource_path != want_path:
+		_fail("%s: %s slot holds %s, expected %s" % [mat_name, slot, tex.resource_path, want_path])
+		return
+	var file := want_path.get_file()
 	if not logged.has(file):
 		_fail("%s: %s file %s is not in textures-manifest.json" % [mat_name, slot, file])
+		return
+	var entry: Dictionary = logged[file]
+	if entry.get("asset", "") != asset or entry.get("map", "") != want_map:
+		_fail("%s: %s manifest entry is asset %s map %s, expected %s %s" % [mat_name, slot, entry.get("asset"), entry.get("map"), asset, want_map])
 	var img := tex.get_image()
 	if img == null:
 		_fail("%s: %s image could not be read" % [mat_name, slot])
 	elif img.get_width() != EXPECTED_PX or img.get_height() != EXPECTED_PX:
 		_fail("%s: %s is %dx%d, expected %dx%d" % [mat_name, slot, img.get_width(), img.get_height(), EXPECTED_PX, EXPECTED_PX])
+	_check_import(mat_name, slot, want_path)
+
+
+func _check_import(mat_name: String, slot: String, path: String) -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(path + ".import") != OK:
+		_fail("%s: %s has no readable .import file" % [mat_name, slot])
+		return
+	_check_import_cfg(mat_name, slot, path, cfg)
+
+
+func _check_import_cfg(mat_name: String, slot: String, path: String, cfg: ConfigFile) -> void:
+	if cfg.get_value("deps", "source_file", "") != path:
+		_fail("%s: %s .import source_file is %s" % [mat_name, slot, cfg.get_value("deps", "source_file", "")])
+	for key in IMPORT_PARAMS:
+		var got = cfg.get_value("params", key, null)
+		if got != IMPORT_PARAMS[key]:
+			_fail("%s: %s import %s is %s, expected %s" % [mat_name, slot, key, str(got), str(IMPORT_PARAMS[key])])
+
+
+func _audit(path: String, mat, asset: String) -> void:
+	if not (mat is ORMMaterial3D):
+		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
+		return
+	var m: ORMMaterial3D = mat
+	_check_texture(path, "albedo", m.albedo_texture, asset)
+	_check_texture(path, "orm", m.orm_texture, asset)
+	if not m.normal_enabled:
+		_fail("%s: normal mapping disabled" % path)
+	_check_texture(path, "normal", m.normal_texture, asset)
+	var size_m := 0.0
+	for e in parsed["files"]:
+		if e["asset"] == asset:
+			size_m = float(e["physical_size_m"])
+	if size_m <= 0.0:
+		_fail("%s: no physical_size_m logged for %s" % [path, asset])
+	else:
+		var want := 1.0 / size_m
+		for i in 3:
+			if abs(m.uv1_scale[i] - want) > 0.001:
+				_fail("%s: uv1_scale[%d]=%f, expected 1/%.2f m = %f" % [path, i, m.uv1_scale[i], size_m, want])
+	if m.uv1_triplanar:
+		_fail("%s: triplanar on; kit UVs are authored in metres" % path)
+	if m.texture_repeat == false:
+		_fail("%s: texture_repeat off; tiling disabled" % path)
+	print("checked ", path)
+
+
+func _control(label: String, mat: ORMMaterial3D, asset: String, needle: String) -> void:
+	var before := fails.size()
+	_audit("<control: %s>" % label, mat, asset)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _good(asset: String) -> ORMMaterial3D:
+	var m := ORMMaterial3D.new()
+	m.albedo_texture = load(TEXTURE_DIR + asset + "_diff_1k.jpg")
+	m.orm_texture = load(TEXTURE_DIR + asset + "_arm_1k.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(TEXTURE_DIR + asset + "_nor_gl_1k.jpg")
+	m.uv1_scale = Vector3.ONE / 3.0
+	return m
 
 
 func _init() -> void:
@@ -43,64 +134,79 @@ func _init() -> void:
 		printerr("manifest missing: ", MANIFEST)
 		quit(2)
 		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-	if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("files"):
+	var p = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if typeof(p) != TYPE_DICTIONARY or not p.has("files"):
 		printerr("manifest unreadable")
 		quit(2)
 		return
-	var logged := {}
+	parsed = p
 	for e in parsed["files"]:
 		logged[e["file"]] = e
+	# inventory: discovered materials must equal the audited set
+	var found := {}
+	for f in DirAccess.get_files_at(MATERIAL_DIR):
+		if f.ends_with(".tres"):
+			found[MATERIAL_DIR + "/" + f] = true
+	for path in found:
+		if not MATERIALS.has(path):
+			_fail("%s: material on disk but not audited (add it to MATERIALS)" % path)
+	for path in MATERIALS:
+		if not found.has(path):
+			_fail("%s: audited material missing on disk" % path)
 	for path in MATERIALS:
 		var mat = load(path)
 		if mat == null:
 			_fail("%s: did not load" % path)
 			continue
-		_audit(path, mat, MATERIALS[path], parsed, logged)
+		_audit(path, mat, MATERIALS[path])
 	if "--control" in OS.get_cmdline_user_args():
-		# Positive control: a deliberately broken material must be caught, or this audit proves nothing.
+		var a := "beige_wall_001"
+		var g := _good(a)
 		var before := fails.size()
-		var bad := ORMMaterial3D.new()
-		bad.albedo_texture = load("res://assets/textures/beige_wall_001_diff_1k.jpg")
-		bad.orm_texture = load("res://assets/textures/beige_wall_001_nor_gl_1k.jpg")  # normal map in the ORM slot
-		bad.normal_enabled = false
-		bad.uv1_scale = Vector3(1, 1, 1)
-		_audit("<control: broken material>", bad, "beige_wall_001", parsed, logged)
-		var caught := fails.size() - before
-		fails.resize(before)
-		if caught < 4:
-			_fail("control: broken material raised only %d findings, expected at least 4" % caught)
-		else:
-			print("control: broken material caught with ", caught, " findings")
+		_audit("<control: good in-memory material>", g, a)
+		if fails.size() != before:
+			_fail("control baseline: a correct in-memory material produced findings")
+		var c := _good(a); c.albedo_texture = c.orm_texture
+		_control("ARM map in the albedo slot", c, a, "albedo slot holds")
+		c = _good(a); c.normal_enabled = false
+		_control("normal mapping off", c, a, "normal mapping disabled")
+		c = _good(a); c.normal_texture = load(TEXTURE_DIR + "anti_slip_concrete_nor_gl_1k.jpg")
+		_control("normal map from another asset", c, a, "normal slot holds")
+		c = _good(a); c.uv1_scale = Vector3.ONE
+		_control("wrong UV scale", c, a, "uv1_scale")
+		c = _good(a); c.uv1_triplanar = true
+		_control("triplanar on", c, a, "triplanar")
+		c = _good(a); c.texture_repeat = false
+		_control("tiling off", c, a, "texture_repeat off")
+		c = _good(a); c.orm_texture = null
+		_control("empty ORM slot", c, a, "orm slot is empty")
+		# import-setting controls: a real .import file with one parameter changed in memory
+		var tex_path := TEXTURE_DIR + a + "_nor_gl_1k.jpg"
+		var bad_params := {
+			"normal map Y inverted on import": ["process/normal_map_invert_y", true, "normal_map_invert_y"],
+			"roughness channel remapped on import": ["process/channel_remap/green", 2, "channel_remap/green"],
+			"mipmaps off on import": ["mipmaps/generate", false, "mipmaps/generate"],
+		}
+		for label in bad_params:
+			var cfg := ConfigFile.new()
+			if cfg.load(tex_path + ".import") != OK:
+				_fail("control %s: could not load %s.import" % [label, tex_path])
+				continue
+			cfg.set_value("params", bad_params[label][0], bad_params[label][1])
+			var before2 := fails.size()
+			_check_import_cfg("<control: %s>" % label, "normal", tex_path, cfg)
+			var hit := false
+			for i in range(before2, fails.size()):
+				if fails[i].contains(bad_params[label][2]):
+					hit = true
+			fails.resize(before2)
+			if hit:
+				print("control %s: caught" % label)
+			else:
+				_fail("control not caught: %s" % label)
 	if fails.is_empty():
 		print("MATERIAL AUDIT: PASS (", MATERIALS.size(), " materials)")
 		quit(0)
 	else:
 		print("MATERIAL AUDIT: FAIL (", fails.size(), " problems)")
 		quit(1)
-
-
-func _audit(path: String, mat, asset: String, parsed: Dictionary, logged: Dictionary) -> void:
-		if not (mat is ORMMaterial3D):
-			_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
-			return
-		var m: ORMMaterial3D = mat
-		_check_texture(path, "albedo", m.albedo_texture, asset + "_diff_1k.jpg", logged)
-		_check_texture(path, "orm", m.orm_texture, asset + "_arm_1k.jpg", logged)
-		if not m.normal_enabled:
-			_fail("%s: normal mapping disabled" % path)
-		_check_texture(path, "normal", m.normal_texture, asset + "_nor_gl_1k.jpg", logged)
-		var size_m := 0.0
-		for e in parsed["files"]:
-			if e["asset"] == asset:
-				size_m = float(e["physical_size_m"])
-		if size_m <= 0.0:
-			_fail("%s: no physical_size_m logged for %s" % [path, asset])
-		else:
-			var want := 1.0 / size_m
-			for i in 3:
-				if abs(m.uv1_scale[i] - want) > 0.001:
-					_fail("%s: uv1_scale[%d]=%f, expected 1/%.2f m = %f" % [path, i, m.uv1_scale[i], size_m, want])
-		if m.uv1_triplanar:
-			_fail("%s: triplanar on; kit UVs are authored in metres" % path)
-		print("checked ", path)

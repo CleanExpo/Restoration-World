@@ -1,0 +1,178 @@
+{
+  "actions_run": 6,
+  "assertions_passed": 12,
+  "assertions_run": 12,
+  "checkpoints_hit": [
+    "start",
+    "end"
+  ],
+  "debug_build": true,
+  "final_state": {
+    "consequence": {
+      "kind": "work-stopped",
+      "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
+    },
+    "history": [
+      {
+        "choice": "rush-response",
+        "expectedRevision": 0.0,
+        "id": "p4-negative-4",
+        "type": "decide"
+      }
+    ],
+    "professionalEvidence": "not-assessed",
+    "progression": {
+      "completedScenarios": 0.0,
+      "reflections": 0.0
+    },
+    "revision": 1.0,
+    "role": "technician",
+    "scenarioVersion": "capacity-pressure-v1",
+    "schemaVersion": 1.0,
+    "source": "simulation",
+    "stage": "consequence",
+    "warehouse": {
+      "availableCapacity": 20.0,
+      "name": "Fictional training warehouse"
+    }
+  },
+  "godot_version": "4.7.2-stable (official)",
+  "responses": [
+    {
+      "code": "invalid-command",
+      "status": 400
+    },
+    {
+      "code": "invalid-stage",
+      "status": 409
+    },
+    {
+      "code": "invalid-command",
+      "status": 400
+    },
+    {
+      "code": "",
+      "status": 200
+    },
+    {
+      "code": "stale-revision",
+      "status": 409
+    },
+    {
+      "code": "id-conflict",
+      "status": 409
+    }
+  ],
+  "results": [
+    {
+      "actual": 400,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 400.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-command",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "invalid-command",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-stage",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "invalid-stage",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-command",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "invalid-command",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": "briefing",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "briefing",
+        "path": "stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 20.0,
+      "assertion": {
+        "after_action": 4.0,
+        "equals": 20.0,
+        "path": "warehouse.availableCapacity"
+      },
+      "passed": true
+    },
+    {
+      "actual": "work-stopped",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "work-stopped",
+        "path": "consequence.kind"
+      },
+      "passed": true
+    },
+    {
+      "actual": 409,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 409.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "stale-revision",
+      "assertion": {
+        "after_action": 5.0,
+        "equals": "stale-revision",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": "id-conflict",
+      "assertion": {
+        "after_action": 6.0,
+        "equals": "id-conflict",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 6.0,
+        "equals": 1.0,
+        "path": "revision"
+      },
+      "passed": true
+    }
+  ],
+  "run_file_sha256": "8c1e3794e5762d76e736dc99a9ebb0197f15ac2dd1fcaf9b7b06a373b07f7025",
+  "run_id": "p4-negative"
+}

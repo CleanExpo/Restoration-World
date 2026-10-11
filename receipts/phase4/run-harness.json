@@ -1,0 +1,18 @@
+{
+  "client_commit": "f69213d1e02431d6d74686ba271a424558e9ced1",
+  "service_commit": "4e901d4427c5a8bcbcb2ecd37ce19064bd65b10e",
+  "runs": {
+    "p4-smoke": {
+      "client_exit": 0,
+      "accepted": true,
+      "problems": []
+    },
+    "p4-negative": {
+      "client_exit": 0,
+      "accepted": true,
+      "problems": []
+    }
+  },
+  "control_live_service_refused": true,
+  "verdict": "PASS"
+}

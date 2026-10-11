@@ -1,0 +1,17 @@
+{
+  "client_commit": "f69213d1e02431d6d74686ba271a424558e9ced1",
+  "service_commit": "4e901d4427c5a8bcbcb2ecd37ce19064bd65b10e",
+  "checks": {
+    "service_tests_and_typecheck": true,
+    "generated_types_current": true,
+    "client_scripts_parse": true,
+    "gdunit_client_tests_pass": true,
+    "control_gdunit_reports_failure": true,
+    "completion_checker_unit_tests": true,
+    "export_scan_and_exported_smoke_test": true,
+    "scripted_runs_accepted_and_live_control_refused": true,
+    "control_wrong_assertion_rejected": true
+  },
+  "verdict": "PASS",
+  "note": "Performance benchmark is record-only before L22; see bench-selftest.json (tools/bench.py)."
+}

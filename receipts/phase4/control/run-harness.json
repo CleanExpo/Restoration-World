@@ -1,0 +1,16 @@
+{
+  "client_commit": "f69213d1e02431d6d74686ba271a424558e9ced1",
+  "service_commit": "4e901d4427c5a8bcbcb2ecd37ce19064bd65b10e",
+  "runs": {
+    "control-wrong-assertion": {
+      "client_exit": 1,
+      "accepted": false,
+      "problems": [
+        "assertions_passed 0 != assertions_run 1",
+        "a result is marked failed"
+      ]
+    }
+  },
+  "control_live_service_refused": true,
+  "verdict": "FAIL"
+}

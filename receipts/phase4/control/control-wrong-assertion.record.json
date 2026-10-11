@@ -1,0 +1,58 @@
+{
+  "actions_run": 1,
+  "assertions_passed": 0,
+  "assertions_run": 1,
+  "checkpoints_hit": [
+    "end"
+  ],
+  "debug_build": true,
+  "final_state": {
+    "consequence": {
+      "kind": "work-stopped",
+      "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
+    },
+    "history": [
+      {
+        "choice": "rush-response",
+        "expectedRevision": 0.0,
+        "id": "control-wrong-assertion-1",
+        "type": "decide"
+      }
+    ],
+    "professionalEvidence": "not-assessed",
+    "progression": {
+      "completedScenarios": 0.0,
+      "reflections": 0.0
+    },
+    "revision": 1.0,
+    "role": "technician",
+    "scenarioVersion": "capacity-pressure-v1",
+    "schemaVersion": 1.0,
+    "source": "simulation",
+    "stage": "consequence",
+    "warehouse": {
+      "availableCapacity": 20.0,
+      "name": "Fictional training warehouse"
+    }
+  },
+  "godot_version": "4.7.2-stable (official)",
+  "responses": [
+    {
+      "code": "",
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "actual": 20.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 60.0,
+        "path": "warehouse.availableCapacity"
+      },
+      "passed": false
+    }
+  ],
+  "run_file_sha256": "76deedea5692a1f42ca318b9bb0f1f1c87a63b681e5631c1c895180e7a68527c",
+  "run_id": "control-wrong-assertion"
+}

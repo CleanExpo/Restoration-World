@@ -1,0 +1,68 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "player": {
+    "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "pck_sha256": "592d407ebe7d0dc24537e905c5d35ebad6b1c4826562ed0301ccad5d653e21e2",
+    "scan": {
+      "files_in_pack": 30,
+      "forbidden_paths": [],
+      "forbidden_strings": [],
+      "clean": true
+    },
+    "probe": {
+      "any_succeeded": false,
+      "attempts": {
+        "boot_holds_console": false,
+        "console_node_present": false,
+        "console_script_exists": false,
+        "console_script_loads": false,
+        "debug_build_flag": false,
+        "debug_dir_exists": false,
+        "toggle_key_opened_console": false
+      },
+      "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/player/RestorationWorld.exe",
+      "godot_version": "4.7.2-stable (official)",
+      "ran": true,
+      "exit": 0
+    }
+  },
+  "debug": {
+    "exe_sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
+    "pck_sha256": "6abc73a86e7b9091a34073bd9d1b13eed7a0c6b9d1d6349e7be2dc5c07120e3b",
+    "scan": {
+      "files_in_pack": 37,
+      "forbidden_paths": [
+        "res://debug/debug_console.gd.remap",
+        "res://debug/debug_console.gdc",
+        "res://debug/run_executor.gd.remap",
+        "res://debug/run_executor.gdc"
+      ],
+      "forbidden_strings": [],
+      "clean": false
+    },
+    "probe": {
+      "any_succeeded": true,
+      "attempts": {
+        "boot_holds_console": true,
+        "console_node_present": true,
+        "console_script_exists": true,
+        "console_script_loads": true,
+        "debug_build_flag": true,
+        "debug_dir_exists": true,
+        "toggle_key_opened_console": true
+      },
+      "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/debug/RestorationWorld-debug.exe",
+      "godot_version": "4.7.2-stable (official)",
+      "ran": true,
+      "exit": 1
+    }
+  },
+  "checks": {
+    "player_scan_clean": true,
+    "player_probe_ran": true,
+    "player_probe_no_debug_control": true,
+    "control_debug_scan_detects_console": true,
+    "control_debug_probe_detects_console": true
+  },
+  "verdict": "PASS"
+}

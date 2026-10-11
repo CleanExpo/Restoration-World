@@ -1,0 +1,7 @@
+{
+  "actions_run": 0,
+  "assertions_passed": 0,
+  "assertions_run": 0,
+  "checkpoints_hit": [],
+  "error": "service is not the isolated test service"
+}

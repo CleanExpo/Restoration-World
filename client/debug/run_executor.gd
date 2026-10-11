@@ -38,16 +38,23 @@ func _run(run_file: String, record_path: String) -> int:
 		console = get_node_or_null("/root/DebugConsole")
 	if console == null:
 		return _fail(record_path, "DebugConsole not present")
-	if not await console.is_test_service():
+	_step("test service check start")
+	var is_test: bool = await console.is_test_service()
+	_step("test service check done")
+	if not is_test:
 		return _fail(record_path, "service is not the isolated test service")
 
 	var client := RWServiceClient.new(console.test_service_url)
 	add_child(client)
 	var setup: Dictionary = spec.get("setup", {})
+	_step("setup start")
 	var prep: Dictionary = await console.goto_stage(String(setup.get("goto", "briefing")))
+	_step("setup done")
 	if not prep.ok:
 		return _fail(record_path, "setup failed: %s" % JSON.stringify(prep.body))
+	_step("first refresh start")
 	await client.refresh()
+	_step("first refresh done")
 
 	var actions: Array = spec.get("actions", [])
 	var assertions: Array = spec.get("assertions", [])
@@ -82,7 +89,9 @@ func _run(run_file: String, record_path: String) -> int:
 					command = RWTypes.complete(id, client.revision())
 				_:
 					command = action
+		_step("action %d: send start" % (i + 1))
 		var response: Dictionary = await client.send(command, action.get("actor", null))
+		_step("action %d: send done" % (i + 1))
 		var body: Variant = response.body
 		var is_dict := typeof(body) == TYPE_DICTIONARY
 		commands_sent.append(command)
@@ -92,7 +101,9 @@ func _run(run_file: String, record_path: String) -> int:
 			"reason": String(body.get("reason", "")) if is_dict else "",
 			"replayed": bool(body.get("replayed", false)) if is_dict else false,
 		})
+		_step("action %d: refresh start" % (i + 1))
 		await client.refresh()
+		_step("action %d: refresh done" % (i + 1))
 		states.append(client.state.duplicate(true))
 		actions_run += 1
 		await _checkpoint(checkpoints, actions_run, checkpoints_hit)

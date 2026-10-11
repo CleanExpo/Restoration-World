@@ -3,14 +3,17 @@ extends SceneTree
 ##   <godot console exe> --headless --path client --script res://harness/look_audit.gd [-- --control]
 ## Checks the environment and sun that RWHomeBase.build_environment() and build_sun() give the scene:
 ##   - the background is a sky drawn by a PhysicalSkyMaterial (built in; no downloaded file);
-##   - ambient and reflected light come from that sky, not from a flat colour;
+##   - ambient and reflected light come from that sky, and the sky gives at least MIN_SKY_AMBIENT of the ambient light;
 ##   - filmic tone map; SSAO, SDFGI and glow on; fog on and light (density above 0, at most MAX_FOG);
 ##   - the sun casts shadows with a soft edge (angular distance above 0).
+## It does not check exposure, effect strengths, sun colour or energy, or shadow distance; those can change freely.
 ## This proves the settings, not the look; the filmed checkpoint frames carry the look.
 ## `--control` plants one change per setting and fails unless each raises its own named finding.
 ## Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
 const MAX_FOG := 0.01
+## Share of ambient light the sky must give; below it, the constant ambient colour lights the scene flat.
+const MIN_SKY_AMBIENT := 0.75
 
 var fails: Array[String] = []
 
@@ -49,6 +52,8 @@ func audit(env: Environment, sun: DirectionalLight3D, label: String) -> void:
 		_fail("%s: sky is not drawn by a PhysicalSkyMaterial" % label)
 	if env.ambient_light_source != Environment.AMBIENT_SOURCE_SKY:
 		_fail("%s: ambient light does not come from the sky" % label)
+	elif env.ambient_light_sky_contribution < MIN_SKY_AMBIENT:
+		_fail("%s: sky gives %.2f of the ambient light (below %.2f); the rest is a flat colour" % [label, env.ambient_light_sky_contribution, MIN_SKY_AMBIENT])
 	if env.reflected_light_source != Environment.REFLECTION_SOURCE_SKY:
 		_fail("%s: reflections do not come from the sky" % label)
 	if env.tonemap_mode != Environment.TONE_MAPPER_FILMIC:
@@ -78,6 +83,9 @@ func _controls(base_env: Environment, base_sun: DirectionalLight3D) -> void:
 		["flat colour background", func(e: Environment, _s: DirectionalLight3D) -> void: e.background_mode = Environment.BG_COLOR, "background is not a sky"],
 		["procedural sky instead of physical", func(e: Environment, _s: DirectionalLight3D) -> void: e.sky.sky_material = ProceduralSkyMaterial.new(), "PhysicalSkyMaterial"],
 		["flat ambient colour", func(e: Environment, _s: DirectionalLight3D) -> void: e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR, "ambient light"],
+		["sky source but zero sky share, flat colour", func(e: Environment, _s: DirectionalLight3D) -> void:
+			e.ambient_light_sky_contribution = 0.0
+			e.ambient_light_color = Color(0.6, 0.6, 0.6), "flat colour"],
 		["reflections off", func(e: Environment, _s: DirectionalLight3D) -> void: e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED, "reflections"],
 		["linear tone map", func(e: Environment, _s: DirectionalLight3D) -> void: e.tonemap_mode = Environment.TONE_MAPPER_LINEAR, "tone map"],
 		["SSAO off", func(e: Environment, _s: DirectionalLight3D) -> void: e.ssao_enabled = false, "SSAO is off"],

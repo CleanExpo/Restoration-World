@@ -301,6 +301,19 @@ class CheckCompletionTests(unittest.TestCase):
         self.assertEqual(self.problems(lambda r: forged(r, {"reflections": 1}), ev), [])
         self.rejected_for("record's actual", lambda r: forged(r, {"reflections": True}), ev)
 
+    # ---- a number JSON cannot carry loses its value in the evidence (review P7 finding 2) ----
+
+    def test_a_non_finite_number_in_the_record_the_evidence_or_the_run_file_is_rejected(self):
+        self.assertEqual(self.problems(), [])  # the same inputs without it are accepted, so each rejection below is the number alone
+        self.rejected_for("record holds a non-finite", lambda r: r["states"][1].update(extra=float("inf")))
+        self.rejected_for("service evidence holds a non-finite", ev_mutate=lambda e: e["attempts"][1]["input"].update(extra=float("nan")))
+        spec = copy.deepcopy(SPEC)
+        spec["actions"][1]["raw"]["extra"] = float("-inf")
+        with open(self.run, "wb") as f:
+            f.write(json.dumps(spec).encode("utf-8"))
+        found = cc.check(self.run, self.write(self.good), self.write(self.evidence, "ev.json"), attempts_before=0)
+        self.assertTrue(any("run file holds a non-finite" in p for p in found), found)
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

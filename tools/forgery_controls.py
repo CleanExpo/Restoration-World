@@ -9,6 +9,8 @@ record accepted, replayed against the REAL records and service evidence a harnes
     counts and file hash rebound to it
   - F15-F17 (review P6 finding 2): a nested true where the service evidenced the number 1: in the final state only; in an
     assertion's expected value; in a fabricated recorded actual
+  - F18 (review P7 finding 2): an overflowing number (JSON cannot carry it) in the run file, the record and the evidence, so
+    every comparison agrees; the service itself now refuses such a body (HTTP test in the service worktree)
   - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
     command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
@@ -181,6 +183,24 @@ def main(argv):
     expect("F17 correct numeric expectation, recorded actual fabricated with a nested true: rejected",
            chk(write("f17.run.json", None, raw17), write("f17.rec.json", rec17), write("f17.ev.json", smoke_ev), "p4-smoke"),
            "record's actual")
+
+    # Review P7 finding 2: a number JSON cannot carry (1e400 parses to Infinity) turned into null when evidence was written,
+    # so a declared null matched it. The service now refuses such a body (tested over HTTP in world-service.test.ts); this
+    # is the checker's own refusal, built on the real negative run: the run file's "neg-effect" action, the record and the
+    # evidence all hold an overflowing availableCapacity, so every comparison between them agrees.
+    spec18 = load(neg_run)
+    spec18["actions"][2]["raw"]["availableCapacity"] = float("inf")
+    raw18 = json.dumps(spec18).encode("utf-8")
+    rec18 = copy.deepcopy(neg_rec)
+    rec18["run_file_sha256"] = hashlib.sha256(raw18).hexdigest()
+    rec18["commands_sent"][2]["availableCapacity"] = float("inf")
+    ev18 = copy.deepcopy(neg_ev)
+    lost = [a for a in ev18["attempts"] if isinstance(a.get("input"), dict) and a["input"].get("id") == "neg-effect"]
+    assert len(lost) == 1, "control needs the negative run's neg-effect attempt in the evidence"
+    lost[0]["input"]["availableCapacity"] = float("inf")
+    expect("F18 run file, record and service evidence all hold an overflowing number: rejected",
+           chk(write("f18.run.json", None, raw18), write("f18.rec.json", rec18), write("f18.ev.json", ev18), "p4-negative"),
+           "non-finite number")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

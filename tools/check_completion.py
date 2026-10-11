@@ -12,6 +12,8 @@ Rejects when ANY of these hold:
   - assertions_run differs from the number of assertions; results do not list the run file's assertions in order
   - any assertion, recomputed here from the recorded states/responses, fails (whatever the record claims)
   - checkpoints_hit is not exactly the run file's checkpoints, in order
+  - the run file, the record or the service evidence holds NaN, Infinity or an overflowing number (JSON cannot carry
+    them, so a writer turns them into null and the value is lost from the evidence)
   - a recorded response has any field other than status, code, reason, replayed (the only ones the service evidences),
     or an assertion reads a response field other than those
   - the client exited non-zero (when the exit code is supplied)
@@ -32,10 +34,29 @@ exit 0 = accepted, 1 = rejected
 """
 import hashlib
 import json
+import math
 import sys
 
 DEFAULT_ACTOR = "local-test-identity"
 TYPED = ("decide", "reflect", "complete")
+
+
+def _non_finite(root):
+    """True if a parsed JSON document holds NaN or an infinite number (including an overflowing literal such as 1e400).
+    JSON cannot carry them, so a writer that serialises one turns it into null: evidence that lost the value."""
+    pending = [root]
+    while pending:
+        v = pending.pop()
+        if isinstance(v, float) and not math.isfinite(v):
+            return True
+        if isinstance(v, dict):
+            pending.extend(v.values())
+        elif isinstance(v, list):
+            pending.extend(v)
+    return False
+
+
+NON_FINITE = "holds a non-finite number (NaN, Infinity or an overflowing literal), which JSON cannot carry without losing the value"
 
 
 def _norm(x):
@@ -168,6 +189,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     with open(run_path, "rb") as f:
         raw = f.read()
     spec = json.loads(raw.decode("utf-8"))
+    if _non_finite(spec):
+        return [f"run file {NON_FINITE}"]
     try:
         with open(record_path, encoding="utf-8") as f:
             rec = json.load(f)
@@ -175,6 +198,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
         return [f"record unreadable: {e}"]
     if not isinstance(rec, dict):
         return ["record is not an object"]
+    if _non_finite(rec):
+        return [f"record {NON_FINITE}"]
     if "error" in rec:
         problems.append(f"run reported error: {rec['error']}")
     for k in REQUIRED:
@@ -248,6 +273,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
                 ev = json.load(f)
         except (OSError, ValueError) as e:
             return problems + [f"service evidence unreadable: {e}"]
+        if _non_finite(ev):
+            return problems + [f"service evidence {NON_FINITE}"]
         if not _eq(ev.get("state"), rec["final_state"]):
             problems.append("service state differs from the record's final state")
         accepted = [c for c, r in zip(rec["commands_sent"], rec["responses"]) if r.get("status") == 200 and not r.get("replayed")]

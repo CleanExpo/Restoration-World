@@ -318,6 +318,9 @@ class CheckCompletionTests(unittest.TestCase):
         # An integer beyond 2^53 is refused too: 1000000000000000100 and 1000000000000000128 are the same number in the service.
         self.rejected_for("record holds a number JSON cannot carry exactly", lambda r: r["states"][1].update(extra=1000000000000000100))
         self.rejected_for("record holds a number JSON cannot carry exactly", lambda r: r["states"][1].update(extra=-(2 ** 53)))
+        # A float with no fractional part is the same number as the integer (the checker already treats 1.0 as 1): same rule.
+        self.rejected_for("record holds a number JSON cannot carry exactly", lambda r: r["states"][1].update(extra=1.0000000000000001e+18))
+        self.rejected_for("record holds a number JSON cannot carry exactly", lambda r: r["states"][1].update(extra=-(2.0 ** 53)))
         self.assertEqual(self.problems(lambda r: [r["states"][1].update(extra=2 ** 53 - 1), r["states"][2].update(extra=2 ** 53 - 1),
                                                   r.update(final_state=r["states"][2])], lambda e: [e["attempts"][1]["state"].update(extra=2 ** 53 - 1),
                                                   e["attempts"][2]["state"].update(extra=2 ** 53 - 1), e["state"].update(extra=2 ** 53 - 1)]), [])

@@ -46,12 +46,12 @@ MAX_SAFE_INTEGER = 2 ** 53 - 1
 
 def _non_finite(root):
     """True if a parsed JSON document holds a number the service's evidence cannot return exactly: NaN or an infinite
-    number (an overflowing literal such as 1e400 serialises as null), or an integer beyond 2^53 (two different
-    literals become the same number in the service, so the evidence cannot tell them apart)."""
+    number (an overflowing literal such as 1e400 serialises as null), or an integer or whole-number float beyond
+    2^53 (two different literals become the same number in the service, so the evidence cannot tell them apart)."""
     pending = [root]
     while pending:
         v = pending.pop()
-        if isinstance(v, float) and not math.isfinite(v):
+        if isinstance(v, float) and (not math.isfinite(v) or (v.is_integer() and abs(v) > MAX_SAFE_INTEGER)):
             return True
         if isinstance(v, int) and not isinstance(v, bool) and abs(v) > MAX_SAFE_INTEGER:
             return True

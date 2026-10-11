@@ -3,13 +3,85 @@
   "licence": "CC0 1.0 (https://polyhaven.com/license)",
   "resolution": "1k",
   "format": "jpg",
-  "note": "md5 values come from https://api.polyhaven.com/files/<asset>; tools/check_textures.py re-fetches them live and compares against the local files. Founder OK per file: pending (presented in HANDOFF, session 5).",
+  "note": "md5 values come from https://api.polyhaven.com/files/<asset>; tools/check_textures.py re-fetches them live and compares against the local files. Founder OK per file: given for all six in session 5 (2026-10-11).",
   "files": [
-    {"file": "anti_slip_concrete_diff_1k.jpg", "asset": "anti_slip_concrete", "map": "Diffuse", "physical_size_m": 2.5, "authors": "Charlotte Baglioni", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_diff_1k.jpg", "bytes": 1059399, "md5": "14c4c298c0f3d466ce7f5732e5ae190b", "sha256": "d3ec34d5eea2fe9cba9e9e11787488c49be6610dd8a07460ad310960eac60f24", "founder_ok": "pending"},
-    {"file": "anti_slip_concrete_nor_gl_1k.jpg", "asset": "anti_slip_concrete", "map": "nor_gl", "physical_size_m": 2.5, "authors": "Charlotte Baglioni", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_nor_gl_1k.jpg", "bytes": 973425, "md5": "3c55f6f198e75dd6fcb20c4e2e10f9cc", "sha256": "ec6cf4d4535c873b549fd5ec501ac48bfab3dbb72cc4953ee8f134aa8f02c521", "founder_ok": "pending"},
-    {"file": "anti_slip_concrete_arm_1k.jpg", "asset": "anti_slip_concrete", "map": "arm", "physical_size_m": 2.5, "authors": "Charlotte Baglioni", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_arm_1k.jpg", "bytes": 604707, "md5": "a3a3f9ff75cd5bc38af11d74b04d490e", "sha256": "478e222f9e83d36f8b7471c37681bafc48e3f7eb17e5a7a9f9629bfe2a93d72f", "founder_ok": "pending"},
-    {"file": "beige_wall_001_diff_1k.jpg", "asset": "beige_wall_001", "map": "Diffuse", "physical_size_m": 3.0, "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_diff_1k.jpg", "bytes": 33074, "md5": "a99610d7d72ec6fb20ae991ad69b3eb7", "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d", "founder_ok": "pending"},
-    {"file": "beige_wall_001_nor_gl_1k.jpg", "asset": "beige_wall_001", "map": "nor_gl", "physical_size_m": 3.0, "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_nor_gl_1k.jpg", "bytes": 153434, "md5": "2f5fc5b63c425b359089468f4d719ef5", "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e", "founder_ok": "pending"},
-    {"file": "beige_wall_001_arm_1k.jpg", "asset": "beige_wall_001", "map": "arm", "physical_size_m": 3.0, "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)", "licence": "CC0 1.0", "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_arm_1k.jpg", "bytes": 87358, "md5": "665a2f0a2669e423ecdab3719a396739", "sha256": "2382c7cccde8baedb61830a3c61264c5567aca4fbf825425fcc0544d40323f3d", "founder_ok": "pending"}
+    {
+      "file": "anti_slip_concrete_diff_1k.jpg",
+      "asset": "anti_slip_concrete",
+      "map": "Diffuse",
+      "physical_size_m": 2.5,
+      "authors": "Charlotte Baglioni",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_diff_1k.jpg",
+      "bytes": 1059399,
+      "md5": "14c4c298c0f3d466ce7f5732e5ae190b",
+      "sha256": "d3ec34d5eea2fe9cba9e9e11787488c49be6610dd8a07460ad310960eac60f24",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    },
+    {
+      "file": "anti_slip_concrete_nor_gl_1k.jpg",
+      "asset": "anti_slip_concrete",
+      "map": "nor_gl",
+      "physical_size_m": 2.5,
+      "authors": "Charlotte Baglioni",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_nor_gl_1k.jpg",
+      "bytes": 973425,
+      "md5": "3c55f6f198e75dd6fcb20c4e2e10f9cc",
+      "sha256": "ec6cf4d4535c873b549fd5ec501ac48bfab3dbb72cc4953ee8f134aa8f02c521",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    },
+    {
+      "file": "anti_slip_concrete_arm_1k.jpg",
+      "asset": "anti_slip_concrete",
+      "map": "arm",
+      "physical_size_m": 2.5,
+      "authors": "Charlotte Baglioni",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/anti_slip_concrete/anti_slip_concrete_arm_1k.jpg",
+      "bytes": 604707,
+      "md5": "a3a3f9ff75cd5bc38af11d74b04d490e",
+      "sha256": "478e222f9e83d36f8b7471c37681bafc48e3f7eb17e5a7a9f9629bfe2a93d72f",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    },
+    {
+      "file": "beige_wall_001_diff_1k.jpg",
+      "asset": "beige_wall_001",
+      "map": "Diffuse",
+      "physical_size_m": 3.0,
+      "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_diff_1k.jpg",
+      "bytes": 33074,
+      "md5": "a99610d7d72ec6fb20ae991ad69b3eb7",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    },
+    {
+      "file": "beige_wall_001_nor_gl_1k.jpg",
+      "asset": "beige_wall_001",
+      "map": "nor_gl",
+      "physical_size_m": 3.0,
+      "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_nor_gl_1k.jpg",
+      "bytes": 153434,
+      "md5": "2f5fc5b63c425b359089468f4d719ef5",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    },
+    {
+      "file": "beige_wall_001_arm_1k.jpg",
+      "asset": "beige_wall_001",
+      "map": "arm",
+      "physical_size_m": 3.0,
+      "authors": "Dimitrios Savva (photography), Rico Cilliers (processing)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_arm_1k.jpg",
+      "bytes": 87358,
+      "md5": "665a2f0a2669e423ecdab3719a396739",
+      "sha256": "2382c7cccde8baedb61830a3c61264c5567aca4fbf825425fcc0544d40323f3d",
+      "founder_ok": "yes (founder, session 5, 2026-10-11)"
+    }
   ]
 }

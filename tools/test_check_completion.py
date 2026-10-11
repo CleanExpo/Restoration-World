@@ -420,6 +420,12 @@ class CheckCompletionTests(unittest.TestCase):
             found = self.raw_problems(**kwargs)
             self.assertTrue(any(text in p for p in found), (text, found))
 
+    def test_a_run_file_of_a_shape_the_checker_cannot_evaluate_is_refused_not_raised(self):
+        for changes in (dict(checkpoints=5), dict(checkpoints=[7]), dict(checkpoints=[{"after_action": 0}]), dict(actions=[1, 2]),
+                        dict(assertions=["x"]), dict(actions="abc")):
+            found = self.raw_problems(run_text=json.dumps(dict(SPEC, **changes)))
+            self.assertTrue(found, changes)
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

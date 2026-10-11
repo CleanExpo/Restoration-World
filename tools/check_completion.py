@@ -254,7 +254,16 @@ def bind_attempts(spec, rec, ev, attempts_before):
     return problems
 
 
-def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_evidence=False, attempts_before=None):
+def check(*args, **kwargs):
+    """_check, except that files whose shape the checker cannot evaluate (a checkpoints list that is a number, an action that
+    is not an object) are refused with a reason instead of raising and aborting the whole harness run. Nothing is accepted."""
+    try:
+        return _check(*args, **kwargs)
+    except (KeyError, IndexError, TypeError, AttributeError, ValueError, RecursionError, ArithmeticError) as e:
+        return [f"checker could not evaluate the files ({type(e).__name__}: {e}), so nothing is accepted"]
+
+
+def _check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_evidence=False, attempts_before=None):
     problems = []
     with open(run_path, "rb") as f:
         raw = f.read()

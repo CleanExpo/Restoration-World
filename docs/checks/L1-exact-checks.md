@@ -1,6 +1,6 @@
-# L1 — Business profile and home base: exact checks (DRAFT for founder review before build)
+# L1 — Business profile and home base: exact checks
 
-Not built yet. This is the exact check list the founder reviews before L1 starts. Nothing here is DONE until the test run passes on film.
+Approved by the founder ("go ahead with L1", 11 October 2026) and built in session 5. Evidence per check is in receipts/L1/ (frames, level-run.json, record, service evidence) and docs/HANDOFF.md; the cross-vendor review brief is checks/L1-REVIEW-PROMPT.md. Nothing here is DONE until the filmed run is ACCEPTED and the review returns CLEARED FOR USE.
 
 ## Setup
 - Fictional business profile only: name, Australian address, AUD, local time (Australia/Brisbane).

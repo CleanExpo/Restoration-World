@@ -8,6 +8,8 @@ extends SceneTree
 ## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
 ## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
+## normal_scale must be 1 (review A2 note 5). UNTEXTURED materials (equipment paint, L1) must be ORMMaterial3D with every
+## texture slot empty, roughness in 0..1 and triplanar off.
 ## `--control` plants single defects in memory and fails unless each one produces its own named finding.
 ## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
 
@@ -15,6 +17,7 @@ const MATERIALS := {
 	"res://assets/materials/concrete_floor.tres": "anti_slip_concrete",
 	"res://assets/materials/beige_wall.tres": "beige_wall_001",
 }
+const UNTEXTURED: Array[String] = ["res://assets/materials/equipment_paint.tres"]
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"
 const MANIFEST := TEXTURE_DIR + "textures-manifest.json"
@@ -102,7 +105,24 @@ func _audit(path: String, mat, asset: String) -> void:
 		_fail("%s: triplanar on; kit UVs are authored in metres" % path)
 	if m.texture_repeat == false:
 		_fail("%s: texture_repeat off; tiling disabled" % path)
+	if absf(m.normal_scale - 1.0) > 0.001:
+		_fail("%s: normal_scale %f, expected 1 (the publisher's normal map as shipped)" % [path, m.normal_scale])
 	print("checked ", path)
+
+
+func _audit_untextured(path: String, mat) -> void:
+	if not (mat is ORMMaterial3D):
+		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
+		return
+	var m: ORMMaterial3D = mat
+	for slot in ["albedo_texture", "orm_texture", "normal_texture"]:
+		if m.get(slot) != null:
+			_fail("%s: untextured material has a texture in its %s slot" % [path, slot])
+	if m.roughness < 0.0 or m.roughness > 1.0:
+		_fail("%s: roughness %f outside 0..1" % [path, m.roughness])
+	if m.uv1_triplanar:
+		_fail("%s: triplanar on" % path)
+	print("checked ", path, " (untextured)")
 
 
 func _control(label: String, mat: ORMMaterial3D, asset: String, needle: String) -> void:
@@ -148,9 +168,9 @@ func _init() -> void:
 		if f.ends_with(".tres"):
 			found[MATERIAL_DIR + "/" + f] = true
 	for path in found:
-		if not MATERIALS.has(path):
-			_fail("%s: material on disk but not audited (add it to MATERIALS)" % path)
-	for path in MATERIALS:
+		if not (MATERIALS.has(path) or UNTEXTURED.has(path)):
+			_fail("%s: material on disk but not audited (add it to MATERIALS or UNTEXTURED)" % path)
+	for path in MATERIALS.keys() + UNTEXTURED:
 		if not found.has(path):
 			_fail("%s: audited material missing on disk" % path)
 	for path in MATERIALS:
@@ -159,6 +179,12 @@ func _init() -> void:
 			_fail("%s: did not load" % path)
 			continue
 		_audit(path, mat, MATERIALS[path])
+	for path in UNTEXTURED:
+		var mat = load(path)
+		if mat == null:
+			_fail("%s: did not load" % path)
+			continue
+		_audit_untextured(path, mat)
 	if "--control" in OS.get_cmdline_user_args():
 		var a := "beige_wall_001"
 		var g := _good(a)
@@ -180,6 +206,20 @@ func _init() -> void:
 		_control("tiling off", c, a, "texture_repeat off")
 		c = _good(a); c.orm_texture = null
 		_control("empty ORM slot", c, a, "orm slot is empty")
+		c = _good(a); c.normal_scale = 0.0
+		_control("normal_scale 0", c, a, "normal_scale")
+		var u := ORMMaterial3D.new(); u.albedo_texture = load(TEXTURE_DIR + a + "_diff_1k.jpg")
+		var before_u := fails.size()
+		_audit_untextured("<control: untextured material with a texture>", u)
+		var hit_u := false
+		for i in range(before_u, fails.size()):
+			if fails[i].contains("has a texture in its"):
+				hit_u = true
+		fails.resize(before_u)
+		if hit_u:
+			print("control untextured material with a texture: caught")
+		else:
+			_fail("control not caught: untextured material with a texture")
 		# import-setting controls: a real .import file with one parameter changed in memory
 		var tex_path := TEXTURE_DIR + a + "_nor_gl_1k.jpg"
 		var bad_params := {
@@ -205,7 +245,7 @@ func _init() -> void:
 			else:
 				_fail("control not caught: %s" % label)
 	if fails.is_empty():
-		print("MATERIAL AUDIT: PASS (", MATERIALS.size(), " materials)")
+		print("MATERIAL AUDIT: PASS (", MATERIALS.size() + UNTEXTURED.size(), " materials)")
 		quit(0)
 	else:
 		print("MATERIAL AUDIT: FAIL (", fails.size(), " problems)")

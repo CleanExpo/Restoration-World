@@ -35,7 +35,13 @@ def main():
     ap.add_argument("--scene", default="res://harness/bench_scene.tscn")
     ap.add_argument("--label", default="bench")
     ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "phase4"))
+    ap.add_argument("--with-service", action="store_true",
+                    help="start the LIVE world service on 8787 for the run, so a level scene renders its real state (L1 onward)")
+    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
     a = ap.parse_args()
+    # The player gets this path verbatim. A relative path reached FileAccess.open as-is and the release build
+    # crashed (0xC0000005) writing its report (L1, 5/5 runs; absolute paths 5/5 passed), so it is made absolute here.
+    a.out = os.path.abspath(a.out)
     os.makedirs(a.out, exist_ok=True)
     report_path = os.path.join(a.out, f"{a.label}.json")
     if os.path.exists(report_path):
@@ -43,7 +49,17 @@ def main():
     args = [EXE, "--", f"--rw-bench={report_path}", f"--rw-bench-scene={a.scene}", f"--rw-bench-warmup={a.warmup}",
             f"--rw-bench-duration={a.duration}", f"--rw-bench-stall-ms={cfg['thresholds']['stall_threshold_ms']}",
             f"--rw-bench-width={s['width']}", f"--rw-bench-height={s['height']}"]
-    r = subprocess.run(args, capture_output=True, text=True, timeout=a.warmup + a.duration + 120)
+    proc = None
+    if a.with_service:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import run_harness as rh
+        proc, url = rh.start_service(a.service_dir, "live", 8787)
+        args.append(f"--rw-service={url}")
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=a.warmup + a.duration + 120)
+    finally:
+        if proc is not None:
+            rh.stop(proc)
     if r.returncode != 0 or not os.path.exists(report_path):
         detail = open(report_path, encoding="utf-8").read() if os.path.exists(report_path) else r.stderr[-1500:]
         print("BENCH FAILED TO RUN", r.returncode, detail)
@@ -53,6 +69,7 @@ def main():
         print("BENCH REFUSED: did not measure the requested scene:", report.get("error", report.get("scene")))
         return 1
     report["thresholds_stated_in_advance"] = cfg["thresholds"]
+    report["service"] = "live service on 8787 during the run" if a.with_service else "none (the scene shows no service state)"
     report["evaluation"] = {"mode": "record-only (before L22)", "would_pass": evaluate(report, cfg)}
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

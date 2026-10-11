@@ -1,0 +1,34 @@
+{
+  "schema": "done/1",
+  "work_id": "w_4c3916cc69e7",
+  "version": 4,
+  "supersedes": "w_414f5155ae49",
+  "goal": "Phase 5 textures (UNI-2952), round A2 after review A1 BLOCKED on four checker gaps: mesh check covers kit and equipment with derived triangle counts; texture check verifies sha256, authors, asset/map identity; material audit binds slots to canonical paths and manifest map identity and checks import settings (channel remap, normal Y, mipmaps, VRAM) and tiling; every checker carries single-defect controls. Local only, nothing sent to the remote, no spend.",
+  "created_at_utc": "2026-10-11T10:11:57Z",
+  "identity_key": "main@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git",
+  "baseline_observed": {
+    "head": "e4658ff6715b4c8c2937aa77fb0161c82850682c",
+    "branch": "main",
+    "dirty_count": 20
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Every texture file is listed with source URL, CC0 1.0 licence, authors, physical size, md5 and sha256 that match the bytes and the name matches the entry's asset and map; publisher md5 and URL match live; six in-memory defect controls are each caught",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_textures.py --control",
+      "timeout": 300
+    },
+    {
+      "id": "C2",
+      "text": "Kit and equipment .glb files are inventoried both ways, sha256 matches, triangle counts derived from the GLB match the manifests, kit primitives carry TEXCOORD_0, derived total under 150000; five in-memory defect controls are each caught",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py --control",
+      "timeout": 300
+    },
+    {
+      "id": "C3",
+      "text": "Headless Godot 4.7.2: materials folder equals the audited set; each ORM material binds albedo/ORM/normal to the canonical texture path whose manifest entry has that asset and map, 1024 px, uv1_scale = 1 / physical size, triplanar off, tiling on; each .import has identity channel remap, no normal Y inversion, no roughness remap, no size limit, mipmaps on, VRAM compression; ten single-defect controls each raise their own finding",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+      "timeout": 600
+    }
+  ]
+}

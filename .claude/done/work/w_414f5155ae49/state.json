@@ -1,0 +1,51 @@
+{
+  "schema": "done/1",
+  "criterion_evidence": "PROVEN",
+  "verification_status": "PASS",
+  "delivery_status": "NOT_STARTED",
+  "verified_head": "e4658ff6715b4c8c2937aa77fb0161c82850682c",
+  "updated_at_utc": "2026-10-11T10:03:22Z",
+  "last_verify": {
+    "head": "e4658ff6715b4c8c2937aa77fb0161c82850682c",
+    "at_utc": "2026-10-11T10:03:22Z",
+    "matrix": [
+      {
+        "id": "C1",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_textures.py",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.4,
+        "output_digest": "b429ec81badcaf404641cb50ef033e89369e28489538154be1d503a88a378b5c",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_414f5155ae49\\e4658ff6715b\\C1-ab861dc170dc-b429ec81badcaf40.log",
+        "output_tail": "TEXTURES: 6 listed, 6 on disk, 2911397 bytes (budget 2147483648)\nTEXTURE CHECK: PASS"
+      },
+      {
+        "id": "C2",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.1,
+        "output_digest": "1b356229993b204bd896c8a3359146e3f8c3b7792b828a0ff004e74a6ddbdb7f",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_414f5155ae49\\e4658ff6715b\\C2-9685eb765661-1b356229993b204b.log",
+        "output_tail": "KIT: 5 pieces, 212 triangles with equipment (budget 150000)\nKIT CHECK: PASS"
+      },
+      {
+        "id": "C3",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+        "exit_code": 0,
+        "timeout_s": 600,
+        "duration_s": 0.5,
+        "output_digest": "e9a8211ab20077b73311c10fdb163afda874082bb8688dfd71d1cbc0dde15c9f",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_414f5155ae49\\e4658ff6715b\\C3-8a214cef6d47-e9a8211ab20077b7.log",
+        "output_tail": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nchecked res://assets/materials/concrete_floor.tres\nchecked res://assets/materials/beige_wall.tres\nFAIL: <control: broken material>: orm slot holds beige_wall_001_nor_gl_1k.jpg, expected beige_wall_001_arm_1k.jpg\nFAIL: <control: broken material>: normal mapping disabled\nFAIL: <control: broken material>: normal slot is empty\nFAIL: <control: broken material>: uv1_scale[0]=1.000000, expected 1/3.00 m = 0.333333\nFAIL: <control: broken material>: uv1_scale[1]=1.000000, expected 1/3.00 m = 0.333333\nFAIL: <control: broken material>: uv1_scale[2]=1.000000, expected 1/3.00 m = 0.333333\nchecked <control: broken material>\ncontrol: broken material caught with 6 findings\nMATERIAL AUDIT: PASS (2 materials)"
+      }
+    ],
+    "blockers": []
+  }
+}

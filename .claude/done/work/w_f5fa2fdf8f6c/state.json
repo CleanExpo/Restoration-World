@@ -1,0 +1,51 @@
+{
+  "schema": "done/1",
+  "criterion_evidence": "FAILED",
+  "verification_status": "FAIL",
+  "delivery_status": "NOT_STARTED",
+  "verified_head": "61562b529ed779f4fac0a156cd3fafd3486cbe93",
+  "updated_at_utc": "2026-10-11T09:58:03Z",
+  "last_verify": {
+    "head": "61562b529ed779f4fac0a156cd3fafd3486cbe93",
+    "at_utc": "2026-10-11T09:58:03Z",
+    "matrix": [
+      {
+        "id": "C1",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_textures.py",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.5,
+        "output_digest": "b429ec81badcaf404641cb50ef033e89369e28489538154be1d503a88a378b5c",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_f5fa2fdf8f6c\\61562b529ed7\\C1-ab861dc170dc-b429ec81badcaf40.log",
+        "output_tail": "TEXTURES: 6 listed, 6 on disk, 2911397 bytes (budget 2147483648)\nTEXTURE CHECK: PASS"
+      },
+      {
+        "id": "C2",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.1,
+        "output_digest": "1b356229993b204bd896c8a3359146e3f8c3b7792b828a0ff004e74a6ddbdb7f",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_f5fa2fdf8f6c\\61562b529ed7\\C2-9685eb765661-1b356229993b204b.log",
+        "output_tail": "KIT: 5 pieces, 212 triangles with equipment (budget 150000)\nKIT CHECK: PASS"
+      },
+      {
+        "id": "C3",
+        "required": true,
+        "evidence": "FAILED",
+        "recipe": "godot_console --headless --path client --script res://harness/material_audit.gd",
+        "exit_code": 1,
+        "timeout_s": 600,
+        "duration_s": 0.0,
+        "output_digest": "d0bd6036251394fdb01ba2eae399e30f5142f8c3eac22ff320c8be80eec61053",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_f5fa2fdf8f6c\\61562b529ed7\\C3-8a214cef6d47-d0bd6036251394fd.log",
+        "output_tail": "'godot_console' is not recognized as an internal or external command,\noperable program or batch file."
+      }
+    ],
+    "blockers": []
+  }
+}

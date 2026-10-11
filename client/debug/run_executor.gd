@@ -13,8 +13,13 @@ extends Node
 ##  "assertions": [{"after_action": 1, "path": "stage", "equals": "consequence"}
 ##                 | {"after_action": 1, "response": "status", "equals": 409}],
 ##  "checkpoints": [{"name": "after-decide", "after_action": 1}]}
+## A checkpoint may name a camera view ("camera": "wide"). With --rw-checkpoints=<dir> (filmed level runs, not headless),
+## each checkpoint moves the main scene's camera to that view, re-reads the service into the display, saves the frame as
+## <dir>/<name>.png and records what the scene displayed under "display" (compared with the service state by tools/run_level.py).
 
 var _record := {}
+var _display := {}
+var _checkpoint_dir := ""
 
 
 func run(run_file: String, record_path: String) -> void:
@@ -53,8 +58,12 @@ func _run(run_file: String, record_path: String) -> int:
 	var checkpoints_hit: Array = []
 	var actions_run := 0
 	var run_id := String(spec.get("run_id", "run"))
+	_checkpoint_dir = load("res://core/boot.gd").user_arg("--rw-checkpoints=")
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("camera_ready"):
+		await scene.camera_ready()  # the owner camera's opening move plays before the first command (L1 ACC-1c)
 
-	_hit_checkpoints(checkpoints, 0, checkpoints_hit)
+	await _checkpoint(checkpoints, 0, checkpoints_hit)
 	for i in actions.size():
 		var action: Dictionary = actions[i]
 		var command: Dictionary
@@ -84,7 +93,7 @@ func _run(run_file: String, record_path: String) -> int:
 		await client.refresh()
 		states.append(client.state.duplicate(true))
 		actions_run += 1
-		_hit_checkpoints(checkpoints, actions_run, checkpoints_hit)
+		await _checkpoint(checkpoints, actions_run, checkpoints_hit)
 
 	var assertions_run := 0
 	var assertions_passed := 0
@@ -117,14 +126,37 @@ func _run(run_file: String, record_path: String) -> int:
 		"godot_version": Engine.get_version_info().string,
 		"debug_build": OS.is_debug_build(),
 	}
+	if not _display.is_empty():
+		_record["display"] = _display
 	_write(record_path)
 	return 0 if assertions_passed == assertions_run else 1
 
 
-func _hit_checkpoints(checkpoints: Array, after: int, hit: Array) -> void:
+func _checkpoint(checkpoints: Array, after: int, hit: Array) -> void:
 	for c in checkpoints:
 		if int(c.get("after_action", -1)) == after:
-			hit.append(String(c.get("name", "")))
+			var name := String(c.get("name", ""))
+			hit.append(name)
+			if _checkpoint_dir != "":
+				await _capture(name, String(c.get("camera", "")))
+
+
+## Film evidence for one checkpoint: camera to the named view, display re-read from the service, frame saved.
+func _capture(name: String, view: String) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	if view != "" and scene.has_method("show_view"):
+		await scene.show_view(view)
+	if scene.has_method("refresh"):
+		await scene.refresh()
+	if scene.has_method("displayed_state"):
+		_display[name] = scene.displayed_state()
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(_checkpoint_dir.path_join(name + ".png"))
 
 
 func _dig(state: Variant, path: String) -> Variant:

@@ -1,0 +1,216 @@
+class_name RWHomeBase
+extends Node3D
+## L1 home base (UNI-2953). Builds the owner's home base from the audited room kit and materials, shows the state
+## the service holds (and nothing else), and plays the owner camera: a wide shot that tilts and zooms to the building.
+## Rules live in the service; this scene renders. The scene audit (harness/scene_audit.gd) walks build_world().
+
+const KIT := "res://assets/kit/"
+const EQUIPMENT := "res://assets/equipment/"
+const MATERIALS := {
+	"floor": "res://assets/materials/concrete_floor.tres",
+	"wall": "res://assets/materials/beige_wall.tres",
+	"equipment": "res://assets/materials/equipment_paint.tres",
+}
+## The material every mesh file takes. The scene audit refuses a mesh whose file is not listed here.
+const KIND := {
+	"floor_2x2.glb": "floor", "ceiling_2x2.glb": "floor", "wall_2.glb": "wall", "wall_door_2.glb": "wall", "corner_post.glb": "wall",
+	"air_mover.glb": "equipment", "dehumidifier.glb": "equipment", "moisture_meter.glb": "equipment",
+}
+## Metres on the kit's 2 m grid, y up, z toward the camera. Area ids are the service's (RWTypes.AREAID_*).
+## Building: office and equipment bay at the back (z 0..4), dispatch and drying storage at the front (z 4..6),
+## vehicle area an open slab east of the bay (x 8..14).
+const AREAS := {
+	"office": {"floors": [[1, 1], [3, 1], [1, 3], [3, 3]], "anchor": [2, 2]},
+	"dispatch": {"floors": [[1, 5], [3, 5]], "anchor": [2, 5]},
+	"equipment-bay": {"floors": [[5, 1], [7, 1], [5, 3], [7, 3]], "anchor": [6, 2]},
+	"drying-storage": {"floors": [[5, 5], [7, 5]], "anchor": [6, 5]},
+	"vehicle-area": {"floors": [[9, 1], [11, 1], [13, 1], [9, 3], [11, 3], [13, 3]], "anchor": [11, 2]},
+}
+## [file, x, z, rotation about y in degrees]. Walls along x have rotation 0; walls along z have 90.
+const WALLS := [
+	["wall_2.glb", 1, 0, 0], ["wall_2.glb", 3, 0, 0], ["wall_2.glb", 5, 0, 0], ["wall_2.glb", 7, 0, 0],
+	["wall_door_2.glb", 1, 6, 0], ["wall_2.glb", 3, 6, 0], ["wall_door_2.glb", 5, 6, 0], ["wall_2.glb", 7, 6, 0],
+	["wall_door_2.glb", 1, 4, 0], ["wall_2.glb", 3, 4, 0], ["wall_2.glb", 5, 4, 0], ["wall_door_2.glb", 7, 4, 0],
+	["wall_2.glb", 0, 1, 90], ["wall_2.glb", 0, 3, 90], ["wall_2.glb", 0, 5, 90],
+	["wall_door_2.glb", 8, 1, 90], ["wall_2.glb", 8, 3, 90], ["wall_2.glb", 8, 5, 90],
+	["wall_door_2.glb", 4, 1, 90], ["wall_2.glb", 4, 3, 90], ["wall_2.glb", 4, 5, 90],
+]
+const POSTS := [[0, 0], [4, 0], [8, 0], [0, 4], [4, 4], [8, 4], [0, 6], [4, 6], [8, 6]]
+## [file, x, z, rotation]. Equipment bay holds the working set; drying storage holds the spares.
+const EQUIPMENT_PLACES := [
+	["air_mover.glb", 4.7, 0.8, 0], ["air_mover.glb", 5.5, 0.8, 30], ["dehumidifier.glb", 7.3, 1.0, 0], ["moisture_meter.glb", 6.0, 2.6, 0],
+	["dehumidifier.glb", 4.8, 5.2, 0], ["dehumidifier.glb", 5.4, 5.2, 0], ["air_mover.glb", 7.2, 5.0, 90],
+]
+## Camera poses: [position, look-at target, fov]. The owner camera opens on wide-start and tilts and zooms to wide.
+const VIEWS := {
+	"wide-start": [Vector3(7.0, 18.0, 28.0), Vector3(7.0, 0.0, 3.0), 70.0],
+	"wide": [Vector3(7.0, 9.0, 14.0), Vector3(7.0, 0.5, 3.0), 45.0],
+	"office": [Vector3(2.0, 9.0, 6.5), Vector3(2.0, 0.0, 2.0), 50.0],
+	"equipment-bay": [Vector3(6.0, 8.0, 6.5), Vector3(6.0, 0.0, 2.0), 50.0],
+}
+const TILT_ZOOM_S := 3.0
+const VIEW_MOVE_S := 1.0
+const REFRESH_S := 1.0
+
+signal camera_arrived
+
+var _client: RWServiceClient
+var _hud: RWHud
+var _cam: Camera3D
+var _labels := {}
+var _from: Array = []
+var _to: Array = []
+var _t := 0.0
+var _dur := 0.0
+var _moving := false
+
+
+func _ready() -> void:
+	add_child(build_world())
+	var env := WorldEnvironment.new()
+	env.environment = load("res://assets/environment/training_room_env.tres")
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 35, 0)
+	sun.shadow_enabled = true
+	add_child(sun)
+	_cam = Camera3D.new()
+	add_child(_cam)
+	_cam.make_current()
+	_set_pose(VIEWS["wide-start"])
+	_hud = RWHud.new()
+	add_child(_hud)
+	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
+	_client = RWServiceClient.new(url)
+	add_child(_client)
+	_client.state_changed.connect(_show)
+	var timer := Timer.new()
+	timer.wait_time = REFRESH_S
+	timer.autostart = true
+	timer.timeout.connect(func() -> void: _client.refresh())
+	add_child(timer)
+	await refresh()
+	await show_view("wide", TILT_ZOOM_S)
+
+
+## Builds the geometry and the five area anchors with their labels. Deterministic; needs no scene tree or service.
+func build_world() -> Node3D:
+	var world := Node3D.new()
+	world.name = "World"
+	for id in AREAS:
+		var area := Node3D.new()
+		area.name = "area_" + id  # ":" is not allowed in a node name
+		var anchor: Array = AREAS[id]["anchor"]
+		area.position = Vector3(anchor[0], 0, anchor[1])
+		world.add_child(area)
+		for cell in AREAS[id]["floors"]:
+			world.add_child(_place("floor_2x2.glb", cell[0], cell[1], 0))
+		var label := Label3D.new()
+		label.name = "label_" + id
+		label.text = ""
+		label.font_size = 64
+		label.pixel_size = 0.005
+		label.outline_size = 12
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.position = Vector3(anchor[0], 1.5 if id == "vehicle-area" else 3.4, anchor[1])
+		world.add_child(label)
+	for w in WALLS:
+		world.add_child(_place(w[0], w[1], w[2], w[3]))
+	for p in POSTS:
+		world.add_child(_place("corner_post.glb", p[0], p[1], 0))
+	for e in EQUIPMENT_PLACES:
+		world.add_child(_place(e[0], e[1], e[2], e[3]))
+	return world
+
+
+## One kit or equipment piece at (x, z) on the floor, with the audited material for its kind on every surface.
+func _place(file: String, x: float, z: float, rot_deg: float) -> Node3D:
+	var dir := EQUIPMENT if KIND[file] == "equipment" else KIT
+	var piece: Node3D = (load(dir + file) as PackedScene).instantiate()
+	piece.position = Vector3(x, 0, z)
+	piece.rotation_degrees = Vector3(0, rot_deg, 0)
+	var mat: Material = load(MATERIALS[KIND[file]])
+	for mi in _meshes(piece, []):
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, mat)
+	return piece
+
+
+static func _meshes(node: Node, out: Array) -> Array:
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		_meshes(child, out)
+	return out
+
+
+## Reads the service and renders what it returned.
+func refresh() -> Dictionary:
+	return await _client.refresh()
+
+
+func _show(state: Dictionary) -> void:
+	_hud.show_state(state)
+	var areas: Array = []
+	if typeof(state.get("homeBase")) == TYPE_DICTIONARY:
+		areas = state.homeBase.get("areas", [])
+	for id in AREAS:
+		var text := ""
+		for a in areas:
+			if typeof(a) == TYPE_DICTIONARY and a.get("id") == id:
+				text = String(a.get("label", ""))
+		var label: Label3D = get_node_or_null("World/label_" + id)
+		if label != null:
+			label.text = text
+
+
+## Exactly what is on screen: HUD values plus the five area labels. A checker compares this with the service state.
+func displayed_state() -> Dictionary:
+	var shown := _hud.displayed()
+	var labels := {}
+	for id in AREAS:
+		var label: Label3D = get_node_or_null("World/label_" + id)
+		labels[id] = label.text if label != null else ""
+	shown["area_labels"] = labels
+	return shown
+
+
+## Moves the owner camera to a named view over `seconds`, then returns.
+func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:
+	if not VIEWS.has(view):
+		push_error("unknown camera view: " + view)
+		return
+	_from = [_cam.position, _target(), _cam.fov]
+	_to = VIEWS[view]
+	_t = 0.0
+	_dur = maxf(seconds, 0.001)
+	_moving = true
+	await camera_arrived
+
+
+## Returns once the opening tilt-and-zoom (or any camera move) has finished.
+func camera_ready() -> void:
+	if _moving:
+		await camera_arrived
+
+
+func _process(delta: float) -> void:
+	if not _moving:
+		return
+	_t = minf(_t + delta, _dur)
+	var k := smoothstep(0.0, 1.0, _t / _dur)
+	_set_pose([_from[0].lerp(_to[0], k), _from[1].lerp(_to[1], k), lerpf(_from[2], _to[2], k)])
+	if _t >= _dur:
+		_moving = false
+		camera_arrived.emit()
+
+
+func _set_pose(pose: Array) -> void:
+	_cam.position = pose[0]
+	_cam.look_at(pose[1])
+	_cam.fov = pose[2]
+	set_meta("look_target", pose[1])
+
+
+func _target() -> Vector3:
+	return get_meta("look_target", Vector3.ZERO)

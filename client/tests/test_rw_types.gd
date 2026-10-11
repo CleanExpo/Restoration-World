@@ -38,3 +38,28 @@ func test_service_client_does_not_accept_non_state() -> void:
 	var client := auto_free(RWServiceClient.new()) as RWServiceClient
 	assert_dict(client.state).is_empty()
 	assert_int(client.revision()).is_equal(0)
+
+
+func test_create_business_builds_exact_wire_shape() -> void:
+	var address := {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"}
+	var c := RWTypes.create_business("b1", 0, "Fictional Restorers Pty Ltd", address)
+	assert_dict(c).is_equal({"id": "b1", "expectedRevision": 0, "type": "create-business", "name": "Fictional Restorers Pty Ltd", "address": address})
+
+
+func test_hud_shows_only_values_the_service_holds() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	var shown: Dictionary = hud.displayed()
+	assert_array(shown.nav).is_equal(["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"])
+	assert_dict(shown.stats).is_equal({"Reputation": "-", "Business Credits": "-", "Capability": "-", "Industry Contribution": "-"})
+	assert_str(shown.business_name).is_equal("-")
+	hud.show_state({"stage": "briefing", "revision": 1, "business": {
+		"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "timeZone": "Australia/Brisbane",
+		"address": {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"},
+		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+	shown = hud.displayed()
+	assert_str(shown.business_name).is_equal("Fictional Restorers Pty Ltd")
+	assert_str(shown.address).is_equal("12 Fictional Road, Fortitude Valley QLD 4006, AU")
+	assert_str(shown.currency).is_equal("AUD")
+	assert_str(shown.time_zone).is_equal("Australia/Brisbane")
+	assert_dict(shown.stats).is_equal({"Reputation": "0", "Business Credits": "0", "Capability": "0", "Industry Contribution": "0"})
+	assert_str(shown.revision).is_equal("1")

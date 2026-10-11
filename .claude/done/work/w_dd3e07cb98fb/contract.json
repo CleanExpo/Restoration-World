@@ -1,0 +1,31 @@
+{
+  "schema": "done/1",
+  "work_id": "w_dd3e07cb98fb",
+  "version": 1,
+  "supersedes": null,
+  "goal": "Phase 4 round 4: test service logs every command attempt; checker binds run records to that log field-for-field; P4 review dispatched (UNI-2951). Local only, no push.",
+  "created_at_utc": "2026-10-11T01:11:31Z",
+  "identity_key": "main@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git",
+  "baseline_observed": {
+    "head": "1c8cdaca616dd3b26ff0508c847639acf59fae7d",
+    "branch": "main",
+    "dirty_count": 1
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Service attempt log: vitest and strict tsc pass in the service worktree, including new attempt-log tests",
+      "recipe": "cmd /c D:\\ug-wt-rw-service\\apps\\web\\src\\lib\\restoration-world\\service\\check.cmd"
+    },
+    {
+      "id": "C2",
+      "text": "Completion-checker unit tests pass, including new binding rejections (typed action, actor, response, intermediate state, missing rejected attempt)",
+      "recipe": "python tools/test_check_completion.py"
+    },
+    {
+      "id": "C3",
+      "text": "Whole Phase 4 gate passes, controls included",
+      "recipe": "python tools/phase4_check.py"
+    }
+  ]
+}

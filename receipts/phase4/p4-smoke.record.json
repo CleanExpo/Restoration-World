@@ -27,6 +27,7 @@
   ],
   "debug_build": true,
   "final_state": {
+    "business": null,
     "consequence": {
       "kind": "support-requested",
       "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -49,6 +50,7 @@
         "type": "complete"
       }
     ],
+    "homeBase": null,
     "professionalEvidence": "not-assessed",
     "progression": {
       "completedScenarios": 1.0,
@@ -182,8 +184,10 @@
   "run_id": "p4-smoke",
   "states": [
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -201,6 +205,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -213,6 +218,7 @@
           "type": "decide"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -230,6 +236,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -247,6 +254,7 @@
           "type": "reflect"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -264,6 +272,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -286,6 +295,7 @@
           "type": "complete"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 1.0,

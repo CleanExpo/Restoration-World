@@ -60,6 +60,7 @@
   ],
   "debug_build": true,
   "final_state": {
+    "business": null,
     "consequence": {
       "kind": "work-stopped",
       "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -72,6 +73,7 @@
         "type": "decide"
       }
     ],
+    "homeBase": null,
     "professionalEvidence": "not-assessed",
     "progression": {
       "completedScenarios": 0.0,
@@ -298,8 +300,10 @@
   "run_id": "p4-negative",
   "states": [
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -317,8 +321,10 @@
       }
     },
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -336,8 +342,10 @@
       }
     },
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -355,8 +363,10 @@
       }
     },
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -374,8 +384,10 @@
       }
     },
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -393,8 +405,10 @@
       }
     },
     {
+      "business": null,
       "consequence": null,
       "history": [],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -412,6 +426,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -424,6 +439,7 @@
           "type": "decide"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -441,6 +457,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -453,6 +470,7 @@
           "type": "decide"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,
@@ -470,6 +488,7 @@
       }
     },
     {
+      "business": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -482,6 +501,7 @@
           "type": "decide"
         }
       ],
+      "homeBase": null,
       "professionalEvidence": "not-assessed",
       "progression": {
         "completedScenarios": 0.0,

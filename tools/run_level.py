@@ -1,0 +1,267 @@
+"""Filmed level run (L1 onward): one scripted run against the ISOLATED TEST service, recorded with Godot's Movie Maker.
+
+Unlike tools/run_harness.py (headless, Phase 4), the client runs in a window so the film and the checkpoint frames exist:
+  <out>/run.avi                         Movie Maker recording of the whole run (record-keeping only; never a performance measure)
+  <out>/checkpoints/<name>.png          the frame at each checkpoint, after the camera moved to the checkpoint's view
+  <out>/<run>.record.json               the client's completion record (now with a "display" snapshot per checkpoint)
+  <out>/<run>.service-evidence.json     the service's own attempt log, fetched by this tool
+  <out>/level-run.json                  the verdict and every reason
+
+ACCEPTED requires all of: check_completion accepts the record against the service attempt log (as in Phase 4); run.avi
+exists and declares at least MIN_FRAMES frames; every checkpoint PNG exists at the run resolution and is not blank; and at
+every checkpoint what the scene DISPLAYED equals what the SERVICE held (L1 RUL-1): the display snapshot is compared, field
+for field, with the recorded state after that checkpoint's action, which check_completion has already bound to the
+service's attempt log. Controls then prove each new check can fail: a display snapshot with a value the service never held,
+a missing frame, a blank frame, a film with no frames. Each must be rejected for its own reason.
+
+Usage: python tools/run_level.py client/harness/runs/l1-home-base.json [--service-dir D:\\ug-wt-rw-service] [--out receipts/L1]
+exit 0 = ACCEPTED and every control behaved, 1 = otherwise
+"""
+import argparse
+import copy
+import hashlib
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import check_completion  # noqa: E402
+import run_harness as rh  # noqa: E402
+
+WIDTH, HEIGHT, FPS = 1920, 1080, 30
+MIN_FRAMES = 60           # two seconds of film at FPS
+MIN_COLOURS = 200         # a rendered home base has far more; a blank or single-colour frame has one
+NONE = "-"
+NAV = ["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"]
+STATS = {"reputation": "Reputation", "businessCredits": "Business Credits", "capability": "Capability", "industryContribution": "Industry Contribution"}
+AREAS = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
+
+
+def run_client_filmed(run_file, record, service_url, out):
+    cp_dir = os.path.join(out, "checkpoints")
+    shutil.rmtree(cp_dir, ignore_errors=True)
+    os.makedirs(cp_dir)
+    avi = os.path.join(out, "run.avi")
+    if os.path.exists(avi):
+        os.remove(avi)
+    args = [rh.GODOT, "--path", rh.CLIENT, "--write-movie", avi, "--fixed-fps", str(FPS), "--resolution", f"{WIDTH}x{HEIGHT}", "--",
+            f"--rw-run={run_file}", f"--rw-record={record}", f"--rw-test-service={service_url}", f"--rw-service={service_url}",
+            f"--rw-checkpoints={cp_dir}"]
+    return subprocess.run(args, capture_output=True, text=True, timeout=600), avi, cp_dir
+
+
+def avi_frames(path):
+    """(declared, present): dwTotalFrames from the AVI main header, and the video frame chunks actually present in the
+    movi list. None if the file is not an AVI with a main header. A header alone proves nothing: a film cut after its
+    header still declares every frame, so the chunks are counted."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        return None
+    if len(data) < 12 or data[:4] != b"RIFF" or data[8:12] != b"AVI ":
+        return None
+    declared, present, pos = None, 0, 12
+    while pos + 8 <= len(data):
+        tag, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        if tag == b"LIST":
+            kind = data[pos + 8:pos + 12]
+            if kind == b"hdrl" and data[pos + 12:pos + 16] == b"avih":
+                declared = struct.unpack("<I", data[pos + 36:pos + 40])[0]
+            if kind == b"movi":
+                inner = pos + 12
+                end = min(pos + 8 + size, len(data))
+                while inner + 8 <= end:
+                    sub, sub_size = data[inner:inner + 4], struct.unpack("<I", data[inner + 4:inner + 8])[0]
+                    if sub[2:4] in (b"dc", b"db") and inner + 8 + sub_size <= len(data):
+                        present += 1
+                    inner += 8 + sub_size + (sub_size & 1)
+        pos += 8 + size + (size & 1)
+    return None if declared is None else (declared, present)
+
+
+def png_check(path):
+    """None if the frame is a real rendered frame at the run resolution; otherwise the reason."""
+    if not os.path.isfile(path):
+        return f"frame missing: {os.path.basename(path)}"
+    try:
+        img = Image.open(path)
+        img.load()
+    except OSError as e:
+        return f"frame unreadable: {os.path.basename(path)} ({e})"
+    if img.size != (WIDTH, HEIGHT):
+        return f"frame {os.path.basename(path)} is {img.size[0]}x{img.size[1]}, expected {WIDTH}x{HEIGHT}"
+    colours = img.convert("RGB").getcolors(maxcolors=MIN_COLOURS)
+    if colours is not None:  # getcolors returns None once more than maxcolors distinct colours exist
+        return f"frame {os.path.basename(path)} is blank: {len(colours)} distinct colours, a rendered frame has more than {MIN_COLOURS}"
+    return None
+
+
+def expected_display(state):
+    """What the HUD and area labels must show for a service state: every value from the state, NONE where the state holds none."""
+    business = state.get("business") if isinstance(state.get("business"), dict) else None
+    stats = {label: (str(int(business["stats"][key])) if business and isinstance(business.get("stats"), dict) and key in business["stats"] else NONE)
+             for key, label in STATS.items()}
+    a = business.get("address") if business and isinstance(business.get("address"), dict) else None
+    labels = {}
+    areas = state.get("homeBase", {}).get("areas", []) if isinstance(state.get("homeBase"), dict) else []
+    for area_id in AREAS:
+        labels[area_id] = next((str(x.get("label", "")) for x in areas if isinstance(x, dict) and x.get("id") == area_id), "")
+    return {
+        "nav": NAV,
+        "stats": stats,
+        "business_name": str(business["name"]) if business else NONE,
+        "address": f"{a['line1']}, {a['suburb']} {a['region']} {a['postcode']}, {a['country']}" if a else NONE,
+        "currency": str(business["currency"]) if business else NONE,
+        "time_zone": str(business["timeZone"]) if business else NONE,
+        "stage": str(state.get("stage", NONE)),
+        "revision": str(int(state["revision"])) if "revision" in state else NONE,
+        "area_labels": labels,
+    }
+
+
+def check_display(spec, rec):
+    """RUL-1: at every checkpoint the display equals the service state after that checkpoint's action."""
+    problems = []
+    display = rec.get("display")
+    if not isinstance(display, dict):
+        return ["record has no display snapshots"]
+    for cp in spec.get("checkpoints", []):
+        name = str(cp.get("name", ""))
+        after = int(cp.get("after_action", 0))
+        if name not in display:
+            problems.append(f"checkpoint {name}: no display snapshot")
+            continue
+        want = expected_display(rec["states"][after])
+        got = display[name]
+        for key in want:
+            if check_completion._norm(got.get(key)) != check_completion._norm(want[key]):
+                problems.append(f"checkpoint {name}: display {key} = {json.dumps(got.get(key))}, service holds {json.dumps(want[key])}")
+        for key in got:
+            if key not in want:
+                problems.append(f"checkpoint {name}: display shows {key}, which the service does not hold")
+    return problems
+
+
+def check_film(spec, avi, cp_dir):
+    problems = []
+    frames = avi_frames(avi) if os.path.isfile(avi) else None
+    if frames is None:
+        problems.append("run.avi missing or not an AVI with a main header")
+    elif frames[0] < MIN_FRAMES:
+        problems.append(f"run.avi declares {frames[0]} frames, fewer than {MIN_FRAMES}")
+    elif frames[1] != frames[0]:
+        problems.append(f"run.avi declares {frames[0]} frames but holds {frames[1]} frame chunks")
+    for cp in spec.get("checkpoints", []):
+        problem = png_check(os.path.join(cp_dir, f"{cp.get('name', '')}.png"))
+        if problem:
+            problems.append(problem)
+    return problems
+
+
+def controls(spec, rec, avi, cp_dir, tmp):
+    """Each control plants one defect and must be rejected for that reason. Returns [(label, behaved)]."""
+    out = []
+    forged = copy.deepcopy(rec)
+    first = str(spec["checkpoints"][0]["name"])
+    forged["display"][first]["business_name"] = "A Name The Service Never Held"
+    out.append(("display shows a business name the service never held", any("business_name" in p for p in check_display(spec, forged))))
+    forged = copy.deepcopy(rec)
+    forged["display"][first]["stats"]["Reputation"] = "50"
+    out.append(("display shows a stat value the service never held", any("stats" in p for p in check_display(spec, forged))))
+    forged = copy.deepcopy(rec)
+    forged["display"][first]["bonus"] = "99"
+    out.append(("display shows a field the service does not hold", any("does not hold" in p for p in check_display(spec, forged))))
+    forged = copy.deepcopy(rec)
+    del forged["display"][first]
+    out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
+
+    ctl = os.path.join(tmp, "checkpoints")
+    shutil.copytree(cp_dir, ctl)
+    os.remove(os.path.join(ctl, f"{first}.png"))
+    out.append(("missing checkpoint frame", any("frame missing" in p for p in check_film(spec, avi, ctl))))
+    Image.new("RGB", (WIDTH, HEIGHT), (40, 40, 40)).save(os.path.join(ctl, f"{first}.png"))
+    out.append(("blank checkpoint frame", any("is blank" in p for p in check_film(spec, avi, ctl))))
+    Image.new("RGB", (WIDTH // 2, HEIGHT // 2), (40, 40, 40)).save(os.path.join(ctl, f"{first}.png"))
+    out.append(("checkpoint frame at the wrong resolution", any("expected 1920x1080" in p for p in check_film(spec, avi, ctl))))
+    truncated = os.path.join(tmp, "run.avi")
+    with open(avi, "rb") as src, open(truncated, "wb") as dst:
+        dst.write(src.read(8192))
+    out.append(("film truncated to its header", any("run.avi" in p for p in check_film(spec, truncated, cp_dir))))
+    with open(truncated, "wb") as dst:
+        dst.write(b"not a film")
+    out.append(("film that is not an AVI", any("run.avi" in p for p in check_film(spec, truncated, cp_dir))))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "L1"))
+    ap.add_argument("run")
+    a = ap.parse_args()
+    a.out = os.path.abspath(os.path.expandvars(a.out))
+    os.makedirs(a.out, exist_ok=True)
+    run_file = os.path.abspath(a.run)
+    name = os.path.splitext(os.path.basename(run_file))[0]
+    with open(run_file, encoding="utf-8") as f:
+        spec = json.load(f)
+    summary = {"client_commit": rh.git_head(ROOT), "service_commit": rh.git_head(a.service_dir), "run": name,
+               "film": {"fps": FPS, "resolution": f"{WIDTH}x{HEIGHT}", "note": "Movie Maker recording; record-keeping only, never a performance measure"}}
+
+    proc, url = rh.start_service(a.service_dir, "test", 8788)
+    try:
+        record = os.path.join(a.out, f"{name}.record.json")
+        if os.path.exists(record):
+            os.remove(record)
+        attempts_before = len(json.loads(rh.fetch_evidence(url))["attempts"])
+        r, avi, cp_dir = run_client_filmed(run_file, record, url, a.out)
+        evidence = os.path.join(a.out, f"{name}.service-evidence.json")
+        with open(evidence, "wb") as f:
+            f.write(rh.fetch_evidence(url))
+    finally:
+        rh.stop(proc)
+
+    problems = (check_completion.check(run_file, record, evidence, r.returncode, attempts_before=attempts_before)
+                if os.path.exists(record) else ["no record written"])
+    rec = json.load(open(record, encoding="utf-8")) if os.path.exists(record) else {}
+    if not problems:
+        problems += check_display(spec, rec)
+    problems += check_film(spec, avi, cp_dir)
+    # The film is kept on disk beside this summary, not in git (tens of MB); its hash and size bind it to this run.
+    summary.update({"client_exit": r.returncode, "attempts_before": attempts_before, "problems": problems,
+                    "avi_frames": avi_frames(avi) if os.path.isfile(avi) else None,
+                    "avi_sha256": hashlib.sha256(open(avi, "rb").read()).hexdigest() if os.path.isfile(avi) else None,
+                    "avi_bytes": os.path.getsize(avi) if os.path.isfile(avi) else None,
+                    "checkpoints": {str(c.get("name")): os.path.join("checkpoints", f"{c.get('name')}.png") for c in spec.get("checkpoints", [])}})
+    accepted = not problems
+    print(("ACCEPTED " if accepted else "REJECTED ") + name, problems or "")
+    if r.returncode != 0:
+        print("client output (tail):", (r.stdout + r.stderr)[-1500:])
+
+    ok_controls = True
+    if accepted:
+        tmp = os.path.join(a.out, "control")
+        shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(tmp)
+        results = controls(spec, rec, avi, cp_dir, tmp)
+        summary["controls"] = {label: behaved for label, behaved in results}
+        for label, behaved in results:
+            print(("PASS control: " if behaved else "FAIL control: ") + label)
+            ok_controls &= behaved
+        shutil.rmtree(tmp, ignore_errors=True)
+    summary["verdict"] = "PASS" if accepted and ok_controls else "FAIL"
+    with open(os.path.join(a.out, "level-run.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+    print("LEVEL RUN:", summary["verdict"])
+    return 0 if summary["verdict"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

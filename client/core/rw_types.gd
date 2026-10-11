@@ -3,7 +3,7 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "feac1a6184467e095433fef965d8427123410e2e9554458a4a0b2fa29ba71c05"
+const SCHEMA_SHA256 := "0fd147396bcd93d3171ca776c1f51ed46c69cc16cb3f48fdbb412d51801bdda8"
 const SCHEMA_VERSION := 1
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
@@ -21,13 +21,15 @@ const CHOICE_ALL: Array[String] = ["seek-support", "rush-response"]
 const COMMANDTYPE_DECIDE := "decide"
 const COMMANDTYPE_REFLECT := "reflect"
 const COMMANDTYPE_COMPLETE := "complete"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete"]
+const COMMANDTYPE_CREATE_BUSINESS := "create-business"
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
 const RESULTCODE_STALE_REVISION := "stale-revision"
 const RESULTCODE_INVALID_STAGE := "invalid-stage"
-const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage"]
+const RESULTCODE_INVALID_ADDRESS := "invalid-address"
+const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
 const SERVICECODE_ALL: Array[String] = ["permission-denied"]
@@ -35,6 +37,11 @@ const SERVICECODE_ALL: Array[String] = ["permission-denied"]
 const DENIALREASON_UNKNOWN_ACTOR := "unknown-actor"
 const DENIALREASON_MISSING_ROLE := "missing-role"
 const DENIALREASON_ALL: Array[String] = ["unknown-actor", "missing-role"]
+
+const ADDRESSREASON_COUNTRY_OUTSIDE_AU_NZ := "country-outside-au-nz"
+const ADDRESSREASON_REGION_UNKNOWN := "region-unknown"
+const ADDRESSREASON_POSTCODE_INVALID := "postcode-invalid"
+const ADDRESSREASON_ALL: Array[String] = ["country-outside-au-nz", "region-unknown", "postcode-invalid"]
 
 const CONSEQUENCEKIND_SUPPORT_REQUESTED := "support-requested"
 const CONSEQUENCEKIND_WORK_STOPPED := "work-stopped"
@@ -44,7 +51,22 @@ const SERVICEMODE_LIVE := "live"
 const SERVICEMODE_TEST := "test"
 const SERVICEMODE_ALL: Array[String] = ["live", "test"]
 
-const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "history"]
+const COUNTRY_AU := "AU"
+const COUNTRY_NZ := "NZ"
+const COUNTRY_ALL: Array[String] = ["AU", "NZ"]
+
+const CURRENCY_AUD := "AUD"
+const CURRENCY_NZD := "NZD"
+const CURRENCY_ALL: Array[String] = ["AUD", "NZD"]
+
+const AREAID_OFFICE := "office"
+const AREAID_DISPATCH := "dispatch"
+const AREAID_EQUIPMENT_BAY := "equipment-bay"
+const AREAID_VEHICLE_AREA := "vehicle-area"
+const AREAID_DRYING_STORAGE := "drying-storage"
+const AREAID_ALL: Array[String] = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
+
+const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "homeBase", "history"]
 
 static func decide(id: String, expected_revision: int, choice: String) -> Dictionary:
 	assert(CHOICE_ALL.has(choice))
@@ -55,6 +77,10 @@ static func reflect(id: String, expected_revision: int) -> Dictionary:
 
 static func complete(id: String, expected_revision: int) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_COMPLETE}
+
+## address: {"line1", "suburb", "region", "postcode", "country"}. The service decides whether it is allowed.
+static func create_business(id: String, expected_revision: int, name: String, address: Dictionary) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CREATE_BUSINESS, "name": name, "address": address}
 
 ## True when a state dictionary from the service has exactly the schema keys.
 static func is_world_state(value: Variant) -> bool:

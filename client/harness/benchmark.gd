@@ -23,6 +23,12 @@ var _scene_verified := false
 
 func run(out_path: String) -> void:
 	_out = out_path
+	if _out.is_relative_path():
+		# FileAccess.open fails on a relative OS path in the exported player and the report was then written through a
+		# null handle, which crashed the release build (L1). Refuse before measuring; the report path must be absolute.
+		push_error("--rw-bench path must be absolute: %s" % _out)
+		get_tree().quit(4)
+		return
 	var boot: GDScript = load("res://core/boot.gd")
 	_warmup_s = float(_arg(boot, "--rw-bench-warmup=", "60"))
 	_duration_s = float(_arg(boot, "--rw-bench-duration=", "300"))
@@ -118,19 +124,28 @@ func _finish(measured_s: float) -> void:
 			"godot_version": Engine.get_version_info().string,
 		},
 	}
-	var f := FileAccess.open(_out, FileAccess.WRITE)
-	f.store_string(JSON.stringify(report, "  "))
-	f.close()
+	if not _write(JSON.stringify(report, "  ")):
+		get_tree().quit(4)
+		return
 	get_tree().quit(0)
 
 
 func _error(reason: String) -> void:
 	_done = true
 	push_error(reason)
-	var f := FileAccess.open(_out, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"error": reason, "scene": _scene_path}, "  "))
-	f.close()
+	_write(JSON.stringify({"error": reason, "scene": _scene_path}, "  "))
 	get_tree().quit(4)
+
+
+## Writes the report; false (with the open error on stderr) when the file cannot be opened, never a null handle.
+func _write(text: String) -> bool:
+	var f := FileAccess.open(_out, FileAccess.WRITE)
+	if f == null:
+		push_error("cannot write benchmark report %s (error %d)" % [_out, FileAccess.get_open_error()])
+		return false
+	f.store_string(text)
+	f.close()
+	return true
 
 
 static func _arg(boot: GDScript, prefix: String, fallback: String) -> String:

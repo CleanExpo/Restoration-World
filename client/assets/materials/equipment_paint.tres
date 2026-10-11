@@ -1,0 +1,7 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[resource]
+resource_name = "equipment_paint"
+albedo_color = Color(0.82, 0.62, 0.16, 1)
+metallic = 0.1
+roughness = 0.55

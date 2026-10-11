@@ -1,5 +1,5 @@
 {
-  "client_commit": "b7b31df536d4a7f0ef276683d6fae62ccfa35e84",
+  "client_commit": "bfc5bc25411aff3ef6686127dfe3fa603ab8b9d8",
   "client_tree_clean": true,
   "service_commit": "b21b932255ce41049cf503cf0b06f58804323dae",
   "service_tree_clean": true,
@@ -13,7 +13,6 @@
   "attempts_before": 0,
   "problems": [],
   "avi_frames": [
-    281,
     281,
     281
   ],
@@ -37,7 +36,9 @@
     "film whose frame chunks hold no images": true,
     "film whose frame chunks hold bare JPEG markers": true,
     "film whose frames hold JPEG markers around padding": true,
-    "film whose frames are JPEGs at half the run resolution": true
+    "film whose frames are hollow JPEG segments": true,
+    "film whose frames are JPEGs at half the run resolution": true,
+    "film whose frames decode but show no picture": true
   },
   "verdict": "PASS"
 }

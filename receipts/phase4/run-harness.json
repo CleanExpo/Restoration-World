@@ -1,5 +1,5 @@
 {
-  "client_commit": "871ff97d084372e8eb0f259a6ca2b8e6549798e8",
+  "client_commit": "ea3540e2ab4b3ad219f11def990d79211b78e6c7",
   "service_commit": "b21b932255ce41049cf503cf0b06f58804323dae",
   "runs": {
     "p4-smoke": {

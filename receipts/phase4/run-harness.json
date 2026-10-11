@@ -1,15 +1,17 @@
 {
-  "client_commit": "c8e41f0aa3cc5c69ec5dadeffb19c80d84138b91",
-  "service_commit": "bac4ccc056910b51da159f7c20bc0d0d6aeed4e1",
+  "client_commit": "8f343f5c1e9e94ea394221787925fcbd18b30a9e",
+  "service_commit": "21baebd954609db834fa70b03ebfff8b80994427",
   "runs": {
     "p4-smoke": {
       "client_exit": 0,
       "accepted": true,
+      "attempts_before": 0,
       "problems": []
     },
     "p4-negative": {
       "client_exit": 0,
       "accepted": true,
+      "attempts_before": 4,
       "problems": []
     }
   },

@@ -102,7 +102,7 @@ Not started (halted by the stop): Phase 5 assets (UNI-2952), L1 (UNI-2953).
 ## Next steps, in order
 1. Manifest v0.5: apply 21-module decision; re-run design review.
 2. Phase 4 harness: DebugConsole autoload (compiled out of player builds) + export scan + exported-client smoke test; isolated test service; run files end with completion record, runner rejects mismatched counts; separate live performance benchmark.
-3. Phase 5 foundation assets (Poly Haven CC0 textures, Blender kit, gltf-transform).
+3. Phase 5 foundation assets (UNI-2952). DONE: Blender kit (5 pieces), equipment (3), HUD theme, shared environment, `client/assets/ASSET_LOG.md` (212 triangles, no spend), gltf-transform run (no gain on bare meshes). Phase 4 pushed to CleanExpo/Restoration-World as `rw/uni-2951-phase4` (no PR). OPEN: Poly Haven CC0 textures, one founder OK per file (name, source, size), licence logged per file; then re-run gltf-transform and check the 2 GB texture budget. Any new commit needs a fresh gate run, review and receipt before another push.
 4. L1 per approved exact checks (checks\L1-exact-checks.md), shown to the founder before build.
 5. Continue levels in manifest order; blocked prerequisites mark dependents BLOCKED.
 

@@ -11,4 +11,6 @@ Every asset: source, licence, spend. Brief decision 13: free inference only, no 
 
 Totals: 8 meshes, 212 triangles (budget under 150,000 on screen).
 
-Not done yet: Poly Haven CC0 textures (each download needs founder OK, licence recorded per file), gltf-transform optimisation (tool not installed), textures and materials on the meshes, equipment from "included free inference" (these props are procedural stand-ins).
+gltf-transform 4.5.1 `optimize` was run on all 8 meshes (compression off, no textures yet). It saved 0 to 4 bytes per file, so the originals stay. Re-run it once textures exist.
+
+Not done yet: Poly Haven CC0 textures (each download needs founder OK, licence recorded per file), textures and materials on the meshes, equipment from "included free inference" (these props are procedural stand-ins).

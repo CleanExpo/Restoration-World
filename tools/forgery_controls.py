@@ -7,6 +7,8 @@ record accepted, replayed against the REAL records and service evidence a harnes
   - F10: a rejected attempt (the negative run's invalid-stage) is removed from the service's evidence
   - F14 (review P5 finding 3): an assertion on a response field the service never evidenced, with the record's response, results,
     counts and file hash rebound to it
+  - F15-F17 (review P6 finding 2): a nested true where the service evidenced the number 1: in the final state only; in an
+    assertion's expected value; in a fabricated recorded actual
   - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
     command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
@@ -144,6 +146,41 @@ def main(argv):
     expect("F14 assertion on an invented response field, record and run file rebound: rejected",
            chk(write("f14.run.json", None, raw14), write("f14.rec.json", rec14), write("f14.ev.json", smoke_ev), "p4-smoke"),
            "not exactly the fields")
+
+    # Review P6 finding 2: a nested boolean where the service evidenced the number 1 (Python's == says they are equal).
+    # progression.reflections is the number 1 in the service's evidence; every forgery below swaps it for true somewhere.
+    real_progression = smoke_rec["states"][3]["progression"]
+    assert real_progression["reflections"] == 1 and real_progression["reflections"] is not True, "control needs the numeric 1 in the smoke evidence"
+
+    def add_assertion(equals):
+        spec = load(smoke_run)
+        assertion = {"after_action": 3, "path": "progression", "equals": equals}
+        spec["assertions"].append(assertion)
+        raw = json.dumps(spec).encode("utf-8")
+        rec = copy.deepcopy(smoke_rec)
+        rec["run_file_sha256"] = hashlib.sha256(raw).hexdigest()
+        rec["assertions_run"] += 1
+        return raw, rec, assertion
+
+    swapped = dict(real_progression, reflections=True)
+    rec15 = copy.deepcopy(smoke_rec)
+    rec15["final_state"]["progression"]["reflections"] = True
+    expect("F15 final_state differs from the service only by a nested true for 1: rejected",
+           chk(smoke_run, write("f15.rec.json", rec15), write("f15.ev.json", smoke_ev), "p4-smoke"), "final_state differs")
+
+    raw16, rec16, a16 = add_assertion(swapped)
+    rec16["assertions_passed"] += 1
+    rec16["results"].append({"assertion": a16, "actual": swapped, "passed": True})
+    expect("F16 assertion expecting a nested true, record rebound to it: rejected",
+           chk(write("f16.run.json", None, raw16), write("f16.rec.json", rec16), write("f16.ev.json", smoke_ev), "p4-smoke"),
+           "fails on recomputation")
+
+    raw17, rec17, a17 = add_assertion(real_progression)
+    rec17["assertions_passed"] += 1
+    rec17["results"].append({"assertion": a17, "actual": swapped, "passed": True})
+    expect("F17 correct numeric expectation, recorded actual fabricated with a nested true: rejected",
+           chk(write("f17.run.json", None, raw17), write("f17.rec.json", rec17), write("f17.ev.json", smoke_ev), "p4-smoke"),
+           "record's actual")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

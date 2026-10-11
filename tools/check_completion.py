@@ -72,10 +72,8 @@ def _dig(state, path):
 
 
 def _same(a, b):
-    num = (int, float)
-    if isinstance(a, num) and not isinstance(a, bool) and isinstance(b, num) and not isinstance(b, bool):
-        return float(a) == float(b)
-    return type(a) is type(b) and a == b
+    """Recursive and type-aware: a nested true is not 1, in any object or array. Python's own == would say it is."""
+    return _eq(a, b)
 
 
 def evaluate(assertion, states, responses, actions_run):
@@ -205,7 +203,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     if list(rec["checkpoints_hit"]) != expected_cps:
         problems.append(f"checkpoints_hit {rec['checkpoints_hit']} != required {expected_cps}")
     results = rec["results"]
-    if not isinstance(results, list) or [r.get("assertion") for r in results] != assertions:
+    if not isinstance(results, list) or not all(isinstance(r, dict) for r in results) \
+            or not _eq([r.get("assertion") for r in results], assertions):
         problems.append("results do not list the run file's assertions, in order")
     if problems:
         return problems + exit_problem
@@ -213,7 +212,7 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
 
     # Raw actions must have been sent exactly as written.
     for i, action in enumerate(actions):
-        if "raw" in action and rec["commands_sent"][i] != action["raw"]:
+        if "raw" in action and not _eq(rec["commands_sent"][i], action["raw"]):
             problems.append(f"action {i + 1}: raw command sent differs from the run file")
 
     # A recorded response carries exactly the fields the service evidences, nothing invented.
@@ -238,7 +237,7 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
             problems.append(f"assertion {i + 1}: record's actual {json.dumps(results[i].get('actual'))} != recomputed {json.dumps(actual)}")
     if rec["assertions_passed"] != recomputed_pass:
         problems.append(f"assertions_passed {rec['assertions_passed']} != recomputed {recomputed_pass}")
-    if rec["states"][-1] != rec["final_state"]:
+    if not _eq(rec["states"][-1], rec["final_state"]):
         problems.append("final_state differs from the last recorded state")
 
     if not evidence_path and not allow_no_evidence:
@@ -249,14 +248,14 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
                 ev = json.load(f)
         except (OSError, ValueError) as e:
             return problems + [f"service evidence unreadable: {e}"]
-        if ev.get("state") != rec["final_state"]:
+        if not _eq(ev.get("state"), rec["final_state"]):
             problems.append("service state differs from the record's final state")
         accepted = [c for c, r in zip(rec["commands_sent"], rec["responses"]) if r.get("status") == 200 and not r.get("replayed")]
         denied_ids = [c.get("id") if isinstance(c, dict) else None
                       for c, r in zip(rec["commands_sent"], rec["responses"]) if r.get("code") == "permission-denied"]
         events = ev.get("events", [])
         setup = [e for e in events if isinstance(e, dict) and str(e.get("id", "")).startswith("goto-")]
-        if events != setup + accepted:
+        if not _eq(events, setup + accepted):
             problems.append("service accepted-command log differs from setup + commands the record says were accepted")
         # Each recorded state must carry exactly the history the service logged up to that point.
         count = len(setup)
@@ -265,7 +264,7 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
                 r = rec["responses"][i - 1]
                 if r.get("status") == 200 and not r.get("replayed"):
                     count += 1
-            if not isinstance(state, dict) or state.get("history") != events[:count]:
+            if not isinstance(state, dict) or not _eq(state.get("history"), events[:count]):
                 problems.append(f"recorded state {i} history does not match the service log at that point")
                 break
         # The audit log is append-only across runs, so this run's denials must be its most recent entries.

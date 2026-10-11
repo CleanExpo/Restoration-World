@@ -251,6 +251,56 @@ class CheckCompletionTests(unittest.TestCase):
         self.rejected_for("does not bind", self.forged_spec(inject=True))
         self.rejected_for("does not bind", self.forged_spec(inject=False))
 
+    # ---- equality is type-aware all the way down (review P6 finding 2) ----
+
+    def test_a_nested_boolean_is_not_a_number(self):
+        self.assertFalse(cc._same({"a": 1}, {"a": True}))
+        self.assertFalse(cc._same([1], [True]))
+        self.assertFalse(cc._same({"a": [{"b": 0}]}, {"a": [{"b": False}]}))
+        self.assertTrue(cc._same({"a": 1.0}, {"a": 1}))
+        self.assertTrue(cc._same({"a": True}, {"a": True}))
+
+    def nested_state(self, value):
+        return dict(S1, progression={"reflections": value})
+
+    def with_nested(self, final):
+        def rec(r):
+            r["states"][1] = r["states"][2] = self.nested_state(1)
+            r["final_state"] = self.nested_state(final)
+
+        def ev(e):
+            e["state"] = e["attempts"][1]["state"] = e["attempts"][2]["state"] = self.nested_state(1)
+        return rec, ev
+
+    def test_a_final_state_that_differs_only_by_a_nested_boolean_is_rejected(self):
+        rec, ev = self.with_nested(1)
+        self.assertEqual(self.problems(rec, ev), [])  # the same state with the number is accepted, so the rejection below is the boolean alone
+        rec, ev = self.with_nested(True)
+        found = self.problems(rec, ev)
+        self.assertTrue(any("final_state differs" in p for p in found), found)
+        self.assertTrue(any("service state differs from the record's final state" in p for p in found), found)
+
+    def test_an_assertion_or_recorded_actual_that_swaps_a_number_for_a_boolean_is_rejected(self):
+        rec, ev = self.with_nested(1)
+        spec = copy.deepcopy(SPEC)
+        spec["assertions"].append({"after_action": 2, "path": "progression", "equals": {"reflections": True}})
+        raw = json.dumps(spec).encode("utf-8")
+        with open(self.run, "wb") as f:
+            f.write(raw)
+
+        def forged(r, actual):
+            rec(r)
+            r["run_file_sha256"] = hashlib.sha256(raw).hexdigest()
+            r["assertions_run"] = r["assertions_passed"] = 4
+            r["results"].append({"assertion": spec["assertions"][3], "actual": actual, "passed": True})
+        self.rejected_for("fails on recomputation", lambda r: forged(r, {"reflections": True}), ev)
+        spec["assertions"][3]["equals"] = {"reflections": 1}
+        raw = json.dumps(spec).encode("utf-8")
+        with open(self.run, "wb") as f:
+            f.write(raw)
+        self.assertEqual(self.problems(lambda r: forged(r, {"reflections": 1}), ev), [])
+        self.rejected_for("record's actual", lambda r: forged(r, {"reflections": True}), ev)
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

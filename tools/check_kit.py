@@ -17,7 +17,10 @@ For every .glb under client/assets/kit and client/assets/equipment:
     checks read the buffer values directly and would otherwise measure something other than what is drawn (review R2
     round 1, finding 1). It must have exactly one scene, no animation or skin, and every mesh must be drawn by a node of
     that scene; only drawn meshes are measured, so an unused full-size mesh cannot hide a half-size drawn one (review
-    R2 round 2, finding 1).
+    R2 round 2, finding 1). The data layout is an allow-list, not a deny-list: exactly one buffer, stored in the GLB
+    BIN chunk (no uri) and no longer than it; every buffer view on that buffer and inside it; every accessor inside its
+    buffer view. Anything else is refused, so the checker always reads the bytes that are drawn (review R2 round 3,
+    finding 1: a second buffer embedded as a data URI).
 The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (no scene
 instantiates the kit yet; a scene check belongs to L1).
 
@@ -25,7 +28,8 @@ Exit 0 pass, 1 fail. `--control` additionally runs in-memory defect controls (a 
 a wrong hash, a wrong triangle count, a primitive without UVs, an equipment swap, an equipment piece at half scale,
 an inside-out equipment piece, one flipped face, normals pointing inward, equipment without UVs, a sparse override that
 halves the piece, a declared extension, an inward shell touching the piece at one vertex, an unused full-size mesh beside
-a drawn half-size one) and fails unless every control is caught.
+a drawn half-size one, a second buffer as a data URI holding half-size data, an accessor reaching outside its buffer
+view) and fails unless every control is caught.
 """
 import hashlib
 import json
@@ -140,6 +144,21 @@ def equipment_geometry(f, doc, binary, real):
                 problems.append(f"equipment/{f}: a primitive has morph targets")
             if doc["accessors"][pr["attributes"]["POSITION"]].get("componentType") != 5126:
                 problems.append(f"equipment/{f}: positions are not 32-bit floats")
+    buffers = doc.get("buffers", [])
+    if len(buffers) != 1 or "uri" in buffers[0] or buffers[0].get("byteLength", -1) > len(binary):
+        problems.append(f"equipment/{f}: must have exactly one buffer, stored in the GLB BIN chunk (no uri) and no longer than it")
+    for j, bv in enumerate(doc.get("bufferViews", [])):
+        if bv.get("buffer") != 0 or bv.get("byteOffset", 0) + bv.get("byteLength", 0) > len(binary):
+            problems.append(f"equipment/{f}: buffer view {j} is not inside the GLB BIN chunk")
+    for i, a in enumerate(doc.get("accessors", [])):
+        if "bufferView" not in a or a.get("componentType") not in COMPONENT or a.get("type") not in WIDTH:
+            continue  # reported above, or unreadable below
+        bv = doc["bufferViews"][a["bufferView"]]
+        size = struct.calcsize("<" + COMPONENT[a["componentType"]] * WIDTH[a["type"]])
+        stride = bv.get("byteStride") or size
+        end = a.get("byteOffset", 0) + stride * (a["count"] - 1) + size if a["count"] else 0
+        if end > bv.get("byteLength", 0):
+            problems.append(f"equipment/{f}: accessor {i} reads outside its buffer view")
     for key in ("animations", "skins"):
         if doc.get(key):
             problems.append(f"equipment/{f}: has {key}; they could move or resize what is drawn")
@@ -442,7 +461,31 @@ def equipment_controls(eq_files, eq_manifest, real):
                 node["mesh"] = len(doc["meshes"]) - 1
         doc["buffers"][0]["byteLength"] = len(b)
 
+    def data_uri_half(doc, b):
+        """Review R2 round 3, finding 1: a second buffer, embedded as a data URI, holds a half-size copy; every view
+        points at it, while the BIN chunk keeps the full-size bytes."""
+        import base64
+        copy = bytearray(b)
+        for mesh in doc["meshes"]:
+            for pr in mesh["primitives"]:
+                for name in ("POSITION", "TEXCOORD_0"):
+                    base, stride, fmt, count = accessor_span(doc, pr["attributes"][name])
+                    for k in range(count):
+                        v = struct.unpack_from(fmt, copy, base + k * stride)
+                        struct.pack_into(fmt, copy, base + k * stride, *(x * 0.5 for x in v))
+        doc["buffers"].append({"uri": "data:application/octet-stream;base64," + base64.b64encode(bytes(copy)).decode("ascii"),
+                               "byteLength": len(copy)})
+        for bv in doc["bufferViews"]:
+            bv["buffer"] = 1
+
+    def accessor_outside_view(doc, _b):
+        pr = doc["meshes"][0]["primitives"][0]
+        a = doc["accessors"][pr["attributes"]["POSITION"]]
+        a["byteOffset"] = a.get("byteOffset", 0) + doc["bufferViews"][a["bufferView"]]["byteLength"]
+
     cases = [
+        ("second buffer as a data URI with half-size data", data_uri_half, "exactly one buffer"),
+        ("accessor reaching outside its buffer view", accessor_outside_view, "outside its buffer view"),
         ("unused full-size mesh beside a drawn half-size one", unused_full_size, "is not drawn by the scene"),
         ("sparse override halving the piece", sparse_half, "is sparse"),
         ("declared glTF extension", declare_extension, "declares glTF extensions"),

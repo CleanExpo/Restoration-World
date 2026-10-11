@@ -10,8 +10,8 @@
         2.0,
         0.15
       ],
-      "sha256": "64a251e53e1ff518bed6e59b50399cd399f936897aa978b252da19f4c05212aa",
-      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "sha256": "2400f39fc767477cea74905d33e2728cbed8286fb6bd1f5e129dca142a9cf785",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
       "licence": "project-owned, no third-party content"
     },
     {
@@ -23,8 +23,8 @@
         2.0,
         0.15
       ],
-      "sha256": "5ad86107279779e2ac0d252b1c64885233adbd7831010460c671bd0507df11c5",
-      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "sha256": "2d179fd96f0a99f5c82669e5572f31d2d345eeb92593bb0cf43a6ee2b6f9c446",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
       "licence": "project-owned, no third-party content"
     },
     {
@@ -36,8 +36,8 @@
         0.15,
         3.0
       ],
-      "sha256": "2a211e3dc8251d84178580f71c7c6a64787be695caf23cdf5d00115c94163013",
-      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "sha256": "9c768c0469556689e744c53ec89475b41178649bcdc52a96e65a2692f18faf7c",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
       "licence": "project-owned, no third-party content"
     },
     {
@@ -49,8 +49,8 @@
         0.15,
         3.0
       ],
-      "sha256": "3c5e60adf5d8adda4f750b58fb17c582a67dd68dc621168a8293f1e860fcbdbb",
-      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "sha256": "5f48e73664c78619f33a5f8fa6d36aeae5b9382215360224a63417704964e84f",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
       "licence": "project-owned, no third-party content"
     },
     {
@@ -62,8 +62,8 @@
         0.3,
         3.0
       ],
-      "sha256": "37a66541619d167f0d7827fde511a598a5e96615a2b1ba15d7b8866d876d2c5b",
-      "source": "tools/build_room_kit.py (modelled from primitives)",
+      "sha256": "e64dc93f6da305ef9cf24c0e95f0ac537f650fd95b42f8a1df0e818100ae1189",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
       "licence": "project-owned, no third-party content"
     }
   ]

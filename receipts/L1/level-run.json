@@ -1,6 +1,8 @@
 {
-  "client_commit": "98ad4dd20905a049f5c1fcaae3b839fcd0862858",
-  "service_commit": "1d982737c588ca561573a736f0063a2cd6dacb3a",
+  "client_commit": "1ecb1aa424a5c3042823f8279c6a430edc7b2667",
+  "client_tree_clean": true,
+  "service_commit": "36e1e6d704770e14881dcc3d02d74b6c88e34c17",
+  "service_tree_clean": true,
   "run": "l1-home-base",
   "film": {
     "fps": 30,
@@ -12,10 +14,11 @@
   "problems": [],
   "avi_frames": [
     281,
+    281,
     281
   ],
-  "avi_sha256": "2f8ed024ef3ffd0683d8e8835ffb950986b1fdcce483d4028f9c4d966847a53d",
-  "avi_bytes": 36589250,
+  "avi_sha256": "1ca788bbd5a07bfe279337321352f5338a64deb0aa8d7db702b252c279d8032b",
+  "avi_bytes": 36455988,
   "checkpoints": {
     "wide": "checkpoints\\wide.png",
     "office": "checkpoints\\office.png",
@@ -30,7 +33,8 @@
     "blank checkpoint frame": true,
     "checkpoint frame at the wrong resolution": true,
     "film truncated to its header": true,
-    "film that is not an AVI": true
+    "film that is not an AVI": true,
+    "film whose frame chunks hold no images": true
   },
   "verdict": "PASS"
 }

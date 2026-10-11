@@ -1,6 +1,6 @@
 {
-  "client_commit": "98ad4dd20905a049f5c1fcaae3b839fcd0862858",
-  "service_commit": "1d982737c588ca561573a736f0063a2cd6dacb3a",
+  "client_commit": "1ecb1aa424a5c3042823f8279c6a430edc7b2667",
+  "service_commit": "36e1e6d704770e14881dcc3d02d74b6c88e34c17",
   "checks": {
     "service_tests_and_typecheck": true,
     "generated_types_match_fresh_generation": true,

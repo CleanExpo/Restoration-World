@@ -325,6 +325,32 @@ class CheckCompletionTests(unittest.TestCase):
                                                   r.update(final_state=r["states"][2])], lambda e: [e["attempts"][1]["state"].update(extra=2 ** 53 - 1),
                                                   e["attempts"][2]["state"].update(extra=2 ** 53 - 1), e["state"].update(extra=2 ** 53 - 1)]), [])
 
+    def test_a_number_whose_written_digits_differ_from_its_value_is_rejected(self):
+        # 100.000000000000001 reads as 100.0 and 1e-400 as 0.0, so a file declaring them cannot say what was sent (review P10 finding 2).
+        def run_file_problems(literal):
+            spec = copy.deepcopy(SPEC)
+            spec["actions"][1]["raw"]["extra"] = "@@"
+            with open(self.run, "wb") as f:
+                f.write(json.dumps(spec).replace('"@@"', literal).encode("utf-8"))
+            return cc.check(self.run, self.write(self.good), self.write(self.evidence, "ev.json"), attempts_before=0)
+
+        def record_problems(literal):
+            rec = copy.deepcopy(self.good)
+            rec["states"][1]["extra"] = "@@"
+            path = os.path.join(self.dir, "rec_digits.json")
+            with open(self.run, "wb") as f:  # the real run file: a bad run file would otherwise be reported before the record
+                f.write(json.dumps(SPEC).encode("utf-8"))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(json.dumps(rec).replace('"@@"', literal))
+            return cc.check(self.run, path, self.write(self.evidence, "ev.json"), attempts_before=0)
+        for literal in ("100.000000000000001", "100.0000000000000000000000001", "1e-400", "-1e-400", "2.5e-324", "0.10000000000000001"):
+            self.assertTrue(any("run file holds a number JSON cannot carry exactly" in p for p in run_file_problems(literal)), literal)
+            self.assertTrue(any("record holds a number JSON cannot carry exactly" in p for p in record_problems(literal)), literal)
+        # Numbers spelled exactly as their value are not refused, however JSON spells them.
+        for literal in ("0", "-0.0", "1.0", "0.1", "100.01", "1e-300", "5e-324", "1E2", "1.5e+2", "0.30000000000000004"):
+            self.assertFalse(any("holds a number JSON cannot carry exactly" in p for p in run_file_problems(literal)), literal)
+            self.assertFalse(any("holds a number JSON cannot carry exactly" in p for p in record_problems(literal)), literal)
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

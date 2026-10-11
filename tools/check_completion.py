@@ -12,8 +12,9 @@ Rejects when ANY of these hold:
   - assertions_run differs from the number of assertions; results do not list the run file's assertions in order
   - any assertion, recomputed here from the recorded states/responses, fails (whatever the record claims)
   - checkpoints_hit is not exactly the run file's checkpoints, in order
-  - the run file, the record or the service evidence holds NaN, Infinity, an overflowing number or an integer beyond 2^53
-    (JSON cannot carry them exactly: a writer turns the first three into null, and the last merges different values)
+  - the run file, the record or the service evidence holds NaN, Infinity, an overflowing number, an integer beyond 2^53,
+    or a number written with digits that differ from its value (100.000000000000001 reads as 100.0)
+    (JSON cannot carry them exactly: a writer turns the first three into null, and the others merge different values)
   - a recorded response has any field other than status, code, reason, replayed (the only ones the service evidences),
     or an assertion reads a response field other than those
   - the client exited non-zero (when the exit code is supplied)
@@ -36,6 +37,7 @@ import hashlib
 import json
 import math
 import sys
+from decimal import Decimal
 
 DEFAULT_ACTOR = "local-test-identity"
 TYPED = ("decide", "reflect", "complete")
@@ -62,8 +64,22 @@ def _non_finite(root):
     return False
 
 
-NON_FINITE = ("holds a number JSON cannot carry exactly (NaN, Infinity, an overflowing literal, or an integer beyond 2^53), "
-              "so the evidence could lose or merge a value")
+NON_FINITE = ("holds a number JSON cannot carry exactly (NaN, Infinity, an overflowing literal, an integer beyond 2^53, "
+              "or digits that differ from the value they read as), so the evidence could lose or merge a value")
+
+
+def _loads(text):
+    """Parse JSON text. Returns (document, inexact): inexact is True if any number is written with digits that differ
+    from the value it parses to (100.000000000000001 reads as 100.0, 1e-400 as 0.0), so the number declared and the
+    number the client reads and sends would differ."""
+    inexact = []
+
+    def parse_float(literal):
+        value = float(literal)
+        if not math.isfinite(value) or Decimal(literal) != Decimal(repr(value)):
+            inexact.append(literal)
+        return value
+    return json.loads(text, parse_float=parse_float), bool(inexact)
 
 
 def _norm(x):
@@ -195,17 +211,17 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     problems = []
     with open(run_path, "rb") as f:
         raw = f.read()
-    spec = json.loads(raw.decode("utf-8"))
-    if _non_finite(spec):
+    spec, inexact = _loads(raw.decode("utf-8"))
+    if inexact or _non_finite(spec):
         return [f"run file {NON_FINITE}"]
     try:
         with open(record_path, encoding="utf-8") as f:
-            rec = json.load(f)
+            rec, inexact = _loads(f.read())
     except (OSError, ValueError) as e:
         return [f"record unreadable: {e}"]
     if not isinstance(rec, dict):
         return ["record is not an object"]
-    if _non_finite(rec):
+    if inexact or _non_finite(rec):
         return [f"record {NON_FINITE}"]
     if "error" in rec:
         problems.append(f"run reported error: {rec['error']}")
@@ -277,10 +293,10 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     if evidence_path:
         try:
             with open(evidence_path, encoding="utf-8") as f:
-                ev = json.load(f)
+                ev, inexact = _loads(f.read())
         except (OSError, ValueError) as e:
             return problems + [f"service evidence unreadable: {e}"]
-        if _non_finite(ev):
+        if inexact or _non_finite(ev):
             return problems + [f"service evidence {NON_FINITE}"]
         if not _eq(ev.get("state"), rec["final_state"]):
             problems.append("service state differs from the record's final state")

@@ -79,8 +79,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None):
             problems.append(f"missing field: {k}")
     if problems:
         return problems
-    if client_exit is not None and client_exit != 0:
-        problems.append(f"client exited {client_exit}")
+    # Recorded, but reported together with every other problem so the reasons are complete.
+    exit_problem = [f"client exited {client_exit}"] if client_exit is not None and client_exit != 0 else []
 
     actions = spec.get("actions", [])
     assertions = spec.get("assertions", [])
@@ -103,7 +103,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None):
     if not isinstance(results, list) or [r.get("assertion") for r in results] != assertions:
         problems.append("results do not list the run file's assertions, in order")
     if problems:
-        return problems
+        return problems + exit_problem
+    problems.extend(exit_problem)
 
     # Raw actions must have been sent exactly as written.
     for i, action in enumerate(actions):

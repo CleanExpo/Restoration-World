@@ -3,6 +3,8 @@
 param([string]$Client = '')
 $root = Split-Path -Parent $PSScriptRoot
 $client = if ($Client) { $Client } else { Join-Path $root 'client' }
+# Normalise to the long path so res:// paths are computed correctly (temp folders can arrive as 8.3 short names).
+$client = (Get-Item -LiteralPath $client).FullName.TrimEnd('\')
 $fail = 0
 Get-ChildItem -Path $client -Recurse -Filter *.gd | Where-Object { $_.FullName -notmatch '\\addons\\|\\\.godot\\' } | ForEach-Object {
   $res = 'res://' + ($_.FullName.Substring($client.Length + 1) -replace '\\', '/')

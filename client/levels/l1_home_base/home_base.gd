@@ -52,7 +52,7 @@ const VIEWS := {
 	"drying-storage": [Vector3(6.0, 8.0, 9.5), Vector3(6.0, 0.0, 5.0), 50.0],
 	"vehicle-area": [Vector3(11.0, 9.0, 8.5), Vector3(11.0, 0.0, 2.0), 50.0],
 	"equipment-close": [Vector3(6.0, 1.9, 3.75), Vector3(6.0, 0.0, 1.7), 60.0],
-	"storage-close": [Vector3(5.1, 1.6, 7.2), Vector3(5.1, 0.6, 5.2), 60.0],
+	"storage-close": [Vector3(7.7, 1.6, 5.5), Vector3(5.1, 0.6, 5.1), 60.0],
 }
 const ENVIRONMENT := "res://assets/environment/training_room_env.tres"
 const TILT_ZOOM_S := 3.0

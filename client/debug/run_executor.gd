@@ -40,7 +40,9 @@ func run(run_file: String, record_path: String) -> void:
 ## _to_background() moves it past the right edge of every screen with its minimise button off. If it is still minimised,
 ## it is restored on the next frame (off-screen) and the restore is printed.
 func _process(_delta: float) -> void:
-	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+	if Engine.get_write_movie_path() == "" or DisplayServer.get_name() == "headless":
+		return  # ordinary and headless runs are left alone (review R4 round 1, finding 2)
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		_step("film window was minimised; restored")
 

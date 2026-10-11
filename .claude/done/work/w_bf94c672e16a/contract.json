@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_bf94c672e16a",
+  "version": 6,
+  "supersedes": "w_53cfabe1dcef",
+  "goal": "L1 Business profile and home base (UNI-2953) per docs/checks/L1-exact-checks.md: service owns a create-business command (AU/NZ address, AUD/NZD, local time zone, four separate simulation stats, five home-base areas) and refuses other countries with a reason; Godot home base built from the audited kit and materials with owner camera tilt-zoom and six-item nav plus four-stat HUD that shows only service state; filmed scripted run with 4 actions, checkpoint PNGs (wide, office, equipment bay), run.avi; scene and material audits on every home-base mesh with controls; perf record-only. Local only, nothing sent to the remote, no spend. v6: the C1 recipe runs check.cmd through tools/service_check.py because the gate environment has no node on PATH; v5 could never run C1, C2 or C5.",
+  "created_at_utc": "2026-10-11T12:19:55Z",
+  "identity_key": "main@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git",
+  "baseline_observed": {
+    "head": "a523837895be629fc5017b5596b1f83ab3bdcf5f",
+    "branch": "main",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Service worktree D:/ug-wt-rw-service: vitest for restoration-world passes (scenario incl. create-business accept/refuse with reason, service owner-role check and attempt-log reason, schema parity) and the strict type check passes",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/service_check.py",
+      "timeout": 600
+    },
+    {
+      "id": "C2",
+      "text": "client/core/rw_types.gd equals a fresh generation from world.schema.json byte for byte (business, homeBase, country, currency, area and address-reason enums included)",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_types.py",
+      "timeout": 300
+    },
+    {
+      "id": "C3",
+      "text": "Headless Godot 4.7.2 material audit: every material under res://assets/materials audited (textured kit materials bound to canonical textures, 1024 px, uv1_scale = 1 / physical size, normal_scale 1, tiling on; untextured equipment paint has empty slots); single-defect controls each raise their own finding",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C4",
+      "text": "Headless Godot 4.7.2 scene audit of the home base: every MeshInstance3D comes from an audited kit or equipment .glb (no primitive placeholder meshes), every surface carries the audited material for its kind, kit UV extents equal the piece's metre dimensions, on-screen triangle total under 150000, five area labels present; single-defect controls each raise their own finding",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/scene_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C5",
+      "text": "Filmed L1 run against the isolated test service: run file l1-home-base.json with 4 actions and the ACC-1a..NEG-1 assertions is ACCEPTED by check_completion against the service attempt log; run.avi has frames; checkpoint PNGs wide, office, equipment-bay exist and are not blank; the HUD display snapshot equals the service state at every checkpoint; controls (altered display, missing PNG, blank PNG) are each rejected",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l1-home-base.json --out %TEMP%\\rw-l1-verify",
+      "timeout": 900
+    }
+  ]
+}

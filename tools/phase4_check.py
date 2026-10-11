@@ -8,8 +8,9 @@ A control is a deliberately broken input that the check MUST reject. It proves t
   4. gdUnit4 client tests pass;  control: a deliberately failing suite is reported as failing
   5. Completion-record checker unit tests (including inconsistent and incomplete records)
   6. Export check: player clean by scan + exported smoke probe; debug control reaches each listed route
-  7. Scripted runs accepted against service evidence (smoke + negative incl. permission denials);
-     controls: live service refused; a run with a wrong assertion rejected
+  7. Scripted runs accepted against the service's own attempt log (every attempt, accepted or rejected, with
+     its state: smoke + negative incl. permission denials); controls: live service refused; a run with a wrong
+     assertion rejected; forged records (changed action, fabricated state, missing rejected attempt) rejected
   8. Benchmark runs on the exported player build and records (record-only before L22);
      control: a missing benchmark scene is refused
 
@@ -90,6 +91,8 @@ def main():
 
     code, out = run([PY, "tools/run_harness.py", "--out", OUT, "client/harness/runs/p4-smoke.json", "client/harness/runs/p4-negative.json"])
     record("scripted_runs_accepted_and_live_control_refused", code == 0 and "RUN HARNESS: PASS" in out, out)
+    code, out = run([PY, "tools/forgery_controls.py", OUT])
+    record("control_forged_records_rejected_against_service_attempt_log", code == 0 and "FORGERY CONTROLS: PASS" in out, out)
     code, out = run([PY, "tools/run_harness.py", "--out", os.path.join(OUT, "control"), "client/harness/runs/control-wrong-assertion.json"])
     record("control_wrong_assertion_rejected", "REJECTED control-wrong-assertion" in out and "fails on recomputation" in out, out)
 

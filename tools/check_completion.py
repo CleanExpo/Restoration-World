@@ -13,16 +13,43 @@ Rejects when ANY of these hold:
   - any assertion, recomputed here from the recorded states/responses, fails (whatever the record claims)
   - checkpoints_hit is not exactly the run file's checkpoints, in order
   - the client exited non-zero (when the exit code is supplied)
+  - no service evidence is supplied (unless --no-service-evidence is passed, for record-only unit checks)
   - with service evidence: the service's state differs from the record's final state; the service's
     accepted-command log differs from [setup commands] + [commands the record says were accepted];
     or the service's denial audit differs from the commands the record says were denied
+  - with service evidence, against the service's attempt log (every attempt, accepted or rejected, with the
+    state after it): the setup control is not the run file's setup; the number of attempts after setup is not the
+    number of actions; for any action, the command the client says it sent, the command the service received,
+    the actor, the response (status, code, reason, replayed) and the state after it differ; a typed action
+    (decide, reflect, complete) was not sent as that type, with the id and revision the client's own prior state implies
 
-Usage: python tools/check_completion.py <run.json> <record.json> [<service-evidence.json>] [--client-exit N]
+Usage: python tools/check_completion.py <run.json> <record.json> <service-evidence.json> [--client-exit=N]
+       python tools/check_completion.py <run.json> <record.json> --no-service-evidence   (record-only, not for acceptance)
 exit 0 = accepted, 1 = rejected
 """
 import hashlib
 import json
 import sys
+
+DEFAULT_ACTOR = "local-test-identity"
+TYPED = ("decide", "reflect", "complete")
+
+
+def _norm(x):
+    """Canonical form for field-for-field comparison: Godot writes 1 as 1.0, the service writes 1; bool stays distinct from int."""
+    if isinstance(x, bool):
+        return ("bool", x)
+    if isinstance(x, float) and x.is_integer():
+        return int(x)
+    if isinstance(x, dict):
+        return {k: _norm(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_norm(v) for v in x]
+    return x
+
+
+def _eq(a, b):
+    return _norm(a) == _norm(b)
 
 REQUIRED = ["run_id", "run_file_sha256", "actions_run", "assertions_run", "assertions_passed", "checkpoints_hit",
             "results", "commands_sent", "responses", "states", "final_state"]
@@ -60,7 +87,68 @@ def evaluate(assertion, states, responses, actions_run):
     return actual, _same(actual, assertion.get("equals"))
 
 
-def check(run_path, record_path, evidence_path=None, client_exit=None):
+def bind_attempts(spec, rec, ev):
+    """Bind the record to the service's own attempt log, field for field. Returns a list of problems."""
+    problems = []
+    attempts = ev.get("attempts")
+    if not isinstance(attempts, list) or not all(isinstance(a, dict) for a in attempts):
+        return ["service evidence has no attempt log"]
+    if [a.get("seq") for a in attempts] != list(range(1, len(attempts) + 1)):
+        return ["service attempt log is not a contiguous sequence from 1"]
+    setup_at = max((i for i, a in enumerate(attempts) if a.get("kind") == "control"), default=None)
+    if setup_at is None:
+        return ["service attempt log has no setup control before the run"]
+    setup = attempts[setup_at]
+    want_stage = spec.get("setup", {}).get("goto", "briefing")
+    if not (setup.get("control") == "goto" and setup.get("input") == want_stage and setup.get("outcome") == "accepted"):
+        problems.append(f"the service's last setup control is not an accepted goto {want_stage!r}: "
+                        f"{setup.get('control')!r} {setup.get('input')!r} {setup.get('outcome')!r}")
+    if not _eq(rec["states"][0], setup.get("state")):
+        problems.append("recorded initial state differs from the service state after setup")
+    run_attempts = attempts[setup_at + 1:]
+    actions = spec.get("actions", [])
+    if len(run_attempts) != len(actions):
+        problems.append(f"service logged {len(run_attempts)} command attempts after setup; the run file has {len(actions)} actions")
+        return problems
+    last_state = run_attempts[-1].get("state") if run_attempts else setup.get("state")
+    if not _eq(ev.get("state"), last_state):
+        problems.append("service state differs from the state after its last attempt")
+    run_id = spec.get("run_id")
+    for i, (action, att) in enumerate(zip(actions, run_attempts)):
+        label = f"action {i + 1}"
+        sent = rec["commands_sent"][i]
+        prior = rec["states"][i]
+        if not isinstance(rec["responses"][i], dict) or not isinstance(prior, dict):
+            problems.append(f"{label}: recorded response or state is not an object")
+            continue
+        # What this action must have turned into, derived from the run file and the client's own prior state.
+        if "raw" in action:
+            expected = action["raw"]
+        elif action.get("type") in TYPED:
+            expected = {"id": f"{run_id}-{i + 1}", "expectedRevision": prior.get("revision"), "type": action["type"]}
+            if action["type"] == "decide":
+                expected["choice"] = str(action.get("choice", ""))
+        else:
+            expected = action
+        if not _eq(sent, expected):
+            problems.append(f"{label}: the command the record says was sent is not what the run file's action requires")
+        if not _eq(att.get("input"), sent):
+            problems.append(f"{label}: the service received a different command than the record says was sent")
+        who = action.get("actor")
+        want_actor = DEFAULT_ACTOR if who is None else (None if who == "" else who)
+        if att.get("actor") != want_actor:
+            problems.append(f"{label}: the service saw actor {att.get('actor')!r}, the run file requires {want_actor!r}")
+        resp = rec["responses"][i]
+        seen = {"status": att.get("status"), "code": att.get("code") or "", "reason": att.get("reason") or "",
+                "replayed": att.get("outcome") == "replayed"}
+        if not _eq({k: resp.get(k) for k in seen}, seen):
+            problems.append(f"{label}: recorded response {json.dumps({k: resp.get(k) for k in seen})} != service {json.dumps(seen)}")
+        if not _eq(rec["states"][i + 1], att.get("state")):
+            problems.append(f"{label}: recorded state after the action differs from the service's state after that attempt")
+    return problems
+
+
+def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_evidence=False):
     problems = []
     with open(run_path, "rb") as f:
         raw = f.read()
@@ -126,6 +214,8 @@ def check(run_path, record_path, evidence_path=None, client_exit=None):
     if rec["states"][-1] != rec["final_state"]:
         problems.append("final_state differs from the last recorded state")
 
+    if not evidence_path and not allow_no_evidence:
+        problems.append("no service evidence supplied: a record is only accepted against the service's own attempt log")
     if evidence_path:
         try:
             with open(evidence_path, encoding="utf-8") as f:
@@ -157,19 +247,22 @@ def check(run_path, record_path, evidence_path=None, client_exit=None):
             problems.append("record claims more permission denials than the service audited")
         elif denied_ids and audit_ids[-len(denied_ids):] != denied_ids:
             problems.append("service denial audit does not match the commands the record says were denied")
+        problems.extend(bind_attempts(spec, rec, ev))
     return problems
 
 
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--client-exit")]
+    flags = [a for a in argv[1:] if a.startswith("--")]
+    args = [a for a in argv[1:] if not a.startswith("--")]
     client_exit = None
-    for a in argv[1:]:
+    for a in flags:
         if a.startswith("--client-exit="):
             client_exit = int(a.split("=", 1)[1])
-    if len(args) not in (2, 3):
+    no_evidence = "--no-service-evidence" in flags
+    if len(args) not in (2, 3) or (len(args) == 3 and no_evidence):
         print(__doc__)
         return 2
-    problems = check(args[0], args[1], args[2] if len(args) == 3 else None, client_exit)
+    problems = check(args[0], args[1], args[2] if len(args) == 3 else None, client_exit, allow_no_evidence=no_evidence)
     if problems:
         print("REJECTED")
         for p in problems:

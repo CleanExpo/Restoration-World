@@ -12,6 +12,8 @@ record accepted, replayed against the REAL records and service evidence a harnes
   - F18 (review P7 finding 2): an overflowing number (JSON cannot carry it) in the run file, the record and the evidence, so
     every comparison agrees; the service itself now refuses such a body (HTTP test in the service worktree)
   - F19 (review P8): the same with an integer beyond 2^53, which the service cannot tell from a neighbouring integer
+  - F20 (review P10 finding 2): the run file writes a number whose digits differ from the value the client reads and sends
+  - F21-F22 (in-house sweep): a checkpoint at an action count the run can never reach; a repeated object key in the run file
   - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
     command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
@@ -218,6 +220,36 @@ def main(argv):
     expect("F19 run file, record and service evidence all hold an integer beyond 2^53: rejected",
            chk(write("f19.run.json", None, raw19), write("f19.rec.json", rec19), write("f19.ev.json", ev19), "p4-negative"),
            "number JSON cannot carry exactly")
+
+    # Review P10 finding 2: the run file WRITES 100.000000000000001, which Python and the Godot client both read as 100.0, so the
+    # client sent 100 and the record and the service evidence (untouched, honest) hold 100. Only the file's own text differs.
+    spec20 = load(neg_run)
+    spec20["actions"][2]["raw"]["availableCapacity"] = "@@"
+    raw20 = json.dumps(spec20).replace('"@@"', "100.000000000000001").encode("utf-8")
+    rec20 = copy.deepcopy(neg_rec)
+    rec20["run_file_sha256"] = hashlib.sha256(raw20).hexdigest()
+    expect("F20 run file writes 100.000000000000001 where the client read and sent 100: rejected",
+           chk(write("f20.run.json", None, raw20), write("f20.rec.json", rec20), write("f20.ev.json", neg_ev), "p4-negative"),
+           "number JSON cannot carry exactly")
+
+    # Sweep finding: the checker never read a checkpoint's after_action, so one placed where the run can never reach it passed.
+    spec21 = load(smoke_run)
+    spec21["checkpoints"][-1]["after_action"] = 99
+    raw21 = json.dumps(spec21).encode("utf-8")
+    rec21 = copy.deepcopy(smoke_rec)
+    rec21["run_file_sha256"] = hashlib.sha256(raw21).hexdigest()
+    expect("F21 a checkpoint at an action count the run can never reach: rejected",
+           chk(write("f21.run.json", None, raw21), write("f21.rec.json", rec21), write("f21.ev.json", smoke_ev), "p4-smoke"),
+           "after_action")
+
+    # Sweep finding: a repeated key (every parser keeps the last, a reader that keeps the first would see another command).
+    # The repeat holds the same value, so the file means exactly what the real one means: only the repeat is wrong.
+    raw22 = json.dumps(load(smoke_run)).replace('"run_id": ', '"run_id": "p4-smoke", "run_id": ', 1).encode("utf-8")
+    rec22 = copy.deepcopy(smoke_rec)
+    rec22["run_file_sha256"] = hashlib.sha256(raw22).hexdigest()
+    expect("F22 run file repeats an object key: rejected",
+           chk(write("f22.run.json", None, raw22), write("f22.rec.json", rec22), write("f22.ev.json", smoke_ev), "p4-smoke"),
+           "repeats an object key")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

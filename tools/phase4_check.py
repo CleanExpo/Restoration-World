@@ -3,10 +3,10 @@
 A control is a deliberately broken input that the check MUST reject. It proves the check can fail.
 
   1. Service: vitest (scenario + service incl. permissions + schema) and strict type check   [service worktree]
-  2. Generated GDScript types match a fresh generation byte for byte;  control: a tampered copy is rejected
+  2. Generated GDScript types match a fresh generation byte for byte;  control: a edited copy is rejected
   3. Every client script parses;  control: a throwaway project with a broken script fails
   4. gdUnit4 client tests pass;  control: a deliberately failing suite is reported as failing
-  5. Completion-record checker unit tests (including forged and stripped records)
+  5. Completion-record checker unit tests (including inconsistent and incomplete records)
   6. Export check: player clean by scan + exported smoke probe; debug control reaches each listed route
   7. Scripted runs accepted against service evidence (smoke + negative incl. permission denials);
      controls: live service refused; a run with a wrong assertion rejected
@@ -59,11 +59,11 @@ def main():
     record("generated_types_match_fresh_generation", code == 0, out)
     tmp = tempfile.mkdtemp(prefix="rw-ctl-")
     try:
-        tampered = os.path.join(tmp, "rw_types.gd")
+        edited = os.path.join(tmp, "rw_types.gd")
         text = open(os.path.join(CLIENT, "core", "rw_types.gd"), encoding="utf-8").read()
-        open(tampered, "w", encoding="utf-8").write(text.replace('STAGE_CONSEQUENCE := "consequence"', 'STAGE_CONSEQUENCE := "complete"'))
-        code, out = run([PY, "tools/check_types.py", "--types", tampered])
-        record("control_tampered_types_rejected", code != 0 and "STALE TYPES" in out, out)
+        open(edited, "w", encoding="utf-8").write(text.replace('STAGE_CONSEQUENCE := "consequence"', 'STAGE_CONSEQUENCE := "complete"'))
+        code, out = run([PY, "tools/check_types.py", "--types", edited])
+        record("control_edited_types_rejected", code != 0 and "STALE TYPES" in out, out)
 
         run([GODOT, "--headless", "--path", CLIENT, "--import"], timeout=300)
         code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1"])

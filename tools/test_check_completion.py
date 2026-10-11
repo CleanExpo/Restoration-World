@@ -1,5 +1,5 @@
-"""Tests for tools/check_completion.py. A consistent record is accepted; every kind of mismatch or forgery
-the checker can detect is rejected, including the review-P1 attack (flipping pass flags on a failed run)."""
+"""Tests for tools/check_completion.py. A consistent record is accepted; every kind of inconsistency
+the checker can detect is rejected, including the review-P1 case (pass flags flipped on a failed run)."""
 import copy
 import hashlib
 import json
@@ -62,11 +62,11 @@ class CheckCompletionTests(unittest.TestCase):
     def test_consistent_record_accepted(self):
         self.assertEqual(self.problems(), [])
 
-    def test_review_p1_attack_flipped_pass_flags_rejected(self):
-        def forge(r):  # a failed run with its flags flipped to "passed"
+    def test_review_p1_case_flipped_pass_flags_rejected(self):
+        def flip(r):  # a failed run whose flags say passed to "passed"
             r["states"][1] = dict(S1, stage="briefing")
             r["results"][0].update(actual="briefing", passed=True)
-        self.assertTrue(self.problems(forge))
+        self.assertTrue(self.problems(flip))
 
     def test_stripped_details_rejected(self):
         for key in ("results", "commands_sent", "responses", "states", "final_state"):

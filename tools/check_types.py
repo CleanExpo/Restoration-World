@@ -16,7 +16,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
     ap.add_argument("--types", default=os.path.join(ROOT, "client", "core", "rw_types.gd"),
-                    help="file to check (the control run points this at a tampered copy)")
+                    help="file to check (the control run points this at a edited copy)")
     a = ap.parse_args()
     web = os.path.join(a.service_dir, "apps", "web")
     fd, fresh = tempfile.mkstemp(suffix=".gd")

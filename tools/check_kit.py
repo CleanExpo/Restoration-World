@@ -11,14 +11,19 @@ For every .glb under client/assets/kit and client/assets/equipment:
     the tolerance of the real class dimensions in client/assets/equipment/real-dimensions.json on every axis; no node may
     carry a transform (the size must live in the mesh); every closed part must have consistent winding (each edge used
     once in each direction) and a positive signed volume (faces point outward), and every vertex normal must lie on the
-    outward side of its face.
+    outward side of its face. A closed part is a set of triangles joined through shared edges; parts that only touch
+    at a point are separate (review R2 round 1, finding 2).
+  - equipment only: the file may use no glTF extension, no sparse accessor, and float positions only, because the
+    checks read the buffer values directly and would otherwise measure something other than what is drawn (review R2
+    round 1, finding 1).
 The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (no scene
 instantiates the kit yet; a scene check belongs to L1).
 
 Exit 0 pass, 1 fail. `--control` additionally runs in-memory defect controls (a file dropped from the manifest,
 a wrong hash, a wrong triangle count, a primitive without UVs, an equipment swap, an equipment piece at half scale,
-an inside-out equipment piece, one flipped face, normals pointing inward, equipment without UVs) and fails unless every
-control is caught.
+an inside-out equipment piece, one flipped face, normals pointing inward, equipment without UVs, a sparse override that
+halves the piece, a declared extension, an inward shell touching the piece at one vertex) and fails unless every control
+is caught.
 """
 import hashlib
 import json
@@ -119,6 +124,22 @@ def equipment_geometry(f, doc, binary, real):
     for n in doc.get("nodes", []):
         if any(k in n for k in ("matrix", "translation", "rotation", "scale")):
             problems.append(f"equipment/{f}: node {n.get('name', '?')} carries a transform; the size must live in the mesh")
+    used = sorted(set(doc.get("extensionsUsed", [])) | set(doc.get("extensionsRequired", [])))
+    if used:
+        problems.append(f"equipment/{f}: declares glTF extensions {used}; the checker reads plain buffers only")
+    for i, a in enumerate(doc.get("accessors", [])):
+        if "sparse" in a:
+            problems.append(f"equipment/{f}: accessor {i} is sparse; the checker reads plain buffers only")
+        if "bufferView" not in a:
+            problems.append(f"equipment/{f}: accessor {i} has no buffer view")
+    for mesh in doc.get("meshes", []):
+        for pr in mesh.get("primitives", []):
+            if "targets" in pr:
+                problems.append(f"equipment/{f}: a primitive has morph targets")
+            if doc["accessors"][pr["attributes"]["POSITION"]].get("componentType") != 5126:
+                problems.append(f"equipment/{f}: positions are not 32-bit floats")
+    if problems:
+        return problems
     tris, normals_in = [], 0
     for mesh in doc.get("meshes", []):
         for pr in mesh.get("primitives", []):
@@ -146,23 +167,28 @@ def equipment_geometry(f, doc, binary, real):
                 problems.append(f"equipment/{f}: {axis} size {got:.3f} m is not within {tol:.0%} of the real {ref:.3f} m ({want['reference']})")
     if normals_in:
         problems.append(f"equipment/{f}: {normals_in} vertex normals point inward (against the face winding)")
-    # Closed parts: weld positions, join triangles that share a welded point, then check each part.
+    # Closed parts: weld positions, then join triangles that share an edge (not merely a point), then check each part.
     def key(p):
         return (round(p[0] / WELD), round(p[1] / WELD), round(p[2] / WELD))
-    parent = {}
+    parent = list(range(len(tris)))
 
-    def root(k):
-        while parent.setdefault(k, k) != k:
-            parent[k] = parent[parent[k]]
-            k = parent[k]
-        return k
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
     keyed = [tuple(key(p) for p in t) for t in tris]
-    for t in keyed:
-        for k in t[1:]:
-            parent[root(k)] = root(t[0])
+    first_with_edge = {}
+    for i, t in enumerate(keyed):
+        for e in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+            u = (min(e), max(e))
+            if u in first_with_edge:
+                parent[root(i)] = root(first_with_edge[u])
+            else:
+                first_with_edge[u] = i
     parts = {}
-    for t, raw_t in zip(keyed, tris):
-        parts.setdefault(root(t[0]), []).append((t, raw_t))
+    for i, (t, raw_t) in enumerate(zip(keyed, tris)):
+        parts.setdefault(root(i), []).append((t, raw_t))
     for n, part in enumerate(parts.values()):
         directed = {}
         volume = 0.0
@@ -316,7 +342,67 @@ def equipment_controls(eq_files, eq_manifest, real):
             for pr in mesh["primitives"]:
                 pr["attributes"].pop("TEXCOORD_0", None)
 
+    def sparse_half(doc, b):
+        """Review R2 round 1, finding 1: a sparse block overrides every position with half its value."""
+        pr = doc["meshes"][0]["primitives"][0]
+        acc = doc["accessors"][pr["attributes"]["POSITION"]]
+        base, stride, fmt, count = accessor_span(doc, pr["attributes"]["POSITION"])
+        idx_off = len(b)
+        b.extend(struct.pack(f"<{count}I", *range(count)))
+        val_off = len(b)
+        for k in range(count):
+            b.extend(struct.pack(fmt, *(x * 0.5 for x in struct.unpack_from(fmt, b, base + k * stride))))
+        doc["bufferViews"] += [{"buffer": 0, "byteOffset": idx_off, "byteLength": 4 * count},
+                               {"buffer": 0, "byteOffset": val_off, "byteLength": len(b) - val_off}]
+        n = len(doc["bufferViews"])
+        acc["sparse"] = {"count": count, "indices": {"bufferView": n - 2, "componentType": 5125},
+                         "values": {"bufferView": n - 1}}
+        doc["buffers"][0]["byteLength"] = len(b)
+
+    def declare_extension(doc, _b):
+        doc["extensionsUsed"] = ["KHR_mesh_quantization"]
+
+    def touching_inward_shell(doc, b):
+        """Review R2 round 1, finding 2: an inward-wound tetrahedron touching the piece at one vertex."""
+        pos = [p for m in doc["meshes"] for pr in m["primitives"] for p in read_accessor(doc, b, pr["attributes"]["POSITION"])]
+        v0 = max(pos, key=lambda p: p[0] + p[1] + p[2])
+        d = 0.02
+        v = [v0, (v0[0] + d, v0[1], v0[2]), (v0[0], v0[1] + d, v0[2]), (v0[0], v0[1], v0[2] + d)]
+        faces = [(0, 2, 1), (0, 1, 3), (0, 3, 2), (1, 2, 3)]
+        vol = sum(_dot(v[a], _cross(v[c], v[e])) for a, c, e in faces)
+        if vol > 0:  # make it inward
+            faces = [(a, e, c) for a, c, e in faces]
+        P, N, U = [], [], []
+        for a, c, e in faces:
+            tri = (v[a], v[c], v[e])
+            n = _cross(_sub(tri[1], tri[0]), _sub(tri[2], tri[0]))
+            ln = sum(x * x for x in n) ** 0.5
+            n = tuple(x / ln for x in n)
+            ux = _sub(tri[1], tri[0]); lu = sum(x * x for x in ux) ** 0.5; ux = tuple(x / lu for x in ux)
+            vy = _cross(n, ux)
+            for q in tri:
+                P.append(q); N.append(n)
+                dq = _sub(q, tri[0]); U.append((_dot(dq, ux), _dot(dq, vy)))
+        views = []
+        for data, fmt in ((P, "<3f"), (N, "<3f"), (U, "<2f")):
+            off = len(b)
+            for item in data:
+                b.extend(struct.pack(fmt, *item))
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(b) - off})
+            views.append(len(doc["bufferViews"]) - 1)
+        acc0 = len(doc["accessors"])
+        doc["accessors"] += [
+            {"bufferView": views[0], "componentType": 5126, "count": 12, "type": "VEC3",
+             "min": [min(q[i] for q in P) for i in range(3)], "max": [max(q[i] for q in P) for i in range(3)]},
+            {"bufferView": views[1], "componentType": 5126, "count": 12, "type": "VEC3"},
+            {"bufferView": views[2], "componentType": 5126, "count": 12, "type": "VEC2"}]
+        doc["meshes"][0]["primitives"].append({"attributes": {"POSITION": acc0, "NORMAL": acc0 + 1, "TEXCOORD_0": acc0 + 2}})
+        doc["buffers"][0]["byteLength"] = len(b)
+
     cases = [
+        ("sparse override halving the piece", sparse_half, "is sparse"),
+        ("declared glTF extension", declare_extension, "declares glTF extensions"),
+        ("inward shell touching the piece at one vertex", touching_inward_shell, "inside-out"),
         ("equipment piece at half scale", half_scale, "not within"),
         ("inside-out equipment piece", inside_out, "inside-out"),
         ("one flipped face", lambda d, b: reverse(d, b, only_first=True), "consistent winding"),
@@ -325,7 +411,11 @@ def equipment_controls(eq_files, eq_manifest, real):
     ]
     for label, edit, finding in cases:
         bad = _edit_bin(eq_files[f], edit)
-        pr, _ = check_set("equipment", {**eq_files, f: bad}, _rehash(eq_manifest, f, bad), True, real)
+        m = _rehash(eq_manifest, f, bad)
+        for piece in m["pieces"]:  # keep the triangle count honest so only the planted defect differs
+            if piece["file"] == f:
+                piece["triangles"] = triangles_in(glb_json(bad)[0])
+        pr, _ = check_set("equipment", {**eq_files, f: bad}, m, True, real)
         results.append((label, any(finding in x and f in x for x in pr)))
     return results
 

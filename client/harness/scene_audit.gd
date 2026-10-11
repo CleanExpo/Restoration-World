@@ -16,6 +16,8 @@ extends SceneTree
 ##     audited path (take_over_path) is refused (review L1 round 2, finding 1);
 ##   - kit and equipment pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2
 ##     note 3; equipment since R2);
+##   - equipment is at real size: each placed equipment mesh, as Godot loaded it, is within the tolerance of the real
+##     class size in assets/equipment/real-dimensions.json on every axis (R2; a second reader beside check_kit.py);
 ##   - the five area anchors and their labels exist;
 ##   - the on-screen triangle total (every placed instance) is under the 150,000 budget. This is the real scene budget the
 ##     Phase 5 inventory totals deferred to L1.
@@ -25,10 +27,13 @@ extends SceneTree
 const SCENE := "res://levels/l1_home_base/home_base.tscn"
 const BUDGET := 150000
 const UV_TOL := 0.002
+const REAL := "res://assets/equipment/real-dimensions.json"
 
 var fails: Array[String] = []
 ## file name -> sha256 of every surface's arrays, loaded from the audited .glb files themselves (the reference).
 var _reference := {}
+## Real class sizes of the equipment (R2), read once from REAL.
+var _real := {}
 ## material path -> the material parsed from disk, bypassing the resource cache (what the material audit audited).
 var _disk := {}
 
@@ -86,6 +91,8 @@ func audit(world: Node, label: String) -> int:
 			_fail("%s: mesh %s is not from the audited kit or equipment files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
 		var want: String = RWHomeBase.MATERIALS[RWHomeBase.KIND[file]]
+		if RWHomeBase.KIND[file] == "equipment":
+			_check_size(mi.mesh, file, where)
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
 			continue
@@ -135,6 +142,26 @@ func _check_uv(arrays: Array, where: String) -> void:
 			if absf(metres - uv) > UV_TOL:
 				_fail("%s: UV edge %.4f != %.4f m (UVs not in metres)" % [where, uv, metres])
 				return
+
+
+## Real size: the mesh's bounding box, as Godot loaded it, against the recorded real class size on every axis.
+func _check_size(mesh: Mesh, file: String, where: String) -> void:
+	if _real.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(REAL))
+		if typeof(parsed) != TYPE_DICTIONARY:
+			_fail("%s: cannot read %s" % [where, REAL])
+			return
+		_real = parsed
+	var want: Variant = (_real.get("pieces", {}) as Dictionary).get(file)
+	if typeof(want) != TYPE_DICTIONARY:
+		_fail("%s: no real size recorded for %s" % [where, file])
+		return
+	var size := mesh.get_aabb().size
+	var tol: float = _real.get("tolerance", 0.1)
+	for i in 3:
+		var ref: float = want["size_m"][i]
+		if absf(size[i] - ref) > tol * ref:
+			_fail("%s: %s %s size %.3f m is not within %d%% of the real %.3f m" % [where, file, "xyz"[i], size[i], int(tol * 100), ref])
 
 
 ## Loads every audited .glb from disk and records the hash of each surface's arrays.
@@ -371,4 +398,27 @@ func _controls(scene: RWHomeBase) -> void:
 	for s in fake.get_surface_count():
 		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
 	_control("equipment UVs at half scale", w, "not in metres")
+	dh_real.take_over_path(dh_path)
+
+	# R2 round 1: a dehumidifier at half size with half-size UVs keeps metre UVs, so only the real-size check can see it.
+	w = scene.build_world()
+	dh = _first(w, "dehumidifier.glb")
+	dh_real = dh.mesh
+	var small := ArrayMesh.new()
+	for s in dh_real.get_surface_count():
+		var a := dh_real.surface_get_arrays(s)
+		var verts := PackedVector3Array()
+		for v in a[Mesh.ARRAY_VERTEX]:
+			verts.append(v * 0.5)
+		var uvs := PackedVector2Array()
+		for uv in a[Mesh.ARRAY_TEX_UV]:
+			uvs.append(uv * 0.5)
+		a[Mesh.ARRAY_VERTEX] = verts
+		a[Mesh.ARRAY_TEX_UV] = uvs
+		small.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	small.take_over_path(dh_path)
+	dh.mesh = small
+	for s in small.get_surface_count():
+		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
+	_control("equipment at half size with metre UVs", w, "is not within")
 	dh_real.take_over_path(dh_path)

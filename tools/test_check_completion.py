@@ -224,6 +224,33 @@ class CheckCompletionTests(unittest.TestCase):
         self.rejected_for("attempt baseline", before=-1)
         self.rejected_for("no setup control", before=3)
 
+    # ---- responses and assertions rest only on fields the service evidences (review P5 finding 3) ----
+
+    def test_a_recorded_response_must_be_exactly_the_fields_the_service_binds(self):
+        self.rejected_for("not exactly the fields", lambda r: r["responses"][0].update(state={"stage": "invented-stage"}))
+        self.rejected_for("not exactly the fields", lambda r: r["responses"][0].pop("reason"))
+        self.rejected_for("not exactly the fields", lambda r: r["responses"].__setitem__(0, "x"))
+
+    def forged_spec(self, inject):
+        spec = copy.deepcopy(SPEC)
+        spec["assertions"].append({"after_action": 1, "response": "state", "equals": {"stage": "invented-stage"}})
+        raw = json.dumps(spec).encode("utf-8")
+        with open(self.run, "wb") as f:
+            f.write(raw)
+
+        def forge(r):
+            r["run_file_sha256"] = hashlib.sha256(raw).hexdigest()
+            r["assertions_run"] = r["assertions_passed"] = 4
+            if inject:
+                r["responses"][0]["state"] = {"stage": "invented-stage"}
+            r["results"].append({"assertion": spec["assertions"][3], "actual": {"stage": "invented-stage"} if inject else None, "passed": inject})
+        return forge
+
+    def test_the_review_p5_forgery_an_assertion_on_an_invented_response_field_is_rejected(self):
+        self.rejected_for("not exactly the fields", self.forged_spec(inject=True))
+        self.rejected_for("does not bind", self.forged_spec(inject=True))
+        self.rejected_for("does not bind", self.forged_spec(inject=False))
+
     def test_unreadable_inputs(self):
         p = os.path.join(self.dir, "bad.json")
         with open(p, "w") as f:

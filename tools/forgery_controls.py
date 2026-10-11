@@ -5,6 +5,8 @@ record accepted, replayed against the REAL records and service evidence a harnes
   - F8: the run file's declared choice is changed and the record's file hash updated; the record still shows the original choice
   - F9: an intermediate state is fabricated (capacity -500, completedScenarios 999)
   - F10: a rejected attempt (the negative run's invalid-stage) is removed from the service's evidence
+  - F14 (review P5 finding 3): an assertion on a response field the service never evidenced, with the record's response, results,
+    counts and file hash rebound to it
   - F11-F13 (review P4 finding 2): attempts the record never mentions are hidden in the service's log (a rejected
     command and a second goto after setup; a rejected privileged control after setup; an attempt before setup)
 
@@ -126,6 +128,22 @@ def main(argv):
     expect("F13 an attempt between the client launch and its setup: rejected",
            chk(smoke_run, write("f13.rec.json", smoke_rec), write("f13.ev.json", ev13), "p4-smoke"),
            "first attempt after the client launched")
+
+    # Review P5 finding 3: an assertion on a response field the service never evidenced. The run file gains the assertion,
+    # the record gains the invented field, its result and counts, and its file hash follows; the service evidence is untouched.
+    spec14 = load(smoke_run)
+    invented = {"after_action": 1, "response": "state", "equals": {"stage": "invented-stage"}}
+    spec14["assertions"].append(invented)
+    raw14 = json.dumps(spec14).encode("utf-8")
+    rec14 = copy.deepcopy(smoke_rec)
+    rec14["run_file_sha256"] = hashlib.sha256(raw14).hexdigest()
+    rec14["assertions_run"] += 1
+    rec14["assertions_passed"] += 1
+    rec14["responses"][0]["state"] = {"stage": "invented-stage"}
+    rec14["results"].append({"assertion": invented, "actual": {"stage": "invented-stage"}, "passed": True})
+    expect("F14 assertion on an invented response field, record and run file rebound: rejected",
+           chk(write("f14.run.json", None, raw14), write("f14.rec.json", rec14), write("f14.ev.json", smoke_ev), "p4-smoke"),
+           "not exactly the fields")
 
     print("FORGERY CONTROLS:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

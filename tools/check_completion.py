@@ -12,6 +12,8 @@ Rejects when ANY of these hold:
   - assertions_run differs from the number of assertions; results do not list the run file's assertions in order
   - any assertion, recomputed here from the recorded states/responses, fails (whatever the record claims)
   - checkpoints_hit is not exactly the run file's checkpoints, in order
+  - a recorded response has any field other than status, code, reason, replayed (the only ones the service evidences),
+    or an assertion reads a response field other than those
   - the client exited non-zero (when the exit code is supplied)
   - no service evidence is supplied (unless --no-service-evidence is passed, for record-only unit checks)
   - with service evidence: the service's state differs from the record's final state; the service's
@@ -52,6 +54,10 @@ def _norm(x):
 def _eq(a, b):
     return _norm(a) == _norm(b)
 
+# The only response fields the service's attempt log binds (status, code, reason, replayed). A recorded response with
+# any other field, or an assertion that reads one, would rest on something the service never evidenced.
+RESPONSE_FIELDS = ("status", "code", "reason", "replayed")
+
 REQUIRED = ["run_id", "run_file_sha256", "actions_run", "assertions_run", "assertions_passed", "checkpoints_hit",
             "results", "commands_sent", "responses", "states", "final_state"]
 
@@ -80,7 +86,7 @@ def evaluate(assertion, states, responses, actions_run):
             return None, False
         actual = _dig(states[after], str(assertion["path"]))
     elif "response" in assertion:
-        if not 1 <= after <= len(responses):
+        if not 1 <= after <= len(responses) or str(assertion["response"]) not in RESPONSE_FIELDS:
             return None, False
         actual = responses[after - 1].get(str(assertion["response"]))
     else:
@@ -209,6 +215,16 @@ def check(run_path, record_path, evidence_path=None, client_exit=None, allow_no_
     for i, action in enumerate(actions):
         if "raw" in action and rec["commands_sent"][i] != action["raw"]:
             problems.append(f"action {i + 1}: raw command sent differs from the run file")
+
+    # A recorded response carries exactly the fields the service evidences, nothing invented.
+    for i, a in enumerate(assertions):
+        if "response" in a and str(a["response"]) not in RESPONSE_FIELDS:
+            problems.append(f"assertion {i + 1} reads response field {a['response']!r}, which the service evidence does not bind "
+                            f"(allowed: {list(RESPONSE_FIELDS)})")
+    bad_responses = [i + 1 for i, r in enumerate(rec["responses"]) if not isinstance(r, dict) or set(r) != set(RESPONSE_FIELDS)]
+    if bad_responses:
+        problems.append(f"actions {bad_responses}: recorded response is not exactly the fields the service evidence binds {list(RESPONSE_FIELDS)}")
+        return problems
 
     # Recompute every assertion; never trust the record's own pass flags.
     recomputed_pass = 0

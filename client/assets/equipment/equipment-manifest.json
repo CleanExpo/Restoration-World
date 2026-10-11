@@ -1,0 +1,44 @@
+{
+  "blender": "4.5.10 LTS",
+  "pieces": [
+    {
+      "name": "air_mover",
+      "file": "air_mover.glb",
+      "triangles": 68,
+      "dimensions_m": [
+        0.62,
+        0.44,
+        0.4
+      ],
+      "sha256": "ad30994c15d5e7c3304a672dc095ffd0037e18ff2e2616de441380c5509db3d8",
+      "source": "tools/build_equipment.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "dehumidifier",
+      "file": "dehumidifier.glb",
+      "triangles": 24,
+      "dimensions_m": [
+        0.4,
+        0.3,
+        0.71
+      ],
+      "sha256": "d188f3bd48ac92230c5ab2c1c35d50b86f6e31fe348c019a080fac6812cd85b4",
+      "source": "tools/build_equipment.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "moisture_meter",
+      "file": "moisture_meter.glb",
+      "triangles": 36,
+      "dimensions_m": [
+        0.07,
+        0.17,
+        0.06
+      ],
+      "sha256": "5643fd2b81ab5d8fe815fc4a6207cbfc183f7dda52fb5c4b0f6373fcafbe356d",
+      "source": "tools/build_equipment.py (modelled from primitives)",
+      "licence": "project-owned, no third-party content"
+    }
+  ]
+}

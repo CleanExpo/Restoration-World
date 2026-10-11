@@ -1,6 +1,26 @@
 # HANDOFF — Restoration World
 
-## Session 3 update (read this first)
+## Session 4 update (read this first)
+
+IN PROGRESS, not stopped. The founder answered the Session 3 question by telling the agent to keep going ("continue"), which this session treated as approval of more Phase 4 fix rounds. All local; nothing pushed, merged, published or paid for.
+
+Review rounds and what cleared them:
+- P4 findings 1 and 2: RESOLVED (P5). P5 finding 3, invented response fields: RESOLVED (P6). P6 finding 2, nested bool vs number: RESOLVED (P7c).
+- P7c finding 2, a number JSON cannot carry (1e400): RESOLVED (P9). P9 finding 2, 1e-400 reads as 0 and 0.10000000000000001 as 0.1: RESOLVED in the service (P10 confirmed, service 8deff5f5).
+- P10 finding 2, a run file declaring 100.000000000000001 (Python and Godot read it as 100.0): fixed in the checker (tools/check_completion.py, commit 81f0dd6). NOT yet re-reviewed.
+- Pattern: every round finds one more spelling of one class, "what the client sent vs what the evidence holds". The service reader (http-server.ts readJson) and the checker (_loads) now share one rule: a number's written digits must equal its value. An independent sweep (workflow numeric-fidelity-sweep: 5 lenses plus skeptics) runs before round P11 to find the rest of the class.
+
+State: client repo at 49dcfe8; service worktree D:/ug-wt-rw-service branch rw/uni-2951-service at 8deff5f5. Last full gate PASS: 14/14 at 60c12c7 / service 8deff5f5 (receipts committed a0adc8d). The gate has NOT been re-run since the checker commit 81f0dd6.
+
+Next, in order: read the sweep result and fix every confirmed finding with a control shown red then green; re-run `python tools/phase4_check.py`; update docs/checks/PHASE4-REVIEW-PROMPT.md for round P11; `python docs/governance/enforcer/run_review.py --out receipts/roundP11-codex.md --prompt docs/checks/PHASE4-REVIEW-PROMPT.md`. Stop for the founder at VERDICT: CLEARED FOR USE (then Phase 5 / L1 need a go-ahead) or if a stop condition in the BRIEF applies.
+
+Lesson: never leave the shell in a subfolder. The tool hook paths in .claude/settings.json are relative to the repo root, so a shell left in tools\ blocked every tool call until the founder made a temporary folder link (tools\docs to docs\) and removed it again; verified removed, docs\ intact (38 files).
+
+Same notes still open as Session 3, plus: checkpoint positions (after_action) not verified; a missing path and an explicit null are conflated in an assertion; the harness accepts any listener on its fixed port; P3 notes 6, 11, 12, 14.
+
+---
+
+## Session 3 update
 
 STOPPED again: Phase 4 review P4 returned BLOCKED (receipts/roundP4-codex.md, reviewed head 040789f). Do not start a 5th round or Phase 5 / L1 without a founder go-ahead.
 

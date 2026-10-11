@@ -27,7 +27,7 @@ import struct
 import subprocess
 import sys
 
-from PIL import Image
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -86,20 +86,90 @@ def avi_frames(path):
     return None if declared is None else (declared, present)
 
 
+PNG_SIG = b"\x89PNG\r\n\x1a\n"
+PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}  # colour type -> samples per pixel
+
+
+def png_read(path):
+    """(width, height, distinct colour count capped at MIN_COLOURS + 1) of an 8-bit non-interlaced PNG, read with the
+    standard library only (the done gate runs this file without the user's site-packages, so no Pillow). Raises ValueError
+    on anything that is not such a PNG. Counting stops as soon as more than MIN_COLOURS colours are seen."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] != PNG_SIG:
+        raise ValueError("not a PNG")
+    pos, width, height, depth, ctype, interlace, idat = 8, 0, 0, 0, 0, 0, []
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        if kind == b"IHDR":
+            width, height, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        elif kind == b"IEND":
+            break
+        pos += 12 + length
+    if depth != 8 or ctype not in PNG_CHANNELS or interlace != 0:
+        raise ValueError(f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {interlace})")
+    bpp = PNG_CHANNELS[ctype]
+    stride = width * bpp
+    raw = zlib.decompress(b"".join(idat))
+    if len(raw) != (stride + 1) * height:
+        raise ValueError("PNG image data is truncated")
+    prev = bytearray(stride)
+    colours = set()
+    for y in range(height):
+        start = y * (stride + 1)
+        ftype = raw[start]
+        cur = bytearray(raw[start + 1:start + 1 + stride])
+        if ftype == 1:
+            for i in range(bpp, stride):
+                cur[i] = (cur[i] + cur[i - bpp]) & 0xFF
+        elif ftype == 2:
+            for i in range(stride):
+                cur[i] = (cur[i] + prev[i]) & 0xFF
+        elif ftype == 3:
+            for i in range(stride):
+                cur[i] = (cur[i] + ((cur[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 0xFF
+        elif ftype == 4:
+            for i in range(stride):
+                a = cur[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                pred = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
+                cur[i] = (cur[i] + pred) & 0xFF
+        elif ftype != 0:
+            raise ValueError(f"PNG row {y} has unknown filter type {ftype}")
+        if len(colours) <= MIN_COLOURS:
+            colours.update(bytes(cur[i:i + bpp]) for i in range(0, stride, bpp))
+        prev = cur
+    return width, height, len(colours)
+
+
+def png_write_solid(path, width, height, rgb):
+    """Writes a single-colour 8-bit RGB PNG (used by the controls; replaces Pillow's Image.new)."""
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+    row = b"\x00" + bytes(rgb) * width
+    png = PNG_SIG + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    png += chunk(b"IDAT", zlib.compress(row * height)) + chunk(b"IEND", b"")
+    with open(path, "wb") as f:
+        f.write(png)
+
+
 def png_check(path):
     """None if the frame is a real rendered frame at the run resolution; otherwise the reason."""
     if not os.path.isfile(path):
         return f"frame missing: {os.path.basename(path)}"
     try:
-        img = Image.open(path)
-        img.load()
-    except OSError as e:
+        width, height, colours = png_read(path)
+    except (OSError, ValueError, zlib.error, struct.error) as e:
         return f"frame unreadable: {os.path.basename(path)} ({e})"
-    if img.size != (WIDTH, HEIGHT):
-        return f"frame {os.path.basename(path)} is {img.size[0]}x{img.size[1]}, expected {WIDTH}x{HEIGHT}"
-    colours = img.convert("RGB").getcolors(maxcolors=MIN_COLOURS)
-    if colours is not None:  # getcolors returns None once more than maxcolors distinct colours exist
-        return f"frame {os.path.basename(path)} is blank: {len(colours)} distinct colours, a rendered frame has more than {MIN_COLOURS}"
+    if (width, height) != (WIDTH, HEIGHT):
+        return f"frame {os.path.basename(path)} is {width}x{height}, expected {WIDTH}x{HEIGHT}"
+    if colours <= MIN_COLOURS:
+        return f"frame {os.path.basename(path)} is blank: {colours} distinct colours, a rendered frame has more than {MIN_COLOURS}"
     return None
 
 
@@ -186,9 +256,9 @@ def controls(spec, rec, avi, cp_dir, tmp):
     shutil.copytree(cp_dir, ctl)
     os.remove(os.path.join(ctl, f"{first}.png"))
     out.append(("missing checkpoint frame", any("frame missing" in p for p in check_film(spec, avi, ctl))))
-    Image.new("RGB", (WIDTH, HEIGHT), (40, 40, 40)).save(os.path.join(ctl, f"{first}.png"))
+    png_write_solid(os.path.join(ctl, f"{first}.png"), WIDTH, HEIGHT, (40, 40, 40))
     out.append(("blank checkpoint frame", any("is blank" in p for p in check_film(spec, avi, ctl))))
-    Image.new("RGB", (WIDTH // 2, HEIGHT // 2), (40, 40, 40)).save(os.path.join(ctl, f"{first}.png"))
+    png_write_solid(os.path.join(ctl, f"{first}.png"), WIDTH // 2, HEIGHT // 2, (40, 40, 40))
     out.append(("checkpoint frame at the wrong resolution", any("expected 1920x1080" in p for p in check_film(spec, avi, ctl))))
     truncated = os.path.join(tmp, "run.avi")
     with open(avi, "rb") as src, open(truncated, "wb") as dst:

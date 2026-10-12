@@ -130,6 +130,9 @@ func audit(world: Node, label: String) -> int:
 ## transform) lies inside the vehicle area's floor; at least APRON_MIN distinct cells outside the five areas carry a
 ## drawn floor slab (slabs stacked on one cell count once).
 const APRON_MIN := 40
+## Cull mask of every camera the client makes: no client code changes cull_mask, so it is Godot's default (all 20 layers).
+## The controls check that a new Camera3D still has this mask.
+const CAMERA_MASK := 0xFFFFF
 
 
 func _check_yard(meshes: Array, label: String) -> void:
@@ -171,8 +174,11 @@ func _check_yard(meshes: Array, label: String) -> void:
 		_fail("%s: apron has %d drawn cells outside the areas, need %d" % [label, apron.size(), APRON_MIN])
 
 
-## Drawn means visible through every Node3D up to the root: Godot does not render a hidden node or its children.
+## Drawn means visible through every Node3D up to the root (Godot does not render a hidden node or its children), and on
+## at least one render layer the cameras show (review R5 round 3: a mesh with layers 0 renders through no camera).
 static func _drawn(node: Node) -> bool:
+	if node is VisualInstance3D and ((node as VisualInstance3D).layers & CAMERA_MASK) == 0:
+		return false
 	var n := node
 	while n != null:
 		if n is Node3D and not (n as Node3D).visible:
@@ -528,6 +534,23 @@ func _controls(scene: RWHomeBase) -> void:
 		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and (c.x < -0.5 or c.x > 16.5 or c.z > 6.5 or c.z < -0.5):
 			(mi.get_parent() as Node3D).visible = false
 	_control("apron hidden", w, "apron has")
+
+	# R5 round 3, finding 1: a mesh on no render layer the cameras show is not drawn.
+	var cam := Camera3D.new()
+	if cam.cull_mask != CAMERA_MASK:
+		_fail("control: Camera3D default cull_mask is %d, scene audit assumes %d" % [cam.cull_mask, CAMERA_MASK])
+	cam.free()
+
+	w = scene.build_world()
+	_first(w, "van.glb").layers = 0
+	_control("van on no render layer", w, "no van is drawn")
+
+	w = scene.build_world()
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		var c := (_world_xform(mi) * mi.mesh.get_aabb()).get_center()
+		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and (c.x < -0.5 or c.x > 16.5 or c.z > 6.5 or c.z < -0.5):
+			mi.layers = 0
+	_control("apron on no render layer", w, "apron has")
 
 	# R5 round 2, note 5: slabs stacked on one cell count once; the vehicle-area floor itself must be drawn.
 	w = scene.build_world()

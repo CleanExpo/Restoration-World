@@ -1,0 +1,920 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050
+
+Movie Maker mode enabled, recording movie in 1920×1080 @ 30 FPS...
+RUN STEP f=0 film window moved off-screen to x=5320
+RUN STEP f=0 test service check start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=7 test service check done
+RUN STEP f=7 setup start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=23 setup done
+RUN STEP f=23 first refresh start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=31 first refresh done
+RUN STEP f=31 camera_ready start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN BEAT t=6525 f=68 drawn=68
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=98 camera_ready done
+RUN STEP f=98 action 1: send start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=106 action 1: send done
+RUN STEP f=106 action 1: refresh start
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=114 action 1: refresh done
+RUN STEP f=114 capture wide: camera to wide
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=145 capture wide: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN BEAT t=11552 f=149 drawn=149
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=153 capture wide: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=153 capture wide: frame drawn
+RUN STEP f=153 capture office: camera to office
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=184 capture office: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=192 capture office: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=192 capture office: frame drawn
+RUN STEP f=192 capture dispatch: camera to dispatch
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN BEAT t=16580 f=210 drawn=210
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=223 capture dispatch: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=231 capture dispatch: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=231 capture dispatch: frame drawn
+RUN STEP f=231 capture equipment-bay: camera to equipment-bay
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=262 capture equipment-bay: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=270 capture equipment-bay: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=270 capture equipment-bay: frame drawn
+RUN BEAT t=21601 f=270 drawn=270
+RUN STEP f=270 capture drying-storage: camera to drying-storage
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=301 capture drying-storage: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=309 capture drying-storage: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=309 capture drying-storage: frame drawn
+RUN STEP f=309 capture vehicle-area: camera to vehicle-area
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN BEAT t=26627 f=321 drawn=321
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=340 capture vehicle-area: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=348 capture vehicle-area: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=348 capture vehicle-area: frame drawn
+RUN STEP f=348 capture equipment-close: camera to equipment-close
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN BEAT t=31658 f=373 drawn=373
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=379 capture equipment-close: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=387 capture equipment-close: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=387 capture equipment-close: frame drawn
+RUN STEP f=387 capture storage-close: camera to storage-close
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=418 capture storage-close: refresh
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=426 capture storage-close: waiting for the frame to draw
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+RUN STEP f=426 capture storage-close: frame drawn
+RUN BEAT t=36685 f=426 drawn=426
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+ERROR: Couldn't present to Vulkan queue (VkResult error VK_ERROR_OUT_OF_HOST_MEMORY).
+   at: command_queue_execute_and_present (drivers/vulkan/rendering_device_driver_vulkan.cpp:3356)
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\Disaster Recovery 4\restoration-world-r0\receipts\R5\run.avi
+428 frames at 30 FPS (movie length: 00:00:14:08), recorded in 00:00:37 (37% of real-time speed).
+CPU render time: 0.22 seconds (average: 0.51 ms/frame)
+GPU render time: 13.39 seconds (average: 31.29 ms/frame)
+Encoding time: 10.80 seconds (average: 25.24 ms/frame)
+--------------------------------------------------------------------------------

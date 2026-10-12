@@ -24,6 +24,13 @@
       "published": "180 mm x 28 mm x 49 mm; modelled lying flat: 49 mm wide, 28 mm thick, 180 mm long",
       "source": "https://tester.co.uk/protimeter-mini-moisture-meter (retailer listing; not the larger Protimeter Digital Mini)",
       "size_m": [0.049, 0.028, 0.180]
+    },
+    "van.glb": {
+      "class": "long-wheelbase high-roof panel van (R5, vehicle area)",
+      "reference": "Toyota HiAce SLWB van",
+      "published": "1950 mm wide x 2280 mm high x 5915 mm long; wheelbase 3860 mm; track 1670 mm; front overhang 950 mm, rear overhang 1105 mm",
+      "source": "https://www.toyota.com.au/-/media/toyota/main-site/vehicle-hubs/hiace/files/20250828_hiace_spec-sheet.pdf (Toyota Australia spec table, Aug 2025, read 2026-10-12; carexpert.com.au gives the same figures)",
+      "size_m": [1.950, 2.280, 5.915]
     }
   }
 }

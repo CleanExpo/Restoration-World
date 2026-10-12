@@ -46,6 +46,7 @@ Three things make that happen, in order of effect per hour of work:
 | R2 Equipment to real scale | Blender-built air mover, dehumidifier, moisture meter at real dimensions, with UVs and the kit material rule; fix the inside-out dehumidifier (R2 measured it: it was not inside-out; its dark look came from the pre-R1 lighting) | check_kit and scene audit pass; triangle count recorded; ASSET_LOG per file |
 | R3 Kit wear | Second texture set per surface (edge wear, grime) from Poly Haven; material audit extended to the new slots | material audit controls caught |
 | R4 Photo mode | Camera views for the review frames: wide, each area, close-up; already in home_base.gd VIEWS | Frames per view in receipts |
+| R5 Yard and van | A van at the real size of its class (Toyota HiAce SLWB van) in the vehicle area, built in tools/build_equipment.py; a concrete apron of floor kit around the building so views end at a yard | check_kit and scene audit pass; tools/check_r5.py (van and apron placed); photo frames in receipts/R5 |
 
 ## Steps that need a founder decision
 

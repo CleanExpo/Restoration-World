@@ -64,6 +64,15 @@ def prism(bm, profile_xz, y0, y1):
         f.smooth = abs(f.normal.y) < 0.5
 
 
+def prism_x(bm, profile_yz, x0, x1):
+    """Closed prism: a polygon in the y-z plane extruded along x from x0 to x1 (the side view of a vehicle)."""
+    verts = [bm.verts.new((x0, y, z)) for y, z in profile_yz]
+    face = bm.faces.new(verts)
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    moved = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=moved, vec=(x1 - x0, 0, 0))
+
+
 def air_mover(bm):
     """Centrifugal (snail-shell) air mover, class of the B-Air VP-50H: about 0.41 x 0.50 x 0.41 m."""
     cx, cz = -0.023, 0.235  # scroll centre
@@ -118,6 +127,23 @@ def moisture_meter(bm):
         cylinder(bm, 0.0015, -0.09, -0.075, "y", (x, 0, 0.012), 8)
 
 
+def van(bm):
+    """Long-wheelbase high-roof van, class of the Toyota HiAce SLWB van: 1.950 x 2.280 x 5.915 m, wheelbase 3.860 m,
+    track 1.670 m, front overhang 0.950 m, rear overhang 1.105 m, 215/70 R16 tyres (about 0.71 m across). Front at -y."""
+    front, rear, half = -2.9575, 2.9575, 0.965
+    box(bm, (-half, -1.60, 0.42), (half, rear, 2.28), bevel=0.06)  # load box with the high roof
+    # Cab in side view: bonnet, sloped windscreen, roof joining the load box.
+    prism_x(bm, [(front, 0.42), (-1.55, 0.42), (-1.55, 2.22), (-1.95, 2.22), (-2.55, 1.30), (front, 1.12)], -half + 0.02, half - 0.02)
+    box(bm, (-0.95, front - 0.0, 0.30), (0.95, front + 0.12, 0.58), bevel=0.02)  # front bumper
+    box(bm, (-0.95, rear - 0.12, 0.30), (0.95, rear, 0.55), bevel=0.02)  # rear bumper
+    box(bm, (-0.70, front - 0.0, 0.70), (0.70, front + 0.06, 1.02), bevel=0.01)  # grille
+    for y in (-2.0075, 1.8525):  # front and rear axles (wheelbase 3.860 m)
+        for x in (-0.835, 0.835):  # wheel centres on the 1.670 m track
+            cylinder(bm, 0.354, x - 0.1075, x + 0.1075, "x", (0, y, 0.354), 24)
+    box(bm, (-0.975, -1.30, 1.25), (-0.965, 1.50, 1.75))  # window band, left side
+    box(bm, (0.965, -1.30, 1.25), (0.975, 1.50, 1.75))  # window band, right side (outer face at the 1.95 m class width)
+
+
 def metre_uvs(bm):
     """Every triangle unfolded flat in its own plane: each edge is as long in UV as in metres."""
     uv = bm.loops.layers.uv.verify()
@@ -131,7 +157,7 @@ def metre_uvs(bm):
             l[uv].uv = (d.dot(u), d.dot(w))
 
 
-PIECES = {"air_mover": air_mover, "dehumidifier": dehumidifier, "moisture_meter": moisture_meter}
+PIECES = {"air_mover": air_mover, "dehumidifier": dehumidifier, "moisture_meter": moisture_meter, "van": van}
 
 
 def main():

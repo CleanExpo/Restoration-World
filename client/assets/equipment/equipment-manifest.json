@@ -42,6 +42,20 @@
       "sha256": "6c2fc683dcdb3f234060dc7eaa228fe97c2d3932bbd1d156874cd1a6e365174d",
       "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
       "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "van",
+      "file": "van.glb",
+      "triangles": 588,
+      "dimensions_m": [
+        1.95,
+        5.915,
+        2.28
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "148adf5441089dfc91757dbb8adfa71ff1cdcb41b6e107c1eedd528d7e079862",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
     }
   ]
 }

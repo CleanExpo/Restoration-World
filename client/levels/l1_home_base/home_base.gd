@@ -14,7 +14,7 @@ const MATERIALS := {
 ## The material every mesh file takes. The scene audit refuses a mesh whose file is not listed here.
 const KIND := {
 	"floor_2x2.glb": "floor", "ceiling_2x2.glb": "floor", "wall_2.glb": "wall", "wall_door_2.glb": "wall", "corner_post.glb": "wall",
-	"air_mover.glb": "equipment", "dehumidifier.glb": "equipment", "moisture_meter.glb": "equipment",
+	"air_mover.glb": "equipment", "dehumidifier.glb": "equipment", "moisture_meter.glb": "equipment", "van.glb": "equipment",
 }
 ## Metres on the kit's 2 m grid, y up, z toward the camera. Area ids are the service's (RWTypes.AREAID_*).
 ## Building: office and equipment bay at the back (z 0..4), dispatch and drying storage at the front (z 4..6),
@@ -36,11 +36,26 @@ const WALLS := [
 	["wall_door_2.glb", 4, 1, 90], ["wall_2.glb", 4, 3, 90], ["wall_2.glb", 4, 5, 90],
 ]
 const POSTS := [[0, 0], [4, 0], [8, 0], [0, 4], [4, 4], [8, 4], [0, 6], [4, 6], [8, 6]]
-## [file, x, z, rotation]. Equipment bay holds the working set; drying storage holds the spares.
+## [file, x, z, rotation]. Equipment bay holds the working set; drying storage holds the spares. R5: the van stands in
+## the vehicle area with its rear doors to the equipment-bay door (x 8, z 1); rotation 90 turns its front (+z) to +x.
 const EQUIPMENT_PLACES := [
 	["air_mover.glb", 4.7, 0.8, 0], ["air_mover.glb", 5.5, 0.8, 30], ["dehumidifier.glb", 7.3, 1.0, 0], ["moisture_meter.glb", 6.0, 2.6, 0],
 	["dehumidifier.glb", 4.75, 5.2, 0], ["dehumidifier.glb", 5.45, 5.2, 0], ["air_mover.glb", 7.2, 5.0, 90],
+	["van.glb", 11.4, 1.6, 90],
 ]
+## R5: concrete apron (2 m floor kit cell centres) around the building and the vehicle area, so the views end at a yard.
+## Cells x -1..17, z -1..9 on the 2 m grid, minus the cells the five areas already floor.
+static func apron_cells() -> Array:
+	var taken := {}
+	for id in AREAS:
+		for cell in AREAS[id]["floors"]:
+			taken[Vector2i(cell[0], cell[1])] = true
+	var out: Array = []
+	for x in range(-1, 18, 2):
+		for z in range(-1, 10, 2):
+			if not taken.has(Vector2i(x, z)):
+				out.append([x, z])
+	return out
 ## Camera poses: [position, look-at target, fov]. The owner camera opens on wide-start and tilts and zooms to wide.
 const VIEWS := {
 	"wide-start": [Vector3(7.0, 18.0, 28.0), Vector3(7.0, 0.0, 3.0), 70.0],
@@ -136,8 +151,10 @@ func build_world() -> Node3D:
 		label.pixel_size = 0.005
 		label.outline_size = 12
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position = Vector3(anchor[0], 1.5 if id == "vehicle-area" else 3.4, anchor[1])
+		label.position = Vector3(anchor[0], 2.9 if id == "vehicle-area" else 3.4, anchor[1])  # above the van roof (2.28 m)
 		world.add_child(label)
+	for cell in apron_cells():
+		world.add_child(_place("floor_2x2.glb", cell[0], cell[1], 0))
 	for w in WALLS:
 		world.add_child(_place(w[0], w[1], w[2], w[3]))
 	for p in POSTS:

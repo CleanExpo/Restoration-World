@@ -1,5 +1,5 @@
 {
-  "client_commit": "ff777876007ca908efaab489134e1a6abdad6d37",
+  "client_commit": "453049513143905390a9a0cdf427d9e1ce436408",
   "client_tree_clean": true,
   "service_commit": "b21b932255ce41049cf503cf0b06f58804323dae",
   "service_tree_clean": true,
@@ -16,8 +16,8 @@
     428,
     428
   ],
-  "avi_sha256": "a33b7ea6a1d1e62989e60ce737dd6ee0386c79bff9e2ffdc9325d4c9ed64db44",
-  "avi_bytes": 75438134,
+  "avi_sha256": "b3bd83212a0378ebcdcec2a51e403acd4537568d9634bb686ab5ae690f52cd5d",
+  "avi_bytes": 75440620,
   "checkpoints": {
     "wide": "checkpoints\\wide.png",
     "office": "checkpoints\\office.png",

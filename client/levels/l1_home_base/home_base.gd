@@ -18,13 +18,13 @@ const KIND := {
 }
 ## Metres on the kit's 2 m grid, y up, z toward the camera. Area ids are the service's (RWTypes.AREAID_*).
 ## Building: office and equipment bay at the back (z 0..4), dispatch and drying storage at the front (z 4..6),
-## vehicle area an open slab east of the bay (x 8..14).
+## vehicle area an open slab east of the bay (x 8..16; R5 made it 8 m so a 5.9 m van fits clear of the bay wall).
 const AREAS := {
 	"office": {"floors": [[1, 1], [3, 1], [1, 3], [3, 3]], "anchor": [2, 2]},
 	"dispatch": {"floors": [[1, 5], [3, 5]], "anchor": [2, 5]},
 	"equipment-bay": {"floors": [[5, 1], [7, 1], [5, 3], [7, 3]], "anchor": [6, 2]},
 	"drying-storage": {"floors": [[5, 5], [7, 5]], "anchor": [6, 5]},
-	"vehicle-area": {"floors": [[9, 1], [11, 1], [13, 1], [9, 3], [11, 3], [13, 3]], "anchor": [11, 2]},
+	"vehicle-area": {"floors": [[9, 1], [11, 1], [13, 1], [15, 1], [9, 3], [11, 3], [13, 3], [15, 3]], "anchor": [11, 2]},
 }
 ## [file, x, z, rotation about y in degrees]. Walls along x have rotation 0; walls along z have 90.
 const WALLS := [
@@ -41,17 +41,17 @@ const POSTS := [[0, 0], [4, 0], [8, 0], [0, 4], [4, 4], [8, 4], [0, 6], [4, 6], 
 const EQUIPMENT_PLACES := [
 	["air_mover.glb", 4.7, 0.8, 0], ["air_mover.glb", 5.5, 0.8, 30], ["dehumidifier.glb", 7.3, 1.0, 0], ["moisture_meter.glb", 6.0, 2.6, 0],
 	["dehumidifier.glb", 4.75, 5.2, 0], ["dehumidifier.glb", 5.45, 5.2, 0], ["air_mover.glb", 7.2, 5.0, 90],
-	["van.glb", 11.4, 1.6, 90],
+	["van.glb", 11.6, 1.6, 90],
 ]
 ## R5: concrete apron (2 m floor kit cell centres) around the building and the vehicle area, so the views end at a yard.
-## Cells x -1..17, z -1..9 on the 2 m grid, minus the cells the five areas already floor.
+## Cells x -1..19, z -1..9 on the 2 m grid, minus the cells the five areas already floor.
 static func apron_cells() -> Array:
 	var taken := {}
 	for id in AREAS:
 		for cell in AREAS[id]["floors"]:
 			taken[Vector2i(cell[0], cell[1])] = true
 	var out: Array = []
-	for x in range(-1, 18, 2):
+	for x in range(-1, 20, 2):
 		for z in range(-1, 10, 2):
 			if not taken.has(Vector2i(x, z)):
 				out.append([x, z])

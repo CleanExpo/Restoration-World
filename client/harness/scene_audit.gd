@@ -114,6 +114,7 @@ func audit(world: Node, label: String) -> int:
 				continue
 			total += (idx.size() if not idx.is_empty() else verts.size()) / 3
 			_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
+	_check_yard(meshes, label)
 	for id in RWTypes.AREAID_ALL:
 		if world.find_child("area_" + id, true, false) == null:
 			_fail("%s: area %s missing" % [label, id])
@@ -122,6 +123,55 @@ func audit(world: Node, label: String) -> int:
 	if total >= BUDGET:
 		_fail("%s: %d triangles on screen, budget %d" % [label, total, BUDGET])
 	return total
+
+
+## R5, on the built scene (review R5 round 1, finding 1): a van is drawn, and its drawn outline (mesh bounds through
+## every parent transform) lies inside the vehicle area's floor; at least APRON_MIN floor slabs are drawn outside the
+## five areas' floor cells.
+const APRON_MIN := 40
+
+
+func _check_yard(meshes: Array, label: String) -> void:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var taken := {}
+	for id in RWHomeBase.AREAS:
+		for cell in RWHomeBase.AREAS[id]["floors"]:
+			taken[Vector2i(cell[0], cell[1])] = true
+			if id == "vehicle-area":
+				lo = Vector2(minf(lo.x, cell[0] - 1), minf(lo.y, cell[1] - 1))
+				hi = Vector2(maxf(hi.x, cell[0] + 1), maxf(hi.y, cell[1] + 1))
+	var vans := 0
+	var apron := 0
+	for mi: MeshInstance3D in meshes:
+		if mi.mesh == null:
+			continue
+		var file := String(mi.mesh.resource_path).get_slice("::", 0).get_file()
+		var box := _world_xform(mi) * mi.mesh.get_aabb()
+		if file == "van.glb":
+			vans += 1
+			if box.position.x < lo.x - 0.001 or box.position.z < lo.y - 0.001 or box.end.x > hi.x + 0.001 or box.end.z > hi.y + 0.001:
+				_fail("%s: van drawn at x %.3f..%.3f, z %.3f..%.3f is not inside the vehicle area x %.1f..%.1f, z %.1f..%.1f" % [
+					label, box.position.x, box.end.x, box.position.z, box.end.z, lo.x, hi.x, lo.y, hi.y])
+		elif file == "floor_2x2.glb":
+			var c := box.get_center()
+			if not taken.has(Vector2i(roundi(c.x), roundi(c.z))):
+				apron += 1
+	if vans == 0:
+		_fail("%s: no van is drawn" % label)
+	if apron < APRON_MIN:
+		_fail("%s: apron has %d floor slabs outside the areas, need %d" % [label, apron, APRON_MIN])
+
+
+## The node's full transform up to the root (the World root is not in a scene tree, so the parents are walked by hand).
+static func _world_xform(node: Node3D) -> Transform3D:
+	var t := node.transform
+	var p := node.get_parent()
+	while p != null:
+		if p is Node3D:
+			t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
 
 
 ## Metre UVs: for every triangle edge, UV length equals 3D length (box projection along the face's axis keeps lengths).
@@ -425,6 +475,25 @@ func _controls(scene: RWHomeBase) -> void:
 		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
 	_control("equipment at half size with metre UVs", w, "is not within")
 	dh_real.take_over_path(dh_path)
+
+	# R5 round 1, finding 1: the van and the apron must be drawn, and the van must stay inside the vehicle area.
+	w = scene.build_world()
+	var van := _first(w, "van.glb")
+	van.get_parent().remove_child(van)
+	van.free()
+	_control("van not drawn", w, "no van is drawn")
+
+	w = scene.build_world()
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		var c := (_world_xform(mi) * mi.mesh.get_aabb()).get_center()
+		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and (c.x < -0.5 or c.x > 16.5 or c.z > 6.5 or c.z < -0.5):
+			mi.get_parent().remove_child(mi)
+			mi.free()
+	_control("apron not drawn", w, "apron has")
+
+	w = scene.build_world()
+	(_first(w, "van.glb").get_parent() as Node3D).position.x += 1.6
+	_control("van front past the vehicle area", w, "is not inside the vehicle area")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

@@ -125,9 +125,10 @@ func audit(world: Node, label: String) -> int:
 	return total
 
 
-## R5, on the built scene (review R5 round 1, finding 1): a van is drawn, and its drawn outline (mesh bounds through
-## every parent transform) lies inside the vehicle area's floor; at least APRON_MIN floor slabs are drawn outside the
-## five areas' floor cells.
+## R5, on the built scene (review R5 rounds 1 and 2): only meshes that are visible through every parent count as drawn.
+## Every vehicle-area floor cell is drawn; a van is drawn and its drawn outline (mesh bounds through every parent
+## transform) lies inside the vehicle area's floor; at least APRON_MIN distinct cells outside the five areas carry a
+## drawn floor slab (slabs stacked on one cell count once).
 const APRON_MIN := 40
 
 
@@ -142,9 +143,10 @@ func _check_yard(meshes: Array, label: String) -> void:
 				lo = Vector2(minf(lo.x, cell[0] - 1), minf(lo.y, cell[1] - 1))
 				hi = Vector2(maxf(hi.x, cell[0] + 1), maxf(hi.y, cell[1] + 1))
 	var vans := 0
-	var apron := 0
+	var apron := {}
+	var vehicle_drawn := {}
 	for mi: MeshInstance3D in meshes:
-		if mi.mesh == null:
+		if mi.mesh == null or not _drawn(mi):
 			continue
 		var file := String(mi.mesh.resource_path).get_slice("::", 0).get_file()
 		var box := _world_xform(mi) * mi.mesh.get_aabb()
@@ -155,12 +157,28 @@ func _check_yard(meshes: Array, label: String) -> void:
 					label, box.position.x, box.end.x, box.position.z, box.end.z, lo.x, hi.x, lo.y, hi.y])
 		elif file == "floor_2x2.glb":
 			var c := box.get_center()
-			if not taken.has(Vector2i(roundi(c.x), roundi(c.z))):
-				apron += 1
+			var cell := Vector2i(roundi(c.x), roundi(c.z))
+			if not taken.has(cell):
+				apron[cell] = true
+			else:
+				vehicle_drawn[cell] = true
+	for cell in RWHomeBase.AREAS["vehicle-area"]["floors"]:
+		if not vehicle_drawn.has(Vector2i(cell[0], cell[1])):
+			_fail("%s: vehicle area floor cell %s is not drawn" % [label, cell])
 	if vans == 0:
 		_fail("%s: no van is drawn" % label)
-	if apron < APRON_MIN:
-		_fail("%s: apron has %d floor slabs outside the areas, need %d" % [label, apron, APRON_MIN])
+	if apron.size() < APRON_MIN:
+		_fail("%s: apron has %d drawn cells outside the areas, need %d" % [label, apron.size(), APRON_MIN])
+
+
+## Drawn means visible through every Node3D up to the root: Godot does not render a hidden node or its children.
+static func _drawn(node: Node) -> bool:
+	var n := node
+	while n != null:
+		if n is Node3D and not (n as Node3D).visible:
+			return false
+		n = n.get_parent()
+	return true
 
 
 ## The node's full transform up to the root (the World root is not in a scene tree, so the parents are walked by hand).
@@ -494,6 +512,38 @@ func _controls(scene: RWHomeBase) -> void:
 	w = scene.build_world()
 	(_first(w, "van.glb").get_parent() as Node3D).position.x += 1.6
 	_control("van front past the vehicle area", w, "is not inside the vehicle area")
+
+	# R5 round 2, finding 1: a hidden mesh, or a mesh under a hidden parent, is not drawn.
+	w = scene.build_world()
+	_first(w, "van.glb").visible = false
+	_control("van mesh hidden", w, "no van is drawn")
+
+	w = scene.build_world()
+	(_first(w, "van.glb").get_parent() as Node3D).visible = false
+	_control("van parent hidden", w, "no van is drawn")
+
+	w = scene.build_world()
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		var c := (_world_xform(mi) * mi.mesh.get_aabb()).get_center()
+		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and (c.x < -0.5 or c.x > 16.5 or c.z > 6.5 or c.z < -0.5):
+			(mi.get_parent() as Node3D).visible = false
+	_control("apron hidden", w, "apron has")
+
+	# R5 round 2, note 5: slabs stacked on one cell count once; the vehicle-area floor itself must be drawn.
+	w = scene.build_world()
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		var c := (_world_xform(mi) * mi.mesh.get_aabb()).get_center()
+		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and (c.x < -0.5 or c.x > 16.5 or c.z > 6.5 or c.z < -0.5):
+			(mi.get_parent() as Node3D).position = Vector3(-1, 0, -1)
+	_control("apron stacked on one cell", w, "apron has")
+
+	w = scene.build_world()
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		var c := (_world_xform(mi) * mi.mesh.get_aabb()).get_center()
+		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == "floor_2x2.glb" and c.x > 8.5 and c.x < 15.5 and c.z > 0.5 and c.z < 3.5:
+			mi.get_parent().remove_child(mi)
+			mi.free()
+	_control("vehicle area floor removed", w, "vehicle area floor cell")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

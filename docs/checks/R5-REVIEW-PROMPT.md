@@ -19,6 +19,12 @@ Round 2. Round 1 (receipts/R5/round1-codex.md, reviewed head 005340f) was BLOCKE
 - Contract v12 (.claude/done/work/w_fe1c98fbe3a8/contract.json): C4 text covers the yard checks, C9 is the data check; recipes unchanged.
 Check that each fix holds and that nothing else changed (git diff 005340f -- client tools .claude/done). Read the v12 contract.
 
+Round 3. Round 2 (receipts/R5/round2-codex.md, reviewed head 2e6ec1b) was BLOCKED on one finding: a hidden van or apron mesh still counted as drawn. Note 5 added: the vehicle area floor was taken from declarations, and stacked apron slabs counted once each. Fixes in client/harness/scene_audit.gd only:
+- _drawn(node): a mesh counts only when it and every Node3D above it is visible. _check_yard skips meshes that are not drawn.
+- The apron count is a set of distinct cells (stacked slabs count once); every vehicle-area floor cell must have a drawn floor slab.
+- Five new controls are caught: van mesh hidden, van parent hidden, apron hidden, apron stacked on one cell, vehicle area floor removed. With the visibility check and the cell set turned off, the first four are reported not caught (exit 1).
+Check that each fix holds and that nothing else changed (git diff 2e6ec1b -- client tools .claude/done).
+
 Read only: docs/REALISM-GROWTH-PLAN.md, docs/HANDOFF.md (top section), tools/build_equipment.py, tools/check_kit.py, tools/check_r5.py, client/levels/l1_home_base/home_base.gd, client/harness/scene_audit.gd, client/assets/equipment/*.json, client/assets/ASSET_LOG.md, .claude/done/work/w_fe1c98fbe3a8/contract.json, receipts/R5/* (open every PNG), receipts/R4/checkpoints/*.png (before), receipts/phase4/phase4-check.txt. You may run the checkers and tools read-only, writing only into a temporary directory: `python tools/check_kit.py --control`, `python tools/check_r5.py --control`, and the Godot scene audit `--headless --path client --script res://harness/scene_audit.gd -- --control`. A filmed run opens a Godot window off-screen. Godot: C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe. Do not change tracked files.
 
 Check each requirement and say whether the evidence supports it:

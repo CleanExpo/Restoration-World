@@ -22,7 +22,9 @@ CLIENT = os.path.join(ROOT, "client")
 # Node installer put things (USERPROFILE survives the gate's environment filter).
 GODOT = shutil.which("godot_console") or os.path.join(os.environ.get("USERPROFILE", ""),
                                                         "AppData", "Local", "Microsoft", "WinGet", "Links", "godot_console.exe")
-NODE_DIR = "C:/Program Files/nodejs"
+# The Node installer's folder, or the link nvm-windows keeps pointing at its active version.
+NODE_DIR = next((d for d in ("C:/Program Files/nodejs", "C:/nvm/nodejs") if os.path.isfile(os.path.join(d, "node.exe"))),
+                "C:/Program Files/nodejs")
 GIT = shutil.which("git") or "C:/Program Files/Git/cmd/git.exe"
 
 

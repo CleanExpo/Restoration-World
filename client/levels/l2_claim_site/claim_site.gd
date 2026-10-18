@@ -34,15 +34,15 @@ const PIECES := [
 ]
 ## Where each zone's label floats (x, height, z).
 const ZONE_ANCHORS := {
-	"laundry-floor": Vector3(3.0, 1.2, 1.0),
-	"lounge-carpet": Vector3(2.0, 1.2, 4.0),
-	"lounge-wall": Vector3(4.0, 2.4, 2.4),
+	"laundry-floor": Vector3(1.5, 2.9, 1.0),
+	"lounge-carpet": Vector3(2.0, 0.8, 4.6),
+	"lounge-wall": Vector3(4.3, 1.7, 2.3),
 }
 ## Camera poses: [position, look-at target, fov]. The claim panel covers the right 40% of the screen, so each target
 ## sits right of the house and the house is drawn on the left.
 const VIEWS := {
 	"claim-wide": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
-	"zone-close": [Vector3(7.0, 4.5, 9.5), Vector3(4.6, 0.8, 3.0), 55.0],
+	"zone-close": [Vector3(7.8, 4.8, 10.0), Vector3(5.4, 0.9, 3.0), 55.0],
 	"decision-card": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
 	"consequence": [Vector3(8.5, 7.5, 11.5), Vector3(5.8, 0.5, 3.5), 50.0],
 }
@@ -176,12 +176,67 @@ func _show(state: Dictionary) -> void:
 func displayed_state() -> Dictionary:
 	var shown := _hud.displayed()
 	shown["claim"] = _panel.displayed()
+	var outlines := {}
+	for id in ZONE_ANCHORS:
+		outlines[id] = _outline(_world.get_node_or_null("zone_" + id))
 	var labels := {}
 	for id in ZONE_ANCHORS:
-		var label: Label3D = _world.get_node_or_null("zone_" + id)
-		labels[id] = label.text if label != null else ""
+		labels[id] = _label_shown(_world.get_node_or_null("zone_" + id), id, outlines)
 	shown["zone_labels"] = labels
 	return shown
+
+
+## A zone label's text if a viewer can read it, else "": the label is visible, in front of the camera, wholly on screen,
+## clear of every panel drawn over the world and of every other zone label (L2 review round 1: the old read-back reported
+## labels under the claim panel; the frames also showed two labels drawn over each other).
+func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
+	var outline: Variant = outlines[id]
+	if outline == null:
+		return ""
+	if not get_viewport().get_visible_rect().encloses(outline):
+		return ""
+	for cover in _covers():
+		if (cover as Rect2).intersects(outline):
+			return ""
+	for other in outlines:
+		if other != id and outlines[other] != null and (outlines[other] as Rect2).intersects(outline):
+			return ""
+	return label.text
+
+
+## The label's outline on screen, or null when it is hidden, empty or partly behind the camera. The label always faces
+## the camera, so its outline is its text's width and height along the camera's right and up. The size is measured from
+## the font: a billboard Label3D's get_aabb() is a cube as tall as the text is wide.
+func _outline(label: Label3D) -> Variant:
+	if label == null or not label.is_visible_in_tree() or label.text == "":
+		return null
+	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+	var px := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
+	var size := (px + Vector2.ONE * 2 * label.outline_size) * label.pixel_size
+	var right := _cam.global_basis.x * size.x * 0.5
+	var up := _cam.global_basis.y * size.y * 0.5
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for corner in [-right - up, -right + up, right - up, right + up]:
+		var at: Vector3 = label.global_position + corner
+		if _cam.is_position_behind(at):
+			return null
+		var p := _cam.unproject_position(at)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	return Rect2(lo, hi - lo)
+
+
+## The screen rectangles the HUD and the claim panel draw over the world.
+func _covers() -> Array:
+	var out := []
+	for layer: CanvasLayer in [_hud, _panel]:
+		if not layer.visible:
+			continue
+		for c in layer.get_children():
+			if c is Control and (c as Control).is_visible_in_tree():
+				out.append((c as Control).get_global_rect())
+	return out
 
 
 func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:

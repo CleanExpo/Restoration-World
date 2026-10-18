@@ -17,11 +17,12 @@ SCRIPT = os.path.join(HERE, "check_report.py")
 
 
 def run(root, *extra):
-    return subprocess.run([sys.executable, SCRIPT, "--root", root, *extra],
+    return subprocess.run([sys.executable, "-B", SCRIPT, "--root", root, *extra],
                           capture_output=True, text=True).returncode
 
 
 def main():
+    sys.dont_write_bytecode = True
     sys.path.insert(0, HERE)
     from check_report import contract_hashes, repo_root
     src = repo_root()

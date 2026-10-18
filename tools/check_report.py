@@ -47,6 +47,13 @@ def load(path):
         return json.loads(f.read().decode("utf-8"))
 
 
+def load_hashed(path):
+    # Parse and hash the same bytes, so a file swapped mid-read cannot pass.
+    with open(path, "rb") as f:
+        raw = f.read()
+    return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
+
+
 def contract_hashes(work):
     return {wid: sha256(os.path.join(work, wid, "contract.json"))
             for wid in sorted(os.listdir(work))
@@ -65,9 +72,15 @@ def main(argv):
     errors = []
     if not os.path.isdir(work):
         print("ERROR: no goal directory at %s" % work)
+        print("RESULT: FAIL")
         return 1
 
-    before = contract_hashes(work)
+    try:
+        before = contract_hashes(work)
+    except OSError as e:
+        print("ERROR: contract.json unreadable (%s)" % e.__class__.__name__)
+        print("RESULT: FAIL")
+        return 1
     active = set()
     try:
         active = set(load(os.path.join(root, ".claude", "done", "ACTIVE.json"))
@@ -81,16 +94,20 @@ def main(argv):
         if not os.path.isdir(d):
             continue
         try:
-            c = load(os.path.join(d, "contract.json"))
+            c, digest = load_hashed(os.path.join(d, "contract.json"))
         except (OSError, ValueError) as e:
             errors.append("%s: contract.json unreadable (%s)" % (wid, e.__class__.__name__))
             continue
+        if digest != before.get(wid):
+            errors.append("%s: contract.json changed while the report ran" % wid)
+        # F2: open directly; only a missing file means "no state", any other error fails.
         s = None
-        if os.path.exists(os.path.join(d, "state.json")):
-            try:
-                s = load(os.path.join(d, "state.json"))
-            except (OSError, ValueError) as e:
-                errors.append("%s: state.json unreadable (%s)" % (wid, e.__class__.__name__))
+        try:
+            s = load(os.path.join(d, "state.json"))
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as e:
+            errors.append("%s: state.json unreadable (%s)" % (wid, e.__class__.__name__))
         goals.append((wid, c, s, os.path.exists(os.path.join(d, "lock.json"))))
 
     superseded = {c.get("supersedes") for _, c, _, _ in goals if c.get("supersedes")}
@@ -137,18 +154,27 @@ def main(argv):
     if a.expect is not None and len(goals) != a.expect:
         errors.append("expected %d goals, read %d" % (a.expect, len(goals)))
 
-    after = contract_hashes(work)
-    if after != before:
+    try:
+        after = contract_hashes(work)
+    except OSError as e:
+        after = None
+        errors.append("contract.json unreadable after the run (%s)" % e.__class__.__name__)
+    if after is not None and after != before:
         errors.append("a contract.json changed while the report ran")
 
-    if a.baseline:
-        base = load(a.baseline).get("sha256", {})
-        drift = sorted(k for k in set(base) | set(after) if base.get(k) != after.get(k))
-        if drift:
-            errors.append("contracts differ from baseline: %s" % ", ".join(drift))
-        else:
-            print("TEMPLATE CHECK: %d/%d contract.json files match the baseline" % (
-                len(after), len(base)))
+    if a.baseline and after is not None:
+        try:
+            base = load(a.baseline).get("sha256", {})
+        except (OSError, ValueError) as e:
+            base = None
+            errors.append("baseline unreadable (%s)" % e.__class__.__name__)
+        if base is not None:
+            drift = sorted(k for k in set(base) | set(after) if base.get(k) != after.get(k))
+            if drift:
+                errors.append("contracts differ from baseline: %s" % ", ".join(drift))
+            else:
+                print("TEMPLATE CHECK: %d/%d contract.json files match the baseline" % (
+                    len(after), len(base)))
 
     for e in errors:
         print("ERROR: " + e)

@@ -14,15 +14,27 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 import sys
 
 
 def repo_root():
-    # The goals live in the main checkout, not in a worktree: git-common-dir's parent.
-    out = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                         capture_output=True, text=True, check=True).stdout.strip()
-    return os.path.dirname(out)
+    # The goals live in the main checkout, not in a worktree: the git common dir's parent.
+    # Read from .git on disk, not by running git: donectl runs recipes with a system-only
+    # PATH that has no git on it.
+    d = os.path.dirname(os.path.abspath(__file__))
+    while not os.path.exists(os.path.join(d, ".git")):
+        if os.path.dirname(d) == d:
+            raise SystemExit("ERROR: no .git above %s" % __file__)
+        d = os.path.dirname(d)
+    dot = os.path.join(d, ".git")
+    if os.path.isdir(dot):
+        return d
+    with open(dot, encoding="utf-8") as f:
+        gitdir = f.read().split("gitdir:", 1)[1].strip()
+    gitdir = os.path.normpath(os.path.join(d, gitdir))
+    with open(os.path.join(gitdir, "commondir"), encoding="utf-8") as f:
+        common = os.path.normpath(os.path.join(gitdir, f.read().strip()))
+    return os.path.dirname(common)
 
 
 def sha256(path):

@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050
+
+Movie Maker mode enabled, recording movie in 1920×1080 @ 30 FPS...
+RUN STEP f=0 film window moved off-screen to x=5320
+RUN STEP f=0 test service check start
+RUN STEP f=7 test service check done
+RUN STEP f=7 setup start
+RUN STEP f=23 setup done
+RUN STEP f=23 first refresh start
+RUN STEP f=31 first refresh done
+RUN STEP f=31 camera_ready start
+RUN STEP f=98 camera_ready done
+RUN STEP f=98 action 1: send start
+RUN BEAT t=6097 f=105 drawn=105
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=106 action 1: send done
+RUN STEP f=106 action 1: refresh start
+RUN STEP f=114 action 1: refresh done
+RUN STEP f=114 capture wide: camera to wide
+RUN STEP f=145 capture wide: refresh
+RUN STEP f=153 capture wide: waiting for the frame to draw
+RUN STEP f=153 capture wide: frame drawn
+RUN STEP f=153 capture office: camera to office
+RUN STEP f=184 capture office: refresh
+RUN STEP f=192 capture office: waiting for the frame to draw
+RUN STEP f=192 capture office: frame drawn
+RUN STEP f=192 capture dispatch: camera to dispatch
+RUN BEAT t=11130 f=194 drawn=194
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=223 capture dispatch: refresh
+RUN STEP f=231 capture dispatch: waiting for the frame to draw
+RUN STEP f=231 capture dispatch: frame drawn
+RUN STEP f=231 capture equipment-bay: camera to equipment-bay
+RUN STEP f=262 capture equipment-bay: refresh
+RUN STEP f=270 capture equipment-bay: waiting for the frame to draw
+RUN STEP f=270 capture equipment-bay: frame drawn
+RUN STEP f=270 capture drying-storage: camera to drying-storage
+RUN BEAT t=16157 f=279 drawn=279
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=301 capture drying-storage: refresh
+RUN STEP f=309 capture drying-storage: waiting for the frame to draw
+RUN STEP f=309 capture drying-storage: frame drawn
+RUN STEP f=309 capture vehicle-area: camera to vehicle-area
+RUN STEP f=340 capture vehicle-area: refresh
+RUN STEP f=348 capture vehicle-area: waiting for the frame to draw
+RUN STEP f=348 capture vehicle-area: frame drawn
+RUN STEP f=348 capture equipment-close: camera to equipment-close
+RUN BEAT t=21180 f=359 drawn=359
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=379 capture equipment-close: refresh
+RUN STEP f=387 capture equipment-close: waiting for the frame to draw
+RUN STEP f=387 capture equipment-close: frame drawn
+RUN STEP f=387 capture storage-close: camera to storage-close
+RUN STEP f=418 capture storage-close: refresh
+RUN STEP f=426 capture storage-close: waiting for the frame to draw
+RUN STEP f=426 capture storage-close: frame drawn
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\Disaster Recovery 4\restoration-world-r0\receipts\R6\run.avi
+428 frames at 30 FPS (movie length: 00:00:14:08), recorded in 00:00:25 (56% of real-time speed).
+CPU render time: 0.18 seconds (average: 0.42 ms/frame)
+GPU render time: 7.10 seconds (average: 16.60 ms/frame)
+Encoding time: 8.78 seconds (average: 20.51 ms/frame)
+--------------------------------------------------------------------------------

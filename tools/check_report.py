@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 import sys
 
 
@@ -24,7 +25,7 @@ def repo_root():
     d = os.path.dirname(os.path.abspath(__file__))
     while not os.path.exists(os.path.join(d, ".git")):
         if os.path.dirname(d) == d:
-            raise SystemExit("ERROR: no .git above %s" % __file__)
+            raise FileNotFoundError("no .git above %s" % __file__)
         d = os.path.dirname(d)
     dot = os.path.join(d, ".git")
     if os.path.isdir(dot):
@@ -54,10 +55,22 @@ def load_hashed(path):
     return json.loads(raw.decode("utf-8")), hashlib.sha256(raw).hexdigest()
 
 
+def is_dir(path):
+    # os.path.isdir hides permission errors as False; os.stat raises them.
+    return stat.S_ISDIR(os.stat(path).st_mode)
+
+
 def contract_hashes(work):
-    return {wid: sha256(os.path.join(work, wid, "contract.json"))
-            for wid in sorted(os.listdir(work))
-            if os.path.isfile(os.path.join(work, wid, "contract.json"))}
+    out = {}
+    for wid in sorted(os.listdir(work)):
+        d = os.path.join(work, wid)
+        if not is_dir(d):
+            continue
+        try:
+            out[wid] = sha256(os.path.join(d, "contract.json"))
+        except FileNotFoundError:
+            continue  # the main loop reports the missing contract
+    return out
 
 
 def main(argv):
@@ -67,10 +80,23 @@ def main(argv):
     ap.add_argument("--baseline")
     a = ap.parse_args(argv)
 
-    root = a.root or repo_root()
+    try:
+        root = a.root or repo_root()
+    except (OSError, IndexError) as e:
+        print("ERROR: repo root not found (%s: %s)" % (e.__class__.__name__, e))
+        print("RESULT: FAIL")
+        return 1
     work = os.path.join(root, ".claude", "done", "work")
     errors = []
-    if not os.path.isdir(work):
+    try:
+        found = is_dir(work)
+    except FileNotFoundError:
+        found = False
+    except OSError as e:
+        print("ERROR: goal directory unreadable at %s (%s)" % (work, e.__class__.__name__))
+        print("RESULT: FAIL")
+        return 1
+    if not found:
         print("ERROR: no goal directory at %s" % work)
         print("RESULT: FAIL")
         return 1
@@ -91,7 +117,11 @@ def main(argv):
     goals = []
     for wid in sorted(os.listdir(work)):
         d = os.path.join(work, wid)
-        if not os.path.isdir(d):
+        try:
+            if not is_dir(d):
+                continue
+        except OSError as e:
+            errors.append("%s: goal directory unreadable (%s)" % (wid, e.__class__.__name__))
             continue
         try:
             c, digest = load_hashed(os.path.join(d, "contract.json"))
@@ -163,11 +193,17 @@ def main(argv):
         errors.append("a contract.json changed while the report ran")
 
     if a.baseline and after is not None:
+        base = None
         try:
-            base = load(a.baseline).get("sha256", {})
+            base = load(a.baseline)
         except (OSError, ValueError) as e:
-            base = None
             errors.append("baseline unreadable (%s)" % e.__class__.__name__)
+        else:
+            base = base.get("sha256") if isinstance(base, dict) else None
+            if not (isinstance(base, dict) and base
+                    and all(isinstance(v, str) for v in base.values())):
+                errors.append("baseline has no sha256 map of contract hashes")
+                base = None
         if base is not None:
             drift = sorted(k for k in set(base) | set(after) if base.get(k) != after.get(k))
             if drift:

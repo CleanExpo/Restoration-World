@@ -10,3 +10,4 @@ receipts/**/run.avi
 
 # donectl rewrites this on every verify; the contract stays tracked, the runtime state does not
 .claude/done/work/*/state.json
+.claude/settings.json.bak-*

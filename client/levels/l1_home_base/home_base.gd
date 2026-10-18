@@ -117,6 +117,14 @@ func _ready() -> void:
 	await show_view("wide", TILT_ZOOM_S)
 
 
+## Called by the world when this level is shown or hidden (L2: the level follows the service state).
+func set_active(on: bool) -> void:
+	visible = on
+	_hud.visible = on
+	if on:
+		_cam.make_current()
+
+
 ## The sky, ambient light, tone map and post effects (R1 lighting pass). The look audit (harness/look_audit.gd) checks it.
 static func build_environment() -> WorldEnvironment:
 	var env := WorldEnvironment.new()

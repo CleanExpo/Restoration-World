@@ -16,10 +16,15 @@ extends SceneTree
 const MATERIALS := {
 	"res://assets/materials/concrete_floor.tres": "anti_slip_concrete",
 	"res://assets/materials/beige_wall.tres": "beige_wall_001",
+	## L2 claim site: the same canonical textures, darker and glossier where the service says a zone is wet.
+	"res://assets/materials/concrete_floor_wet.tres": "anti_slip_concrete",
+	"res://assets/materials/beige_wall_wet.tres": "beige_wall_001",
 }
 const UNTEXTURED: Array[String] = [
 	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
 	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
+	## L2 claim site carpet, dry and wet: procedural stand-ins (no carpet texture is approved yet), logged in ASSET_LOG.
+	"res://assets/materials/carpet.tres", "res://assets/materials/carpet_wet.tres",
 ]
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"

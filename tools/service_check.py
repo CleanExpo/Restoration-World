@@ -3,7 +3,7 @@
 The done gate runs recipes with a System32-only PATH, where check.cmd's vitest.cmd and tsc.cmd cannot find `node`;
 this wrapper adds the Node directory (tools/run_harness.tool_env) and forwards the exit code unchanged.
 
-Usage: python tools/service_check.py [--service-dir D:/ug-wt-rw-service]
+Usage: python tools/service_check.py [--service-dir "D:/Restoration World/rw-service"]
 """
 import argparse
 import os
@@ -18,7 +18,7 @@ CHECK = os.path.join("apps", "web", "src", "lib", "restoration-world", "service"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     a = ap.parse_args()
     cmd = os.path.join(a.service_dir, CHECK)
     if not os.path.isfile(cmd):

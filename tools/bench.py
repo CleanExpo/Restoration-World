@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "phase4"))
     ap.add_argument("--with-service", action="store_true",
                     help="start the LIVE world service on 8787 for the run, so a level scene renders its real state (L1 onward)")
-    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     a = ap.parse_args()
     # The player gets this path verbatim. A relative path reached FileAccess.open as-is and the release build
     # crashed (0xC0000005) writing its report (L1, 5/5 runs; absolute paths 5/5 passed), so it is made absolute here.

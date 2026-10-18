@@ -1,0 +1,166 @@
+class_name RWClaimPanel
+extends CanvasLayer
+## L2 claim panel and decision card. Shows the claim the service holds: one row per option the service sent, each with
+## its four effects, the simulation-boundary mark and the consequence the service shows before the choice; then the
+## chosen option and its consequence. Nothing is computed here except number formatting. displayed() reads every value
+## back from the labels on screen (L2 RUL-2a, NEG-2b; the run compares it with the service state).
+
+const THEME := preload("res://assets/theme/hud_theme.tres")
+const NONE := "-"
+const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
+const WIDTH := 780
+
+var _fields := {}
+var _options_box: VBoxContainer
+var _rows: Array = []
+
+
+func _init() -> void:
+	layer = 11
+	var panel := PanelContainer.new()
+	panel.theme = THEME
+	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = -WIDTH - 16
+	panel.offset_right = -16
+	panel.offset_top = 112
+	panel.offset_bottom = -16
+	add_child(panel)
+	# No scroll container: the whole card must fit on screen. A label pushed below the screen edge reads back as not
+	# shown (displayed()), so the run's display check fails instead of passing on text nobody can see.
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = WIDTH - 32
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	_fields.title = _label(column)
+	var who := _flow(column)
+	for field in ["site", "technician"]:
+		_fields[field] = _cell(who)
+	var money := _flow(column)
+	for field in ["fee", "stage", "evidence"]:
+		_fields[field] = _cell(money)
+	var heading := _label(column)
+	heading.text = "Decision card (simulation)"
+	_options_box = VBoxContainer.new()
+	_options_box.add_theme_constant_override("separation", 8)
+	column.add_child(_options_box)
+	for field in ["chosen", "consequence", "learning_outcome"]:
+		_fields[field] = _label(column)
+	show_claim({})
+
+
+static func _label(parent: Node) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = WIDTH - 48
+	parent.add_child(l)
+	return l
+
+
+## A row that wraps its cells onto the next line only when they do not fit the card width.
+static func _flow(parent: Node) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 24)
+	parent.add_child(f)
+	return f
+
+
+static func _cell(parent: Node) -> Label:
+	var l := Label.new()
+	parent.add_child(l)
+	return l
+
+
+## Renders the claim the service returned. An empty dictionary (no claim) shows NONE everywhere and no options.
+func show_claim(claim: Dictionary) -> void:
+	_fields.title.text = String(claim.get("title", NONE))
+	_fields.site.text = "Site: " + String(claim.get("site", NONE))
+	_fields.technician.text = "Technician: " + String(claim.get("technician", NONE))
+	_fields.fee.text = "Claim fee: " + (aud(int(claim.feeAud)) if claim.has("feeAud") else NONE)
+	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
+	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
+	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
+	for row in _rows:
+		row.box.queue_free()
+		_options_box.remove_child(row.box)
+	_rows.clear()
+	var chosen := NONE
+	for option in options:
+		if typeof(option) != TYPE_DICTIONARY:
+			continue
+		_rows.append(_option_row(option))
+		if option.get("id") == claim.get("chosenOptionId"):
+			chosen = String(option.get("label", NONE))
+	_fields.chosen.text = "Chosen: " + chosen
+	var consequence: Variant = claim.get("consequence")
+	_fields.consequence.text = "Consequence: " + (String(consequence) if typeof(consequence) == TYPE_STRING else NONE)
+	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
+
+
+func _option_row(option: Dictionary) -> Dictionary:
+	var box := VBoxContainer.new()
+	_options_box.add_child(box)
+	var effects: Dictionary = option.get("effects", {}) if typeof(option.get("effects")) == TYPE_DICTIONARY else {}
+	var row := {"box": box}
+	row.label = _label(box)
+	row.label.text = String(option.get("label", NONE))
+	var line := _flow(box)
+	row.drying_time = _cell(line)
+	row.drying_time.text = "Drying time: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
+	row.cost = _cell(line)
+	row.cost.text = "Cost: " + (aud(int(effects.costAud)) if effects.has("costAud") else NONE)
+	row.client_satisfaction = _cell(line)
+	row.client_satisfaction.text = "Client satisfaction: " + (signed(int(effects.clientSatisfaction)) if effects.has("clientSatisfaction") else NONE)
+	row.reputation = _cell(line)
+	row.reputation.text = "Reputation: " + (signed(int(effects.reputation)) if effects.has("reputation") else NONE)
+	row.boundary = _label(box)
+	row.boundary.text = BOUNDARY if option.get("simulationBoundary") == true else ""
+	row.shown_consequence = _label(box)
+	var shown: Variant = option.get("shownConsequence")
+	row.shown_consequence.text = String(shown) if typeof(shown) == TYPE_STRING else ""
+	# An empty line takes no room on the card.
+	row.boundary.visible = row.boundary.text != ""
+	row.shown_consequence.visible = row.shown_consequence.text != ""
+	return row
+
+
+## AUD with thousands separators: aud(1850) = "AUD 1,850", aud(-800) = "AUD -800".
+static func aud(n: int) -> String:
+	var digits := str(absi(n))
+	var out := ""
+	while digits.length() > 3:
+		out = "," + digits.substr(digits.length() - 3) + out
+		digits = digits.substr(0, digits.length() - 3)
+	return "AUD %s%s%s" % ["-" if n < 0 else "", digits, out]
+
+
+## "+8", "-12", "0".
+static func signed(n: int) -> String:
+	return ("+%d" % n) if n > 0 else str(n)
+
+
+## Exactly what the panel shows right now, read back from the labels' text.
+func displayed() -> Dictionary:
+	var shown := {}
+	for field in _fields:
+		shown[field] = _shown(_fields[field])
+	var options: Array = []
+	for row in _rows:
+		var o := {}
+		for key in ["label", "drying_time", "cost", "client_satisfaction", "reputation", "boundary", "shown_consequence"]:
+			o[key] = _shown(row[key])
+		options.append(o)
+	shown["options"] = options
+	return shown
+
+
+## A label's text if a viewer can see it: in a running scene the label must be visible and lie wholly inside the screen,
+## otherwise it reads back as "" (L2 review of the first filmed run: the unsafe option and the consequence were below the
+## screen edge while the old read-back still reported their text). A panel outside a scene tree (unit tests) has no
+## screen, so its text is read as is.
+static func _shown(l: Label) -> String:
+	if l.is_inside_tree():
+		if not l.is_visible_in_tree():
+			return ""
+		if not l.get_viewport().get_visible_rect().encloses(l.get_global_rect()):
+			return ""
+	return l.text

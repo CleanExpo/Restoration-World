@@ -2,7 +2,7 @@
 now from world.schema.json and the service constants. Comparing the whole file, not just the embedded
 schema hash, catches a hand-edited value even when the hash line is untouched (review P1 finding 4).
 
-Usage: python tools/check_types.py [--service-dir D:\\ug-wt-rw-service]"""
+Usage: python tools/check_types.py [--service-dir "D:\\Restoration World\\rw-service"]"""
 import argparse
 import os
 import subprocess
@@ -17,7 +17,7 @@ import run_harness  # noqa: E402  (tool_env: node on PATH under the done gate)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     ap.add_argument("--types", default=os.path.join(ROOT, "client", "core", "rw_types.gd"),
                     help="file to check (the control run points this at a edited copy)")
     a = ap.parse_args()

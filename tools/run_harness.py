@@ -5,7 +5,7 @@ run file, then accept or reject the completion record with check_completion.py.
 Also runs one control: the same client pointed at a LIVE service must refuse to run (privileged controls
 target the isolated test service only).
 
-Usage: python tools/run_harness.py [--service-dir D:\\ug-wt-rw-service] [--out receipts/phase4] run1.json ...
+Usage: python tools/run_harness.py [--service-dir "D:\\Restoration World\\rw-service"] [--out receipts/phase4] run1.json ...
 """
 import argparse
 import json
@@ -87,7 +87,7 @@ def git_head(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "phase4"))
     ap.add_argument("runs", nargs="+")
     a = ap.parse_args()

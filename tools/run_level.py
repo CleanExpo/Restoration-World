@@ -14,7 +14,7 @@ for field, with the recorded state after that checkpoint's action, which check_c
 service's attempt log. Controls then prove each new check can fail: a display snapshot with a value the service never held,
 a missing frame, a blank frame, a film with no frames. Each must be rejected for its own reason.
 
-Usage: python tools/run_level.py client/harness/runs/l1-home-base.json [--service-dir D:\\ug-wt-rw-service] [--out receipts/L1]
+Usage: python tools/run_level.py client/harness/runs/l1-home-base.json [--service-dir "D:\\Restoration World\\rw-service"] [--out receipts/L1]
 exit 0 = ACCEPTED and every control behaved, 1 = otherwise
 """
 import argparse
@@ -44,6 +44,8 @@ NONE = "-"
 NAV = ["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"]
 STATS = {"reputation": "Reputation", "businessCredits": "Business Credits", "capability": "Capability", "industryContribution": "Industry Contribution"}
 AREAS = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
+ZONES = ["laundry-floor", "lounge-carpet", "lounge-wall"]  # client/levels/l2_claim_site/claim_site.gd ZONE_ANCHORS
+BOUNDARY = "SIMULATION BOUNDARY: unsafe shortcut"  # client/ui/claim_panel.gd BOUNDARY
 
 
 def run_client_filmed(run_file, record, service_url, out):
@@ -202,17 +204,61 @@ def png_check(path):
     return None
 
 
+def level_for(state):
+    """L2: the level the service state names. A claim that is present and not complete means the claim site."""
+    claim = state.get("claim")
+    return "claim-site" if isinstance(claim, dict) and claim.get("stage") != "complete" else "home-base"
+
+
+def aud(n):
+    return f"AUD {n:,}"
+
+
+def signed(n):
+    return f"+{n}" if n > 0 else str(n)
+
+
+def expected_claim(claim):
+    """What the claim panel and decision card must show for the service's claim (client/ui/claim_panel.gd)."""
+    options = []
+    chosen = NONE
+    for o in claim.get("options", []):
+        e = o.get("effects", {})
+        options.append({
+            "label": str(o.get("label", NONE)),
+            "drying_time": f"Drying time: {int(e['dryingTimeHours'])} h" if "dryingTimeHours" in e else f"Drying time: {NONE}",
+            "cost": f"Cost: {aud(int(e['costAud']))}" if "costAud" in e else f"Cost: {NONE}",
+            "client_satisfaction": f"Client satisfaction: {signed(int(e['clientSatisfaction']))}" if "clientSatisfaction" in e else f"Client satisfaction: {NONE}",
+            "reputation": f"Reputation: {signed(int(e['reputation']))}" if "reputation" in e else f"Reputation: {NONE}",
+            "boundary": BOUNDARY if o.get("simulationBoundary") is True else "",
+            "shown_consequence": o["shownConsequence"] if isinstance(o.get("shownConsequence"), str) else "",
+        })
+        if o.get("id") == claim.get("chosenOptionId"):
+            chosen = str(o.get("label", NONE))
+    consequence = claim.get("consequence")
+    return {
+        "title": str(claim.get("title", NONE)),
+        "site": f"Site: {claim.get('site', NONE)}",
+        "technician": f"Technician: {claim.get('technician', NONE)}",
+        "fee": f"Claim fee: {aud(int(claim['feeAud']))}" if "feeAud" in claim else f"Claim fee: {NONE}",
+        "stage": f"Claim stage: {claim.get('stage', NONE)}",
+        "evidence": f"Evidence level: {claim.get('evidenceLevel', NONE)}",
+        "options": options,
+        "chosen": f"Chosen: {chosen}",
+        "consequence": f"Consequence: {consequence if isinstance(consequence, str) else NONE}",
+        "learning_outcome": f"Learning outcome: {claim.get('learningOutcome', NONE)}",
+    }
+
+
 def expected_display(state):
-    """What the HUD and area labels must show for a service state: every value from the state, NONE where the state holds none."""
+    """What the level on screen must show for a service state: every value from the state, NONE where the state holds none.
+    Home base: the HUD and the area labels. Claim site (L2): the HUD, the claim panel and the zone labels."""
     business = state.get("business") if isinstance(state.get("business"), dict) else None
     stats = {label: (str(int(business["stats"][key])) if business and isinstance(business.get("stats"), dict) and key in business["stats"] else NONE)
              for key, label in STATS.items()}
     a = business.get("address") if business and isinstance(business.get("address"), dict) else None
-    labels = {}
-    areas = state.get("homeBase", {}).get("areas", []) if isinstance(state.get("homeBase"), dict) else []
-    for area_id in AREAS:
-        labels[area_id] = next((str(x.get("label", "")) for x in areas if isinstance(x, dict) and x.get("id") == area_id), "")
-    return {
+    shown = {
+        "level": level_for(state),
         "nav": NAV,
         "stats": stats,
         "business_name": str(business["name"]) if business else NONE,
@@ -221,8 +267,20 @@ def expected_display(state):
         "time_zone": str(business["timeZone"]) if business else NONE,
         "stage": str(state.get("stage", NONE)),
         "revision": str(int(state["revision"])) if "revision" in state else NONE,
-        "area_labels": labels,
     }
+    if shown["level"] == "claim-site":
+        claim = state["claim"]
+        zones = {z.get("id"): z for z in claim.get("zones", []) if isinstance(z, dict)}
+        shown["claim"] = expected_claim(claim)
+        shown["zone_labels"] = {zid: (f"{zones[zid]['label']}\nwet area {int(zones[zid]['wetAreaPercent'])}% | dried {int(zones[zid]['dryingProgressPercent'])}%"
+                                      if zid in zones else "") for zid in ZONES}
+        return shown
+    labels = {}
+    areas = state.get("homeBase", {}).get("areas", []) if isinstance(state.get("homeBase"), dict) else []
+    for area_id in AREAS:
+        labels[area_id] = next((str(x.get("label", "")) for x in areas if isinstance(x, dict) and x.get("id") == area_id), "")
+    shown["area_labels"] = labels
+    return shown
 
 
 def check_display(spec, rec):
@@ -285,6 +343,7 @@ def controls(spec, rec, avi, cp_dir, tmp):
     forged = copy.deepcopy(rec)
     del forged["display"][first]
     out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
+    out += claim_controls(spec, rec)
 
     ctl = os.path.join(tmp, "checkpoints")
     shutil.copytree(cp_dir, ctl)
@@ -336,6 +395,41 @@ def controls(spec, rec, avi, cp_dir, tmp):
     return out
 
 
+def claim_controls(spec, rec):
+    """L2 (docs/checks/L2-exact-checks.md, controls that must go red): only for runs with a claim-site checkpoint holding
+    the decision card, and a home-base checkpoint after a completed claim. Each forges one display snapshot."""
+    states = rec.get("states", [])
+    card = next((c for c in spec.get("checkpoints", []) if level_for(states[int(c["after_action"])]) == "claim-site"
+                 and states[int(c["after_action"])]["claim"].get("options")), None)
+    after = next((c for c in spec.get("checkpoints", []) if level_for(states[int(c["after_action"])]) == "home-base"
+                  and isinstance(states[int(c["after_action"])].get("claim"), dict)), None)
+    if card is None or after is None:
+        return []
+    out = []
+    name = str(card["name"])
+
+    def caught(label, edit, needle):
+        forged = copy.deepcopy(rec)
+        edit(forged["display"][name], forged)
+        out.append((label, any(needle in p for p in check_display(spec, forged))))
+
+    caught("decision card showing five options", lambda d, f: d["claim"]["options"].append(dict(d["claim"]["options"][0])), "claim")
+    caught("decision card showing three options", lambda d, f: d["claim"]["options"].pop(), "claim")
+    caught("an effect value the service never sent", lambda d, f: d["claim"]["options"][0].update(cost="Cost: AUD 1"), "claim")
+    boundary = next(i for i, o in enumerate(rec["display"][name]["claim"]["options"]) if o["boundary"])
+    caught("the unsafe option's simulation-boundary mark hidden", lambda d, f: d["claim"]["options"][boundary].update(boundary=""), "claim")
+    caught("the unsafe option shown with no consequence (NEG-2b)", lambda d, f: d["claim"]["options"][boundary].update(shown_consequence=""), "claim")
+    caught("the home base shown at the claim checkpoint", lambda d, f: d.update(level="home-base"), "display level")
+    before = next(int(c["after_action"]) for c in spec.get("checkpoints", []) if level_for(states[int(c["after_action"])]) == "home-base")
+    old = expected_display(states[before])["stats"]
+    forged = copy.deepcopy(rec)
+    forged["display"][str(after["name"])]["stats"] = dict(old)
+    # Vacuous if the claim left the stats unchanged: then the forgery equals the truth and the control proves nothing.
+    changed = old != expected_display(states[int(after["after_action"])])["stats"]
+    out.append(("home base after completion showing the pre-claim stats", changed and any("stats" in p for p in check_display(spec, forged))))
+    return out
+
+
 def write_film(path, hdrl, payload):
     """An AVI of MIN_FRAMES copies of one frame payload; odd chunks are padded (RIFF rule)."""
     movi = b"".join(b"00dc" + struct.pack("<I", len(payload)) + payload + bytes(len(payload) & 1) for _ in range(MIN_FRAMES))
@@ -356,7 +450,7 @@ def fake_jpeg(width, height):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service-dir", default=r"D:\ug-wt-rw-service")
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "L1"))
     ap.add_argument("run")
     a = ap.parse_args()

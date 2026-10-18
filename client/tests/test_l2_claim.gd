@@ -1,0 +1,92 @@
+extends GdUnitTestSuite
+## L2 client tests: the claim commands' wire shape, the decision card's read-back, and which level the world shows. The
+## client owns no rules; every value below is one the service sent.
+
+const OPTIONS := [
+	{"id": "dry-in-place", "label": "Dry in place", "simulationBoundary": false, "shownConsequence": null,
+		"effects": {"dryingTimeHours": 72, "costAud": 1850, "clientSatisfaction": 8, "reputation": 6}},
+	{"id": "lift-and-dry", "label": "Lift and dry", "simulationBoundary": false, "shownConsequence": null,
+		"effects": {"dryingTimeHours": 60, "costAud": 2600, "clientSatisfaction": 5, "reputation": 4}},
+	{"id": "replace-flooring", "label": "Replace flooring", "simulationBoundary": false, "shownConsequence": null,
+		"effects": {"dryingTimeHours": 48, "costAud": 4300, "clientSatisfaction": 2, "reputation": -4}},
+	{"id": "power-on-shortcut", "label": "Power on early", "simulationBoundary": true, "shownConsequence": "An electrician must clear the circuit first.",
+		"effects": {"dryingTimeHours": 96, "costAud": 2950, "clientSatisfaction": -12, "reputation": -15}},
+]
+
+
+static func claim(stage: String) -> Dictionary:
+	return {"id": "l2-water-loss", "title": "Burst hose", "site": "House (fictional)", "technician": "Fictional Technician",
+		"feeAud": 3500, "stage": stage, "evidenceLevel": "simulated", "options": OPTIONS, "chosenOptionId": null,
+		"consequence": null, "learningOutcome": "Dry in place first."}
+
+
+func test_claim_commands_build_exact_wire_shape() -> void:
+	assert_dict(RWTypes.enter_claim("e1", 1)).is_equal({"id": "e1", "expectedRevision": 1, "type": "enter-claim"})
+	assert_dict(RWTypes.decide_claim("d1", 2, RWTypes.OPTIONID_DRY_IN_PLACE)).is_equal(
+		{"id": "d1", "expectedRevision": 2, "type": "decide-claim", "optionId": "dry-in-place"})
+	assert_dict(RWTypes.complete_claim("c1", 3)).is_equal({"id": "c1", "expectedRevision": 3, "type": "complete-claim"})
+
+
+func test_decision_card_shows_exactly_the_service_options() -> void:
+	var panel := auto_free(RWClaimPanel.new()) as RWClaimPanel
+	assert_array(panel.displayed().options).is_empty()
+	panel.show_claim(claim("on-site"))
+	var options: Array = panel.displayed().options
+	assert_int(options.size()).is_equal(4)
+	assert_dict(options[0]).is_equal({"label": "Dry in place", "drying_time": "Drying time: 72 h", "cost": "Cost: AUD 1,850",
+		"client_satisfaction": "Client satisfaction: +8", "reputation": "Reputation: +6", "boundary": "", "shown_consequence": ""})
+	assert_dict(options[3]).is_equal({"label": "Power on early", "drying_time": "Drying time: 96 h", "cost": "Cost: AUD 2,950",
+		"client_satisfaction": "Client satisfaction: -12", "reputation": "Reputation: -15",
+		"boundary": "SIMULATION BOUNDARY: unsafe shortcut", "shown_consequence": "An electrician must clear the circuit first."})
+	assert_str(panel.displayed().chosen).is_equal("Chosen: -")
+	# A second state replaces the rows; it does not add to them.
+	var three := claim("on-site")
+	three.options = OPTIONS.slice(0, 3)
+	panel.show_claim(three)
+	assert_int(panel.displayed().options.size()).is_equal(3)
+
+
+func test_decision_card_reads_back_the_labels_not_the_state() -> void:
+	var panel := auto_free(RWClaimPanel.new()) as RWClaimPanel
+	var decided := claim("decided")
+	decided.chosenOptionId = "dry-in-place"
+	decided.consequence = "Dried in 72 h."
+	panel.show_claim(decided)
+	assert_str(panel.displayed().chosen).is_equal("Chosen: Dry in place")
+	assert_str(panel.displayed().consequence).is_equal("Consequence: Dried in 72 h.")
+	panel._rows[1].cost.text = "Cost: AUD 1"
+	panel._fields.consequence.text = "Consequence: something else"
+	assert_str(panel.displayed().options[1].cost).is_equal("Cost: AUD 1")
+	assert_str(panel.displayed().consequence).is_equal("Consequence: something else")
+
+
+func test_decision_card_label_off_the_screen_reads_as_not_shown() -> void:
+	# The headless test window is 64 x 64; give it the size the game runs at, and put it back after.
+	var root := get_tree().root
+	var size_before := root.size
+	root.size = Vector2i(1920, 1080)
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(claim("on-site"))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_str(panel.displayed().title).is_equal("Burst hose")
+	# Push the card below the bottom of the screen: nothing on it can be seen.
+	var card := panel.get_child(0) as Control
+	card.offset_top = 5000
+	card.offset_bottom = 6000
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_str(panel.displayed().title).is_equal("")
+	assert_str(panel.displayed().options[3].boundary).is_equal("")
+	panel.free()
+	root.size = size_before
+
+
+func test_world_shows_the_level_the_state_names() -> void:
+	assert_str(RWWorld.level_for({"claim": null})).is_equal(RWWorld.HOME)
+	assert_str(RWWorld.level_for({})).is_equal(RWWorld.HOME)
+	assert_str(RWWorld.level_for({"claim": claim("on-site")})).is_equal(RWWorld.SITE)
+	assert_str(RWWorld.level_for({"claim": claim("decided")})).is_equal(RWWorld.SITE)
+	assert_str(RWWorld.level_for({"claim": claim("complete")})).is_equal(RWWorld.HOME)
+	assert_str(RWWorld.level_for({"claim": "on-site"})).is_equal(RWWorld.HOME)

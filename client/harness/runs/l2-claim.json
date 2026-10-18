@@ -1,0 +1,60 @@
+{
+  "run_id": "l2-claim",
+  "purpose": "L2 technician claim (docs/checks/L2-exact-checks.md): the owner's business exists, the technician enters the fictional water-loss claim site, a client that sends its own effects is refused (NEG-2a), the technician chooses to dry in place, sees the consequence, completes the claim and is back at home base with the stats changed. Every effect comes from the service; the client renders it. Display snapshots at each checkpoint are compared with the service state (ACC-2a to ACC-2e, RUL-2a, RUL-2b, NEG-2b).",
+  "setup": {"goto": "briefing"},
+  "actions": [
+    {"raw": {"id": "l2-create", "expectedRevision": 0, "type": "create-business", "name": "Fictional Restorers Pty Ltd",
+             "address": {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"}}},
+    {"raw": {"id": "l2-enter", "expectedRevision": 1, "type": "enter-claim"}},
+    {"raw": {"id": "l2-forged", "expectedRevision": 2, "type": "decide-claim", "optionId": "dry-in-place",
+             "effects": {"dryingTimeHours": 1, "costAud": 0, "clientSatisfaction": 99, "reputation": 99}}},
+    {"raw": {"id": "l2-decide", "expectedRevision": 2, "type": "decide-claim", "optionId": "dry-in-place"}},
+    {"raw": {"id": "l2-complete", "expectedRevision": 3, "type": "complete-claim"}}
+  ],
+  "assertions": [
+    {"after_action": 0, "path": "claim", "equals": null},
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 1, "path": "claim", "equals": null},
+    {"after_action": 1, "path": "business.stats.reputation", "equals": 0},
+    {"after_action": 2, "response": "status", "equals": 200},
+    {"after_action": 2, "path": "revision", "equals": 2},
+    {"after_action": 2, "path": "claim.stage", "equals": "on-site"},
+    {"after_action": 2, "path": "claim.lossType", "equals": "water"},
+    {"after_action": 2, "path": "claim.zones", "equals": [
+      {"id": "laundry-floor", "label": "Laundry floor tiles", "surface": "tile", "wetAreaPercent": 100, "dryingProgressPercent": 0},
+      {"id": "lounge-carpet", "label": "Lounge carpet by the doorway", "surface": "carpet", "wetAreaPercent": 45, "dryingProgressPercent": 0},
+      {"id": "lounge-wall", "label": "Lounge wall behind the laundry", "surface": "plasterboard", "wetAreaPercent": 30, "dryingProgressPercent": 0}]},
+    {"after_action": 2, "path": "claim.chosenOptionId", "equals": null},
+    {"after_action": 2, "path": "claim.consequence", "equals": null},
+    {"after_action": 3, "response": "status", "equals": 400},
+    {"after_action": 3, "response": "code", "equals": "invalid-command"},
+    {"after_action": 3, "path": "revision", "equals": 2},
+    {"after_action": 3, "path": "claim.stage", "equals": "on-site"},
+    {"after_action": 3, "path": "claim.chosenOptionId", "equals": null},
+    {"after_action": 4, "response": "status", "equals": 200},
+    {"after_action": 4, "path": "claim.stage", "equals": "decided"},
+    {"after_action": 4, "path": "claim.chosenOptionId", "equals": "dry-in-place"},
+    {"after_action": 4, "path": "claim.zones", "equals": [
+      {"id": "laundry-floor", "label": "Laundry floor tiles", "surface": "tile", "wetAreaPercent": 100, "dryingProgressPercent": 100},
+      {"id": "lounge-carpet", "label": "Lounge carpet by the doorway", "surface": "carpet", "wetAreaPercent": 45, "dryingProgressPercent": 100},
+      {"id": "lounge-wall", "label": "Lounge wall behind the laundry", "surface": "plasterboard", "wetAreaPercent": 30, "dryingProgressPercent": 100}]},
+    {"after_action": 4, "path": "business.stats.reputation", "equals": 0},
+    {"after_action": 5, "response": "status", "equals": 200},
+    {"after_action": 5, "path": "claim.stage", "equals": "complete"},
+    {"after_action": 5, "path": "business.stats.reputation", "equals": 6},
+    {"after_action": 5, "path": "business.stats.businessCredits", "equals": 1650},
+    {"after_action": 5, "path": "business.stats.capability", "equals": 0},
+    {"after_action": 5, "path": "revision", "equals": 4},
+    {"after_action": 5, "path": "claim.evidenceLevel", "equals": "simulated"},
+    {"after_action": 5, "path": "professionalEvidence", "equals": "not-assessed"},
+    {"after_action": 5, "path": "source", "equals": "simulation"}
+  ],
+  "checkpoints": [
+    {"name": "home-before", "after_action": 1, "camera": "wide"},
+    {"name": "claim-wide", "after_action": 2, "camera": "claim-wide"},
+    {"name": "zone-close", "after_action": 2, "camera": "zone-close"},
+    {"name": "decision-card", "after_action": 3, "camera": "decision-card"},
+    {"name": "consequence", "after_action": 4, "camera": "consequence"},
+    {"name": "home-after", "after_action": 5, "camera": "wide"}
+  ]
+}

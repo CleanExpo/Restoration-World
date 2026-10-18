@@ -3,7 +3,7 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "0fd147396bcd93d3171ca776c1f51ed46c69cc16cb3f48fdbb412d51801bdda8"
+const SCHEMA_SHA256 := "683c92d25e773c6ce610e785ada65e17d9bbb02d23b86e6bcf3f9a6d5c0ba9d3"
 const SCHEMA_VERSION := 1
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
@@ -22,7 +22,10 @@ const COMMANDTYPE_DECIDE := "decide"
 const COMMANDTYPE_REFLECT := "reflect"
 const COMMANDTYPE_COMPLETE := "complete"
 const COMMANDTYPE_CREATE_BUSINESS := "create-business"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business"]
+const COMMANDTYPE_ENTER_CLAIM := "enter-claim"
+const COMMANDTYPE_DECIDE_CLAIM := "decide-claim"
+const COMMANDTYPE_COMPLETE_CLAIM := "complete-claim"
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "decide-claim", "complete-claim"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
@@ -66,7 +69,28 @@ const AREAID_VEHICLE_AREA := "vehicle-area"
 const AREAID_DRYING_STORAGE := "drying-storage"
 const AREAID_ALL: Array[String] = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
 
-const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "homeBase", "history"]
+const CLAIMSTAGE_ON_SITE := "on-site"
+const CLAIMSTAGE_DECIDED := "decided"
+const CLAIMSTAGE_COMPLETE := "complete"
+const CLAIMSTAGE_ALL: Array[String] = ["on-site", "decided", "complete"]
+
+const ZONEID_LAUNDRY_FLOOR := "laundry-floor"
+const ZONEID_LOUNGE_CARPET := "lounge-carpet"
+const ZONEID_LOUNGE_WALL := "lounge-wall"
+const ZONEID_ALL: Array[String] = ["laundry-floor", "lounge-carpet", "lounge-wall"]
+
+const ZONESURFACE_TILE := "tile"
+const ZONESURFACE_CARPET := "carpet"
+const ZONESURFACE_PLASTERBOARD := "plasterboard"
+const ZONESURFACE_ALL: Array[String] = ["tile", "carpet", "plasterboard"]
+
+const OPTIONID_DRY_IN_PLACE := "dry-in-place"
+const OPTIONID_LIFT_AND_DRY := "lift-and-dry"
+const OPTIONID_REPLACE_FLOORING := "replace-flooring"
+const OPTIONID_POWER_ON_SHORTCUT := "power-on-shortcut"
+const OPTIONID_ALL: Array[String] = ["dry-in-place", "lift-and-dry", "replace-flooring", "power-on-shortcut"]
+
+const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "homeBase", "claim", "history"]
 
 static func decide(id: String, expected_revision: int, choice: String) -> Dictionary:
 	assert(CHOICE_ALL.has(choice))
@@ -81,6 +105,17 @@ static func complete(id: String, expected_revision: int) -> Dictionary:
 ## address: {"line1", "suburb", "region", "postcode", "country"}. The service decides whether it is allowed.
 static func create_business(id: String, expected_revision: int, name: String, address: Dictionary) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CREATE_BUSINESS, "name": name, "address": address}
+
+static func enter_claim(id: String, expected_revision: int) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_ENTER_CLAIM}
+
+## The command names an option only. Its effects live in the service (L2 NEG-2a).
+static func decide_claim(id: String, expected_revision: int, option_id: String) -> Dictionary:
+	assert(OPTIONID_ALL.has(option_id))
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_DECIDE_CLAIM, "optionId": option_id}
+
+static func complete_claim(id: String, expected_revision: int) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_COMPLETE_CLAIM}
 
 ## True when a state dictionary from the service has exactly the schema keys.
 static func is_world_state(value: Variant) -> bool:

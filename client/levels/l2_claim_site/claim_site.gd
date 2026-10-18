@@ -1,0 +1,219 @@
+class_name RWClaimSite
+extends Node3D
+## L2 claim site: the technician's first job, a fictional single-storey house with a water loss in the laundry and the
+## lounge. Built from the audited room kit. The service holds the claim; this scene renders it: one label per moisture
+## zone with the service's values, the wet look on each zone's pieces while the service says the zone is not yet dry, and
+## the claim panel with the decision card. The client computes no effect. The claim audit (harness/claim_audit.gd)
+## walks build_world() and apply_zones().
+
+const KIT := "res://assets/kit/"
+## Material for every piece kind, dry and wet. A piece is drawn wet only while its zone's drying progress is below 100.
+const MATERIALS := {
+	"tile": {"dry": "res://assets/materials/concrete_floor.tres", "wet": "res://assets/materials/concrete_floor_wet.tres"},
+	"carpet": {"dry": "res://assets/materials/carpet.tres", "wet": "res://assets/materials/carpet_wet.tres"},
+	"wall": {"dry": "res://assets/materials/beige_wall.tres", "wet": "res://assets/materials/beige_wall_wet.tres"},
+	"yard": {"dry": "res://assets/materials/concrete_floor.tres", "wet": "res://assets/materials/concrete_floor.tres"},
+}
+## The house on the kit's 2 m grid, y up: laundry x 0..6, z 0..2 (tiles); lounge x 0..6, z 2..8 (carpet).
+## [file, x, z, rotation, kind, zone id or ""]. Zone ids are the service's (RWTypes.ZONEID_*).
+const PIECES := [
+	["floor_2x2.glb", 1, 1, 0, "tile", "laundry-floor"], ["floor_2x2.glb", 3, 1, 0, "tile", "laundry-floor"],
+	["floor_2x2.glb", 5, 1, 0, "tile", "laundry-floor"],
+	["floor_2x2.glb", 1, 3, 0, "carpet", "lounge-carpet"], ["floor_2x2.glb", 3, 3, 0, "carpet", "lounge-carpet"],
+	["floor_2x2.glb", 1, 5, 0, "carpet", "lounge-carpet"], ["floor_2x2.glb", 3, 5, 0, "carpet", "lounge-carpet"],
+	["floor_2x2.glb", 5, 3, 0, "carpet", ""], ["floor_2x2.glb", 5, 5, 0, "carpet", ""],
+	["floor_2x2.glb", 1, 7, 0, "carpet", ""], ["floor_2x2.glb", 3, 7, 0, "carpet", ""], ["floor_2x2.glb", 5, 7, 0, "carpet", ""],
+	## The wall between the laundry and the lounge, with the laundry door at x 1. The two plain panels are the wet wall.
+	["wall_door_2.glb", 1, 2, 0, "wall", ""], ["wall_2.glb", 3, 2, 0, "wall", "lounge-wall"], ["wall_2.glb", 5, 2, 0, "wall", "lounge-wall"],
+	["wall_2.glb", 1, 0, 0, "wall", ""], ["wall_2.glb", 3, 0, 0, "wall", ""], ["wall_2.glb", 5, 0, 0, "wall", ""],
+	["wall_2.glb", 1, 8, 0, "wall", ""], ["wall_door_2.glb", 3, 8, 0, "wall", ""], ["wall_2.glb", 5, 8, 0, "wall", ""],
+	["wall_2.glb", 0, 1, 90, "wall", ""], ["wall_2.glb", 0, 3, 90, "wall", ""], ["wall_2.glb", 0, 5, 90, "wall", ""], ["wall_2.glb", 0, 7, 90, "wall", ""],
+	["wall_2.glb", 6, 1, 90, "wall", ""], ["wall_2.glb", 6, 3, 90, "wall", ""], ["wall_2.glb", 6, 5, 90, "wall", ""], ["wall_2.glb", 6, 7, 90, "wall", ""],
+	["corner_post.glb", 0, 0, 0, "wall", ""], ["corner_post.glb", 6, 0, 0, "wall", ""], ["corner_post.glb", 0, 2, 0, "wall", ""],
+	["corner_post.glb", 6, 2, 0, "wall", ""], ["corner_post.glb", 0, 8, 0, "wall", ""], ["corner_post.glb", 6, 8, 0, "wall", ""],
+]
+## Where each zone's label floats (x, height, z).
+const ZONE_ANCHORS := {
+	"laundry-floor": Vector3(3.0, 1.2, 1.0),
+	"lounge-carpet": Vector3(2.0, 1.2, 4.0),
+	"lounge-wall": Vector3(4.0, 2.4, 2.4),
+}
+## Camera poses: [position, look-at target, fov]. The claim panel covers the right 40% of the screen, so each target
+## sits right of the house and the house is drawn on the left.
+const VIEWS := {
+	"claim-wide": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
+	"zone-close": [Vector3(7.0, 4.5, 9.5), Vector3(4.6, 0.8, 3.0), 55.0],
+	"decision-card": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
+	"consequence": [Vector3(8.5, 7.5, 11.5), Vector3(5.8, 0.5, 3.5), 50.0],
+}
+const VIEW_MOVE_S := 1.0
+
+signal camera_arrived
+
+var _client: RWServiceClient
+var _hud: RWHud
+var _panel: RWClaimPanel
+var _cam: Camera3D
+var _world: Node3D
+var _from: Array = []
+var _to: Array = []
+var _t := 0.0
+var _dur := 0.0
+var _moving := false
+
+
+func _ready() -> void:
+	_world = build_world()
+	add_child(_world)
+	# The sky and post effects come from the home base's WorldEnvironment (one per tree); the sun is this level's own.
+	add_child(RWHomeBase.build_sun())
+	_cam = Camera3D.new()
+	add_child(_cam)
+	_set_pose(VIEWS["claim-wide"])
+	_hud = RWHud.new()
+	add_child(_hud)
+	_panel = RWClaimPanel.new()
+	add_child(_panel)
+	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
+	_client = RWServiceClient.new(url)
+	add_child(_client)
+	_client.state_changed.connect(_show)
+
+
+## Called by the world when this level is shown or hidden (L2: the level follows the service state).
+func set_active(on: bool) -> void:
+	visible = on
+	_hud.visible = on
+	_panel.visible = on
+	if on:
+		_cam.make_current()
+
+
+## Builds the house and one label per zone. Deterministic; needs no scene tree or service. Every piece starts dry.
+static func build_world() -> Node3D:
+	var world := Node3D.new()
+	world.name = "World"
+	for i in PIECES.size():
+		var p: Array = PIECES[i]
+		var piece: Node3D = (load(KIT + p[0]) as PackedScene).instantiate()
+		piece.name = "piece_%d" % i
+		piece.position = Vector3(p[1], 0, p[2])
+		piece.rotation_degrees = Vector3(0, p[3], 0)
+		piece.set_meta("kind", p[4])
+		piece.set_meta("zone", p[5])
+		piece.set_meta("file", p[0])
+		_paint(piece, MATERIALS[p[4]]["dry"])
+		world.add_child(piece)
+	for x in range(-3, 10, 2):
+		for z in range(-3, 12, 2):
+			if x > 0 and x < 6 and z > 0 and z < 8:
+				continue
+			var yard: Node3D = (load(KIT + "floor_2x2.glb") as PackedScene).instantiate()
+			yard.name = "yard_%d_%d" % [x + 3, z + 3]
+			yard.position = Vector3(x, 0, z)
+			yard.set_meta("kind", "yard")
+			yard.set_meta("zone", "")
+			yard.set_meta("file", "floor_2x2.glb")
+			_paint(yard, MATERIALS["yard"]["dry"])
+			world.add_child(yard)
+	for id in ZONE_ANCHORS:
+		var label := Label3D.new()
+		label.name = "zone_" + id
+		label.text = ""
+		label.font_size = 48
+		label.pixel_size = 0.005
+		label.outline_size = 12
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		# Drawn over the walls: a zone label half hidden by the wall it names cannot be read.
+		label.no_depth_test = true
+		label.position = ZONE_ANCHORS[id]
+		world.add_child(label)
+	return world
+
+
+## Draws each zone the service sent: its label shows the service's values, and its pieces are wet while the zone's drying
+## progress is below 100. A zone the service did not send keeps an empty label and dry pieces.
+static func apply_zones(world: Node3D, zones: Array) -> void:
+	var by_id := {}
+	for z in zones:
+		if typeof(z) == TYPE_DICTIONARY:
+			by_id[String(z.get("id", ""))] = z
+	for piece in world.get_children():
+		if not piece.has_meta("zone") or String(piece.get_meta("zone")) == "":
+			continue
+		var zone: Variant = by_id.get(String(piece.get_meta("zone")))
+		var wet := typeof(zone) == TYPE_DICTIONARY and int(zone.get("dryingProgressPercent", 100)) < 100
+		_paint(piece, MATERIALS[String(piece.get_meta("kind"))]["wet" if wet else "dry"])
+	for id in ZONE_ANCHORS:
+		var label: Label3D = world.get_node_or_null("zone_" + id)
+		var zone: Variant = by_id.get(id)
+		label.text = zone_text(zone) if typeof(zone) == TYPE_DICTIONARY else ""
+
+
+static func zone_text(zone: Dictionary) -> String:
+	return "%s\nwet area %d%% | dried %d%%" % [zone.get("label", ""), int(zone.get("wetAreaPercent", 0)), int(zone.get("dryingProgressPercent", 0))]
+
+
+static func _paint(piece: Node, path: String) -> void:
+	var mat: Material = load(path)
+	for mi in RWHomeBase._meshes(piece, []):
+		for s in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(s, mat)
+
+
+func refresh() -> Dictionary:
+	return await _client.refresh()
+
+
+func _show(state: Dictionary) -> void:
+	_hud.show_state(state)
+	var claim: Variant = state.get("claim")
+	_panel.show_claim(claim if typeof(claim) == TYPE_DICTIONARY else {})
+	apply_zones(_world, claim.get("zones", []) if typeof(claim) == TYPE_DICTIONARY else [])
+
+
+## Exactly what is on screen: HUD values, the claim panel and the zone labels, read back from the controls and labels.
+func displayed_state() -> Dictionary:
+	var shown := _hud.displayed()
+	shown["claim"] = _panel.displayed()
+	var labels := {}
+	for id in ZONE_ANCHORS:
+		var label: Label3D = _world.get_node_or_null("zone_" + id)
+		labels[id] = label.text if label != null else ""
+	shown["zone_labels"] = labels
+	return shown
+
+
+func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:
+	if not VIEWS.has(view):
+		push_error("unknown camera view: " + view)
+		return
+	_from = [_cam.position, get_meta("look_target", Vector3.ZERO), _cam.fov]
+	_to = VIEWS[view]
+	_t = 0.0
+	_dur = maxf(seconds, 0.001)
+	_moving = true
+	await camera_arrived
+
+
+func camera_ready() -> void:
+	if _moving:
+		await camera_arrived
+
+
+func _process(delta: float) -> void:
+	if not _moving:
+		return
+	_t = minf(_t + delta, _dur)
+	var k := smoothstep(0.0, 1.0, _t / _dur)
+	_set_pose([_from[0].lerp(_to[0], k), _from[1].lerp(_to[1], k), lerpf(_from[2], _to[2], k)])
+	if _t >= _dur:
+		_moving = false
+		camera_arrived.emit()
+
+
+func _set_pose(pose: Array) -> void:
+	_cam.position = pose[0]
+	_cam.look_at(pose[1])
+	_cam.fov = pose[2]
+	set_meta("look_target", pose[1])

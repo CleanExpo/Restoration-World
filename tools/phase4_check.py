@@ -26,7 +26,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
-SERVICE = r"D:\ug-wt-rw-service"
+SERVICE = r"D:\Restoration World\rw-service"
 OUT = os.path.join(ROOT, "receipts", "phase4")
 GODOT = shutil.which("godot_console") or "godot_console"
 PY = sys.executable

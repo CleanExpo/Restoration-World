@@ -1,9 +1,11 @@
 """Negative control for check_report.py: it must fail on a broken copy of the goals.
 
-Copies the real goals to a temp dir, then (1) alters one contract and checks --baseline
-fails, (2) corrupts one state.json and checks the report fails. Exit 0 only if both fail
-and the untouched copy passes (proves the control can go green too).
+Copies the real goals to a temp dir and records their hashes as a baseline, then (1) alters
+one contract and checks --baseline fails, (2) corrupts one state.json and checks the report
+fails. Exit 0 only if both fail and the untouched copy passes (proves the control can go
+green too).
 """
+import json
 import os
 import shutil
 import subprocess
@@ -12,7 +14,6 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "check_report.py")
-BASELINE = os.path.join(HERE, "..", ".claude", "done", "contracts-baseline.json")
 
 
 def run(root, *extra):
@@ -22,17 +23,22 @@ def run(root, *extra):
 
 def main():
     sys.path.insert(0, HERE)
-    from check_report import repo_root
+    from check_report import contract_hashes, repo_root
     src = repo_root()
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(os.path.join(src, ".claude", "done"), os.path.join(tmp, ".claude", "done"))
         work = os.path.join(tmp, ".claude", "done", "work")
         first = sorted(os.listdir(work))[0]
 
-        clean = run(tmp, "--baseline", BASELINE)
+        # Baseline built from the clean copy itself, so the control needs no committed snapshot.
+        baseline = os.path.join(tmp, "baseline.json")
+        with open(baseline, "w", encoding="utf-8") as f:
+            json.dump({"sha256": contract_hashes(work)}, f)
+
+        clean = run(tmp, "--baseline", baseline)
         with open(os.path.join(work, first, "contract.json"), "ab") as f:
             f.write(b" ")
-        altered = run(tmp, "--baseline", BASELINE)
+        altered = run(tmp, "--baseline", baseline)
         with open(os.path.join(work, first, "state.json"), "wb") as f:
             f.write(b"{not json")
         corrupt = run(tmp)

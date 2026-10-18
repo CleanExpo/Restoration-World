@@ -11,6 +11,13 @@ const MATERIALS := {
 	"wall": "res://assets/materials/beige_wall.tres",
 	"equipment": "res://assets/materials/equipment_paint.tres",
 }
+## R6: an equipment surface takes the material for its role. tools/build_equipment.py names each surface after its role.
+const ROLE_MATERIALS := {
+	"paint": "res://assets/materials/equipment_paint.tres",
+	"white_paint": "res://assets/materials/van_paint.tres",
+	"trim": "res://assets/materials/trim.tres",
+	"glass": "res://assets/materials/glass.tres",
+}
 ## The material every mesh file takes. The scene audit refuses a mesh whose file is not listed here.
 const KIND := {
 	"floor_2x2.glb": "floor", "ceiling_2x2.glb": "floor", "wall_2.glb": "wall", "wall_door_2.glb": "wall", "corner_post.glb": "wall",
@@ -164,16 +171,21 @@ func build_world() -> Node3D:
 	return world
 
 
-## One kit or equipment piece at (x, z) on the floor, with the audited material for its kind on every surface.
+## One kit or equipment piece at (x, z) on the floor. A kit surface takes the audited material for its kind; an
+## equipment surface takes the audited material for its role (R6).
 func _place(file: String, x: float, z: float, rot_deg: float) -> Node3D:
 	var dir := EQUIPMENT if KIND[file] == "equipment" else KIT
 	var piece: Node3D = (load(dir + file) as PackedScene).instantiate()
 	piece.position = Vector3(x, 0, z)
 	piece.rotation_degrees = Vector3(0, rot_deg, 0)
+	var is_equipment: bool = KIND[file] == "equipment"
 	var mat: Material = load(MATERIALS[KIND[file]])
 	for mi in _meshes(piece, []):
 		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, mat)
+			if is_equipment:
+				mi.set_surface_override_material(i, load(ROLE_MATERIALS[mi.mesh.surface_get_name(i)]))
+			else:
+				mi.set_surface_override_material(i, mat)
 	return piece
 
 

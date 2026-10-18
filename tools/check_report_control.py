@@ -21,9 +21,9 @@ def run(root, *extra):
 
 
 def main():
-    src = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                         capture_output=True, text=True, check=True).stdout.strip()
-    src = os.path.dirname(src)
+    sys.path.insert(0, HERE)
+    from check_report import repo_root
+    src = repo_root()
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(os.path.join(src, ".claude", "done"), os.path.join(tmp, ".claude", "done"))
         work = os.path.join(tmp, ".claude", "done", "work")

@@ -1,0 +1,29 @@
+# R6 review brief (cross-vendor, equipment materials by role)
+
+This is a quality-assurance review of step R6 of docs/REALISM-GROWTH-PLAN.md: each L1 equipment prop gets more than one material (paint, trim, glass), so it stops reading as one flat colour.
+
+You are an independent reviewer. R5 (yard and van) was cleared by review round 4 (receipts/R5/round4-codex.md, reviewed head 9b2265c). Two repositories: this one (Godot 4.7.2 client, tools, receipts) and the service worktree D:/ug-wt-rw-service (TypeScript, branch rw/uni-2951-service, commit b21b9322; unchanged by R6). The rule: ONE WORLD STATE, MANY RENDERERS. Rules live only in the service; the Godot client renders.
+
+What changed (compare with 395c73b, the R5 handoff commit: `git diff 395c73b -- client tools .claude/done`):
+- tools/build_equipment.py: every part has a role (ROLES = paint, white_paint, trim, glass), exported as its Blender material, so each .glb has one primitive per role used. Untagged parts are paint. The van load box and cab are white_paint; bumpers, grille and wheels are trim; side windows and a new 10 mm windscreen panel on the sloped cab face are glass. Air mover and dehumidifier: paint and trim. Moisture meter: paint, trim and glass (display window).
+- client/assets/equipment/*.glb rebuilt; equipment-manifest.json hashes updated; van triangles 588 -> 600 (the windscreen).
+- client/assets/materials/van_paint.tres, trim.tres, glass.tres (new, untextured ORMMaterial3D).
+- client/levels/l1_home_base/home_base.gd: ROLE_MATERIALS maps a role to its material; _place() paints each equipment surface by its surface name (the glTF material name). An unknown role is reported with push_error and that surface is skipped (it keeps the file's own material). Kit pieces are unchanged.
+- client/harness/material_audit.gd: UNTEXTURED lists the four role materials, so each is audited as an untextured ORMMaterial3D.
+- client/harness/scene_audit.gd: the reference now maps each surface's geometry hash to its role, read from the .glb on disk; an equipment surface must carry ROLE_MATERIALS[role] and equal that material parsed from disk; kit surfaces still take MATERIALS[KIND]. Two new controls: dehumidifier trim painted with body paint, van glass painted as trim (both must report "has the wrong material").
+- tools/check_kit.py: equipment_roles(): every equipment primitive names a role in ROLES, no role is on two primitives, and a piece has at least two roles. Two new controls: a material named chrome ("unknown role"), every primitive on one role ("only one role").
+- Done-gate contract w_798795f7f981 (.claude/done/work/w_798795f7f981/contract.json): the nine criteria of v14 (w_8abf17893a64) copied verbatim, re-made for branch rw/r6-wip because a contract binds to one branch. Before the edits (d1f1707) C3 and C4 exited 1 and the other seven exited 0.
+- tools/run_harness.py: NODE_DIR is the Node installer folder or, when that folder has no node.exe, the nvm-windows link C:/nvm/nodejs (the installer folder is gone on this machine, so the done gate's bare PATH could not find node and C1, C2, C5 and C8 failed on 11b4d9f).
+- Evidence: receipts/R6/ (photo run, level-run.json, record, service evidence, checkpoints/*.png); receipts/phase4/; done-gate verify PASS on 3a5a183 (C1 to C9, all exit 0).
+
+Read only: docs/REALISM-GROWTH-PLAN.md, docs/HANDOFF.md (top section), tools/build_equipment.py, tools/check_kit.py, tools/run_harness.py, client/levels/l1_home_base/home_base.gd, client/harness/scene_audit.gd, client/harness/material_audit.gd, client/assets/materials/*.tres, client/assets/equipment/*.json, .claude/done/work/w_798795f7f981/contract.json, receipts/R6/* (open every PNG), receipts/R5/checkpoints/*.png (before). You may run the checkers read-only, writing only into a temporary directory: `python tools/check_kit.py --control`, and the Godot audits `--headless --path client --script res://harness/scene_audit.gd -- --control` and `res://harness/material_audit.gd -- --control`. Godot: C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe. Do not change tracked files.
+
+Check each requirement and say whether the evidence supports it:
+1. Roles in the files: does each .glb have one primitive per role, named through its glTF material, with the roles the builder assigns? Did the rebuild change any geometry other than the roles and the van windscreen (sizes, closed solids, outward winding, metre UVs, triangle counts)?
+2. Painting: does every drawn equipment surface carry the material for its role, and every kit surface its kind's material? What happens to a surface with an unknown role, and is that safe?
+3. Checks: can the scene audit, the material audit or check_kit pass while a surface carries the wrong role's material, a material outside the audited set, or a material that only took over an audited path? Can check_kit pass with a role name that home_base.gd does not map? Each new control must fail when its check is removed.
+4. Materials: are the four role materials untextured ORMMaterial3D within the material audit's rules, and is anything about them unaudited that matters?
+5. Scope: did anything change other than the roles, the windscreen, the three new materials, the painting, the three checkers, the run_harness.py node lookup, the contract and docs (no rule, service, HUD, lighting or camera change)?
+6. Look: name what still makes the frames read as unreal, with the view where it shows (for the founder's next steps).
+
+Describe each finding as a plain test case: the input state, the expected result and the actual result, with file and line. Report numbered findings, each tagged BLOCKING or NOTE. Finish with exactly two lines: `VERDICT: CLEARED FOR USE` or `VERDICT: BLOCKED`, then `REVIEWED-HEAD: <full sha of git rev-parse HEAD>`.

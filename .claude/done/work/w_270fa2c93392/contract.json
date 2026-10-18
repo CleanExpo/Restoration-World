@@ -1,0 +1,28 @@
+{
+  "schema": "done/1",
+  "work_id": "w_270fa2c93392",
+  "version": 1,
+  "supersedes": null,
+  "goal": "Q2: bring the four items in handoff-20261018-rw-r7 section 3a/3c onto rw/check-report (contracts-baseline.json and w_bfb9b5a4d483 contract+lock from 3f3ca79; one .gitignore line from 3c09549), keep branch claude/restoration-world-check-report-40baff, remove the 40baff worktree",
+  "created_at_utc": "2026-10-18T09:20:57Z",
+  "identity_key": "rw/check-report@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git\\worktrees\\rw-check-report-q2",
+  "baseline_observed": {
+    "head": "acd40cb9cd90370e60edae572707a6058e7108c1",
+    "branch": "rw/check-report",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {"id": "C1", "required": true, "timeout_s": 120,
+     "text": "each file committed on rw/check-report matches its recorded sha256 (contracts-baseline.json f53089ad..., w_bfb9b5a4d483 contract.json 4eebeb7c..., lock.json 67c702e5...), and rw/check-report:.gitignore equals the acd40cb .gitignore plus exactly one line .claude/settings.json.bak-*",
+     "recipe": "\"C:/Program Files/Python311/python.exe\" -c \"import subprocess,hashlib,sys;G='C:/Program Files/Git/cmd/git.exe';s=lambda r:subprocess.run([G,'show',r],capture_output=True).stdout;E={'.claude/done/contracts-baseline.json':'f53089ad178ac3392eeb0e43aa31d845e1156c6a442498b64395be6c64408ed7','.claude/done/work/w_bfb9b5a4d483/contract.json':'4eebeb7c2185fae67cd34c14ee83387dac9064d43ebc74b6145dfe56130bc4aa','.claude/done/work/w_bfb9b5a4d483/lock.json':'67c702e5349eeba985c2a6a3e4e95de72e1e8f2bbebd54d31269094647ee241f'};bad=[p for p,h in E.items() if hashlib.sha256(s('rw/check-report:'+p)).hexdigest()!=h];old=s('acd40cb9cd90370e60edae572707a6058e7108c1:.gitignore');new=s('rw/check-report:.gitignore');gi=bool(old) and new==old+b'.claude/settings.json.bak-*'+chr(10).encode();print('C1 hash mismatches:',bad,'gitignore ok:',gi);sys.exit(0 if not bad and gi else 1)\""},
+    {"id": "C2", "required": true, "timeout_s": 60,
+     "text": "c692652 exists in the object store and is NOT an ancestor of rw/check-report",
+     "recipe": "\"C:/Program Files/Python311/python.exe\" -c \"import subprocess,sys;G='C:/Program Files/Git/cmd/git.exe';c='c692652ffa6d288489a2f18b5c5c0eab97f2fe7e';e=subprocess.run([G,'cat-file','-e',c+'^{commit}']).returncode;a=subprocess.run([G,'merge-base','--is-ancestor',c,'rw/check-report']).returncode;print('C2 exists rc',e,'is-ancestor rc',a);sys.exit(0 if e==0 and a==1 else 1)\""},
+    {"id": "C3", "required": true, "timeout_s": 60,
+     "text": "branch claude/restoration-world-check-report-40baff is still present at df08b8c2c20b01166fb09d18341d8630bcaa3d2d",
+     "recipe": "\"C:/Program Files/Python311/python.exe\" -c \"import subprocess,sys;G='C:/Program Files/Git/cmd/git.exe';r=subprocess.run([G,'rev-parse','--verify','refs/heads/claude/restoration-world-check-report-40baff'],capture_output=True,text=True).stdout.strip();print('C3 branch at',r);sys.exit(0 if r=='df08b8c2c20b01166fb09d18341d8630bcaa3d2d' else 1)\""},
+    {"id": "C4", "required": true, "timeout_s": 60,
+     "text": "the 40baff worktree is removed: git worktree list does not name it and its folder does not exist",
+     "recipe": "\"C:/Program Files/Python311/python.exe\" -c \"import subprocess,sys,os;G='C:/Program Files/Git/cmd/git.exe';p=subprocess.run([G,'worktree','list','--porcelain'],capture_output=True,text=True);d='C:/Users/Disaster Recovery 4/restoration-world-r0/.claude/worktrees/restoration-world-check-report-40baff';listed='restoration-world-check-report-40baff' in p.stdout;ex=os.path.exists(d);print('C4 list rc',p.returncode,'listed',listed,'folder exists',ex);sys.exit(0 if p.returncode==0 and not listed and not ex else 1)\""}
+  ]
+}

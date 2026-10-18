@@ -1,7 +1,8 @@
 {
   "schema": "done/1",
   "by_identity": {
-    "main@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git": "w_fe1c98fbe3a8"
+    "main@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git": "w_fe1c98fbe3a8",
+    "rw/check-report@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git\\worktrees\\rw-check-report-q2": "w_270fa2c93392"
   },
   "created_at_utc": "2026-10-11T01:11:17Z"
 }

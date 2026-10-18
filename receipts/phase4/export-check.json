@@ -6,9 +6,9 @@
   },
   "player": {
     "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
-    "pck_sha256": "5825412409f6fd3d084ebbf65c072c07ba52841f42ed726a0d61df5e3f38d71f",
+    "pck_sha256": "a342367d0b784793087b164d842d1bcfac75b69f52d3f6a32c404ac1e9632be5",
     "scan": {
-      "files_in_pack": 124,
+      "files_in_pack": 146,
       "forbidden_paths": [],
       "forbidden_strings": [],
       "clean": true
@@ -25,7 +25,7 @@
         "run_executor_script_exists": false,
         "toggle_key_opened_console": false
       },
-      "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/player/RestorationWorld.exe",
+      "executable": "D:/Restoration World/restoration-world-r0/build/player/RestorationWorld.exe",
       "godot_version": "4.7.2-stable (official)",
       "ran": true,
       "exit": 0
@@ -33,9 +33,9 @@
   },
   "debug": {
     "exe_sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
-    "pck_sha256": "852e63575f76b19994e1ecd7097fec63cbf13d522c2fda3e4a872cf4a461b610",
+    "pck_sha256": "4b8c7d7e2cf7ec188531efc6dadead01d513ed6910169645b8da7d952dd8aab0",
     "scan": {
-      "files_in_pack": 133,
+      "files_in_pack": 156,
       "forbidden_paths": [
         "res://debug/debug_console.gd.remap",
         "res://debug/debug_console.gdc",
@@ -57,7 +57,7 @@
         "run_executor_script_exists": true,
         "toggle_key_opened_console": true
       },
-      "executable": "C:/Users/Disaster Recovery 4/restoration-world-r0/build/debug/RestorationWorld-debug.exe",
+      "executable": "D:/Restoration World/restoration-world-r0/build/debug/RestorationWorld-debug.exe",
       "godot_version": "4.7.2-stable (official)",
       "ran": true,
       "exit": 1

@@ -28,6 +28,7 @@
   "debug_build": true,
   "final_state": {
     "business": null,
+    "claim": null,
     "consequence": {
       "kind": "support-requested",
       "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -185,6 +186,7 @@
   "states": [
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -206,6 +208,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -237,6 +240,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
@@ -273,6 +277,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "support-requested",
         "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."

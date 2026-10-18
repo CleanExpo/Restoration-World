@@ -1,0 +1,74 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050
+ERROR: Can't create shader cache folder, no shader caching will happen: user://
+   at: RendererCompositorRD (servers/rendering/renderer_rd/renderer_compositor_rd.cpp:337)
+
+Movie Maker mode enabled, recording movie in 1920Ã—1080 @ 30 FPS...
+RUN STEP f=0 film window moved off-screen to x=5320
+RUN STEP f=0 test service check start
+RUN STEP f=7 test service check done
+RUN STEP f=7 setup start
+RUN STEP f=23 setup done
+RUN STEP f=23 first refresh start
+RUN STEP f=31 first refresh done
+RUN STEP f=31 camera_ready start
+RUN STEP f=98 camera_ready done
+RUN STEP f=98 action 1: send start
+RUN BEAT t=6444 f=102 drawn=102
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=106 action 1: send done
+RUN STEP f=106 action 1: refresh start
+RUN STEP f=114 action 1: refresh done
+RUN STEP f=114 capture home-before: camera to wide
+RUN STEP f=153 capture home-before: refresh
+RUN STEP f=169 capture home-before: waiting for the frame to draw
+RUN STEP f=169 capture home-before: frame drawn
+RUN STEP f=169 action 2: send start
+RUN STEP f=177 action 2: send done
+RUN STEP f=177 action 2: refresh start
+RUN STEP f=185 action 2: refresh done
+RUN STEP f=185 capture claim-wide: camera to claim-wide
+RUN BEAT t=11476 f=216 drawn=216
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=224 capture claim-wide: refresh
+RUN STEP f=240 capture claim-wide: waiting for the frame to draw
+RUN STEP f=240 capture claim-wide: frame drawn
+RUN STEP f=240 capture zone-close: camera to zone-close
+RUN STEP f=279 capture zone-close: refresh
+RUN STEP f=295 capture zone-close: waiting for the frame to draw
+RUN STEP f=295 capture zone-close: frame drawn
+RUN STEP f=295 action 3: send start
+RUN STEP f=303 action 3: send done
+RUN STEP f=303 action 3: refresh start
+RUN STEP f=311 action 3: refresh done
+RUN STEP f=311 capture decision-card: camera to decision-card
+RUN BEAT t=16504 f=329 drawn=329
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=350 capture decision-card: refresh
+RUN STEP f=366 capture decision-card: waiting for the frame to draw
+RUN STEP f=366 capture decision-card: frame drawn
+RUN STEP f=366 action 4: send start
+RUN STEP f=374 action 4: send done
+RUN STEP f=374 action 4: refresh start
+RUN STEP f=382 action 4: refresh done
+RUN STEP f=382 capture consequence: camera to consequence
+RUN STEP f=421 capture consequence: refresh
+RUN STEP f=437 capture consequence: waiting for the frame to draw
+RUN STEP f=437 capture consequence: frame drawn
+RUN STEP f=437 action 5: send start
+RUN STEP f=445 action 5: send done
+RUN STEP f=445 action 5: refresh start
+RUN BEAT t=21533 f=450 drawn=450
+RUN WINDOW mode=0 can_draw=true focused=false render_loop=true low_cpu=false pos=(5320, 0) no_focus=true
+RUN STEP f=453 action 5: refresh done
+RUN STEP f=453 capture home-after: camera to wide
+RUN STEP f=492 capture home-after: refresh
+RUN STEP f=508 capture home-after: waiting for the frame to draw
+RUN STEP f=508 capture home-after: frame drawn
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\DISAST~1\AppData\Local\Temp\rw-l2-verify\run.avi
+510 frames at 30 FPS (movie length: 00:00:17:00), recorded in 00:00:24 (70% of real-time speed).
+CPU render time: 0.31 seconds (average: 0.61 ms/frame)
+GPU render time: 6.96 seconds (average: 13.65 ms/frame)
+Encoding time: 8.23 seconds (average: 16.13 ms/frame)
+--------------------------------------------------------------------------------

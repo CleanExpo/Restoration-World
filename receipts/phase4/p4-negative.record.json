@@ -61,6 +61,7 @@
   "debug_build": true,
   "final_state": {
     "business": null,
+    "claim": null,
     "consequence": {
       "kind": "work-stopped",
       "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -301,6 +302,7 @@
   "states": [
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -322,6 +324,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -343,6 +346,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -364,6 +368,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -385,6 +390,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -406,6 +412,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": null,
       "history": [],
       "homeBase": null,
@@ -427,6 +434,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -458,6 +466,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."
@@ -489,6 +498,7 @@
     },
     {
       "business": null,
+      "claim": null,
       "consequence": {
         "kind": "work-stopped",
         "summary": "The fictional response is stopped because site risks and support were not confirmed. Rework consumes capacity; rushing did not complete the job."

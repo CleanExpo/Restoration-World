@@ -1,6 +1,15 @@
 # HANDOFF — Restoration World
 
-## Session 6, part 3: R4 photo mode and IICRC research (read this first)
+## Session 6, part 4: R6 equipment materials by role (read this first)
+
+Done-gate contract w_798795f7f981 (branch rw/r6-wip): the nine v14 criteria copied verbatim.
+
+- R6 (11b4d9f): every equipment part has a role (paint, white_paint, trim, glass), exported as its glTF material, so each .glb has one primitive per role. New untextured materials van_paint.tres, trim.tres, glass.tres. home_base.gd paints each equipment surface from ROLE_MATERIALS by its surface name. The van gained a 10 mm windscreen (588 -> 600 triangles). scene_audit.gd, material_audit.gd and check_kit.py check the roles. 3a5a183: run_harness.py finds node at the nvm link C:/nvm/nodejs when the Node installer folder is gone.
+- Review round 1 (receipts/R6/round1-codex.md, REVIEWED-HEAD 17ef69d): VERDICT BLOCKED, one finding: a ShaderMaterial in trim.tres next_pass passed every check. Fix 6e0550f: both audits refuse any next_pass; a role the file names but ROLE_MATERIALS does not map fails as the wrong material; check_kit ROLES must equal the ROLE_MATERIALS keys. Four mutants each exit 1.
+- Review round 2 (receipts/R6/round2-codex.md, REVIEWED-HEAD e5c4fd0): VERDICT BLOCKED, one finding: a role mapped to a material outside the material audit's inventory passed, because the scene audit took its audited set from home_base.gd's own mappings. Fix d259dfd (scene_audit.gd only): the audited set is material_audit.gd MATERIALS plus UNTEXTURED, and every kind and role mapping must name one of them. New control caught (32 scene controls); with the role check off it is reported not caught (exit 1), file restored byte for byte. Receipts b9f8da5: photo run PASS, Phase 4 PASS, donectl verify PASS.
+- R6 CLEARED. Review round 3 (receipts/R6/round3-codex.md, REVIEWED-HEAD b9f8da5): VERDICT CLEARED FOR USE, no blocking finding; 19 mesh, 32 scene and 14 material controls caught; all 428 film frames decode. Notes kept as follow-ups: an unknown role skips the override at run time, so the imported material can still render (the checkers reject that state); the mapping control calls the helper directly and does not guard the startup call against removal; the glass is opaque and colours, metallic and transparency are not audited. Look (for the founder): white bodywork and trim help, but the van is faceted with blank panels and opaque windows, paint is uniform with no labels or wear, dark trim hides grille detail, floor rings repeat, office and dispatch are empty, and the wide view shows grey surroundings, roofless rooms and floating labels. Acceptance and any push are the founder's.
+
+## Session 6, part 3: R4 photo mode and IICRC research
 
 Done-gate contract v9 (w_30d324a55062): the seven R2 criteria plus C8, the filmed photo run.
 

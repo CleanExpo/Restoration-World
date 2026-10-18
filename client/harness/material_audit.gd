@@ -8,7 +8,7 @@ extends SceneTree
 ## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
 ## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
-## normal_scale must be 1 (review A2 note 5). UNTEXTURED materials (equipment paint, L1) must be ORMMaterial3D with every
+## normal_scale must be 1 (review A2 note 5). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
 ## texture slot empty, roughness in 0..1 and triplanar off.
 ## `--control` plants single defects in memory and fails unless each one produces its own named finding.
 ## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
@@ -17,7 +17,10 @@ const MATERIALS := {
 	"res://assets/materials/concrete_floor.tres": "anti_slip_concrete",
 	"res://assets/materials/beige_wall.tres": "beige_wall_001",
 }
-const UNTEXTURED: Array[String] = ["res://assets/materials/equipment_paint.tres"]
+const UNTEXTURED: Array[String] = [
+	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
+	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
+]
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"
 const MANIFEST := TEXTURE_DIR + "textures-manifest.json"

@@ -183,7 +183,12 @@ func _place(file: String, x: float, z: float, rot_deg: float) -> Node3D:
 	for mi in _meshes(piece, []):
 		for i in mi.mesh.get_surface_count():
 			if is_equipment:
-				mi.set_surface_override_material(i, load(ROLE_MATERIALS[mi.mesh.surface_get_name(i)]))
+				var role: String = mi.mesh.surface_get_name(i)
+				var path: String = ROLE_MATERIALS.get(role, "")
+				if path == "":
+					push_error("%s surface %d has unknown role '%s'; surface skipped" % [file, i, role])
+					continue
+				mi.set_surface_override_material(i, load(path))
 			else:
 				mi.set_surface_override_material(i, mat)
 	return piece

@@ -11,9 +11,10 @@ extends SceneTree
 ##     the triangle count would miss it (review L1 round 3, finding 1);
 ##   - the instance is not scaled, so metre UVs stay metres on screen (round 1, note 12);
 ##   - it has geometry (a .glb whose binary chunk was lost has none; review A2 note 4);
-##   - every surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), nothing else, and the
-##     attached material equals the file parsed from disk property by property, so a material that merely took over the
-##     audited path (take_over_path) is refused (review L1 round 2, finding 1);
+##   - every kit surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), and every
+##     equipment surface the material for its role, read from the surface name in the .glb on disk (ROLE_MATERIALS, R6);
+##     nothing else, and the attached material equals the file parsed from disk property by property, so a material that
+##     merely took over the audited path (take_over_path) is refused (review L1 round 2, finding 1);
 ##   - kit and equipment pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2
 ##     note 3; equipment since R2);
 ##   - equipment is at real size: each placed equipment mesh, as Godot loaded it, is within the tolerance of the real
@@ -30,7 +31,8 @@ const UV_TOL := 0.002
 const REAL := "res://assets/equipment/real-dimensions.json"
 
 var fails: Array[String] = []
-## file name -> sha256 of every surface's arrays, loaded from the audited .glb files themselves (the reference).
+## file name -> {sha256 of a surface's arrays: that surface's name (its role, R6)}, loaded from the audited .glb files
+## themselves (the reference).
 var _reference := {}
 ## Real class sizes of the equipment (R2), read once from REAL.
 var _real := {}
@@ -90,7 +92,6 @@ func audit(world: Node, label: String) -> int:
 		if not ((src.begins_with(RWHomeBase.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and RWHomeBase.KIND.has(file)):
 			_fail("%s: mesh %s is not from the audited kit or equipment files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
-		var want: String = RWHomeBase.MATERIALS[RWHomeBase.KIND[file]]
 		if RWHomeBase.KIND[file] == "equipment":
 			_check_size(mi.mesh, file, where)
 		if mi.mesh.get_surface_count() == 0:
@@ -98,14 +99,16 @@ func audit(world: Node, label: String) -> int:
 			continue
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.get_surface_override_material(s)
-			if mat == null or not RWHomeBase.MATERIALS.values().has(mat.resource_path):
+			var h := _arrays_hash(mi.mesh, s)
+			var want := _want(file, h)
+			if mat == null or not (RWHomeBase.MATERIALS.values() + RWHomeBase.ROLE_MATERIALS.values()).has(mat.resource_path):
 				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
-			elif mat.resource_path != want:
+			elif want != "" and mat.resource_path != want:
 				_fail("%s: %s surface %d has the wrong material %s, expected %s" % [where, file, s, mat.resource_path, want])
-			elif not _same_material(mat, _from_disk(want)):
-				_fail("%s: %s surface %d material does not equal the audited material on disk at %s (took over the path?)" % [where, file, s, want])
+			elif not _same_material(mat, _from_disk(mat.resource_path)):
+				_fail("%s: %s surface %d material does not equal the audited material on disk at %s (took over the path?)" % [where, file, s, mat.resource_path])
 			var arrays := mi.mesh.surface_get_arrays(s)
-			if not (_reference.get(file, []) as Array).has(_arrays_hash(mi.mesh, s)):
+			if not (_reference.get(file, {}) as Dictionary).has(h):
 				_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -242,13 +245,22 @@ func _check_size(mesh: Mesh, file: String, where: String) -> void:
 func _load_reference() -> void:
 	for file in RWHomeBase.KIND:
 		var dir: String = RWHomeBase.EQUIPMENT if RWHomeBase.KIND[file] == "equipment" else RWHomeBase.KIT
-		var hashes: Array = []
+		var hashes := {}
 		var piece: Node = (load(dir + file) as PackedScene).instantiate()
 		for mi: MeshInstance3D in RWHomeBase._meshes(piece, []):
 			for s in mi.mesh.get_surface_count():
-				hashes.append(_arrays_hash(mi.mesh, s))
+				hashes[_arrays_hash(mi.mesh, s)] = mi.mesh.surface_get_name(s)
 		piece.free()
 		_reference[file] = hashes
+
+
+## The material a surface must carry: a kit piece takes its kind's material; an equipment surface takes the material for
+## the role its geometry has in the file on disk (R6). "" means the geometry is not in the file (the geometry check fails).
+func _want(file: String, h: String) -> String:
+	if RWHomeBase.KIND[file] != "equipment":
+		return RWHomeBase.MATERIALS[RWHomeBase.KIND[file]]
+	var role: String = (_reference.get(file, {}) as Dictionary).get(h, "")
+	return RWHomeBase.ROLE_MATERIALS.get(role, "")
 
 
 ## sha256 of a surface's primitive type and arrays: the same arrays drawn as lines or points are a different surface
@@ -327,6 +339,15 @@ func _first(world: Node, file: String) -> MeshInstance3D:
 		if String(mi.mesh.resource_path).get_slice("::", 0).get_file() == file:
 			return mi
 	return null
+
+
+## The index of the surface whose name in the .glb is `role` (R6). A missing role is itself a finding.
+func _surface_with_role(mi: MeshInstance3D, file: String, role: String) -> int:
+	for s in mi.mesh.get_surface_count():
+		if mi.mesh.surface_get_name(s) == role:
+			return s
+	_fail("control setup: %s has no surface named %s" % [file, role])
+	return 0
 
 
 func _controls(scene: RWHomeBase) -> void:
@@ -499,6 +520,17 @@ func _controls(scene: RWHomeBase) -> void:
 		dh.set_surface_override_material(s, load(RWHomeBase.MATERIALS["equipment"]))
 	_control("equipment at half size with metre UVs", w, "is not within")
 	dh_real.take_over_path(dh_path)
+
+	# R6: each equipment surface takes the material for its role; an audited material on the wrong role is refused.
+	w = scene.build_world()
+	var dh_body := _first(w, "dehumidifier.glb")
+	dh_body.set_surface_override_material(_surface_with_role(dh_body, "dehumidifier.glb", "trim"), load(RWHomeBase.ROLE_MATERIALS["paint"]))
+	_control("dehumidifier trim painted with body paint", w, "has the wrong material")
+
+	w = scene.build_world()
+	var van_body := _first(w, "van.glb")
+	van_body.set_surface_override_material(_surface_with_role(van_body, "van.glb", "glass"), load(RWHomeBase.ROLE_MATERIALS["trim"]))
+	_control("van glass painted as trim", w, "has the wrong material")
 
 	# R5 round 1, finding 1: the van and the apron must be drawn, and the van must stay inside the vehicle area.
 	w = scene.build_world()

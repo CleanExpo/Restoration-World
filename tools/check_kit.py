@@ -21,6 +21,8 @@ For every .glb under client/assets/kit and client/assets/equipment:
     BIN chunk (no uri) and no longer than it; every buffer view on that buffer and inside it; every accessor inside its
     buffer view. Anything else is refused, so the checker always reads the bytes that are drawn (review R2 round 3,
     finding 1: a second buffer embedded as a data URI).
+  - equipment only (R6): every primitive names its role through its glTF material, the name is one of ROLES (the keys
+    of home_base.gd ROLE_MATERIALS), no role is on more than one primitive, and a piece has at least two roles.
 The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (no scene
 instantiates the kit yet; a scene check belongs to L1).
 
@@ -29,7 +31,7 @@ a wrong hash, a wrong triangle count, a primitive without UVs, an equipment swap
 an inside-out equipment piece, one flipped face, normals pointing inward, equipment without UVs, a sparse override that
 halves the piece, a declared extension, an inward shell touching the piece at one vertex, an unused full-size mesh beside
 a drawn half-size one, a second buffer as a data URI holding half-size data, an accessor reaching outside its buffer
-view) and fails unless every control is caught.
+view, a material named for no role, every primitive on one role) and fails unless every control is caught.
 """
 import hashlib
 import json
@@ -48,6 +50,7 @@ REAL = os.path.join(ROOT, "client", "assets", "equipment", "real-dimensions.json
 COMPONENT = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 WELD = 1e-5  # metres: positions closer than this are the same point when finding closed parts
+ROLES = ("paint", "white_paint", "trim", "glass")  # home_base.gd ROLE_MATERIALS keys (R6)
 
 
 def glb_json(path_or_bytes):
@@ -242,6 +245,25 @@ def equipment_geometry(f, doc, binary, real):
     return problems
 
 
+def equipment_roles(f, doc):
+    """R6: each primitive's material name is its role; the scene paints the surface with that role's material."""
+    problems, seen = [], []
+    names = [m.get("name", "") for m in doc.get("materials", [])]
+    for mi, mesh in enumerate(doc.get("meshes", [])):
+        for pi, pr in enumerate(mesh.get("primitives", [])):
+            i = pr.get("material")
+            role = names[i] if isinstance(i, int) and 0 <= i < len(names) else None
+            if role not in ROLES:
+                problems.append(f"equipment/{f}: mesh {mi} primitive {pi} has unknown role {role!r} (expected one of {', '.join(ROLES)})")
+            elif role in seen:
+                problems.append(f"equipment/{f}: role {role} is on more than one primitive")
+            else:
+                seen.append(role)
+    if len(seen) < 2:
+        problems.append(f"equipment/{f}: only one role ({', '.join(seen) or 'none'}); a piece needs at least two")
+    return problems
+
+
 def check_set(name, files, manifest, need_uv, real=None):
     """files: {filename: bytes}. manifest: parsed manifest dict. Returns (problems, derived_triangles)."""
     problems, derived = [], 0
@@ -276,6 +298,7 @@ def check_set(name, files, manifest, need_uv, real=None):
                 problems += equipment_geometry(f, doc, glb_bin(raw), real)
             except Exception as ex:
                 problems.append(f"{name}/{f}: geometry unreadable ({ex})")
+            problems += equipment_roles(f, doc)
     return problems, derived
 
 
@@ -483,7 +506,17 @@ def equipment_controls(eq_files, eq_manifest, real):
         a = doc["accessors"][pr["attributes"]["POSITION"]]
         a["byteOffset"] = a.get("byteOffset", 0) + doc["bufferViews"][a["bufferView"]]["byteLength"]
 
+    def chrome_role(doc, _b):
+        doc["materials"][0]["name"] = "chrome"
+
+    def one_role(doc, _b):
+        for mesh in doc["meshes"]:
+            for pr in mesh["primitives"]:
+                pr["material"] = 0
+
     cases = [
+        ("material named for no role", chrome_role, "unknown role"),
+        ("every primitive on one role", one_role, "only one role"),
         ("second buffer as a data URI with half-size data", data_uri_half, "exactly one buffer"),
         ("accessor reaching outside its buffer view", accessor_outside_view, "outside its buffer view"),
         ("unused full-size mesh beside a drawn half-size one", unused_full_size, "is not drawn by the scene"),

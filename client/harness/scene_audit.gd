@@ -105,6 +105,8 @@ func audit(world: Node, label: String) -> int:
 				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
 			elif want != "" and mat.resource_path != want:
 				_fail("%s: %s surface %d has the wrong material %s, expected %s" % [where, file, s, mat.resource_path, want])
+			elif mat.next_pass != null:
+				_fail("%s: %s surface %d material %s has a next_pass; extra render passes are not audited" % [where, file, s, mat.resource_path])
 			elif not _same_material(mat, _from_disk(mat.resource_path)):
 				_fail("%s: %s surface %d material does not equal the audited material on disk at %s (took over the path?)" % [where, file, s, mat.resource_path])
 			var arrays := mi.mesh.surface_get_arrays(s)
@@ -256,11 +258,15 @@ func _load_reference() -> void:
 
 ## The material a surface must carry: a kit piece takes its kind's material; an equipment surface takes the material for
 ## the role its geometry has in the file on disk (R6). "" means the geometry is not in the file (the geometry check fails).
+## A role home_base.gd does not map returns a name no material has, so the surface fails as the wrong material (R6
+## review round 1, note 2).
 func _want(file: String, h: String) -> String:
 	if RWHomeBase.KIND[file] != "equipment":
 		return RWHomeBase.MATERIALS[RWHomeBase.KIND[file]]
 	var role: String = (_reference.get(file, {}) as Dictionary).get(h, "")
-	return RWHomeBase.ROLE_MATERIALS.get(role, "")
+	if role == "":
+		return ""
+	return RWHomeBase.ROLE_MATERIALS.get(role, "<no material for role %s>" % role)
 
 
 ## sha256 of a surface's primitive type and arrays: the same arrays drawn as lines or points are a different surface
@@ -443,6 +449,19 @@ func _controls(scene: RWHomeBase) -> void:
 	if fails.size() != clean_from:
 		_fail("control aftermath: the path takeover leaked into later worlds")
 
+	# An extra pass on the role material the scene draws (R6 review round 1, finding 1); cleared again before the next
+	# world, and the aftermath proves it.
+	var trim: Material = load(RWHomeBase.ROLE_MATERIALS["trim"])
+	trim.next_pass = ShaderMaterial.new()
+	_control("ShaderMaterial in the trim next_pass", scene.build_world(), "has a next_pass")
+	trim.next_pass = null
+	w = scene.build_world()
+	clean_from = fails.size()
+	audit(w, "<control aftermath: untouched world after the next_pass control>")
+	w.free()
+	if fails.size() != clean_from:
+		_fail("control aftermath: the next_pass control leaked into later worlds")
+
 	w = scene.build_world()
 	w.find_child("area_office", true, false).free()
 	_control("office anchor removed", w, "area office missing")
@@ -531,6 +550,15 @@ func _controls(scene: RWHomeBase) -> void:
 	var van_body := _first(w, "van.glb")
 	van_body.set_surface_override_material(_surface_with_role(van_body, "van.glb", "glass"), load(RWHomeBase.ROLE_MATERIALS["trim"]))
 	_control("van glass painted as trim", w, "has the wrong material")
+
+	# A role the file names but home_base.gd does not map must not leave the surface free to take any audited material
+	# (R6 review round 1, note 2). The reference entry is renamed in memory and put back after the control.
+	w = scene.build_world()
+	var van_glass := _first(w, "van.glb")
+	var glass_hash := _arrays_hash(van_glass.mesh, _surface_with_role(van_glass, "van.glb", "glass"))
+	_reference["van.glb"][glass_hash] = "chrome"
+	_control("van glass under a role home_base.gd does not map", w, "no material for role chrome")
+	_reference["van.glb"][glass_hash] = "glass"
 
 	# R5 round 1, finding 1: the van and the apron must be drawn, and the van must stay inside the vehicle area.
 	w = scene.build_world()

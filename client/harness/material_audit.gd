@@ -8,7 +8,7 @@ extends SceneTree
 ## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
 ## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
-## normal_scale must be 1 (review A2 note 5). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
+## normal_scale must be 1 (review A2 note 5). No material may carry a next_pass (R6 review round 1, finding 1). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
 ## texture slot empty, roughness in 0..1 and triplanar off.
 ## `--control` plants single defects in memory and fails unless each one produces its own named finding.
 ## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
@@ -110,7 +110,15 @@ func _audit(path: String, mat, asset: String) -> void:
 		_fail("%s: texture_repeat off; tiling disabled" % path)
 	if absf(m.normal_scale - 1.0) > 0.001:
 		_fail("%s: normal_scale %f, expected 1 (the publisher's normal map as shipped)" % [path, m.normal_scale])
+	_check_no_pass(path, m)
 	print("checked ", path)
+
+
+## An extra render pass draws over the audited one and is not itself audited, so none is allowed (R6 review round 1,
+## finding 1: an embedded ShaderMaterial in trim.tres next_pass passed every check).
+func _check_no_pass(path: String, m: Material) -> void:
+	if m.next_pass != null:
+		_fail("%s: has a next_pass %s; extra render passes are not audited" % [path, m.next_pass.get_class()])
 
 
 func _audit_untextured(path: String, mat) -> void:
@@ -125,12 +133,27 @@ func _audit_untextured(path: String, mat) -> void:
 		_fail("%s: roughness %f outside 0..1" % [path, m.roughness])
 	if m.uv1_triplanar:
 		_fail("%s: triplanar on" % path)
+	_check_no_pass(path, m)
 	print("checked ", path, " (untextured)")
 
 
 func _control(label: String, mat: ORMMaterial3D, asset: String, needle: String) -> void:
 	var before := fails.size()
 	_audit("<control: %s>" % label, mat, asset)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _control_untextured(label: String, mat: ORMMaterial3D, needle: String) -> void:
+	var before := fails.size()
+	_audit_untextured("<control: %s>" % label, mat)
 	var found := false
 	for i in range(before, fails.size()):
 		if fails[i].contains(needle):
@@ -211,18 +234,14 @@ func _init() -> void:
 		_control("empty ORM slot", c, a, "orm slot is empty")
 		c = _good(a); c.normal_scale = 0.0
 		_control("normal_scale 0", c, a, "normal_scale")
+		c = _good(a); c.next_pass = ShaderMaterial.new()
+		_control("ShaderMaterial in next_pass", c, a, "has a next_pass")
 		var u := ORMMaterial3D.new(); u.albedo_texture = load(TEXTURE_DIR + a + "_diff_1k.jpg")
-		var before_u := fails.size()
-		_audit_untextured("<control: untextured material with a texture>", u)
-		var hit_u := false
-		for i in range(before_u, fails.size()):
-			if fails[i].contains("has a texture in its"):
-				hit_u = true
-		fails.resize(before_u)
-		if hit_u:
-			print("control untextured material with a texture: caught")
-		else:
-			_fail("control not caught: untextured material with a texture")
+		_control_untextured("untextured material with a texture", u, "has a texture in its")
+		# The finding as reported: trim.tres from disk with an embedded ShaderMaterial in next_pass.
+		var t: ORMMaterial3D = ResourceLoader.load("res://assets/materials/trim.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		t.next_pass = ShaderMaterial.new()
+		_control_untextured("trim with a ShaderMaterial in next_pass", t, "has a next_pass")
 		# import-setting controls: a real .import file with one parameter changed in memory
 		var tex_path := TEXTURE_DIR + a + "_nor_gl_1k.jpg"
 		var bad_params := {

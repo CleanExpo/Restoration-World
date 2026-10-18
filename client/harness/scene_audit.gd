@@ -13,6 +13,8 @@ extends SceneTree
 ##   - it has geometry (a .glb whose binary chunk was lost has none; review A2 note 4);
 ##   - every kit surface carries the audited material for the file's kind (home_base.gd KIND -> MATERIALS), and every
 ##     equipment surface the material for its role, read from the surface name in the .glb on disk (ROLE_MATERIALS, R6);
+##     every material home_base.gd maps a kind or role to, and every material a surface carries, must be in the material
+##     audit's own inventory (MATERIALS and UNTEXTURED in material_audit.gd; R6 review round 2, finding 1);
 ##     nothing else, and the attached material equals the file parsed from disk property by property, so a material that
 ##     merely took over the audited path (take_over_path) is refused (review L1 round 2, finding 1);
 ##   - kit and equipment pieces keep metre UVs: every triangle edge is as long in UV space as in metres (review A2
@@ -29,6 +31,9 @@ const SCENE := "res://levels/l1_home_base/home_base.tscn"
 const BUDGET := 150000
 const UV_TOL := 0.002
 const REAL := "res://assets/equipment/real-dimensions.json"
+## The material audit's own inventory, independent of home_base.gd, so a mapping cannot name the material it is then
+## checked against (R6 review round 2, finding 1).
+const MaterialAudit := preload("res://harness/material_audit.gd")
 
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: that surface's name (its role, R6)}, loaded from the audited .glb files
@@ -52,6 +57,7 @@ func _init() -> void:
 		return
 	var scene: RWHomeBase = (load(SCENE) as PackedScene).instantiate()
 	_load_reference()
+	_check_mappings(RWHomeBase.MATERIALS, RWHomeBase.ROLE_MATERIALS, "home_base.gd")
 	var world := scene.build_world()
 	var triangles := audit(world, "home base")
 	print("SCENE AUDIT: %d meshes, %d triangles on screen (budget %d)" % [RWHomeBase._meshes(world, []).size(), triangles, BUDGET])
@@ -101,7 +107,7 @@ func audit(world: Node, label: String) -> int:
 			var mat := mi.get_surface_override_material(s)
 			var h := _arrays_hash(mi.mesh, s)
 			var want := _want(file, h)
-			if mat == null or not (RWHomeBase.MATERIALS.values() + RWHomeBase.ROLE_MATERIALS.values()).has(mat.resource_path):
+			if mat == null or not _audited().has(mat.resource_path):
 				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
 			elif want != "" and mat.resource_path != want:
 				_fail("%s: %s surface %d has the wrong material %s, expected %s" % [where, file, s, mat.resource_path, want])
@@ -267,6 +273,22 @@ func _want(file: String, h: String) -> String:
 	if role == "":
 		return ""
 	return RWHomeBase.ROLE_MATERIALS.get(role, "<no material for role %s>" % role)
+
+
+## The materials the material audit checks (material_audit.gd MATERIALS and UNTEXTURED).
+static func _audited() -> Array:
+	return MaterialAudit.MATERIALS.keys() + MaterialAudit.UNTEXTURED
+
+
+## Every material home_base.gd maps a kind or a role to must be one the material audit checks (R6 review round 2,
+## finding 1).
+func _check_mappings(kinds: Dictionary, roles: Dictionary, label: String) -> void:
+	for k in kinds:
+		if not _audited().has(kinds[k]):
+			_fail("%s: kind %s maps to %s, which the material audit does not check" % [label, k, kinds[k]])
+	for r in roles:
+		if not _audited().has(roles[r]):
+			_fail("%s: role %s maps to %s, which the material audit does not check" % [label, r, roles[r]])
 
 
 ## sha256 of a surface's primitive type and arrays: the same arrays drawn as lines or points are a different surface
@@ -559,6 +581,22 @@ func _controls(scene: RWHomeBase) -> void:
 	_reference["van.glb"][glass_hash] = "chrome"
 	_control("van glass under a role home_base.gd does not map", w, "no material for role chrome")
 	_reference["van.glb"][glass_hash] = "glass"
+
+	# A role mapped to a material outside the material audit's inventory (R6 review round 2, finding 1, the reviewer's
+	# case): white_paint mapped to a ShaderMaterial outside assets/materials.
+	var roles := RWHomeBase.ROLE_MATERIALS.duplicate()
+	roles["white_paint"] = "res://harness/white_paint_shader.tres"
+	var before_map := fails.size()
+	_check_mappings(RWHomeBase.MATERIALS, roles, "<control: white_paint mapped to an unaudited ShaderMaterial>")
+	var map_found := false
+	for i in range(before_map, fails.size()):
+		if fails[i].contains("role white_paint maps to res://harness/white_paint_shader.tres"):
+			map_found = true
+	fails.resize(before_map)
+	if map_found:
+		print("control white_paint mapped to an unaudited ShaderMaterial: caught")
+	else:
+		_fail("control not caught: white_paint mapped to an unaudited ShaderMaterial")
 
 	# R5 round 1, finding 1: the van and the apron must be drawn, and the van must stay inside the vehicle area.
 	w = scene.build_world()

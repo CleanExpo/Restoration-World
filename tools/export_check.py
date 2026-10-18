@@ -19,7 +19,9 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
-GODOT = shutil.which("godot_console") or "godot_console"
+# The done gate runs with a System32-only PATH: Godot is found the way run_harness.py finds it.
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from run_harness import GODOT  # noqa: E402
 
 PRESETS = {
     "player": ("Windows Player", "--export-release", os.path.join(ROOT, "build", "player", "RestorationWorld.exe")),

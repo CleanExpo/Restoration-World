@@ -15,7 +15,8 @@ A control is a deliberately broken input that the check MUST reject. It proves t
   8. Benchmark runs on the exported player build and records (record-only before L22);
      control: a missing benchmark scene is refused
 
-Usage: python tools/phase4_check.py      -> receipts/phase4/phase4-check.json and .txt
+Usage: python tools/phase4_check.py [--out DIR]   -> DIR (default receipts/phase4)/phase4-check.json and .txt
+The done gate passes --out to a temporary folder: a recipe that rewrites tracked receipts moves the tree it verifies.
 """
 import json
 import os
@@ -28,12 +29,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
 SERVICE = r"D:\Restoration World\rw-service"
 OUT = os.path.join(ROOT, "receipts", "phase4")
-GODOT = shutil.which("godot_console") or "godot_console"
+# The done gate runs this with a System32-only PATH: Godot and Node are found the way run_harness.py finds them.
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from run_harness import GIT, GODOT, tool_env  # noqa: E402
 PY = sys.executable
+POWERSHELL = shutil.which("powershell") or os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32",
+                                                         "WindowsPowerShell", "v1.0", "powershell.exe")
+
+
+def gate_env():
+    """tool_env() plus Godot's folder on PATH (parse_check.ps1 calls godot_console by name) and, when the done gate has
+    removed them, APPDATA and LOCALAPPDATA under USERPROFILE: without APPDATA Godot looks for its export templates in
+    ./Godot and the export fails."""
+    env = tool_env()
+    env["PATH"] = env.get("PATH", "") + os.pathsep + os.path.dirname(GODOT)
+    home = env.get("USERPROFILE", "")
+    if home:
+        env.setdefault("APPDATA", os.path.join(home, "AppData", "Roaming"))
+        env.setdefault("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
+    return env
 
 
 def run(cmd, cwd=ROOT, timeout=900):
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace")
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace",
+                       env=gate_env())
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
@@ -43,6 +62,9 @@ def gdunit(path):
 
 
 def main():
+    global OUT
+    if "--out" in sys.argv:
+        OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
@@ -68,13 +90,13 @@ def main():
         record("control_edited_types_rejected", code != 0 and "STALE TYPES" in out, out)
 
         run([GODOT, "--headless", "--path", CLIENT, "--import"], timeout=300)
-        code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1"])
+        code, out = run([POWERSHELL, "-NoProfile", "-File", "tools/parse_check.ps1"])
         record("client_scripts_parse", code == 0 and "ALL OK" in out, out)
         bad = os.path.join(tmp, "badproj")
         os.makedirs(bad)
         open(os.path.join(bad, "project.godot"), "w").write("config_version=5\n")
         open(os.path.join(bad, "broken.gd"), "w").write("extends Node\nfunc broken(:\n")
-        code, out = run(["powershell", "-NoProfile", "-File", "tools/parse_check.ps1", "-Client", bad])
+        code, out = run([POWERSHELL, "-NoProfile", "-File", "tools/parse_check.ps1", "-Client", bad])
         record("control_broken_script_fails_parse", code != 0 and "FAIL res://broken.gd" in out, out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -103,8 +125,8 @@ def main():
                      "--label", "control-missing-scene", "--out", os.path.join(OUT, "control")])
     record("control_missing_bench_scene_refused", code != 0 and "not found" in out, out)
 
-    _, client_head = run(["git", "rev-parse", "HEAD"])
-    _, service_head = run(["git", "-C", SERVICE, "rev-parse", "HEAD"])
+    _, client_head = run([GIT, "rev-parse", "HEAD"])
+    _, service_head = run([GIT, "-C", SERVICE, "rev-parse", "HEAD"])
     summary = {"client_commit": client_head.strip(), "service_commit": service_head.strip(), "checks": results,
                "verdict": "PASS" if all(results.values()) else "FAIL",
                "note": "Benchmark numbers are record-only before L22 and vary with desktop load; level benchmarks need a quiet machine."}

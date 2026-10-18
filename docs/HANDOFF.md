@@ -1,5 +1,18 @@
 # HANDOFF — Restoration World
 
+## Session 7: L2 technician claim (read this first)
+
+Approved by the founder on 19 Oct 2026 ("go ahead with L2"); check list docs/checks/L2-exact-checks.md. Done-gate contract v2 w_21277704b362 (branch rw/l2-claim; supersedes w_4b7ac007130d, same 12 criteria, only C12's recipe gains --out).
+
+- Service (D:/Restoration World/rw-service, branch rw/l2-claim-service, on b21b9322): 0602adf1 adds the claim (three moisture zones, a four-option decision card with four effects each, the power-on shortcut as a simulation boundary with its consequence), enter-claim, decide-claim (option id only; any effects key is invalid-command, NEG-2a) and complete-claim (reputation by the option, businessCredits by the AUD 3,500 fee minus its cost). 99984f47 adds checkDecisionCard (NEG-2b), run at module load; two mutants caught. 141 service tests, CHECKS PASSED.
+- Client (c2b7465, c085d94): levels/world is the main scene and shows the claim site while a claim is open; levels/l2_claim_site builds a fictional house from the audited kit; ui/claim_panel shows the claim and the card. The display read-back counts only what a viewer can see: a panel label must be visible and on screen; a zone label must be on screen, in front of the camera, clear of the HUD, the panel and the other zone labels. Four stand-in materials (carpet dry/wet, wet concrete, wet wall) are logged in ASSET_LOG.md. claim_audit.gd (C11: 6 zone states, 996 triangles, 7 controls), test_l2_claim.gd (C12: 5 tests), l2-claim.json and run_level.py claim controls (C10).
+- Found on the first frames and fixed: the unsafe option and the consequence were below the screen edge while the old read-back still reported them; the panel covered the house; the close view crowded the labels; dry and wet carpet looked the same; a wall hid its own label.
+- Gate tools (ef852c3): under the done gate (System32-only PATH, no APPDATA) phase4_check.py and export_check.py find Godot, git, PowerShell and Node as run_harness.py does, and derive APPDATA from USERPROFILE; phase4_check.py takes --out, because writing receipts/phase4 moved the tree being verified. donectl verify PASS on c085d94 (C1 to C12, all exit 0; receipts/L2/donectl-verify-c085d94.json).
+- Review round 1 (independent_review.py on 946638b): cursor and codex out of quota until 25 Oct 2026, openrouter HTTP 401; gemini's report was bound to the wrong head (receipts/L2/round1-gemini-wrong-head.json, not evidence) but its one finding was real (zone labels read back without visibility) and is fixed in c085d94; the old layout and an overlap control were each rejected by the filmed run.
+- Review round 2 (gemini lane only): client diff fc32157..0419be6 with receipts excluded, PASS, 0 blocking (receipts/L2/round2-gemini-client.json); service diff b21b9322..99984f47, PASS, 0 blocking (receipts/L2/round2-gemini-service.json). Limits: gemini has no shell, so it ran no mutants and saw no frames; mutation and clean-environment items are N/A from diff reading. A review with a shell (cursor or codex after 25 Oct) is still owed before L2 is called cleared.
+- Follow-ups: docs/governance/enforcer/run_review.py ignores the reviewer's exit code and stamps REVIEWED-HEAD on a file with no verdict (it did so when codex hit its limit); openrouter's key returns 401 (founder credential); cursor needs a spend limit or the 25 Oct reset (founder money). Look: rooms have no roof and no furniture, the zone labels float, the carpet is a flat colour, and the yard is a grey slab ring.
+- Nothing is pushed. Acceptance and any push are the founder's.
+
 ## Session 6, part 4: R6 equipment materials by role (read this first)
 
 Done-gate contract w_798795f7f981 (branch rw/r6-wip): the nine v14 criteria copied verbatim.

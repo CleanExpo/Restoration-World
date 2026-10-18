@@ -1,0 +1,106 @@
+{
+  "schema": 2,
+  "implementation_agent": "claude",
+  "reviewer_agent": "gemini/gemini-3.1-pro-preview",
+  "reviewer_session_id": "l2-claim-review-round-2",
+  "base_sha": "fc32157ec804b5fc3548b98711c42c5498c2d2b2",
+  "head_sha": "0419be61d34351a0b15ad606f211357199218325",
+  "verdict": "PASS",
+  "blocking_findings": [],
+  "checklist": [
+    {
+      "id": "coverage-ledger",
+      "verdict": "PASS",
+      "evidence": "All 35 files in the diff have been reviewed and accounted for in the coverage ledger."
+    },
+    {
+      "id": "plan-conformance",
+      "verdict": "PASS",
+      "evidence": "The diff implements the L2 Technician claim as specified. The client renders the service state and computes no rules. The round 1 finding is resolved: _label_shown in claim_site.gd now strictly checks visibility, screen enclosure, intersections with covers and other labels, and uses no_depth_test to prevent occlusion by walls. Deriving APPDATA from USERPROFILE in phase4_check.py does let the recipe depend on the caller's environment, but this is standard and acceptable for resolving missing paths in restricted environments."
+    },
+    {
+      "id": "weakened-checks",
+      "verdict": "PASS",
+      "evidence": "No checks were weakened. The new claim audit and display checks are strict and include controls that verify they fail for the right reasons."
+    },
+    {
+      "id": "mutation-control",
+      "verdict": "N/A",
+      "reason": "Cannot run mutation controls as I have no shell or repo access.",
+      "evidence": "Diff inspection shows controls are implemented in claim_audit.gd and run_level.py."
+    },
+    {
+      "id": "guard-falsification",
+      "verdict": "N/A",
+      "reason": "Cannot run tests to falsify guards.",
+      "evidence": "Diff inspection shows tests in test_l2_claim.gd cover the new logic, including off-screen label read-backs."
+    },
+    {
+      "id": "clean-environment-suite",
+      "verdict": "N/A",
+      "reason": "Cannot run the suite in a clean environment.",
+      "evidence": "Diff inspection shows phase4_check.py uses a temporary directory for output, preventing it from rewriting tracked receipts."
+    },
+    {
+      "id": "blast-radius",
+      "verdict": "PASS",
+      "evidence": "Changes are isolated to the new L2 claim feature, the junction path fix in tools, and the new main scene."
+    },
+    {
+      "id": "outbound-actions",
+      "verdict": "PASS",
+      "evidence": "No outbound network actions or downloads are introduced. Assets are local or procedural."
+    }
+  ],
+  "coverage": {
+    "reviewed": [
+      ".claude/done/ACTIVE.json",
+      ".claude/done/work/w_21277704b362/contract.json",
+      ".claude/done/work/w_21277704b362/lock.json",
+      ".claude/done/work/w_4b7ac007130d/contract.json",
+      ".claude/done/work/w_4b7ac007130d/lock.json",
+      "client/assets/ASSET_LOG.md",
+      "client/assets/materials/beige_wall_wet.tres",
+      "client/assets/materials/carpet.tres",
+      "client/assets/materials/carpet_wet.tres",
+      "client/assets/materials/concrete_floor_wet.tres",
+      "client/core/rw_types.gd",
+      "client/harness/claim_audit.gd",
+      "client/harness/claim_audit.gd.uid",
+      "client/harness/material_audit.gd",
+      "client/harness/runs/l2-claim.json",
+      "client/levels/l1_home_base/home_base.gd",
+      "client/levels/l2_claim_site/claim_site.gd",
+      "client/levels/l2_claim_site/claim_site.gd.uid",
+      "client/levels/l2_claim_site/claim_site.tscn",
+      "client/levels/world/world.gd",
+      "client/levels/world/world.gd.uid",
+      "client/levels/world/world.tscn",
+      "client/project.godot",
+      "client/tests/test_l2_claim.gd",
+      "client/tests/test_l2_claim.gd.uid",
+      "client/ui/claim_panel.gd",
+      "client/ui/claim_panel.gd.uid",
+      "docs/checks/L2-REVIEW-PROMPT.md",
+      "tools/bench.py",
+      "tools/check_types.py",
+      "tools/export_check.py",
+      "tools/phase4_check.py",
+      "tools/run_harness.py",
+      "tools/run_level.py",
+      "tools/service_check.py"
+    ],
+    "not_reviewed": []
+  },
+  "reviewed_at": "2026-10-18T17:31:30.134794+00:00",
+  "diff_coverage": {
+    "total_chars": 115942,
+    "shown_chars": 115942,
+    "truncated": false,
+    "excluded_files": [],
+    "scope_paths": [
+      ":(exclude)receipts"
+    ],
+    "unseen_files": []
+  }
+}

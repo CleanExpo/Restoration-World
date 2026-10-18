@@ -1,0 +1,76 @@
+{
+  "schema": 2,
+  "implementation_agent": "claude",
+  "reviewer_agent": "gemini/gemini-3.1-pro-preview",
+  "reviewer_session_id": "l2-review-session",
+  "base_sha": "b21b932255ce41049cf503cf0b06f58804323dae",
+  "head_sha": "99984f47270a4b6ef4b7ac4daa3706ddbfadfdff",
+  "verdict": "PASS",
+  "blocking_findings": [],
+  "checklist": [
+    {
+      "id": "coverage-ledger",
+      "verdict": "PASS",
+      "evidence": "All files in the diff are accounted for in the coverage section."
+    },
+    {
+      "id": "plan-conformance",
+      "verdict": "PASS",
+      "evidence": "The diff implements the L2 requirements as described in the prompt, including the claim state, decision card, and authoring checks."
+    },
+    {
+      "id": "weakened-checks",
+      "verdict": "PASS",
+      "evidence": "No existing checks were weakened; new checks were added for the claim commands and state."
+    },
+    {
+      "id": "mutation-control",
+      "verdict": "N/A",
+      "reason": "I cannot run the mutation controls as I have no shell or repo.",
+      "evidence": "N/A"
+    },
+    {
+      "id": "guard-falsification",
+      "verdict": "PASS",
+      "evidence": "The new guards in parseCommand and reduceWorld correctly reject invalid commands and states."
+    },
+    {
+      "id": "clean-environment-suite",
+      "verdict": "N/A",
+      "reason": "I cannot run the test suite as I have no shell or repo.",
+      "evidence": "N/A"
+    },
+    {
+      "id": "blast-radius",
+      "verdict": "PASS",
+      "evidence": "The changes are isolated to the new L2 claim functionality and do not affect existing L1 features."
+    },
+    {
+      "id": "outbound-actions",
+      "verdict": "PASS",
+      "evidence": "No outbound actions are introduced in the diff."
+    }
+  ],
+  "coverage": {
+    "reviewed": [
+      "apps/web/src/lib/restoration-world/scenario.test.ts",
+      "apps/web/src/lib/restoration-world/scenario.ts",
+      "apps/web/src/lib/restoration-world/schema/gen-gdscript.ts",
+      "apps/web/src/lib/restoration-world/schema/schema.test.ts",
+      "apps/web/src/lib/restoration-world/schema/world.schema.json",
+      "apps/web/src/lib/restoration-world/service/world-service.test.ts"
+    ],
+    "not_reviewed": []
+  },
+  "reviewed_at": "2026-10-18T17:35:54.450904+00:00",
+  "diff_coverage": {
+    "total_chars": 91108,
+    "shown_chars": 91108,
+    "truncated": false,
+    "excluded_files": [],
+    "scope_paths": [
+      "apps/web/src/lib/restoration-world"
+    ],
+    "unseen_files": []
+  }
+}

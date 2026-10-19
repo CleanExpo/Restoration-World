@@ -235,9 +235,10 @@ func displayed_state() -> Dictionary:
 	var shown := _hud.displayed()
 	var labels := {}
 	for id in AREAS:
-		var label: Label3D = get_node_or_null("World/label_" + id)
-		labels[id] = label.text if label != null else ""
-	shown["area_labels"] = labels
+		labels[id] = get_node_or_null("World/label_" + id)
+	# The same read-back as the L2 zone labels: a hidden, off-screen, covered or unreadable label reads as "" (gate review
+	# of 80ad87d, P1-L1-HIDDEN-LABEL: a hidden label still read as shown).
+	shown["area_labels"] = RWScreenRead.labels3d_shown(labels, _cam)
 	return shown
 
 

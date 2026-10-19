@@ -405,3 +405,92 @@ static func clipped(c: CanvasItem) -> bool:
 			return true
 		p = p.get_parent()
 	return false
+
+
+## Each Label3D's text if a viewer can read it, else "". `labels` maps an id to its label, or to null when the level has
+## none. Shared by the L1 area labels and the L2 zone labels (gate review of 80ad87d, P1-L1-HIDDEN-LABEL).
+static func labels3d_shown(labels: Dictionary, cam: Camera3D) -> Dictionary:
+	var outlines := {}
+	for id in labels:
+		outlines[id] = label3d_outline(labels[id], cam)
+	# Every control that paints over the world, at any depth in any canvas layer (L2 review round 3, note 3: only the
+	# HUD's and panel's direct children counted, so a cover under a zero-size root was missed).
+	var covers := []
+	for entry in painted(cam.get_tree().root):
+		covers.append(paint_rect(entry[1] as CanvasItem))
+	var screen := cam.get_viewport().get_visible_rect()
+	var shown := {}
+	for id in labels:
+		shown[id] = _label3d_shown(labels[id], id, outlines, cam, screen, covers)
+	return shown
+
+
+## A label's text if a viewer can read it, else "": the label is visible, in front of the camera, wholly on screen, clear
+## of every panel drawn over the world and of every other label in the set (L2 review round 1: the old read-back reported
+## labels under the claim panel; the frames also showed two labels drawn over each other).
+static func _label3d_shown(label: Label3D, id: String, outlines: Dictionary, cam: Camera3D, screen: Rect2,
+		covers: Array) -> String:
+	var outline: Variant = outlines[id]
+	if outline == null:
+		return ""
+	if not screen.encloses(outline):
+		return ""
+	# Faded or tiny text is not readable either (L2 review round 3, note 3).
+	if label.modulate.a * (1.0 - label.transparency) < MIN_OPACITY:
+		return ""
+	if label3d_culled(label, cam):
+		return ""
+	if label3d_line_px(label, outline) < MIN_TEXT_PX:
+		return ""
+	for cover in covers:
+		if overlaps(cover as Rect2, outline):
+			return ""
+	for other in outlines:
+		if other != id and outlines[other] != null and (outlines[other] as Rect2).intersects(outline):
+			return ""
+	return label.text
+
+
+## True if the camera may not draw the label as its text: on no render layer the camera sees (round 7, Kimi note 4), drawn
+## as a shadow only, culled by distance or by a moved bounding box, or drawn with a material that replaces or overlays its
+## text (round 7, Claude note N1; round 8, Kimi note 3). The last three can still draw it, so they read as not shown rather than guessed at.
+static func label3d_culled(label: Label3D, cam: Camera3D) -> bool:
+	return (label.layers & cam.cull_mask) == 0 or label.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
+		or label.visibility_range_begin != 0.0 or label.visibility_range_end != 0.0 or label.custom_aabb != AABB() \
+		or label.material_override != null or label.material_overlay != null
+
+
+## The on-screen height of one line of the label's glyphs: the outline's height with the text outline taken off,
+## divided by the number of lines (round 4, Kimi note 4: the outline inflated a 48 px line by 24 px).
+static func label3d_line_px(label: Label3D, outline: Rect2) -> float:
+	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+	var px := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
+	var glyphs := px.y / (px.y + 2.0 * label.outline_size)
+	return outline.size.y * glyphs / (label.text.count("\n") + 1)
+
+
+## The label's outline on screen, or null when it is hidden, empty or partly behind the camera. The label always faces
+## the camera, so its outline is its text's width and height along the camera's right and up. The size is measured from
+## the font: a billboard Label3D's get_aabb() is a cube as tall as the text is wide.
+static func label3d_outline(label: Label3D, cam: Camera3D) -> Variant:
+	if label == null or not label.is_visible_in_tree() or label.text == "":
+		return null
+	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+	var px := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
+	# The label's own scale shrinks or grows its text on screen (round 6, Claude note F5).
+	var scale := label.global_basis.get_scale()
+	var size := (px + Vector2.ONE * 2 * label.outline_size) * label.pixel_size * Vector2(scale.x, scale.y)
+	var right := cam.global_basis.x * size.x * 0.5
+	var up := cam.global_basis.y * size.y * 0.5
+	# The label's pixel offset shifts its text along the camera's right and up (round 5, Kimi note 5).
+	var shift := (cam.global_basis.x * label.offset.x + cam.global_basis.y * label.offset.y) * label.pixel_size
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for corner in [-right - up, -right + up, right - up, right + up]:
+		var at: Vector3 = label.global_position + shift + corner
+		if cam.is_position_behind(at):
+			return null
+		var p := cam.unproject_position(at)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	return Rect2(lo, hi - lo)

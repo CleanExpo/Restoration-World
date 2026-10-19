@@ -697,6 +697,33 @@ func test_world_shows_the_level_the_state_names() -> void:
 	assert_str(RWWorld.level_for({"claim": "on-site"})).is_equal(RWWorld.HOME)
 
 
+## The L1 area labels read back through the same check as the L2 zone labels: a hidden or see-through label reads as ""
+## (gate review of 80ad87d, P1-L1-HIDDEN-LABEL: home_base returned each label's text whether or not it could be seen).
+func test_home_base_hidden_area_label_reads_as_not_shown(_timeout := 30000) -> void:
+	var root := get_tree().root
+	var size_before := root.size
+	root.size = Vector2i(1920, 1080)
+	var home := (load("res://levels/l1_home_base/home_base.tscn") as PackedScene).instantiate() as RWHomeBase
+	add_child(home)
+	home.set_active(true)
+	await home.show_view("wide", 0.001)
+	home._show({"stage": "briefing", "revision": 1, "homeBase": {"areas": [{"id": "office", "label": "Office"}]},
+		"business": {"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
+			"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+	await await_idle_frame()
+	assert_str(home.displayed_state().area_labels["office"]).is_equal("Office")
+	var label := home.get_node("World/label_office") as Label3D
+	label.visible = false
+	assert_str(home.displayed_state().area_labels["office"]).is_equal("")
+	label.visible = true
+	label.transparency = 1.0
+	assert_str(home.displayed_state().area_labels["office"]).is_equal("")
+	label.transparency = 0.0
+	assert_str(home.displayed_state().area_labels["office"]).is_equal("Office")
+	home.free()
+	root.size = size_before
+
+
 ## A state from the world's own poll switches to the claim site and draws the claim on it; no scripted refresh is called
 ## (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the card stayed empty until a harness refresh).
 func test_world_poll_draws_the_claim_it_switches_to() -> void:

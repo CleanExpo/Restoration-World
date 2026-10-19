@@ -257,6 +257,16 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	cost.visibility_layer = 0
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	cost.visibility_layer = 1
+	# Gate review of 80ad87d: a parent on no drawn layer hides the label (P1-CLAIM-PARENT-LAYER), and so does a parent that
+	# clips its children to its own drawn pixels (P1-CLAIM-CHILD-MASK).
+	card.visibility_layer = 0
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	card.visibility_layer = 1
+	var cost_parent := cost.get_parent() as CanvasItem
+	cost_parent.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	cost_parent.clip_children = CanvasItem.CLIP_CHILDREN_DISABLED
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
 	panel._rows[0].cost.visible_ratio = 0.5
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	panel._rows[0].cost.visible_ratio = 1.0
@@ -685,3 +695,20 @@ func test_world_shows_the_level_the_state_names() -> void:
 	assert_str(RWWorld.level_for({"claim": claim("decided")})).is_equal(RWWorld.SITE)
 	assert_str(RWWorld.level_for({"claim": claim("complete")})).is_equal(RWWorld.HOME)
 	assert_str(RWWorld.level_for({"claim": "on-site"})).is_equal(RWWorld.HOME)
+
+
+## A state from the world's own poll switches to the claim site and draws the claim on it; no scripted refresh is called
+## (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the card stayed empty until a harness refresh).
+func test_world_poll_draws_the_claim_it_switches_to() -> void:
+	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
+	add_child(world)
+	await await_idle_frame()
+	assert_str(world._site._panel._fields.title.text).is_not_equal("Burst hose")
+	world._client.state_changed.emit({"stage": "briefing", "revision": 3, "claim": claim("on-site"), "business": {
+		"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
+		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+	await await_idle_frame()
+	assert_str(world.shown_level()).is_equal(RWWorld.SITE)
+	assert_str(world._site._panel._fields.title.text).is_equal("Burst hose")
+	assert_str(world._site._panel._fields.stage.text).is_equal("Claim stage: on-site")
+	world.free()

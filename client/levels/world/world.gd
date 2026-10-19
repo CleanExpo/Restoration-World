@@ -25,7 +25,7 @@ func _ready() -> void:
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
 	add_child(_client)
-	_client.state_changed.connect(func(state: Dictionary) -> void: _show_level(level_for(state)))
+	_client.state_changed.connect(_on_state)
 	var timer := Timer.new()
 	timer.wait_time = REFRESH_S
 	timer.autostart = true
@@ -40,6 +40,14 @@ static func level_for(state: Dictionary) -> String:
 	if typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE:
 		return SITE
 	return HOME
+
+
+## Every state the world reads shows the level it names and is drawn on that level, so ordinary polling keeps the site
+## current without a scripted refresh (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the claim site has no poll of its
+## own and showed an empty card after the world switched to it).
+func _on_state(state: Dictionary) -> void:
+	_show_level(level_for(state))
+	_active()._show(state)
 
 
 func _show_level(level: String) -> void:

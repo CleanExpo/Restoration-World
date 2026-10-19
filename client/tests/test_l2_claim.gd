@@ -520,7 +520,27 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	pole.add_theme_stylebox_override("panel", upward)
 	pole.position = Vector2(310, 700)
 	pole.size = Vector2.ONE
-	for painter: Control in [shadowed, blank, lined, slab, leaner, pole]:
+	# Round 14 (Codex note 1): a large negative grow turns the line over, past its box's far end, onto the text.
+	var flipped := StyleBoxLine.new()
+	flipped.grow_begin = -300.0
+	var turned := Panel.new()
+	turned.add_theme_stylebox_override("panel", flipped)
+	turned.position = Vector2(150, 310)
+	turned.size = Vector2(100, 1)
+	var backward := StyleBoxLine.new()
+	backward.grow_end = -300.0
+	var returned := Panel.new()
+	returned.add_theme_stylebox_override("panel", backward)
+	returned.position = Vector2(450, 310)
+	returned.size = Vector2(100, 1)
+	# Round 14 (Claude note 5): a negative thickness paints upward from the box's top edge.
+	var upturned := StyleBoxLine.new()
+	upturned.thickness = -20
+	var ledge := Panel.new()
+	ledge.add_theme_stylebox_override("panel", upturned)
+	ledge.position = Vector2(280, 330)
+	ledge.size = Vector2(100, 1)
+	for painter: Control in [shadowed, blank, lined, slab, leaner, pole, turned, returned, ledge]:
 		var top9 := CanvasLayer.new()
 		top9.layer = 50
 		top9.add_child(painter)

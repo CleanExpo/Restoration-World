@@ -45,7 +45,7 @@ func _broken_scripts(dir: String) -> Array[String]:
 		if not (dir == "res://" and sub in ["addons", "tests", ".godot"]):
 			out.append_array(_broken_scripts(dir.path_join(sub)))
 	for file in DirAccess.get_files_at(dir):
-		if file.get_extension() == "gd":
+		if file.get_extension().to_lower() == "gd":
 			var s := load(dir.path_join(file)) as GDScript
 			if s == null or not s.can_instantiate():
 				out.append(dir.path_join(file))

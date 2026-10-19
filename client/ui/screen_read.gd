@@ -189,12 +189,20 @@ static func style_reach(c: Control) -> Array:
 			# thickness, and past its two ends by its grows (round 12, Claude note 6; round 13, Codex note 2: not across
 			# the line). 1 px more on every side for the whole-pixel rectangle it is drawn as.
 			var ln := sb as StyleBoxLine
-			var a := maxf(0.0, ln.grow_begin) + 1.0
-			var b := maxf(0.0, ln.grow_end) + 1.0
+			# Along the line it runs from -grow_begin to its length + grow_end, either way round: measured, a grow_begin
+			# of -300 on a 100 px box paints 100 to 300 (round 14, Codex note 1).
+			var length := c.size.y if ln.vertical else c.size.x
+			var from := -ln.grow_begin
+			var to := length + ln.grow_end
+			var a := maxf(0.0, -minf(from, to)) + 1.0
+			var b := maxf(0.0, maxf(from, to) - length) + 1.0
+			# Measured: a negative thickness paints that far above the box (left of it, when vertical) (round 14,
+			# Claude note 5).
+			var back := maxf(0.0, -ln.thickness) + 1.0
 			if ln.vertical:
-				side = [1.0, a, maxf(0.0, ln.thickness - c.size.x) + 1.0, b]
+				side = [back, a, maxf(0.0, ln.thickness - c.size.x) + 1.0, b]
 			else:
-				side = [a, 1.0, b, maxf(0.0, ln.thickness - c.size.y) + 1.0]
+				side = [a, back, b, maxf(0.0, ln.thickness - c.size.y) + 1.0]
 		for i in 4:
 			m[i] = maxf(m[i], side[i])
 	return m

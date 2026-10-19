@@ -170,8 +170,18 @@ static func _shown(l: Label) -> String:
 	if l.is_inside_tree():
 		if not l.is_visible_in_tree():
 			return ""
-		if not l.get_viewport().get_visible_rect().encloses(RWScreenRead.screen_rect(l)):
+		if not l.get_tree().root.get_visible_rect().encloses(RWScreenRead.screen_rect(l)) or RWScreenRead.clipped(l):
 			return ""
+		# Drawn only when its visibility layer is one the viewport draws (round 7, Kimi note 4).
+		if (l.visibility_layer & l.get_viewport().canvas_cull_mask) == 0:
+			return ""
+		# Text cut to the label's box: clipped or trimmed with lines below the box, or one line wider than the box (round
+		# 7, Kimi note 3).
+		if l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+			if l.get_visible_line_count() < l.get_line_count():
+				return ""
+			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and _text_width(l) > l.size.x:
+				return ""
 		# Text partly revealed, or drawn in a see-through colour, is not readable (round 4, Claude note 1).
 		if l.visible_characters != -1 or l.visible_ratio < 1.0 or l.max_lines_visible != -1 or l.lines_skipped != 0:
 			return ""
@@ -187,3 +197,11 @@ static func _shown(l: Label) -> String:
 		if RWScreenRead.covered(l):
 			return ""
 	return l.text
+
+
+## The width the label's text needs in its own font and size.
+static func _text_width(l: Label) -> float:
+	var ls := l.label_settings
+	var font: Font = ls.font if ls != null and ls.font != null else l.get_theme_font("font")
+	var size: int = ls.font_size if ls != null else l.get_theme_font_size("font_size")
+	return font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

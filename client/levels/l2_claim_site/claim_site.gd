@@ -125,18 +125,15 @@ static func build_world() -> Node3D:
 			for s in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
 		world.add_child(prop)
-	for x in range(-3, 10, 2):
-		for z in range(-3, 12, 2):
-			if x > 0 and x < 6 and z > 0 and z < 8:
-				continue
-			var yard: Node3D = (load(KIT + "floor_2x2.glb") as PackedScene).instantiate()
-			yard.name = "yard_%d_%d" % [x + 3, z + 3]
-			yard.position = Vector3(x, 0, z)
-			yard.set_meta("kind", "yard")
-			yard.set_meta("zone", "")
-			yard.set_meta("file", "floor_2x2.glb")
-			_paint(yard, MATERIALS["yard"]["dry"])
-			world.add_child(yard)
+	for cell: Vector2i in yard_cells():
+		var yard: Node3D = (load(KIT + "floor_2x2.glb") as PackedScene).instantiate()
+		yard.name = "yard_%d_%d" % [cell.x + 3, cell.y + 3]
+		yard.position = Vector3(cell.x, 0, cell.y)
+		yard.set_meta("kind", "yard")
+		yard.set_meta("zone", "")
+		yard.set_meta("file", "floor_2x2.glb")
+		_paint(yard, MATERIALS["yard"]["dry"])
+		world.add_child(yard)
 	for id in ZONE_ANCHORS:
 		var label := Label3D.new()
 		label.name = "zone_" + id
@@ -150,6 +147,17 @@ static func build_world() -> Node3D:
 		label.position = ZONE_ANCHORS[id]
 		world.add_child(label)
 	return world
+
+
+## The (x, z) of every yard slab: a ring of 2 m slabs round the house. One list for build_world and the claim audit
+## (round 6, Kimi note 5: the bounds were written in both files).
+static func yard_cells() -> Array:
+	var cells := []
+	for x in range(-3, 10, 2):
+		for z in range(-3, 12, 2):
+			if not (x > 0 and x < 6 and z > 0 and z < 8):
+				cells.append(Vector2i(x, z))
+	return cells
 
 
 ## Draws each zone the service sent: its label shows the service's values, and its pieces are wet while the zone's drying
@@ -219,6 +227,8 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 	# Faded or tiny text is not readable either (L2 review round 3, note 3).
 	if label.modulate.a * (1.0 - label.transparency) < RWScreenRead.MIN_OPACITY:
 		return ""
+	if _culled(label, _cam):
+		return ""
 	if _line_px(label, outline) < RWScreenRead.MIN_TEXT_PX:
 		return ""
 	for cover in _covers():
@@ -228,6 +238,15 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 		if other != id and outlines[other] != null and (outlines[other] as Rect2).intersects(outline):
 			return ""
 	return label.text
+
+
+## True if the camera may not draw the label as its text: on no render layer the camera sees (round 7, Kimi note 4), drawn
+## as a shadow only, culled by distance or by a moved bounding box, or drawn with a material that replaces its text
+## (round 7, Claude note N1). The last three can still draw it, so they read as not shown rather than guessed at.
+static func _culled(label: Label3D, cam: Camera3D) -> bool:
+	return (label.layers & cam.cull_mask) == 0 or label.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
+		or label.visibility_range_begin != 0.0 or label.visibility_range_end != 0.0 or label.custom_aabb != AABB() \
+		or label.material_override != null
 
 
 ## The on-screen height of one line of the label's glyphs: the outline's height with the text outline taken off,

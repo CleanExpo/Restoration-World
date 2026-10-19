@@ -145,6 +145,88 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	win.add_child(inner)
 	assert_int(RWScreenRead.layer_of(item, null)).is_equal(RWScreenRead.WINDOW_LAYER + inner.layer)
 	win.free()
+	# Round 7: a sub-window's place moves what is in it; two windows side by side may each draw over the other; a
+	# window inside another draws over it, not under it.
+	var host := Node.new()
+	var w1 := Window.new()
+	w1.position = Vector2i(300, 200)
+	var w2 := Window.new()
+	var w3 := Window.new()
+	w3.position = Vector2i(10, 20)
+	var in_w3 := ColorRect.new()
+	w3.add_child(in_w3)
+	w1.add_child(w3)
+	host.add_child(w1)
+	host.add_child(w2)
+	assert_vector(RWScreenRead.window_offset(in_w3)).is_equal(Vector2(310, 220))
+	assert_bool(RWScreenRead.may_draw_over(w1, w2)).is_true()
+	assert_bool(RWScreenRead.may_draw_over(w2, w1)).is_true()
+	assert_bool(RWScreenRead.may_draw_over(w3, w1)).is_true()
+	assert_bool(RWScreenRead.may_draw_over(w1, w3)).is_false()
+	assert_bool(RWScreenRead.may_draw_over(w1, null)).is_true()
+	assert_bool(RWScreenRead.may_draw_over(null, w1)).is_false()
+	host.free()
+	# Round 7: every 2D node that paints covers, an unknown painter covers everywhere, an inverted polygon covers round
+	# its hole, and a plain Node2D draws nothing.
+	var spot: Vector2 = panel._rows[3].boundary.get_global_rect().position
+	var tex := ImageTexture.create_from_image(Image.create(40, 40, false, Image.FORMAT_RGBA8))
+	var frames := SpriteFrames.new()
+	frames.add_frame("default", tex)
+	var anim := AnimatedSprite2D.new()
+	anim.sprite_frames = frames
+	anim.position = spot
+	var line := Line2D.new()
+	line.points = PackedVector2Array([spot, spot + Vector2(40, 0)])
+	var quad := QuadMesh.new()
+	quad.size = Vector2(40, 40)
+	var mesh2d := MeshInstance2D.new()
+	mesh2d.mesh = quad
+	mesh2d.position = spot
+	var drawer := GDScript.new()
+	drawer.source_code = "extends Node2D\nfunc _draw() -> void:\n\tdraw_rect(Rect2(0, 0, 40, 40), Color.WHITE)\n"
+	drawer.reload()
+	var custom := Node2D.new()
+	custom.set_script(drawer)
+	var hole := Polygon2D.new()
+	hole.polygon = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)])
+	hole.invert_enabled = true
+	hole.invert_border = 5000.0
+	for cover: Node2D in [anim, line, mesh2d, CPUParticles2D.new(), custom, hole]:
+		var top := CanvasLayer.new()
+		top.layer = 50
+		top.add_child(cover)
+		add_child(top)
+		assert_str(panel.displayed().options[3].boundary).override_failure_message(cover.get_class()).is_equal("")
+		top.free()
+	var top2 := CanvasLayer.new()
+	top2.layer = 50
+	top2.add_child(Node2D.new())
+	add_child(top2)
+	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
+	top2.free()
+	# Round 7: text cut by a clipping parent, clipped to a narrow or short box, or on a layer the viewport does not draw.
+	var cost: Label = panel._rows[0].cost
+	var card := panel.get_child(0) as Control
+	cost.position.x -= card.size.x
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	card.clip_contents = true
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	card.clip_contents = false
+	cost.position.x += card.size.x
+	cost.clip_text = true
+	cost.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var box := cost.size
+	cost.size = Vector2(20, box.y)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cost.size = Vector2(box.x, 2)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	cost.clip_text = false
+	cost.size = box
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	cost.visibility_layer = 0
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	cost.visibility_layer = 1
 	panel._rows[0].cost.visible_ratio = 0.5
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	panel._rows[0].cost.visible_ratio = 1.0
@@ -195,6 +277,25 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	carpet.scale = Vector3.ONE * 0.1
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.scale = Vector3.ONE
+	# Round 7: on a render layer the camera does not draw, drawn as a shadow only, culled by a moved bounding box, or
+	# drawn with a material that replaces its text.
+	carpet.layers = 2
+	site._cam.cull_mask = 1
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.layers = 1
+	carpet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	carpet.custom_aabb = AABB(Vector3(100, 100, 100), Vector3.ONE)
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.custom_aabb = AABB()
+	carpet.visibility_range_end = 0.1
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.visibility_range_end = 0.0
+	carpet.material_override = StandardMaterial3D.new()
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.material_override = null
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal(shown)
 	# A cover under a zero-size root control in a canvas layer, over the label's outline.
 	var outline: Rect2 = site._outline(carpet)
 	var over := CanvasLayer.new()

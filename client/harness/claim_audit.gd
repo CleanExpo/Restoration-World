@@ -28,10 +28,10 @@ static var STATES := {}
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
 var _reference := {}
-## Label3D settings a zone label must keep as build_world sets them, and a label from a fresh build to compare with.
-const LABEL_SETTINGS := ["billboard", "no_depth_test", "font_size", "pixel_size", "outline_size", "modulate",
-	"outline_modulate", "transparency", "visible", "layers", "visibility_range_begin", "visibility_range_end", "font",
-	"double_sided", "alpha_cut", "texture_filter", "fixed_size"]
+## A label from a fresh build to compare each zone label with: every stored Label3D property must equal it except the
+## two that differ by zone and have their own checks below, the text and the place (round 7, Claude note N1 and Kimi
+## note 5: a fixed list of settings let material_override, custom_aabb, shaded or alignment pass).
+const LABEL_OWN := ["text", "transform"]
 var _fresh_label: Label3D
 ## file name -> {mesh node path inside the piece: transform from the piece to that mesh}, from the files on disk.
 var _inner := {}
@@ -122,10 +122,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 	for i in RWClaimSite.PROPS.size():
 		declared_names.append("prop_%d" % i)
 	# The yard ring, as build_world lays it (round 5, Kimi note 4: a deleted slab was not missed).
-	for x in range(-3, 10, 2):
-		for z in range(-3, 12, 2):
-			if not (x > 0 and x < 6 and z > 0 and z < 8):
-				declared_names.append("yard_%d_%d" % [x + 3, z + 3])
+	for cell: Vector2i in RWClaimSite.yard_cells():
+		declared_names.append("yard_%d_%d" % [cell.x + 3, cell.y + 3])
 	for pname in declared_names:
 		var node := world.get_node_or_null(NodePath(pname))
 		if node == null:
@@ -149,6 +147,10 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if mi.transparency != 0.0 or mi.visibility_range_begin != 0.0 or mi.visibility_range_end != 0.0 or mi.layers != 1:
 			_fail("%s: mesh is see-through, distance-culled or off render layer 1 (transparency %s, range %s..%s, layers %d)" % [where,
 				mi.transparency, mi.visibility_range_begin, mi.visibility_range_end, mi.layers])
+		# Drawn as a shadow only, or culled by a bounding box moved off the mesh (round 7, Kimi note 2, Claude note N1).
+		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or mi.custom_aabb != AABB():
+			_fail("%s: mesh is drawn as a shadow only or has a custom bounding box (cast_shadow %d, custom_aabb %s)" % [where,
+				mi.cast_shadow, mi.custom_aabb])
 		if mi.material_override != null or mi.material_overlay != null:
 			_fail("%s: material_override or material_overlay is set; only the audited surface materials may render" % where)
 		var scale := SceneAudit._world_basis(mi, world).get_scale()
@@ -217,9 +219,10 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if lbl.offset != Vector2.ZERO:
 			_fail("%s: label for zone %s is drawn offset by %s pixels from its anchor" % [label, id, lbl.offset])
 		# Every drawing setting build_world gives a zone label, compared with a fresh label (round 6, Claude note F5:
-		# a shrunk label, one turned off the camera or one a wall can hide passed). Scale is checked here; place above.
-		for prop in LABEL_SETTINGS:
-			if lbl.get(prop) != _fresh_label.get(prop):
+		# a shrunk label, one turned off the camera or one a wall can hide passed). Scale is checked here; place below.
+		for p in lbl.get_property_list():
+			var prop: String = p["name"]
+			if p["usage"] & PROPERTY_USAGE_STORAGE and not LABEL_OWN.has(prop) and lbl.get(prop) != _fresh_label.get(prop):
 				_fail("%s: label for zone %s has %s = %s, build_world sets %s" % [label, id, prop, lbl.get(prop), _fresh_label.get(prop)])
 		if not lbl.transform.basis.is_equal_approx(Basis.IDENTITY):
 			_fail("%s: label for zone %s is scaled or turned (%s); build_world draws it at scale 1" % [label, id, lbl.transform.basis])
@@ -480,6 +483,27 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	d[0].add_child(CSGBox3D.new())
 	_control("CSG box in the world", d[0], d[1], "cannot check")
+
+	# Round 7: settings outside the old fixed list that hide or move a label, and a mesh drawn as a shadow only or culled.
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).material_override = StandardMaterial3D.new()
+	_control("lounge wall label drawn with another material", d[0], d[1], "label for zone lounge-wall has material_override")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).custom_aabb = AABB(Vector3(100, 100, 100), Vector3.ONE)
+	_control("lounge wall label culled by its bounding box", d[0], d[1], "label for zone lounge-wall has custom_aabb")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_control("lounge wall label drawn off its anchor by alignment", d[0], d[1], "label for zone lounge-wall has horizontal_alignment")
+
+	d = _drawn(STATES["on-site"])
+	(RWHomeBase._meshes(d[0].get_node("piece_13"), [])[0] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	_control("lounge wall panel drawn as a shadow only", d[0], d[1], "piece_13: mesh is drawn as a shadow only")
+
+	d = _drawn(STATES["on-site"])
+	(RWHomeBase._meshes(d[0].get_node("piece_13"), [])[0] as MeshInstance3D).custom_aabb = AABB(Vector3(100, 100, 100), Vector3.ONE)
+	_control("lounge wall panel culled by its bounding box", d[0], d[1], "piece_13: mesh is drawn as a shadow only or has a custom bounding box")
 
 	d = _drawn(STATES["on-site"])
 	before = fails.size()

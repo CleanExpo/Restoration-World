@@ -38,19 +38,89 @@ static func paints(c: Control) -> bool:
 
 
 ## A control's rectangle on screen, with its canvas layer's offset, scale and turn (round 4, Claude note 1: a layer
-## moved off screen kept its controls' get_global_rect() on screen).
+## moved off screen kept its controls' get_global_rect() on screen), and the place of every sub-window it is in (round
+## 6, Claude note F1: an item in a sub-window was measured as if the window sat at the screen's corner).
 static func screen_rect(c: CanvasItem) -> Rect2:
-	var local := Rect2()
+	var r := c.get_global_transform_with_canvas() * local_rect(c)
+	r.position += window_offset(c)
+	return r
+
+
+## Where the sub-windows an item is in place it on the main screen: their positions added up.
+static func window_offset(n: Node) -> Vector2:
+	var at := Vector2.ZERO
+	var p := n.get_parent()
+	while p != null and p.get_parent() != null:
+		if p is Window:
+			at += Vector2((p as Window).position)
+		p = p.get_parent()
+	return at
+
+
+## Drawn without a known size: a 2D node that paints in its own _draw, or particles with no bounds. Counted as covering
+## the whole screen, so a value under it reads as not shown rather than guessed at (round 6, Claude note F3).
+const EVERYWHERE := Rect2(-1e7, -1e7, 2e7, 2e7)
+
+
+## What a 2D item paints, in its own coordinates.
+static func local_rect(c: CanvasItem) -> Rect2:
 	if c is Control:
-		local = Rect2(Vector2.ZERO, (c as Control).size)
-	elif c is Sprite2D:
-		local = (c as Sprite2D).get_rect()
-	elif c is Polygon2D and not (c as Polygon2D).polygon.is_empty():
-		var poly := (c as Polygon2D).polygon
-		local = Rect2(poly[0], Vector2.ZERO)
-		for v in poly:
-			local = local.expand(v)
-	return c.get_global_transform_with_canvas() * local
+		return Rect2(Vector2.ZERO, (c as Control).size)
+	if c is Sprite2D:
+		return (c as Sprite2D).get_rect()
+	if c is Polygon2D:
+		var pg := c as Polygon2D
+		var r := _bounds(pg.polygon, pg.offset)
+		# An inverted polygon paints everything round it out to the border, not its inside (round 6, Kimi note 2).
+		return r.grow(pg.invert_border) if pg.invert_enabled else r
+	if c is Line2D:
+		var ln := c as Line2D
+		return _bounds(ln.points, Vector2.ZERO).grow(ln.width)
+	if c is AnimatedSprite2D:
+		var a := c as AnimatedSprite2D
+		if a.sprite_frames == null or not a.sprite_frames.has_animation(a.animation) \
+				or a.frame >= a.sprite_frames.get_frame_count(a.animation):
+			return Rect2()
+		var tex := a.sprite_frames.get_frame_texture(a.animation, a.frame)
+		var size := Vector2(tex.get_size()) if tex != null else Vector2.ZERO
+		return Rect2(a.offset - (size / 2.0 if a.centered else Vector2.ZERO), size)
+	if c is MeshInstance2D:
+		var m := (c as MeshInstance2D).mesh
+		return _flat(m.get_aabb()) if m != null else Rect2()
+	if c is MultiMeshInstance2D:
+		var mm := (c as MultiMeshInstance2D).multimesh
+		return _flat(mm.get_aabb()) if mm != null else Rect2()
+	if c is GPUParticles2D:
+		return (c as GPUParticles2D).visibility_rect
+	return EVERYWHERE
+
+
+static func _bounds(points: PackedVector2Array, shift: Vector2) -> Rect2:
+	if points.is_empty():
+		return Rect2()
+	var r := Rect2(points[0] + shift, Vector2.ZERO)
+	for v in points:
+		r = r.expand(v + shift)
+	return r
+
+
+static func _flat(box: AABB) -> Rect2:
+	return Rect2(Vector2(box.position.x, box.position.y), Vector2(box.size.x, box.size.y))
+
+
+## 2D nodes that draw nothing themselves when they have no script. Every other visible 2D node paints over what is below
+## it (round 6, Claude note F3: only Sprite2D and Polygon2D counted, so a Line2D or a custom _draw node did not cover).
+const SILENT_2D := ["Node2D", "Marker2D", "Camera2D", "RemoteTransform2D", "VisibleOnScreenNotifier2D",
+	"VisibleOnScreenEnabler2D", "AudioListener2D", "AudioStreamPlayer2D", "Path2D", "PathFollow2D", "Skeleton2D", "Bone2D",
+	"CollisionShape2D", "CollisionPolygon2D", "Area2D", "StaticBody2D", "CharacterBody2D", "RigidBody2D",
+	"AnimatableBody2D", "RayCast2D", "ShapeCast2D", "CanvasGroup", "BackBufferCopy", "PointLight2D", "DirectionalLight2D",
+	"LightOccluder2D", "NavigationRegion2D", "NavigationObstacle2D", "TouchScreenButton", "Parallax2D"]
+
+
+static func paints_2d(n: Node2D) -> bool:
+	if not n.is_visible_in_tree() or opacity(n) <= 0.0:
+		return false
+	return not (SILENT_2D.has(n.get_class()) and n.get_script() == null)
 
 
 ## Draw order of a sub-window: above every canvas layer of the main window (L2 round 4, Kimi note 2).
@@ -70,7 +140,7 @@ static func painted(root: Node) -> Array:
 			continue
 		if n is Control and paints(n as Control):
 			out.append([layer_of(n, root), n])
-		elif (n is Sprite2D or n is Polygon2D) and (n as CanvasItem).is_visible_in_tree() and opacity(n as CanvasItem) > 0.0:
+		elif n is Node2D and paints_2d(n as Node2D):
 			out.append([layer_of(n, root), n])  # round 5, Kimi note 1: a drawn 2D node covers as a control does
 		stack.append_array(n.get_children())
 	return out
@@ -92,16 +162,55 @@ static func layer_of(n: Node, root: Node) -> int:
 	return layer
 
 
+## The innermost sub-window a node is in, or null in the main window.
+static func window_of(n: Node, root: Node) -> Window:
+	var p := n.get_parent()
+	while p != null and p != root:
+		if p is Window:
+			return p as Window
+		p = p.get_parent()
+	return null
+
+
+## True if an item in window `cw` may draw over one in window `lw` (null = the main window). Within one window the canvas
+## layers decide. A sub-window draws over the main window and over the window it sits in. Two windows side by side are
+## stacked by focus, which a script cannot read, so either may be on top (round 6, Kimi note 4).
+static func may_draw_over(cw: Window, lw: Window) -> bool:
+	if cw == lw or cw == null:
+		return false
+	return lw == null or not cw.is_ancestor_of(lw)
+
+
 ## True if something paints over `l`: a control in a higher canvas layer, or one later in the same layer (drawn after
-## it), whose rectangle overlaps the label's.
+## it), or one in a sub-window that may draw over the label's window, whose rectangle overlaps the label's.
 static func covered(l: Control) -> bool:
 	var root := l.get_tree().root
 	var own_layer := layer_of(l, root)
+	var own_window := window_of(l, root)
 	var rect := screen_rect(l)
 	for entry in painted(root):
 		var c: CanvasItem = entry[1]
 		if c == l or c.is_ancestor_of(l) or not screen_rect(c).intersects(rect):
 			continue
+		var cw := window_of(c, root)
+		if cw != own_window:
+			if may_draw_over(cw, own_window):
+				return true
+			continue
 		if entry[0] > own_layer or (entry[0] == own_layer and c.is_greater_than(l)):
 			return true
+	return false
+
+
+## True if part of `c` is cut off: an ancestor control that clips its contents, or a sub-window, does not hold all of
+## its rectangle (round 7, Kimi note 3: text cut by a clipping parent still read as shown).
+static func clipped(c: CanvasItem) -> bool:
+	var rect := screen_rect(c)
+	var p := c.get_parent()
+	while p != null and p.get_parent() != null:
+		if p is Control and (p as Control).clip_contents and not screen_rect(p as Control).encloses(rect):
+			return true
+		if p is Window and not Rect2(window_offset(p) + Vector2((p as Window).position), Vector2((p as Window).size)).encloses(rect):
+			return true
+		p = p.get_parent()
 	return false

@@ -17,17 +17,13 @@ extends SceneTree
 const BUDGET := 150000
 const UV_TOL := 0.002
 const SceneAudit := preload("res://harness/scene_audit.gd")
-## Zone values the service holds (scenario.ts newClaim and OUTCOMES): wet area per zone, and the drying progress after
-## each outcome. Written here, not read from claim_site.gd, so the scene cannot set its own answer.
-const WET_AREA := {"laundry-floor": 100, "lounge-carpet": 45, "lounge-wall": 30}
-const LABELS := {"laundry-floor": "Laundry floor tiles", "lounge-carpet": "Lounge carpet by the doorway", "lounge-wall": "Lounge wall behind the laundry"}
-const STATES := {
-	"on-site": [0, 0, 0],
-	"dry-in-place": [100, 100, 100],
-	"lift-and-dry": [100, 100, 100],
-	"replace-flooring": [100, 100, 40],
-	"power-on-shortcut": [0, 0, 0],
-}
+## Zone values the service holds: wet area and label per zone, and the drying progress on arrival and after each option.
+## Read from l2_zone_values.json, not from claim_site.gd, so the scene cannot set its own answer; tools/check_l2_values.py
+## fails when that file and the service's own reducer disagree (L2 review round 3, note 7).
+const VALUES := "res://harness/l2_zone_values.json"
+static var WET_AREA := {}
+static var LABELS := {}
+static var STATES := {}
 
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
@@ -41,8 +37,12 @@ func _fail(msg: String) -> void:
 
 
 func _init() -> void:
+	if not _load_values():
+		printerr("zone values missing or malformed: ", VALUES)
+		quit(2)
+		return
 	for file in _files():
-		if not ResourceLoader.exists(RWClaimSite.KIT + file):
+		if not ResourceLoader.exists(file):
 			printerr("kit file missing: ", file)
 			quit(2)
 			return
@@ -68,6 +68,20 @@ func _init() -> void:
 	else:
 		print("CLAIM AUDIT: FAIL (", fails.size(), " problems)")
 		quit(1)
+
+
+## Fills WET_AREA, LABELS and STATES ("on-site" plus one row per option) from the values file. False if it is unusable.
+static func _load_values() -> bool:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(VALUES))
+	if typeof(v) != TYPE_DICTIONARY or typeof(v.get("zones")) != TYPE_ARRAY or typeof(v.get("after")) != TYPE_DICTIONARY:
+		return false
+	for z in v.zones:
+		WET_AREA[z.id] = int(z.wetAreaPercent)
+		LABELS[z.id] = String(z.label)
+	STATES["on-site"] = v.onSite.map(func(n: Variant) -> int: return int(n))
+	for option in v.after:
+		STATES[option] = v.after[option].map(func(n: Variant) -> int: return int(n))
+	return WET_AREA.size() == RWTypes.ZONEID_ALL.size()
 
 
 ## The zones the service sends for one drying-progress row, in RWTypes.ZONEID_ALL order.
@@ -104,7 +118,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
 		var declared := _declared(mi)
-		if not (src.begins_with(RWClaimSite.KIT) and _reference.has(file)):
+		if not ((src.begins_with(RWClaimSite.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and _reference.has(file)):
 			_fail("%s: mesh %s is not from the audited kit files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
 		if declared.is_empty():
@@ -112,16 +126,28 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			continue
 		if file != declared["file"]:
 			_fail("%s: carries %s, claim_site.gd declares %s" % [where, file, declared["file"]])
+		# Where the piece stands: the position and turn claim_site.gd declares (L2 review round 3, note 6).
+		var placed: Transform3D = (_piece(mi) as Node3D).transform
+		var want_at := Transform3D(Basis(Vector3.UP, deg_to_rad(declared["turn"])), declared["at"])
+		if not placed.is_equal_approx(want_at):
+			_fail("%s: placed at %s turned %s, claim_site.gd declares %s turned %d" % [where, placed.origin,
+				placed.basis.get_euler() * 180.0 / PI, declared["at"], declared["turn"]])
 		var zone: String = declared["zone"]
 		var wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
-		var want: String = RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
+		var want: String = "" if declared["kind"] == "equipment" else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
 			continue
 		for s in mi.mesh.get_surface_count():
+			if declared["kind"] == "equipment":
+				# A prop surface takes the material for the role its geometry has in the file on disk (as the home base).
+				var r: String = (_reference[file] as Dictionary).get(SceneAudit._arrays_hash(mi.mesh, s), "")
+				want = RWHomeBase.ROLE_MATERIALS.get(r, "<no material for role %s>" % r)
 			var mat := mi.get_surface_override_material(s)
 			if mat == null or not SceneAudit._audited().has(mat.resource_path):
 				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
+			elif mat.resource_path != want and declared["kind"] == "equipment":
+				_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
 			elif mat.resource_path != want:
 				_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
 			elif mat.next_pass != null:
@@ -170,30 +196,46 @@ static func _declared(mi: Node) -> Dictionary:
 		return {}
 	var pname := String(piece.name)
 	if pname.begins_with("yard_"):
-		return {"file": "floor_2x2.glb", "kind": "yard", "zone": ""}
+		# yard_<x + 3>_<z + 3> (claim_site.gd build_world).
+		var xz := pname.trim_prefix("yard_").split("_")
+		if xz.size() != 2 or not xz[0].is_valid_int() or not xz[1].is_valid_int():
+			return {}
+		return {"file": "floor_2x2.glb", "kind": "yard", "zone": "", "at": Vector3(xz[0].to_int() - 3, 0, xz[1].to_int() - 3), "turn": 0}
+	if pname.begins_with("prop_") and pname.trim_prefix("prop_").is_valid_int():
+		var j := pname.trim_prefix("prop_").to_int()
+		if j >= 0 and j < RWClaimSite.PROPS.size():
+			var q: Array = RWClaimSite.PROPS[j]
+			return {"file": q[0], "kind": "equipment", "zone": "", "at": Vector3(q[1], 0, q[2]), "turn": q[3]}
+		return {}
 	if pname.begins_with("piece_") and pname.trim_prefix("piece_").is_valid_int():
 		var i := pname.trim_prefix("piece_").to_int()
 		if i >= 0 and i < RWClaimSite.PIECES.size():
 			var p: Array = RWClaimSite.PIECES[i]
-			return {"file": p[0], "kind": p[4], "zone": p[5]}
+			return {"file": p[0], "kind": p[4], "zone": p[5], "at": Vector3(p[1], 0, p[2]), "turn": p[3]}
 	return {}
 
 
+## Every file the claim site loads, with its folder: the kit pieces and the equipment props.
 static func _files() -> Array:
 	var out := []
 	for p in RWClaimSite.PIECES:
-		if not out.has(p[0]):
-			out.append(p[0])
+		if not out.has(RWClaimSite.KIT + p[0]):
+			out.append(RWClaimSite.KIT + p[0])
+	for q in RWClaimSite.PROPS:
+		if not out.has(RWHomeBase.EQUIPMENT + q[0]):
+			out.append(RWHomeBase.EQUIPMENT + q[0])
 	return out
 
 
+## file name -> {hash of a surface's arrays: that surface's name in the file (an equipment surface's role)}.
 func _load_reference() -> void:
-	for file in _files():
+	for path in _files():
+		var file: String = path.get_file()
 		var hashes := {}
-		var piece: Node = (load(RWClaimSite.KIT + file) as PackedScene).instantiate()
+		var piece: Node = (load(path) as PackedScene).instantiate()
 		for mi: MeshInstance3D in RWHomeBase._meshes(piece, []):
 			for s in mi.mesh.get_surface_count():
-				hashes[SceneAudit._arrays_hash(mi.mesh, s)] = true
+				hashes[SceneAudit._arrays_hash(mi.mesh, s)] = mi.mesh.surface_get_name(s)
 		piece.free()
 		_reference[file] = hashes
 
@@ -205,6 +247,9 @@ func _check_mappings() -> void:
 			var path: String = RWClaimSite.MATERIALS[kind][look]
 			if not SceneAudit._audited().has(path):
 				_fail("claim_site.gd: kind %s %s maps to %s, which the material audit does not check" % [kind, look, path])
+	for r in RWHomeBase.ROLE_MATERIALS:
+		if not SceneAudit._audited().has(RWHomeBase.ROLE_MATERIALS[r]):
+			_fail("home_base.gd: role %s maps to %s, which the material audit does not check" % [r, RWHomeBase.ROLE_MATERIALS[r]])
 
 
 func _from_disk(path: String) -> Material:
@@ -294,6 +339,27 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(d[0].get_node("zone_laundry-floor") as Label3D).text = "Laundry floor tiles\nwet area 100% | dried 100%"
 	_control("zone label showing a value the service did not send", d[0], d[1], "label for zone laundry-floor shows")
+
+	# The lounge wall panel moved 1 m into the lounge: right file, kind, zone and material, wrong place.
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("piece_13") as Node3D).position.z += 1.0
+	_control("lounge wall panel out of place", d[0], d[1], "piece_13: placed at")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("piece_13") as Node3D).rotation_degrees.y = 90.0
+	_control("lounge wall panel turned", d[0], d[1], "piece_13: placed at")
+
+	# The washing machine's door glass painted with the trim material: an audited material on the wrong role.
+	d = _drawn(STATES["on-site"])
+	var wm := RWHomeBase._meshes(d[0].get_node("prop_0"), [])[0] as MeshInstance3D
+	for s in wm.mesh.get_surface_count():
+		if wm.mesh.surface_get_name(s) == "glass":
+			wm.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS["trim"]))
+	_control("washing machine glass drawn as trim", d[0], d[1], "its role takes res://assets/materials/glass.tres")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("prop_0") as Node3D).position.x -= 2.0
+	_control("washing machine out of place", d[0], d[1], "prop_0: placed at")
 
 	d = _drawn(STATES["on-site"])
 	d[0].add_child(CSGBox3D.new())

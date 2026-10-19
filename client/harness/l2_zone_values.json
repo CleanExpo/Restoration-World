@@ -1,0 +1,46 @@
+{
+ "zones": [
+  {
+   "id": "laundry-floor",
+   "label": "Laundry floor tiles",
+   "wetAreaPercent": 100
+  },
+  {
+   "id": "lounge-carpet",
+   "label": "Lounge carpet by the doorway",
+   "wetAreaPercent": 45
+  },
+  {
+   "id": "lounge-wall",
+   "label": "Lounge wall behind the laundry",
+   "wetAreaPercent": 30
+  }
+ ],
+ "onSite": [
+  0,
+  0,
+  0
+ ],
+ "after": {
+  "dry-in-place": [
+   100,
+   100,
+   100
+  ],
+  "lift-and-dry": [
+   100,
+   100,
+   100
+  ],
+  "replace-flooring": [
+   100,
+   100,
+   40
+  ],
+  "power-on-shortcut": [
+   0,
+   0,
+   0
+  ]
+ }
+}

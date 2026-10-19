@@ -2,7 +2,8 @@
 
 A control is a deliberately broken input that the check MUST reject. It proves the check can fail.
 
-  1. Service: vitest (scenario + service incl. permissions + schema) and strict type check   [service worktree]
+  1. Service: vitest (scenario + service incl. permissions + schema) and strict type check   [service worktree];
+     L2 zone values the claim audit draws equal the service reducer's;  control: one changed value is rejected
   2. Generated GDScript types match a fresh generation byte for byte;  control: a edited copy is rejected
   3. Every client script parses;  control: a throwaway project with a broken script fails
   4. gdUnit4 client tests pass;  control: a deliberately failing suite is reported as failing
@@ -29,6 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
 SERVICE = r"D:\Restoration World\rw-service"
 OUT = os.path.join(ROOT, "receipts", "phase4")
+MARKER = ".phase4-out"
 # The done gate runs this with a System32-only PATH: Godot and Node are found the way run_harness.py finds them.
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from run_harness import GIT, GODOT, tool_env  # noqa: E402
@@ -65,9 +67,16 @@ def main():
     global OUT
     if "--out" in sys.argv:
         OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
+    # Delete only a folder this check wrote before (it holds the marker, or the phase4-check.json of a run older than
+    # the marker) or an empty one: --out pointed at any other folder must not wipe it (L2 review round 3, note 5).
     if os.path.isdir(OUT):
+        ours = any(os.path.isfile(os.path.join(OUT, f)) for f in (MARKER, "phase4-check.json"))
+        if os.listdir(OUT) and not ours:
+            print(f"refusing to delete {OUT}: it is not empty and has no {MARKER}, so phase4_check did not write it")
+            return 2
         shutil.rmtree(OUT)
     os.makedirs(OUT)
+    open(os.path.join(OUT, MARKER), "w").close()
     results = {}
     log = []
 
@@ -78,6 +87,8 @@ def main():
 
     code, out = run(["cmd", "/c", os.path.join(SERVICE, r"apps\web\src\lib\restoration-world\service\check.cmd")])
     record("service_tests_and_typecheck", code == 0 and "CHECKS PASSED" in out, out)
+    code, out = run([PY, "tools/check_l2_values.py", "--control"])
+    record("l2_zone_values_match_service_and_control_rejected", code == 0 and "L2 VALUES: PASS" in out and "caught" in out, out)
 
     code, out = run([PY, "tools/check_types.py"])
     record("generated_types_match_fresh_generation", code == 0, out)

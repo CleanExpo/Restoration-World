@@ -8,22 +8,28 @@ extends CanvasLayer
 const THEME := preload("res://assets/theme/hud_theme.tres")
 const NONE := "-"
 const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
-const WIDTH := 780
+## 36% of a 1920 px screen, wide enough for an option's four effects on one row (L2 review round 3, note 8: at 780 px the
+## card took 40% of the screen and ran to the bottom edge).
+const WIDTH := 700
 
 var _fields := {}
 var _options_box: VBoxContainer
 var _rows: Array = []
+## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
+## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
+var _row_source := ""
 
 
 func _init() -> void:
 	layer = 11
 	var panel := PanelContainer.new()
 	panel.theme = THEME
-	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	# Anchored top right and as tall as its content: no empty panel below the last line.
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	panel.offset_left = -WIDTH - 16
 	panel.offset_right = -16
 	panel.offset_top = 112
-	panel.offset_bottom = -16
+	panel.offset_bottom = 112
 	add_child(panel)
 	# No scroll container: the whole card must fit on screen. A label pushed below the screen edge reads back as not
 	# shown (displayed()), so the run's display check fails instead of passing on text nobody can see.
@@ -59,7 +65,7 @@ static func _label(parent: Node) -> Label:
 ## A row that wraps its cells onto the next line only when they do not fit the card width.
 static func _flow(parent: Node) -> HFlowContainer:
 	var f := HFlowContainer.new()
-	f.add_theme_constant_override("h_separation", 24)
+	f.add_theme_constant_override("h_separation", 16)
 	parent.add_child(f)
 	return f
 
@@ -79,16 +85,18 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
 	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
-	for row in _rows:
-		row.box.queue_free()
-		_options_box.remove_child(row.box)
-	_rows.clear()
+	if var_to_str(options) != _row_source:
+		_row_source = var_to_str(options)
+		for row in _rows:
+			row.box.queue_free()
+			_options_box.remove_child(row.box)
+		_rows.clear()
+		for option in options:
+			if typeof(option) == TYPE_DICTIONARY:
+				_rows.append(_option_row(option))
 	var chosen := NONE
 	for option in options:
-		if typeof(option) != TYPE_DICTIONARY:
-			continue
-		_rows.append(_option_row(option))
-		if option.get("id") == claim.get("chosenOptionId"):
+		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
 			chosen = String(option.get("label", NONE))
 	_fields.chosen.text = "Chosen: " + chosen
 	var consequence: Variant = claim.get("consequence")
@@ -156,11 +164,19 @@ func displayed() -> Dictionary:
 ## A label's text if a viewer can see it: in a running scene the label must be visible and lie wholly inside the screen,
 ## otherwise it reads back as "" (L2 review of the first filmed run: the unsafe option and the consequence were below the
 ## screen edge while the old read-back still reported their text). A panel outside a scene tree (unit tests) has no
-## screen, so its text is read as is.
+## screen, so its text is read as is. It must also be opaque, large enough and not under another control
+## (RWScreenRead; L2 review round 3, note 3).
 static func _shown(l: Label) -> String:
 	if l.is_inside_tree():
 		if not l.is_visible_in_tree():
 			return ""
 		if not l.get_viewport().get_visible_rect().encloses(l.get_global_rect()):
+			return ""
+		if RWScreenRead.opacity(l) < RWScreenRead.MIN_OPACITY:
+			return ""
+		var line_px := l.get_line_height() * l.get_global_transform_with_canvas().get_scale().y
+		if line_px < RWScreenRead.MIN_TEXT_PX:
+			return ""
+		if RWScreenRead.covered(l):
 			return ""
 	return l.text

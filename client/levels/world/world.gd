@@ -61,7 +61,7 @@ func _active() -> Node:
 
 
 func camera_ready() -> void:
-	await _home.camera_ready()
+	await _active().camera_ready()
 
 
 ## Reads the service, shows the level it names, then has that level re-read and render.
@@ -78,6 +78,9 @@ func show_view(view: String) -> void:
 	if not level.VIEWS.has(view):
 		push_error("%s has no camera view %s" % [shown_level(), view])
 		return
+	# The level renders the latest state before the camera moves, so a checkpoint after the move never reads a card
+	# built in the same frame and not yet laid out (L2 round 3: the claim-wide read raced the level's own refresh).
+	await level.refresh()
 	await level.show_view(view)
 
 

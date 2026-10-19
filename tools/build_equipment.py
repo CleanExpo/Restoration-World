@@ -165,6 +165,20 @@ def van(bm):
     role(bm, "glass", lambda: prism_x(bm, [tuple(p0), tuple(p1), tuple(p1 + 0.01 * n), tuple(p0 + 0.01 * n)], -0.80, 0.80))
 
 
+def washing_machine(bm):
+    """Front-loading washing machine (L2 claim site, the burst hose's source), class of the LG WD1408NPW 8 kg front
+    loader: 0.600 x 0.850 x 0.675 m (depth to the front of the door)."""
+    role(bm, "white_paint", lambda: box(bm, (-0.30, -0.315, 0.02), (0.30, 0.3375, 0.85), bevel=0.012))  # cabinet
+    for x in (-0.24, 0.24):  # feet
+        for y in (-0.26, 0.28):
+            role(bm, "trim", lambda: box(bm, (x - 0.025, y - 0.025, 0.0), (x + 0.025, y + 0.025, 0.02)))
+    role(bm, "trim", lambda: box(bm, (-0.285, -0.325, 0.735), (0.285, -0.315, 0.835), bevel=0.003))  # control panel
+    role(bm, "white_paint", lambda: box(bm, (-0.27, -0.33, 0.755), (-0.08, -0.325, 0.815)))  # detergent drawer front
+    role(bm, "trim", lambda: cylinder(bm, 0.03, -0.335, -0.325, "y", (0.17, 0, 0.785), 20))  # programme dial
+    role(bm, "trim", lambda: cylinder(bm, 0.20, -0.33, -0.315, "y", (0, 0, 0.40), 32))  # door ring
+    role(bm, "glass", lambda: cylinder(bm, 0.15, -0.3375, -0.33, "y", (0, 0, 0.40), 32))  # door glass
+
+
 def metre_uvs(bm):
     """Every triangle unfolded flat in its own plane: each edge is as long in UV as in metres."""
     uv = bm.loops.layers.uv.verify()
@@ -178,7 +192,8 @@ def metre_uvs(bm):
             l[uv].uv = (d.dot(u), d.dot(w))
 
 
-PIECES = {"air_mover": air_mover, "dehumidifier": dehumidifier, "moisture_meter": moisture_meter, "van": van}
+PIECES = {"air_mover": air_mover, "dehumidifier": dehumidifier, "moisture_meter": moisture_meter, "van": van,
+          "washing_machine": washing_machine}
 
 
 def main():

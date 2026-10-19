@@ -32,18 +32,26 @@ const PIECES := [
 	["corner_post.glb", 0, 0, 0, "wall", ""], ["corner_post.glb", 6, 0, 0, "wall", ""], ["corner_post.glb", 0, 2, 0, "wall", ""],
 	["corner_post.glb", 6, 2, 0, "wall", ""], ["corner_post.glb", 0, 8, 0, "wall", ""], ["corner_post.glb", 6, 8, 0, "wall", ""],
 ]
+## Equipment props (L2 review round 3, note 8): the washing machine whose hose burst stands in the laundry, and the
+## technician's drying equipment waits on the slab along the east wall. [file in RWHomeBase.EQUIPMENT, x, z, rotation].
+## Each surface takes the material for its role (RWHomeBase.ROLE_MATERIALS). Props belong to no zone.
+const PROPS := [
+	["washing_machine.glb", 4.6, 0.45, 0],
+	["dehumidifier.glb", 6.8, 4.4, 90], ["air_mover.glb", 6.7, 5.4, 90], ["air_mover.glb", 6.8, 6.2, 70],
+]
 ## Where each zone's label floats (x, height, z).
 const ZONE_ANCHORS := {
 	"laundry-floor": Vector3(1.5, 2.9, 1.0),
 	"lounge-carpet": Vector3(2.0, 0.8, 4.6),
 	"lounge-wall": Vector3(4.3, 1.7, 2.3),
 }
-## Camera poses: [position, look-at target, fov]. The claim panel covers the right 40% of the screen, so each target
-## sits right of the house and the house is drawn on the left.
+## Camera poses: [position, look-at target, fov]. The claim panel covers the right 36% of the screen, so each target
+## sits right of the house and the house is drawn on the left. The wide views look down steeply enough to see the
+## washing machine over the laundry wall.
 const VIEWS := {
-	"claim-wide": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
+	"claim-wide": [Vector3(5.2, 16.0, 7.6), Vector3(4.6, 0.0, 3.2), 50.0],
 	"zone-close": [Vector3(7.8, 4.8, 10.0), Vector3(5.4, 0.9, 3.0), 55.0],
-	"decision-card": [Vector3(8.0, 11.0, 14.0), Vector3(6.5, 0.0, 4.0), 50.0],
+	"decision-card": [Vector3(5.2, 16.0, 7.6), Vector3(4.6, 0.0, 3.2), 50.0],
 	"consequence": [Vector3(8.5, 7.5, 11.5), Vector3(5.8, 0.5, 3.5), 50.0],
 }
 const VIEW_MOVE_S := 1.0
@@ -104,6 +112,19 @@ static func build_world() -> Node3D:
 		piece.set_meta("file", p[0])
 		_paint(piece, MATERIALS[p[4]]["dry"])
 		world.add_child(piece)
+	for i in PROPS.size():
+		var q: Array = PROPS[i]
+		var prop: Node3D = (load(RWHomeBase.EQUIPMENT + q[0]) as PackedScene).instantiate()
+		prop.name = "prop_%d" % i
+		prop.position = Vector3(q[1], 0, q[2])
+		prop.rotation_degrees = Vector3(0, q[3], 0)
+		prop.set_meta("kind", "equipment")
+		prop.set_meta("zone", "")
+		prop.set_meta("file", q[0])
+		for mi in RWHomeBase._meshes(prop, []):
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
+		world.add_child(prop)
 	for x in range(-3, 10, 2):
 		for z in range(-3, 12, 2):
 			if x > 0 and x < 6 and z > 0 and z < 8:
@@ -195,6 +216,12 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 		return ""
 	if not get_viewport().get_visible_rect().encloses(outline):
 		return ""
+	# Faded or tiny text is not readable either (L2 review round 3, note 3).
+	if label.modulate.a * (1.0 - label.transparency) < RWScreenRead.MIN_OPACITY:
+		return ""
+	if (outline as Rect2).size.y / (label.text.count("
+") + 1) < RWScreenRead.MIN_TEXT_PX:
+		return ""
 	for cover in _covers():
 		if (cover as Rect2).intersects(outline):
 			return ""
@@ -227,15 +254,12 @@ func _outline(label: Label3D) -> Variant:
 	return Rect2(lo, hi - lo)
 
 
-## The screen rectangles the HUD and the claim panel draw over the world.
+## The screen rectangles of every control that paints over the world, at any depth in any canvas layer (L2 review round
+## 3, note 3: only the HUD's and panel's direct children counted, so a cover under a zero-size root was missed).
 func _covers() -> Array:
 	var out := []
-	for layer: CanvasLayer in [_hud, _panel]:
-		if not layer.visible:
-			continue
-		for c in layer.get_children():
-			if c is Control and (c as Control).is_visible_in_tree():
-				out.append((c as Control).get_global_rect())
+	for entry in RWScreenRead.painted(get_tree().root):
+		out.append((entry[1] as Control).get_global_rect())
 	return out
 
 

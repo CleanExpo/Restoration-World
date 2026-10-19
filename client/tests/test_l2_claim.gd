@@ -83,6 +83,42 @@ func test_decision_card_label_off_the_screen_reads_as_not_shown() -> void:
 	root.size = size_before
 
 
+func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
+	var root := get_tree().root
+	var size_before := root.size
+	root.size = Vector2i(1920, 1080)
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(claim("on-site"))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	# Faded: the label is on screen at 0 opacity.
+	panel._rows[0].cost.modulate.a = 0.0
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	panel._rows[0].cost.modulate.a = 1.0
+	# Tiny: the whole card drawn at a tenth of its size.
+	(panel.get_child(0) as Control).scale = Vector2(0.1, 0.1)
+	assert_str(panel.displayed().title).is_equal("")
+	(panel.get_child(0) as Control).scale = Vector2.ONE
+	# Covered: an opaque rectangle in a higher layer, under a zero-size root control, drawn over the boundary line.
+	var over := CanvasLayer.new()
+	over.layer = 50
+	var holder := Control.new()
+	over.add_child(holder)
+	var block := ColorRect.new()
+	block.global_position = panel._rows[3].boundary.get_global_rect().position
+	block.size = Vector2(40, 40)
+	holder.add_child(block)
+	add_child(over)
+	assert_str(panel.displayed().options[3].boundary).is_equal("")
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	over.free()
+	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
+	panel.free()
+	root.size = size_before
+
+
 func test_world_shows_the_level_the_state_names() -> void:
 	assert_str(RWWorld.level_for({"claim": null})).is_equal(RWWorld.HOME)
 	assert_str(RWWorld.level_for({})).is_equal(RWWorld.HOME)

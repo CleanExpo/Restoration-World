@@ -56,6 +56,20 @@
       "sha256": "a68d9d25a400a195adab24986389800046c9d0838916027d23d65ab5c9b8c5e7",
       "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
       "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "washing_machine",
+      "file": "washing_machine.glb",
+      "triangles": 472,
+      "dimensions_m": [
+        0.6,
+        0.675,
+        0.85
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "ceb68a06ffa6fd673783a196f14e8e5a296cadebd5f10c2742ecdd74bada5057",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
     }
   ]
 }

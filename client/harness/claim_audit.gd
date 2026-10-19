@@ -38,12 +38,33 @@ var _inner := {}
 var _disk := {}
 
 
+## Every .gd under dir, outside the addons and the test suites, that loads without compiling.
+func _broken_scripts(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for sub in DirAccess.get_directories_at(dir):
+		if not (dir == "res://" and sub in ["addons", "tests", ".godot"]):
+			out.append_array(_broken_scripts(dir.path_join(sub)))
+	for file in DirAccess.get_files_at(dir):
+		if file.get_extension() == "gd":
+			var s := load(dir.path_join(file)) as GDScript
+			if s == null or not s.can_instantiate():
+				out.append(dir.path_join(file))
+	return out
+
+
 func _fail(msg: String) -> void:
 	fails.append(msg)
 	printerr("FAIL: ", msg)
 
 
 func _init() -> void:
+	# A script that does not compile still lets this file run and pass (round 13: a parse error in screen_read.gd
+	# printed CLAIM AUDIT: PASS, exit 0), so every game script must compile first.
+	var broken := _broken_scripts("res://")
+	if not broken.is_empty():
+		printerr("scripts do not compile: ", broken)
+		quit(2)
+		return
 	if not _load_values():
 		printerr("zone values missing or malformed: ", VALUES)
 		quit(2)

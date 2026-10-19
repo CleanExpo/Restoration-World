@@ -37,8 +37,23 @@ static func paints(c: Control) -> bool:
 		return true
 	# A label paints its text, and its normal stylebox if that draws anything (round 12, Claude note 3).
 	if c is Label:
-		return (c as Label).text != "" or not ((c as Label).get_theme_stylebox("normal") is StyleBoxEmpty)
+		return (c as Label).text != "" or _draws((c as Label).get_theme_stylebox("normal"))
 	return not (SILENT.has(c.get_class()) and c.get_script() == null)
+
+
+## False for a stylebox that draws nothing: an empty one, a texture one with no texture, or a flat one with no fill,
+## border or shadow to show (round 13, Codex note 1, Claude note 4).
+static func _draws(sb: StyleBox) -> bool:
+	if sb is StyleBoxEmpty:
+		return false
+	if sb is StyleBoxTexture:
+		return (sb as StyleBoxTexture).texture != null
+	if sb is StyleBoxFlat:
+		var f := sb as StyleBoxFlat
+		var border := f.border_width_left + f.border_width_top + f.border_width_right + f.border_width_bottom > 0
+		return ((f.draw_center and f.bg_color.a > 0.0) or (border and f.border_color.a > 0.0)
+				or (f.shadow_size > 0 and f.shadow_color.a > 0.0))
+	return true
 
 
 ## A control's rectangle on screen, with its canvas layer's offset, scale and turn (round 4, Claude note 1: a layer
@@ -160,14 +175,26 @@ static func style_reach(c: Control) -> Array:
 				var off := [-f.shadow_offset.x, -f.shadow_offset.y, f.shadow_offset.x, f.shadow_offset.y]
 				for i in 4:
 					side[i] = maxf(side[i], side[i] + s + off[i])
+			# Measured: a skew moves the left and right sides out by half the box's height times skew.x, and the top
+			# and bottom by half its width times skew.y (round 13, Claude note 3).
+			if f.skew != Vector2.ZERO:
+				var sx: float = absf(f.skew.x) * (c.size.y + side[1] + side[3]) / 2.0 + 1.0
+				var sy: float = absf(f.skew.y) * (c.size.x + side[0] + side[2]) / 2.0 + 1.0
+				side = [side[0] + sx, side[1] + sy, side[2] + sx, side[3] + sy]
 		elif sb is StyleBoxTexture:
 			var t := sb as StyleBoxTexture
 			side = [t.expand_margin_left, t.expand_margin_top, t.expand_margin_right, t.expand_margin_bottom]
 		elif sb is StyleBoxLine:
-			# The line grows past its ends and is as thick as its thickness (round 12, Claude note 6).
+			# Measured: the line paints from the box's top edge (its left edge, when vertical), as thick as its
+			# thickness, and past its two ends by its grows (round 12, Claude note 6; round 13, Codex note 2: not across
+			# the line). 1 px more on every side for the whole-pixel rectangle it is drawn as.
 			var ln := sb as StyleBoxLine
-			var g := maxf(0.0, maxf(ln.grow_begin, ln.grow_end)) + ln.thickness / 2.0
-			side = [g, g, g, g]
+			var a := maxf(0.0, ln.grow_begin) + 1.0
+			var b := maxf(0.0, ln.grow_end) + 1.0
+			if ln.vertical:
+				side = [1.0, a, maxf(0.0, ln.thickness - c.size.x) + 1.0, b]
+			else:
+				side = [a, 1.0, b, maxf(0.0, ln.thickness - c.size.y) + 1.0]
 		for i in 4:
 			m[i] = maxf(m[i], side[i])
 	return m

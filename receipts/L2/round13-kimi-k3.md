@@ -1,0 +1,42 @@
+Reviewer: openrouter/moonshotai/kimi-k3 (founder-directed 19/10/2026), run outside independent_review.py; fix diff 23fdf498e8594246ff620095a504d352274b57ae..dc687a7965a42c957db84a0a818732643583de82, whole L2 client diff fc32157ec804b5fc3548b98711c42c5498c2d2b2..dc687a7965a42c957db84a0a818732643583de82 (receipts, logs, binaries excluded); usage {"prompt_tokens": 54259, "completion_tokens": 28589, "total_tokens": 82848, "cost": 0.354206205, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 0.354206205, "upstream_inference_prompt_cost": 0.012967901, "upstream_inference_completions_cost": 0.341238304}, "completion_tokens_details": {"reasoning_tokens": 26676, "image_tokens": 0, "audio_tokens": 0}}
+
+# L2 review, round 13 — head dc687a7
+
+Scope reviewed: the four changed hunks in `client/ui/screen_read.gd` (`paints()`, `local_rect()` revert, new `paint_rect()`, `style_reach()`, `covered()` ancestor branch), the one-line `claim_site.gd` change, the new tests, and the docs. I cannot run Godot, gdUnit, the audits or the verify; that limits specific checks, listed at the end.
+
+## 1. Does each change close its finding?
+
+- **Claude 1 (focus box grew everything) — closed.** `local_rect()` is the plain box again, so a label's own rect no longer grows: the on-screen `encloses` check and `clipped()` see the real box, so the x=0 label and separation-0 rows read shown. The new tests discriminate this (on round-12 code the edge label's rect starts at −2 and fails `encloses`; the touching rows intersect and the later row "covers" the earlier). `Rect2.intersects` excludes touching edges, so 0 px separation genuinely passes. The residual focus reach is counted only when `has_focus()`, which is exactly when Godot draws the focus box.
+- **Claude 2 (expand + shadow under-reached) — closed.** New per-side `max(expand, expand + shadow_size ± offset)` matches how Godot builds the shadow (expanded stylebox rect, grown by `shadow_size`, shifted by `shadow_offset`), and keeps the box's own expand as the floor. I verified the geometry by hand on the test case (panel (700,280) 1×100, expand-left 400, shadow 2 @ (+300,0)): union of box [300..701] and shadow [598..1003] = paint [300..1003], which is exactly what the new formula yields, so the target at x=300 is covered. A negative offset (−300,0) gives left reach 702, right 0 — also correct. `shadow_size == 0` is correctly skipped (Godot draws no shadow then), and alpha 0 is correctly skipped.
+- **Claude 3 (empty Label with drawing stylebox) — closed.** `paints()` now returns true for a Label whose resolved "normal" stylebox is not `StyleBoxEmpty`. Label draws its normal stylebox across its rect regardless of text, so this matches the engine. The shipped theme sets no Label stylebox (default resolves to `StyleBoxEmpty`), so shipped empty labels stay silent.
+- **Claude 4 (clip parent's grown rect) — closed.** `clipped()` uses `screen_rect()`, which is box-only again; `clip_contents` clips to the control's rect, not its stylebox reach, so box-only is right. The test (clip panel [250..550] with shadow 150, label spilling past x=550) reads hidden for the right reason.
+- **Claude 5 / Kimi 1 (ancestor in higher layer) — closed.** The `elif entry[0] > own_layer and window_of(c, root) == own_window` branch is reachable only when the ancestor and label are in different canvases of the same window, which is exactly the nested-lower-layer case; layer order then decides, as the engine does. I walked the sub-window variants: label in a sub-window with the ancestor in the main window (window mismatch → not covered — correct, the sub-window draws on top); ancestor in a child window of the label's window (impossible in the tree); both in one sub-window's different layers (WINDOW_LAYER+layer compares correctly). The round-11 "raised ancestor under a layer-5 label must not cover" test still passes under the new shape (0 > 5 fails).
+- **Claude 6 / Kimi 2 (StyleBoxLine) — closed, with an over-reach caveat (Finding 1 below).** Grow and thickness now count; the test flips red if the branch is removed. No under-reach is possible in either orientation (the all-sides value ≥ the true per-side reach).
+- **Claude 7/8 (fail-safes) — unchanged as documented; acceptable.**
+
+## 2. Findings
+
+**Finding 1 — NOTE.**
+Input: a Label "Target" at (300, 300); a 1×1 Panel at (1900, 1060) in CanvasLayer 50 whose "panel" override is `StyleBoxLine{grow_begin = 2000, thickness = 2, vertical = false}` (this is the round-12 "lined" test case, `client/tests/test_l2_claim.gd`, the `[varied, lined]` loop).
+Expected (what Godot draws): a 2 px-tall horizontal strip at y ≈ 1060, x from about −100 to 3900 — it never touches the label at y ≈ 300, so the label is fully readable.
+Actual: `style_reach()` applies `max(grow_begin, grow_end, 0) + thickness / 2` to **all four sides** (`client/ui/screen_read.gd`, `style_reach()`, `StyleBoxLine` branch), so `paint_rect` covers the label and it reads "".
+Assessment: grow should reach only along the line's axis (left/right for horizontal, top/bottom for vertical), with `thickness/2` bounding the cross axis. The all-sides form over-reaches — a correctly drawn label reads hidden, which is the fail-safe direction (the display check goes red and a human looks), never the reverse. No shipped scene uses `StyleBoxLine`. The test still catches removal of the branch, so it does its mutant-catching job; it just enshrines the over-reach.
+
+**Finding 2 — NOTE.**
+Input: a shipped Button (`focus_mode` ALL by default) that has gui focus, drawn later in the same layer, 1 px from a Label.
+Expected: the label is readable — only the 2 px focus ring touches its edge.
+Actual: since `style_reach()` counts the focus box when `has_focus()` is true (`client/ui/screen_read.gd`, `style_reach()`, the `name == &"focus"` guard), `paint_rect` overlaps the label and it reads "".
+Assessment: this is consistent with the cover rule applied to every other painter (the ring genuinely paints there), it is fail-safe, and it is strictly narrower than round 12, which counted the focus box always. No focusable control appears in the L2 UI diff (the claim card is all Labels); the HUD source is not in this diff, so I cannot fully exclude a shipped button adjacent to a label, but even then the mis-read needs keyboard focus and a ≤2 px gap.
+
+**Finding 3 — NOTE (review limits).** No-command review; the following could not be re-verified and are taken on the author's receipts: the 7/7 gdUnit run, claim_audit PASS with 26 controls, the 48 mutants, and donectl verify 12/12. Engine behaviours were checked from source knowledge, not re-measured: `Rect2.intersects` excluding touching edges; Label drawing its "normal" stylebox with empty text; StyleBoxFlat shadow construction; the default theme's stylebox lists per class (that "normal" exists for Label and resolves to `StyleBoxEmpty`); `clip_contents` clipping to the rect. `hud_theme.tres` is not in the diff, so a panel stylebox carrying expand margins or a shadow near the zone-label outlines cannot be excluded beyond the reported PASS and the filmed-run criteria.
+
+## 3. Weakened guarantees / real-scene mis-reads
+
+None found. Every consumer of the removed growth was cover-side and now uses `paint_rect()` (`covered()` overlap test, `claim_site.gd _covers()`); value-side consumers (`_shown` on-screen check, `clipped()`, the label rect in `covered()`) correctly get the box. The round-9/10/11 tests retained in the suite (sunk z, raised ancestor under a higher layer, far-panel expand, draw-signal nodes, line caps/corners) still pass under the new shape — I traced the raised-ancestor and far-panel cases by hand. `paints()`'s new Label rule can only add covers (empty label + drawing stylebox), which no shipped scene contains. The clipped-panel case gives "" via `clipped()`, not via the panel's shadow, so the shadow-150 test proves the right thing.
+
+## 4. Scope
+
+The commit touches only the brief's items: `screen_read.gd`, the one `claim_site.gd` line, tests, and docs (HANDOFF, R12 prompt). Nothing beyond the findings.
+
+VERDICT: CLEARED FOR USE
+REVIEWED-HEAD: dc687a7965a42c957db84a0a818732643583de82

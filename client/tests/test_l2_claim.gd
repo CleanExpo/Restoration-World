@@ -434,7 +434,7 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	await await_idle_frame()
 	assert_str(RWClaimPanel._shown(sunk)).is_equal("")
 	high_layer.free()
-	# Round 12: a stylebox reached through the control's theme type variation, or a line stylebox's grow, widens it.
+	# Round 12: a stylebox reached through the control's theme type variation widens it.
 	var variation_theme := Theme.new()
 	var far_style := StyleBoxFlat.new()
 	far_style.expand_margin_left = 2000.0
@@ -446,19 +446,12 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	varied.theme_type_variation = "FarPanel"
 	varied.position = Vector2(1900, 1060)
 	varied.size = Vector2.ONE
-	var line_style := StyleBoxLine.new()
-	line_style.grow_begin = 2000.0
-	var lined := Panel.new()
-	lined.add_theme_stylebox_override("panel", line_style)
-	lined.position = Vector2(1900, 1060)
-	lined.size = Vector2.ONE
-	for styled: Control in [varied, lined]:
-		var top8 := CanvasLayer.new()
-		top8.layer = 50
-		top8.add_child(styled)
-		add_child(top8)
-		assert_str(panel.displayed().options[0].cost).override_failure_message(styled.name).is_equal("")
-		top8.free()
+	var top8 := CanvasLayer.new()
+	top8.layer = 50
+	top8.add_child(varied)
+	add_child(top8)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	top8.free()
 	# Round 13: rows packed with no gap, and a label at the screen's edge, still read (a focus box that is not drawn
 	# grew them); a box with an expand margin and a shadow covers with both; an empty label whose stylebox draws covers;
 	# a clipping panel's shadow does not let it hold text it cuts off.
@@ -499,7 +492,35 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	blank.add_theme_stylebox_override("normal", filled)
 	blank.position = Vector2(250, 250)
 	blank.size = Vector2(300, 100)
-	for painter: Control in [shadowed, blank]:
+	# Round 13 (Codex note 2): a line stylebox's grow reaches along the line, over the text, and not across it.
+	var along := StyleBoxLine.new()
+	along.grow_begin = 400.0
+	var lined := Panel.new()
+	lined.add_theme_stylebox_override("panel", along)
+	lined.position = Vector2(700, 310)
+	lined.size = Vector2.ONE
+	# Round 13 (Claude notes 1 and 3): a line thicker than its box paints that far down from the box's top; a skewed
+	# box leans past its sides by half its height times the skew.
+	var thick := StyleBoxLine.new()
+	thick.thickness = 220
+	var slab := Panel.new()
+	slab.add_theme_stylebox_override("panel", thick)
+	slab.position = Vector2(250, 100)
+	slab.size = Vector2(200, 60)
+	var leaning := StyleBoxFlat.new()
+	leaning.skew = Vector2(0.8, 0.0)
+	var leaner := Panel.new()
+	leaner.add_theme_stylebox_override("panel", leaning)
+	leaner.position = Vector2(380, 250)
+	leaner.size = Vector2(100, 120)
+	var upward := StyleBoxLine.new()
+	upward.vertical = true
+	upward.grow_begin = 400.0
+	var pole := Panel.new()
+	pole.add_theme_stylebox_override("panel", upward)
+	pole.position = Vector2(310, 700)
+	pole.size = Vector2.ONE
+	for painter: Control in [shadowed, blank, lined, slab, leaner, pole]:
 		var top9 := CanvasLayer.new()
 		top9.layer = 50
 		top9.add_child(painter)
@@ -507,6 +528,38 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 		await await_idle_frame()
 		assert_str(RWClaimPanel._shown(target)).override_failure_message(painter.get_class()).is_equal("")
 		top9.free()
+	# Round 13: the same line 50 px above or below the text, and an empty label whose stylebox draws nothing (Codex
+	# note 1), do not cover it.
+	var above := Panel.new()
+	above.add_theme_stylebox_override("panel", along)
+	above.position = Vector2(700, 250)
+	above.size = Vector2.ONE
+	var below := Panel.new()
+	below.add_theme_stylebox_override("panel", along)
+	below.position = Vector2(700, 380)
+	below.size = Vector2.ONE
+	var bare := StyleBoxFlat.new()
+	bare.draw_center = false
+	var unpainted := Label.new()
+	unpainted.add_theme_stylebox_override("normal", bare)
+	unpainted.position = Vector2(250, 250)
+	unpainted.size = Vector2(300, 100)
+	var untextured := Label.new()
+	untextured.add_theme_stylebox_override("normal", StyleBoxTexture.new())
+	untextured.position = Vector2(250, 250)
+	untextured.size = Vector2(300, 100)
+	var upright := Panel.new()
+	upright.add_theme_stylebox_override("panel", StyleBoxFlat.new())
+	upright.position = Vector2(380, 250)
+	upright.size = Vector2(100, 120)
+	for idle: Control in [above, below, unpainted, untextured, upright]:
+		var top10 := CanvasLayer.new()
+		top10.layer = 50
+		top10.add_child(idle)
+		add_child(top10)
+		await await_idle_frame()
+		assert_str(RWClaimPanel._shown(target)).override_failure_message(idle.get_class()).is_equal("Target")
+		top10.free()
 	assert_str(RWClaimPanel._shown(target)).is_equal("Target")
 	target.free()
 	var halo := StyleBoxFlat.new()

@@ -416,6 +416,115 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	await await_idle_frame()
 	assert_str(RWClaimPanel._shown(lifted)).is_equal("Lifted")
 	raised_parent.free()
+	# Round 12: an ancestor in a higher canvas layer than the label paints over it.
+	var high_layer := CanvasLayer.new()
+	high_layer.layer = 5
+	var over_parent := ColorRect.new()
+	over_parent.position = Vector2(100, 600)
+	over_parent.size = Vector2(300, 100)
+	var low_layer := CanvasLayer.new()
+	low_layer.layer = 1
+	var sunk := Label.new()
+	sunk.text = "Sunk"
+	sunk.position = Vector2(120, 620)
+	low_layer.add_child(sunk)
+	over_parent.add_child(low_layer)
+	high_layer.add_child(over_parent)
+	add_child(high_layer)
+	await await_idle_frame()
+	assert_str(RWClaimPanel._shown(sunk)).is_equal("")
+	high_layer.free()
+	# Round 12: a stylebox reached through the control's theme type variation, or a line stylebox's grow, widens it.
+	var variation_theme := Theme.new()
+	var far_style := StyleBoxFlat.new()
+	far_style.expand_margin_left = 2000.0
+	far_style.expand_margin_top = 2000.0
+	variation_theme.set_stylebox("panel", "FarPanel", far_style)
+	variation_theme.set_type_variation("FarPanel", "Panel")
+	var varied := Panel.new()
+	varied.theme = variation_theme
+	varied.theme_type_variation = "FarPanel"
+	varied.position = Vector2(1900, 1060)
+	varied.size = Vector2.ONE
+	var line_style := StyleBoxLine.new()
+	line_style.grow_begin = 2000.0
+	var lined := Panel.new()
+	lined.add_theme_stylebox_override("panel", line_style)
+	lined.position = Vector2(1900, 1060)
+	lined.size = Vector2.ONE
+	for styled: Control in [varied, lined]:
+		var top8 := CanvasLayer.new()
+		top8.layer = 50
+		top8.add_child(styled)
+		add_child(top8)
+		assert_str(panel.displayed().options[0].cost).override_failure_message(styled.name).is_equal("")
+		top8.free()
+	# Round 13: rows packed with no gap, and a label at the screen's edge, still read (a focus box that is not drawn
+	# grew them); a box with an expand margin and a shadow covers with both; an empty label whose stylebox draws covers;
+	# a clipping panel's shadow does not let it hold text it cuts off.
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	rows.position = Vector2(100, 700)
+	var first := Label.new()
+	first.text = "First row"
+	rows.add_child(first)
+	var second := Label.new()
+	second.text = "Second row"
+	rows.add_child(second)
+	add_child(rows)
+	var edge := Label.new()
+	edge.text = "At the edge"
+	edge.position = Vector2(0, 900)
+	add_child(edge)
+	await await_idle_frame()
+	assert_str(RWClaimPanel._shown(first)).is_equal("First row")
+	assert_str(RWClaimPanel._shown(edge)).is_equal("At the edge")
+	rows.free()
+	edge.free()
+	var target := Label.new()
+	target.text = "Target"
+	target.position = Vector2(300, 300)
+	add_child(target)
+	var both := StyleBoxFlat.new()
+	both.expand_margin_left = 400.0
+	both.shadow_size = 2
+	both.shadow_color = Color(0, 0, 0, 0.5)
+	both.shadow_offset = Vector2(300, 0)
+	var shadowed := Panel.new()
+	shadowed.add_theme_stylebox_override("panel", both)
+	shadowed.position = Vector2(700, 280)
+	shadowed.size = Vector2(1, 100)
+	var filled := StyleBoxFlat.new()
+	var blank := Label.new()
+	blank.add_theme_stylebox_override("normal", filled)
+	blank.position = Vector2(250, 250)
+	blank.size = Vector2(300, 100)
+	for painter: Control in [shadowed, blank]:
+		var top9 := CanvasLayer.new()
+		top9.layer = 50
+		top9.add_child(painter)
+		add_child(top9)
+		await await_idle_frame()
+		assert_str(RWClaimPanel._shown(target)).override_failure_message(painter.get_class()).is_equal("")
+		top9.free()
+	assert_str(RWClaimPanel._shown(target)).is_equal("Target")
+	target.free()
+	var halo := StyleBoxFlat.new()
+	halo.shadow_size = 150
+	halo.shadow_color = Color(0, 0, 0, 0.02)
+	var clip := Panel.new()
+	clip.add_theme_stylebox_override("panel", halo)
+	clip.clip_contents = true
+	clip.position = Vector2(250, 250)
+	clip.size = Vector2(300, 100)
+	var cut := Label.new()
+	cut.text = "Cut off here"
+	cut.position = Vector2(250, 20)
+	clip.add_child(cut)
+	add_child(clip)
+	await await_idle_frame()
+	assert_str(RWClaimPanel._shown(cut)).is_equal("")
+	clip.free()
 	panel.free()
 	root.size = size_before
 

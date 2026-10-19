@@ -35,8 +35,9 @@ static func paints(c: Control) -> bool:
 	# A script that draws for itself paints, whatever its class (round 10, Kimi note 3: an empty Label with _draw).
 	if draws_itself(c):
 		return true
+	# A label paints its text, and its normal stylebox if that draws anything (round 12, Claude note 3).
 	if c is Label:
-		return (c as Label).text != ""
+		return (c as Label).text != "" or not ((c as Label).get_theme_stylebox("normal") is StyleBoxEmpty)
 	return not (SILENT.has(c.get_class()) and c.get_script() == null)
 
 
@@ -45,6 +46,19 @@ static func paints(c: Control) -> bool:
 ## 6, Claude note F1: an item in a sub-window was measured as if the window sat at the screen's corner).
 static func screen_rect(c: CanvasItem) -> Rect2:
 	var r := c.get_global_transform_with_canvas() * local_rect(c)
+	r.position += window_offset(c)
+	return r
+
+
+## What a cover paints on screen: its rectangle, and for a control, grown by the styleboxes it draws past its box. Only
+## covers use this; a value's own rectangle and a clipping parent's are their boxes (round 12, Claude notes 1 and 4: a
+## grown box pushed readable labels off screen and let a clip parent hold text it cut off).
+static func paint_rect(c: CanvasItem) -> Rect2:
+	var local := local_rect(c)
+	if c is Control and not draws_itself(c):
+		var m := style_reach(c as Control)
+		local = local.grow_individual(m[0], m[1], m[2], m[3])
+	var r := c.get_global_transform_with_canvas() * local
 	r.position += window_offset(c)
 	return r
 
@@ -71,8 +85,7 @@ static func local_rect(c: CanvasItem) -> Rect2:
 	if draws_itself(c):
 		return EVERYWHERE
 	if c is Control:
-		var m := style_reach(c as Control)
-		return Rect2(Vector2.ZERO, (c as Control).size).grow_individual(m[0], m[1], m[2], m[3])
+		return Rect2(Vector2.ZERO, (c as Control).size)
 	if c is Sprite2D:
 		return (c as Sprite2D).get_rect()
 	if c is Polygon2D:
@@ -129,19 +142,32 @@ static func draws_itself(c: CanvasItem) -> bool:
 ## for a flat box, its shadow (round 11, Claude note 4: a 1 x 1 panel with a large expand margin painted over text).
 static func style_reach(c: Control) -> Array:
 	var m := [0.0, 0.0, 0.0, 0.0]
+	# A native control draws only the stylebox names its class has in the engine theme; get_theme_stylebox resolves each
+	# through the control's type variation, its themes and its overrides (round 12, Kimi note 2). The focus box is drawn
+	# only while the control has focus (round 12, Claude note 1: its 2 px margin grew every label and button).
 	for name in ThemeDB.get_default_theme().get_stylebox_list(c.get_class()):
+		if name == &"focus" and not c.has_focus():
+			continue
 		var sb := c.get_theme_stylebox(name)
 		var side := [0.0, 0.0, 0.0, 0.0]
 		if sb is StyleBoxFlat:
 			var f := sb as StyleBoxFlat
 			side = [f.expand_margin_left, f.expand_margin_top, f.expand_margin_right, f.expand_margin_bottom]
+			# The shadow is drawn round the expanded box, moved by its offset; the box still paints too (round 12,
+			# Claude note 2).
 			if f.shadow_size > 0 and f.shadow_color.a > 0.0:
 				var s := float(f.shadow_size)
-				side = [side[0] + s - f.shadow_offset.x, side[1] + s - f.shadow_offset.y, side[2] + s + f.shadow_offset.x,
-					side[3] + s + f.shadow_offset.y]
+				var off := [-f.shadow_offset.x, -f.shadow_offset.y, f.shadow_offset.x, f.shadow_offset.y]
+				for i in 4:
+					side[i] = maxf(side[i], side[i] + s + off[i])
 		elif sb is StyleBoxTexture:
 			var t := sb as StyleBoxTexture
 			side = [t.expand_margin_left, t.expand_margin_top, t.expand_margin_right, t.expand_margin_bottom]
+		elif sb is StyleBoxLine:
+			# The line grows past its ends and is as thick as its thickness (round 12, Claude note 6).
+			var ln := sb as StyleBoxLine
+			var g := maxf(0.0, maxf(ln.grow_begin, ln.grow_end)) + ln.thickness / 2.0
+			side = [g, g, g, g]
 		for i in 4:
 			m[i] = maxf(m[i], side[i])
 	return m
@@ -246,12 +272,17 @@ static func covered(l: Control) -> bool:
 	var rect := screen_rect(l)
 	for entry in painted(root):
 		var c: CanvasItem = entry[1]
-		if c == l or not overlaps(screen_rect(c), rect):
+		if c == l or not overlaps(paint_rect(c), rect):
 			continue
 		# An ancestor draws under its children, unless the label's z index sinks it below; only within one canvas layer,
 		# since a canvas layer between them draws the label apart (round 10, Kimi note 2; round 11, Claude note 2).
 		if c.is_ancestor_of(l):
-			if canvas_of(c) == canvas_of(l) and z_of(c) > z_of(l):
+			if canvas_of(c) == canvas_of(l):
+				if z_of(c) > z_of(l):
+					return true
+			# Across canvas layers in one window the layer order decides (round 12, Kimi note 1: an ancestor in a
+			# higher layer than the label paints over it).
+			elif entry[0] > own_layer and window_of(c, root) == own_window:
 				return true
 			continue
 		var cw := window_of(c, root)

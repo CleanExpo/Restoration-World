@@ -290,7 +290,7 @@ func _outline(label: Label3D) -> Variant:
 func _covers() -> Array:
 	var out := []
 	for entry in RWScreenRead.painted(get_tree().root):
-		out.append(RWScreenRead.screen_rect(entry[1] as CanvasItem))
+		out.append(RWScreenRead.paint_rect(entry[1] as CanvasItem))
 	return out
 
 

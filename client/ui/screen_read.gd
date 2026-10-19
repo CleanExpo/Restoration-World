@@ -64,6 +64,9 @@ const EVERYWHERE := Rect2(-1e7, -1e7, 2e7, 2e7)
 
 ## What a 2D item paints, in its own coordinates.
 static func local_rect(c: CanvasItem) -> Rect2:
+	# A script that draws for itself can paint anywhere, even from a zero-size control (round 9, Kimi note 1).
+	if draws_itself(c):
+		return EVERYWHERE
 	if c is Control:
 		return Rect2(Vector2.ZERO, (c as Control).size)
 	if c is Sprite2D:
@@ -75,7 +78,14 @@ static func local_rect(c: CanvasItem) -> Rect2:
 		return r.grow(pg.invert_border) if pg.invert_enabled else r
 	if c is Line2D:
 		var ln := c as Line2D
-		return _bounds(ln.points, Vector2.ZERO).grow(ln.width / 2.0)
+		# Half the width each side, more at a sharp corner (its tip reaches 1 / cos(turn / 2) half-widths, the turn at
+		# most sharp_limit) and where the width curve rises above 1 (round 9, Kimi note 2).
+		var reach := 1.0
+		if ln.joint_mode == Line2D.LINE_JOINT_SHARP and (ln.points.size() > 2 or ln.closed):
+			reach = maxf(1.0 / maxf(cos(minf(ln.sharp_limit, PI) / 2.0), 0.01), ln.sharp_limit)
+		if ln.width_curve != null:
+			reach *= maxf(1.0, ln.width_curve.max_value)
+		return _bounds(ln.points, Vector2.ZERO).grow(ln.width / 2.0 * reach)
 	if c is AnimatedSprite2D:
 		var a := c as AnimatedSprite2D
 		if a.sprite_frames == null or not a.sprite_frames.has_animation(a.animation) \
@@ -93,6 +103,17 @@ static func local_rect(c: CanvasItem) -> Rect2:
 	if c is GPUParticles2D:
 		return (c as GPUParticles2D).visibility_rect
 	return EVERYWHERE
+
+
+## True if the item's script has its own _draw.
+static func draws_itself(c: CanvasItem) -> bool:
+	var s: Script = c.get_script()
+	while s != null:
+		for m in s.get_script_method_list():
+			if m["name"] == "_draw":
+				return true
+		s = s.get_base_script()
+	return false
 
 
 static func _bounds(points: PackedVector2Array, shift: Vector2) -> Rect2:
@@ -114,7 +135,8 @@ const SILENT_2D := ["Node2D", "Marker2D", "Camera2D", "RemoteTransform2D", "Visi
 	"VisibleOnScreenEnabler2D", "AudioListener2D", "AudioStreamPlayer2D", "Path2D", "PathFollow2D", "Skeleton2D", "Bone2D",
 	"CollisionShape2D", "CollisionPolygon2D", "Area2D", "StaticBody2D", "CharacterBody2D", "RigidBody2D",
 	"AnimatableBody2D", "RayCast2D", "ShapeCast2D", "CanvasGroup", "BackBufferCopy", "PointLight2D", "DirectionalLight2D",
-	"LightOccluder2D", "NavigationRegion2D", "NavigationObstacle2D", "Parallax2D"]
+	"LightOccluder2D", "NavigationRegion2D", "NavigationObstacle2D", "NavigationLink2D", "Parallax2D", "ParallaxLayer",
+	"PinJoint2D", "GrooveJoint2D", "DampedSpringJoint2D", "PhysicalBone2D"]
 
 
 static func paints_2d(n: Node2D) -> bool:
@@ -197,9 +219,29 @@ static func covered(l: Control) -> bool:
 			if may_draw_over(cw, own_window):
 				return true
 			continue
-		if entry[0] > own_layer or (entry[0] == own_layer and c.is_greater_than(l)):
+		if entry[0] > own_layer or (entry[0] == own_layer and drawn_after(c, l)):
 			return true
 	return false
+
+
+## True if `c` is drawn after (over) `l` in one canvas layer: a higher z index, or the same z index and later in the tree
+## (round 9, Claude note F2: a cover raised by z_index was counted as under the text).
+static func drawn_after(c: CanvasItem, l: CanvasItem) -> bool:
+	var cz := z_of(c)
+	var lz := z_of(l)
+	return cz > lz or (cz == lz and c.is_greater_than(l))
+
+
+## The z index an item is drawn at: its own, plus its parents' while it is relative to them.
+static func z_of(item: CanvasItem) -> int:
+	var z := 0
+	var n: Node = item
+	while n is CanvasItem:
+		z += (n as CanvasItem).z_index
+		if not (n as CanvasItem).z_as_relative:
+			break
+		n = n.get_parent()
+	return z
 
 
 ## True if a cover's rectangle overlaps a value's. A cover with no area paints nothing (round 8, Kimi note 4: an empty

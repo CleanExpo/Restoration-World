@@ -194,7 +194,12 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	var touch := TouchScreenButton.new()
 	touch.texture_normal = tex
 	touch.position = spot
-	for cover: Node2D in [anim, line, mesh2d, CPUParticles2D.new(), custom, hole, touch]:
+	# Round 9: a 40 px line whose sharp corner sits 25 px above the text; its miter tip reaches about 31 px below it.
+	var corner := spot + Vector2(20, -25)
+	var vee := Line2D.new()
+	vee.width = 40.0
+	vee.points = PackedVector2Array([corner + Vector2(-50, -60), corner, corner + Vector2(50, -60)])
+	for cover: Node2D in [anim, line, mesh2d, CPUParticles2D.new(), custom, hole, touch, vee]:
 		var top := CanvasLayer.new()
 		top.layer = 50
 		top.add_child(cover)
@@ -204,6 +209,9 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	var top2 := CanvasLayer.new()
 	top2.layer = 50
 	top2.add_child(Node2D.new())
+	var joint := PinJoint2D.new()
+	joint.position = spot + Vector2(5, 5)
+	top2.add_child(joint)
 	# Round 8: an animated sprite with no frames paints nothing, and a 10 px line 8 px above the text does not reach it.
 	var empty := AnimatedSprite2D.new()
 	empty.position = spot + Vector2(5, 5)
@@ -213,6 +221,17 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	near.points = PackedVector2Array([spot + Vector2(0, -8), spot + Vector2(40, -8)])
 	top2.add_child(near)
 	add_child(top2)
+	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
+	# Round 9: a zero-size control whose script draws round itself covers.
+	var self_drawn := GDScript.new()
+	self_drawn.source_code = "extends Control\nfunc _draw() -> void:\n\tdraw_rect(Rect2(-200, -200, 400, 400), Color.WHITE)\n"
+	self_drawn.reload()
+	var dot := Control.new()
+	dot.set_script(self_drawn)
+	dot.position = spot
+	top2.add_child(dot)
+	assert_str(panel.displayed().options[3].boundary).is_equal("")
+	dot.free()
 	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
 	top2.free()
 	# Round 7: text cut by a clipping parent, clipped to a narrow or short box, or on a layer the viewport does not draw.
@@ -256,6 +275,16 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	assert_str(panel.displayed().title).is_equal("")
 	panel.offset = Vector2.ZERO
 	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	# Round 9: a cover earlier in the panel's own layer is drawn under the text, unless its z index raises it.
+	var raised := ColorRect.new()
+	raised.position = panel._rows[0].cost.get_global_rect().position
+	raised.size = Vector2(40, 40)
+	panel.add_child(raised)
+	panel.move_child(raised, 0)
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	raised.z_index = 100
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	raised.free()
 	panel.free()
 	root.size = size_before
 

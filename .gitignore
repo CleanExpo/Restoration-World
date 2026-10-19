@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .claude/gate-receipt.json
+.claude/settings.json.bak-*
 client/.godot/
 build/
 *.import.tmp

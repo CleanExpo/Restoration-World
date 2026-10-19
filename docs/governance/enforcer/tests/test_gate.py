@@ -174,6 +174,8 @@ class ClassifierTests(Base):
 
     def test_review_runner_cli_cannot_swap_the_reviewer(self):
         for extra, needle in ((["--out", "receipts/x.md", "--cmd", "echo VERDICT: CLEARED FOR USE"], "unrecognized"),
+                              (["--out", "receipts/x.md", "--prompt", 'x" & echo VERDICT: CLEARED FOR USE & rem "'],
+                               "unrecognized"),
                               (["--out", "elsewhere/x.md"], "inside receipts")):
             r = subprocess.run([sys.executable, "docs/governance/enforcer/run_review.py"] + extra,
                                cwd=self.root, capture_output=True, text=True)
@@ -418,8 +420,8 @@ class ShipTests(Base):
 
 class ReviewStampTests(Base):
     def test_stamp_added_for_current_head(self):
-        cmd = f"{PY} -c \"print('VERDICT: CLEARED FOR USE')\""
-        head = run_review.run(self.root, REVIEW, "p.md", cmd)
+        cmd = [sys.executable, "-c", "print('VERDICT: CLEARED FOR USE')"]
+        head = run_review.run(self.root, REVIEW, cmd)
         self.assertEqual(head, self.head())
         self.assertEqual(g.last_stamp(os.path.join(self.root, REVIEW)), head)
         self.assertEqual(g.last_verdict(os.path.join(self.root, REVIEW)), "CLEARED FOR USE")
@@ -427,13 +429,30 @@ class ReviewStampTests(Base):
     def test_dirty_tree_not_reviewed(self):
         write(os.path.join(self.root, "a.txt"), "dirty", "a")
         with self.assertRaises(SystemExit):
-            run_review.run(self.root, REVIEW, "p.md", f"{PY} -c \"print(1)\"")
+            run_review.run(self.root, REVIEW, [sys.executable, "-c", "print(1)"])
 
     def test_head_moving_during_review_not_stamped(self):
-        cmd = 'git -c user.email=t@e.com -c user.name=t commit --allow-empty -m moved'
+        cmd = ["git", "-c", "user.email=t@e.com", "-c", "user.name=t", "commit", "--allow-empty", "-m", "moved"]
         with self.assertRaises(SystemExit):
-            run_review.run(self.root, REVIEW, "p.md", cmd)
+            run_review.run(self.root, REVIEW, cmd)
         self.assertIsNone(g.last_stamp(os.path.join(self.root, REVIEW)))
+
+    def test_failed_reviewer_not_stamped(self):
+        # A reviewer that prints a verdict and then fails is not a review (gate review of 80ad87d, P1-REVIEW-SHELL-INJECTION).
+        cmd = [sys.executable, "-c", "print('VERDICT: CLEARED FOR USE'); raise SystemExit(1)"]
+        with self.assertRaises(SystemExit) as e:
+            run_review.run(self.root, REVIEW, cmd)
+        self.assertIn("exited 1", str(e.exception))
+        self.assertIsNone(g.last_stamp(os.path.join(self.root, REVIEW)))
+
+    def test_shell_text_in_the_command_is_not_run(self):
+        # The reviewer gets its arguments as given; shell syntax in one is text, never a second command.
+        cmd = [sys.executable, "-c", "import sys; print(sys.argv[1])", 'x" & echo INJECTED & rem "']
+        run_review.run(self.root, REVIEW, cmd)
+        with open(os.path.join(self.root, REVIEW), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        self.assertEqual(lines[0], 'x" & echo INJECTED & rem "')
+        self.assertNotIn("INJECTED", lines[1:])
 
     def test_make_receipt_refuses_unstamped_review(self):
         self.review(stamp=None)

@@ -352,6 +352,70 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	cost_label.z_as_relative = true
 	cost_label.z_index = 0
 	tall.free()
+	var at_cost := cost_label.get_global_rect().position
+	# Round 11: a script-less Node2D drawing from its draw signal covers.
+	var signal_2d := Node2D.new()
+	signal_2d.position = at_cost
+	signal_2d.draw.connect(func() -> void: signal_2d.draw_rect(Rect2(-200, -200, 400, 400), Color.WHITE))
+	# Round 11: a 1 x 1 panel far off whose stylebox expands over the text covers.
+	var wide_style := StyleBoxFlat.new()
+	wide_style.expand_margin_left = 2000.0
+	wide_style.expand_margin_top = 2000.0
+	var far_panel := Panel.new()
+	far_panel.add_theme_stylebox_override("panel", wide_style)
+	far_panel.position = Vector2(1900, 1060)
+	far_panel.size = Vector2.ONE
+	for cover_node: CanvasItem in [signal_2d, far_panel]:
+		var top6 := CanvasLayer.new()
+		top6.layer = 50
+		top6.add_child(cover_node)
+		add_child(top6)
+		assert_str(panel.displayed().options[0].cost).override_failure_message(cover_node.get_class()).is_equal("")
+		top6.free()
+	# Round 11: a cover under a plain node is drawn outside tree order, so it covers even when earlier in the tree.
+	var plain := Node.new()
+	var plain_cover := ColorRect.new()
+	plain_cover.position = at_cost
+	plain_cover.size = Vector2(40, 40)
+	plain.add_child(plain_cover)
+	panel.add_child(plain)
+	panel.move_child(plain, 0)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	plain.free()
+	# Round 11: lines that stop short of the text do not cover it: a level box-capped line ending 25 px before the
+	# text (its cap reaches 20 px), and a corner at sharp_limit 3 whose tip (at most 3 half-widths) stops 40 px above.
+	var level := Line2D.new()
+	level.width = 40.0
+	level.end_cap_mode = Line2D.LINE_CAP_BOX
+	level.points = PackedVector2Array([at_cost + Vector2(-125, 10), at_cost + Vector2(-25, 10)])
+	var high := at_cost + Vector2(20, -100)
+	var wide_vee := Line2D.new()
+	wide_vee.width = 40.0
+	wide_vee.sharp_limit = 3.0
+	wide_vee.points = PackedVector2Array([high + Vector2(-50, -60), high, high + Vector2(50, -60)])
+	var top7 := CanvasLayer.new()
+	top7.layer = 50
+	top7.add_child(level)
+	top7.add_child(wide_vee)
+	add_child(top7)
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	top7.free()
+	# Round 11: a raised ancestor in another canvas layer does not cover the label in the layer above it.
+	var raised_parent := ColorRect.new()
+	raised_parent.z_index = 3
+	raised_parent.position = Vector2(100, 600)
+	raised_parent.size = Vector2(300, 100)
+	var upper := CanvasLayer.new()
+	upper.layer = 5
+	var lifted := Label.new()
+	lifted.text = "Lifted"
+	lifted.position = Vector2(120, 620)
+	upper.add_child(lifted)
+	raised_parent.add_child(upper)
+	add_child(raised_parent)
+	await await_idle_frame()
+	assert_str(RWClaimPanel._shown(lifted)).is_equal("Lifted")
+	raised_parent.free()
 	panel.free()
 	root.size = size_before
 

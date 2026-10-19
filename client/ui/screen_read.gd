@@ -71,7 +71,8 @@ static func local_rect(c: CanvasItem) -> Rect2:
 	if draws_itself(c):
 		return EVERYWHERE
 	if c is Control:
-		return Rect2(Vector2.ZERO, (c as Control).size)
+		var m := style_reach(c as Control)
+		return Rect2(Vector2.ZERO, (c as Control).size).grow_individual(m[0], m[1], m[2], m[3])
 	if c is Sprite2D:
 		return (c as Sprite2D).get_rect()
 	if c is Polygon2D:
@@ -81,15 +82,23 @@ static func local_rect(c: CanvasItem) -> Rect2:
 		return r.grow(pg.invert_border) if pg.invert_enabled else r
 	if c is Line2D:
 		var ln := c as Line2D
-		# Half the width each side, more where the line reaches further (round 9, Kimi note 2; round 10, Claude notes 2
-		# and 3): a box cap's corner on a diagonal reaches sqrt(2) half-widths; a sharp corner's tip reaches up to
-		# sharp_limit half-widths before Godot bevels it (measured in 4.7.2), and at a small limit up to 1 / cos(0.75).
-		var reach := sqrt(2.0) if ln.begin_cap_mode == Line2D.LINE_CAP_BOX or ln.end_cap_mode == Line2D.LINE_CAP_BOX else 1.0
+		# Half the width each side (more where the width curve rises above 1), and more where the line reaches further
+		# (round 9, Kimi note 2; round 10, Claude note 3): a sharp corner's tip reaches up to sharp_limit half-widths
+		# before Godot bevels it (measured in 4.7.2), and at a small limit up to 1 / cos(0.75).
+		var hw := ln.width / 2.0 * (maxf(1.0, ln.width_curve.max_value) if ln.width_curve != null else 1.0)
+		var reach := 1.0
 		if ln.joint_mode == Line2D.LINE_JOINT_SHARP and (ln.points.size() > 2 or ln.closed):
-			reach = maxf(reach, maxf(1.0 / cos(minf(ln.sharp_limit, 1.5) / 2.0), ln.sharp_limit))
-		if ln.width_curve != null:
-			reach *= maxf(1.0, ln.width_curve.max_value)
-		return _bounds(ln.points, Vector2.ZERO).grow(ln.width / 2.0 * reach)
+			reach = maxf(1.0 / cos(minf(ln.sharp_limit, 1.5) / 2.0), ln.sharp_limit)
+		var r := _bounds(ln.points, Vector2.ZERO).grow(hw * reach)
+		# A box cap's corners stand half a width past the end and half a width to each side of it (round 10, Claude
+		# note 2; round 11, Kimi note 2: a flat sqrt(2) over-reached on a level line).
+		var n := ln.points.size()
+		if n >= 2 and not ln.closed:
+			for cap: Array in [[ln.begin_cap_mode, ln.points[0], ln.points[1]], [ln.end_cap_mode, ln.points[n - 1], ln.points[n - 2]]]:
+				if cap[0] == Line2D.LINE_CAP_BOX and cap[1] != cap[2]:
+					var d: Vector2 = (cap[1] - cap[2]).normalized()
+					r = r.expand(cap[1] + (d + d.orthogonal()) * hw).expand(cap[1] + (d - d.orthogonal()) * hw)
+		return r
 	if c is AnimatedSprite2D:
 		var a := c as AnimatedSprite2D
 		if a.sprite_frames == null or not a.sprite_frames.has_animation(a.animation) \
@@ -114,6 +123,28 @@ static func local_rect(c: CanvasItem) -> Rect2:
 ## 2D node has a script or a draw connection.
 static func draws_itself(c: CanvasItem) -> bool:
 	return c.get_script() != null or not c.get_signal_connection_list("draw").is_empty()
+
+
+## How far a control's styleboxes paint past its box on each side [left, top, right, bottom]: their expand margins and,
+## for a flat box, its shadow (round 11, Claude note 4: a 1 x 1 panel with a large expand margin painted over text).
+static func style_reach(c: Control) -> Array:
+	var m := [0.0, 0.0, 0.0, 0.0]
+	for name in ThemeDB.get_default_theme().get_stylebox_list(c.get_class()):
+		var sb := c.get_theme_stylebox(name)
+		var side := [0.0, 0.0, 0.0, 0.0]
+		if sb is StyleBoxFlat:
+			var f := sb as StyleBoxFlat
+			side = [f.expand_margin_left, f.expand_margin_top, f.expand_margin_right, f.expand_margin_bottom]
+			if f.shadow_size > 0 and f.shadow_color.a > 0.0:
+				var s := float(f.shadow_size)
+				side = [side[0] + s - f.shadow_offset.x, side[1] + s - f.shadow_offset.y, side[2] + s + f.shadow_offset.x,
+					side[3] + s + f.shadow_offset.y]
+		elif sb is StyleBoxTexture:
+			var t := sb as StyleBoxTexture
+			side = [t.expand_margin_left, t.expand_margin_top, t.expand_margin_right, t.expand_margin_bottom]
+		for i in 4:
+			m[i] = maxf(m[i], side[i])
+	return m
 
 
 static func _bounds(points: PackedVector2Array, shift: Vector2) -> Rect2:
@@ -142,7 +173,10 @@ const SILENT_2D := ["Node2D", "Marker2D", "Camera2D", "RemoteTransform2D", "Visi
 static func paints_2d(n: Node2D) -> bool:
 	if not n.is_visible_in_tree() or opacity(n) <= 0.0:
 		return false
-	return not (SILENT_2D.has(n.get_class()) and n.get_script() == null)
+	# A draw connection paints on any 2D node, scripted or not (round 11, Claude note 1).
+	if draws_itself(n):
+		return true
+	return not SILENT_2D.has(n.get_class())
 
 
 ## Draw order of a sub-window: above every canvas layer of the main window (L2 round 4, Kimi note 2).
@@ -214,9 +248,10 @@ static func covered(l: Control) -> bool:
 		var c: CanvasItem = entry[1]
 		if c == l or not overlaps(screen_rect(c), rect):
 			continue
-		# An ancestor draws under its children, unless the label's z index sinks it below (round 10, Kimi note 2).
+		# An ancestor draws under its children, unless the label's z index sinks it below; only within one canvas layer,
+		# since a canvas layer between them draws the label apart (round 10, Kimi note 2; round 11, Claude note 2).
 		if c.is_ancestor_of(l):
-			if z_of(c) > z_of(l):
+			if canvas_of(c) == canvas_of(l) and z_of(c) > z_of(l):
 				return true
 			continue
 		var cw := window_of(c, root)
@@ -224,8 +259,27 @@ static func covered(l: Control) -> bool:
 			if may_draw_over(cw, own_window):
 				return true
 			continue
-		if entry[0] > own_layer or (entry[0] == own_layer and drawn_after(c, l)):
+		if entry[0] > own_layer or (entry[0] == own_layer and (detached(c) or drawn_after(c, l))):
 			return true
+	return false
+
+
+## The canvas layer or window a node draws in: its nearest CanvasLayer or Window ancestor.
+static func canvas_of(n: Node) -> Node:
+	var p := n.get_parent()
+	while p != null and not (p is CanvasLayer or p is Window):
+		p = p.get_parent()
+	return p
+
+
+## True if a plain node sits between the item and its canvas layer: Godot then draws the item as a root item of the
+## canvas, outside tree order, so it may be drawn over anything in its layer (round 11, Claude note 3).
+static func detached(n: Node) -> bool:
+	var p := n.get_parent()
+	while p != null and not (p is CanvasLayer or p is Window):
+		if not (p is CanvasItem):
+			return true
+		p = p.get_parent()
 	return false
 
 

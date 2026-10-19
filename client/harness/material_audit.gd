@@ -19,17 +19,35 @@ const MATERIALS := {
 	## L2 claim site: the same canonical textures, darker and glossier where the service says a zone is wet.
 	"res://assets/materials/concrete_floor_wet.tres": "anti_slip_concrete",
 	"res://assets/materials/beige_wall_wet.tres": "beige_wall_001",
+	## Demo slice item 2a: the claim house in the bright-home look (white walls, ceramic laundry tiles, woven carpet),
+	## dry and wet, Poly Haven CC0 textures approved for the demo (founder, 19/10/2026).
+	"res://assets/materials/plaster_wall.tres": "white_stucco",
+	"res://assets/materials/plaster_wall_wet.tres": "white_stucco",
+	"res://assets/materials/tile_floor.tres": "interior_tiles",
+	"res://assets/materials/tile_floor_wet.tres": "interior_tiles",
+	"res://assets/materials/carpet.tres": "poly_wool_herringbone",
+	"res://assets/materials/carpet_wet.tres": "poly_wool_herringbone",
 }
 const UNTEXTURED: Array[String] = [
 	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
 	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
-	## L2 claim site carpet, dry and wet: procedural stand-ins (no carpet texture is approved yet), logged in ASSET_LOG.
-	"res://assets/materials/carpet.tres", "res://assets/materials/carpet_wet.tres",
 ]
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"
 const MANIFEST := TEXTURE_DIR + "textures-manifest.json"
 const EXPECTED_PX := 1024
+## Poly Haven's 1k maps are 1024 wide; fabric scans keep their real proportions, so the height can differ by a few
+## percent (poly_wool_herringbone is 1024x1048; demo slice item 2a). Anything else is not the 1k download.
+const MAX_ASPECT_OFF := 0.05
+
+
+## "" when a map has the 1k download's size, else what is wrong.
+static func size_problem(w: int, h: int) -> String:
+	if w != EXPECTED_PX:
+		return "expected %d wide (the 1k download)" % EXPECTED_PX
+	if abs(h - EXPECTED_PX) > EXPECTED_PX * MAX_ASPECT_OFF:
+		return "expected a height within %d%% of %d (the 1k download)" % [int(MAX_ASPECT_OFF * 100), EXPECTED_PX]
+	return ""
 const SLOTS := {"albedo": ["Diffuse", "diff"], "orm": ["arm", "arm"], "normal": ["nor_gl", "nor_gl"]}
 const IMPORT_PARAMS := {
 	"process/channel_remap/red": 0, "process/channel_remap/green": 1, "process/channel_remap/blue": 2,
@@ -66,8 +84,8 @@ func _check_texture(mat_name: String, slot: String, tex: Texture2D, asset: Strin
 	var img := tex.get_image()
 	if img == null:
 		_fail("%s: %s image could not be read" % [mat_name, slot])
-	elif img.get_width() != EXPECTED_PX or img.get_height() != EXPECTED_PX:
-		_fail("%s: %s is %dx%d, expected %dx%d" % [mat_name, slot, img.get_width(), img.get_height(), EXPECTED_PX, EXPECTED_PX])
+	elif size_problem(img.get_width(), img.get_height()) != "":
+		_fail("%s: %s is %dx%d, %s" % [mat_name, slot, img.get_width(), img.get_height(), size_problem(img.get_width(), img.get_height())])
 	_check_import(mat_name, slot, want_path)
 
 
@@ -241,6 +259,13 @@ func _init() -> void:
 		_control("normal_scale 0", c, a, "normal_scale")
 		c = _good(a); c.next_pass = ShaderMaterial.new()
 		_control("ShaderMaterial in next_pass", c, a, "has a next_pass")
+		for bad_size in [[512, 512], [2048, 2048], [1024, 1200], [1000, 1024]]:
+			if size_problem(bad_size[0], bad_size[1]) == "":
+				_fail("control not caught: a %dx%d map passes the 1k size rule" % bad_size)
+			else:
+				print("control %dx%d map: caught" % bad_size)
+		if size_problem(1024, 1048) != "":
+			_fail("control baseline: the 1024x1048 Poly Haven fabric map is refused")
 		var u := ORMMaterial3D.new(); u.albedo_texture = load(TEXTURE_DIR + a + "_diff_1k.jpg")
 		_control_untextured("untextured material with a texture", u, "has a texture in its")
 		# The finding as reported: trim.tres from disk with an embedded ShaderMaterial in next_pass.

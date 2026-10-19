@@ -8,10 +8,12 @@ extends Node3D
 
 const KIT := "res://assets/kit/"
 ## Material for every piece kind, dry and wet. A piece is drawn wet only while its zone's drying progress is below 100.
+## Demo slice item 2a: white walls, ceramic laundry tiles and a woven carpet, the bright-home look of the founder's
+## reference video (docs/research/video-references-20261020.md).
 const MATERIALS := {
-	"tile": {"dry": "res://assets/materials/concrete_floor.tres", "wet": "res://assets/materials/concrete_floor_wet.tres"},
+	"tile": {"dry": "res://assets/materials/tile_floor.tres", "wet": "res://assets/materials/tile_floor_wet.tres"},
 	"carpet": {"dry": "res://assets/materials/carpet.tres", "wet": "res://assets/materials/carpet_wet.tres"},
-	"wall": {"dry": "res://assets/materials/beige_wall.tres", "wet": "res://assets/materials/beige_wall_wet.tres"},
+	"wall": {"dry": "res://assets/materials/plaster_wall.tres", "wet": "res://assets/materials/plaster_wall_wet.tres"},
 	"yard": {"dry": "res://assets/materials/concrete_floor.tres", "wet": "res://assets/materials/concrete_floor.tres"},
 }
 ## The house on the kit's 2 m grid, y up: laundry x 0..6, z 0..2 (tiles); lounge x 0..6, z 2..8 (carpet).

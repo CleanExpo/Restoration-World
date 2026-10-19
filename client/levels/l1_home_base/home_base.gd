@@ -133,14 +133,14 @@ static func build_environment() -> WorldEnvironment:
 	return env
 
 
-## Late-morning Queensland sun: warm, soft-edged shadows (angular distance), shadows out to the vehicle area.
-## The physical sky takes its sun position and colour from this light.
+## Mid-afternoon Queensland sun (demo slice item 1): warmer and lower than before, so shadows run longer across the
+## yard; soft-edged shadows (angular distance), shadows out to the vehicle area. The HDRI sky lights the rest.
 static func build_sun() -> DirectionalLight3D:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-55, 35, 0)
-	sun.light_color = Color(1.0, 0.96, 0.9)
-	sun.light_energy = 1.3
+	sun.rotation_degrees = Vector3(-40, 35, 0)
+	sun.light_color = Color(1.0, 0.9, 0.78)
+	sun.light_energy = 1.5
 	sun.light_angular_distance = 0.5
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 60.0

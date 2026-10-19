@@ -376,12 +376,29 @@ static func overlaps(cover: Rect2, value: Rect2) -> bool:
 	return cover.has_area() and cover.intersects(value)
 
 
+## True if the viewport does not draw `item`: Godot draws a canvas item only when it and every canvas-item parent share a
+## visibility layer with the viewport's canvas cull mask (gate review of 80ad87d, P1-CLAIM-PARENT-LAYER: a culled panel
+## left its label reading as shown).
+static func culled(item: CanvasItem) -> bool:
+	var mask := item.get_viewport().canvas_cull_mask
+	var n: Node = item
+	while n is CanvasItem:
+		if ((n as CanvasItem).visibility_layer & mask) == 0:
+			return true
+		n = n.get_parent()
+	return false
+
+
 ## True if part of `c` is cut off: an ancestor control that clips its contents, or a sub-window, does not hold all of
-## its rectangle (round 7, Kimi note 3: text cut by a clipping parent still read as shown).
+## its rectangle (round 7, Kimi note 3: text cut by a clipping parent still read as shown). An ancestor that clips its
+## children to its own drawn pixels (clip_children) cuts by a shape this read-back cannot measure, so it counts as cut
+## off (gate review of 80ad87d, P1-CLAIM-CHILD-MASK).
 static func clipped(c: CanvasItem) -> bool:
 	var rect := screen_rect(c)
 	var p := c.get_parent()
 	while p != null and p.get_parent() != null:
+		if p is CanvasItem and (p as CanvasItem).clip_children != CanvasItem.CLIP_CHILDREN_DISABLED:
+			return true
 		if p is Control and (p as Control).clip_contents and not screen_rect(p as Control).encloses(rect):
 			return true
 		if p is Window and not Rect2(window_offset(p) + Vector2((p as Window).position), Vector2((p as Window).size)).encloses(rect):

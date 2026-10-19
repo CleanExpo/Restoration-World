@@ -172,8 +172,9 @@ static func _shown(l: Label) -> String:
 			return ""
 		if not l.get_tree().root.get_visible_rect().encloses(RWScreenRead.screen_rect(l)) or RWScreenRead.clipped(l):
 			return ""
-		# Drawn only when its visibility layer is one the viewport draws (round 7, Kimi note 4).
-		if (l.visibility_layer & l.get_viewport().canvas_cull_mask) == 0:
+		# Drawn only when it and every parent share a visibility layer the viewport draws (round 7, Kimi note 4; gate review
+		# of 80ad87d, P1-CLAIM-PARENT-LAYER).
+		if RWScreenRead.culled(l):
 			return ""
 		# Text cut to the label's box: clipped or trimmed with lines below the box, or one line wider than the box (round
 		# 7, Kimi note 3).

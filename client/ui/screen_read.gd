@@ -75,7 +75,7 @@ static func local_rect(c: CanvasItem) -> Rect2:
 		return r.grow(pg.invert_border) if pg.invert_enabled else r
 	if c is Line2D:
 		var ln := c as Line2D
-		return _bounds(ln.points, Vector2.ZERO).grow(ln.width)
+		return _bounds(ln.points, Vector2.ZERO).grow(ln.width / 2.0)
 	if c is AnimatedSprite2D:
 		var a := c as AnimatedSprite2D
 		if a.sprite_frames == null or not a.sprite_frames.has_animation(a.animation) \
@@ -114,7 +114,7 @@ const SILENT_2D := ["Node2D", "Marker2D", "Camera2D", "RemoteTransform2D", "Visi
 	"VisibleOnScreenEnabler2D", "AudioListener2D", "AudioStreamPlayer2D", "Path2D", "PathFollow2D", "Skeleton2D", "Bone2D",
 	"CollisionShape2D", "CollisionPolygon2D", "Area2D", "StaticBody2D", "CharacterBody2D", "RigidBody2D",
 	"AnimatableBody2D", "RayCast2D", "ShapeCast2D", "CanvasGroup", "BackBufferCopy", "PointLight2D", "DirectionalLight2D",
-	"LightOccluder2D", "NavigationRegion2D", "NavigationObstacle2D", "TouchScreenButton", "Parallax2D"]
+	"LightOccluder2D", "NavigationRegion2D", "NavigationObstacle2D", "Parallax2D"]
 
 
 static func paints_2d(n: Node2D) -> bool:
@@ -190,7 +190,7 @@ static func covered(l: Control) -> bool:
 	var rect := screen_rect(l)
 	for entry in painted(root):
 		var c: CanvasItem = entry[1]
-		if c == l or c.is_ancestor_of(l) or not screen_rect(c).intersects(rect):
+		if c == l or c.is_ancestor_of(l) or not overlaps(screen_rect(c), rect):
 			continue
 		var cw := window_of(c, root)
 		if cw != own_window:
@@ -200,6 +200,12 @@ static func covered(l: Control) -> bool:
 		if entry[0] > own_layer or (entry[0] == own_layer and c.is_greater_than(l)):
 			return true
 	return false
+
+
+## True if a cover's rectangle overlaps a value's. A cover with no area paints nothing (round 8, Kimi note 4: an empty
+## AnimatedSprite2D's zero-size rectangle inside a label counted as covering it).
+static func overlaps(cover: Rect2, value: Rect2) -> bool:
+	return cover.has_area() and cover.intersects(value)
 
 
 ## True if part of `c` is cut off: an ancestor control that clips its contents, or a sub-window, does not hold all of

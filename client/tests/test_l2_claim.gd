@@ -191,7 +191,10 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	hole.polygon = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)])
 	hole.invert_enabled = true
 	hole.invert_border = 5000.0
-	for cover: Node2D in [anim, line, mesh2d, CPUParticles2D.new(), custom, hole]:
+	var touch := TouchScreenButton.new()
+	touch.texture_normal = tex
+	touch.position = spot
+	for cover: Node2D in [anim, line, mesh2d, CPUParticles2D.new(), custom, hole, touch]:
 		var top := CanvasLayer.new()
 		top.layer = 50
 		top.add_child(cover)
@@ -201,6 +204,14 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	var top2 := CanvasLayer.new()
 	top2.layer = 50
 	top2.add_child(Node2D.new())
+	# Round 8: an animated sprite with no frames paints nothing, and a 10 px line 8 px above the text does not reach it.
+	var empty := AnimatedSprite2D.new()
+	empty.position = spot + Vector2(5, 5)
+	top2.add_child(empty)
+	var near := Line2D.new()
+	near.width = 10.0
+	near.points = PackedVector2Array([spot + Vector2(0, -8), spot + Vector2(40, -8)])
+	top2.add_child(near)
 	add_child(top2)
 	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
 	top2.free()
@@ -283,6 +294,7 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	site._cam.cull_mask = 1
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.layers = 1
+	site._cam.cull_mask = 0xFFFFF
 	carpet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -295,6 +307,9 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	carpet.material_override = StandardMaterial3D.new()
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.material_override = null
+	carpet.material_overlay = StandardMaterial3D.new()
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.material_overlay = null
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal(shown)
 	# A cover under a zero-size root control in a canvas layer, over the label's outline.
 	var outline: Rect2 = site._outline(carpet)

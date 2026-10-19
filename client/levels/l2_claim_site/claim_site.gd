@@ -232,7 +232,7 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 	if _line_px(label, outline) < RWScreenRead.MIN_TEXT_PX:
 		return ""
 	for cover in _covers():
-		if (cover as Rect2).intersects(outline):
+		if RWScreenRead.overlaps(cover as Rect2, outline):
 			return ""
 	for other in outlines:
 		if other != id and outlines[other] != null and (outlines[other] as Rect2).intersects(outline):
@@ -241,12 +241,12 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 
 
 ## True if the camera may not draw the label as its text: on no render layer the camera sees (round 7, Kimi note 4), drawn
-## as a shadow only, culled by distance or by a moved bounding box, or drawn with a material that replaces its text
-## (round 7, Claude note N1). The last three can still draw it, so they read as not shown rather than guessed at.
+## as a shadow only, culled by distance or by a moved bounding box, or drawn with a material that replaces or overlays its
+## text (round 7, Claude note N1; round 8, Kimi note 3). The last three can still draw it, so they read as not shown rather than guessed at.
 static func _culled(label: Label3D, cam: Camera3D) -> bool:
 	return (label.layers & cam.cull_mask) == 0 or label.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
 		or label.visibility_range_begin != 0.0 or label.visibility_range_end != 0.0 or label.custom_aabb != AABB() \
-		or label.material_override != null
+		or label.material_override != null or label.material_overlay != null
 
 
 ## The on-screen height of one line of the label's glyphs: the outline's height with the text outline taken off,

@@ -540,7 +540,15 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	ledge.add_theme_stylebox_override("panel", upturned)
 	ledge.position = Vector2(280, 330)
 	ledge.size = Vector2(100, 1)
-	for painter: Control in [shadowed, blank, lined, slab, leaner, pole, turned, returned, ledge]:
+	# Round 15 (Kimi note 1): a vertical line with a negative thickness paints left of its box, over the text.
+	var leftward := StyleBoxLine.new()
+	leftward.vertical = true
+	leftward.thickness = -30
+	var post := Panel.new()
+	post.add_theme_stylebox_override("panel", leftward)
+	post.position = Vector2(target.get_global_rect().end.x + 5.0, 280)
+	post.size = Vector2(1, 100)
+	for painter: Control in [shadowed, blank, lined, slab, leaner, pole, turned, returned, ledge, post]:
 		var top9 := CanvasLayer.new()
 		top9.layer = 50
 		top9.add_child(painter)

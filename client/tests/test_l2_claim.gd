@@ -151,6 +151,14 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	panel._rows[0].cost.add_theme_color_override("font_color", Color(1, 1, 1, 0))
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	panel._rows[0].cost.remove_theme_color_override("font_color")
+	var see_through := LabelSettings.new()
+	see_through.font_color = Color(1, 1, 1, 0)
+	panel._rows[0].cost.label_settings = see_through
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	panel._rows[0].cost.label_settings = null
+	panel._rows[0].cost.max_lines_visible = 0
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	panel._rows[0].cost.max_lines_visible = -1
 	panel.offset = Vector2(5000, 0)
 	assert_str(panel.displayed().title).is_equal("")
 	panel.offset = Vector2.ZERO
@@ -184,6 +192,9 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	carpet.offset = Vector2(4000, 0)
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.offset = Vector2.ZERO
+	carpet.scale = Vector3.ONE * 0.1
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.scale = Vector3.ONE
 	# A cover under a zero-size root control in a canvas layer, over the label's outline.
 	var outline: Rect2 = site._outline(carpet)
 	var over := CanvasLayer.new()

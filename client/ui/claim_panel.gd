@@ -173,9 +173,11 @@ static func _shown(l: Label) -> String:
 		if not l.get_viewport().get_visible_rect().encloses(RWScreenRead.screen_rect(l)):
 			return ""
 		# Text partly revealed, or drawn in a see-through colour, is not readable (round 4, Claude note 1).
-		if l.visible_characters != -1 or l.visible_ratio < 1.0:
+		if l.visible_characters != -1 or l.visible_ratio < 1.0 or l.max_lines_visible != -1 or l.lines_skipped != 0:
 			return ""
-		if RWScreenRead.opacity(l) * l.get_theme_color("font_color").a < RWScreenRead.MIN_OPACITY:
+		# The font colour comes from label_settings when it is set, else from the theme (round 6, Claude note F2).
+		var colour := l.label_settings.font_color if l.label_settings != null else l.get_theme_color("font_color")
+		if RWScreenRead.opacity(l) * colour.a < RWScreenRead.MIN_OPACITY:
 			return ""
 		# The smaller of the two scales: text squeezed flat in either direction is unreadable (round 4, Kimi note 3).
 		var scale := l.get_global_transform_with_canvas().get_scale()

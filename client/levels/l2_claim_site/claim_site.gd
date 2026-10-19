@@ -247,7 +247,9 @@ func _outline(label: Label3D) -> Variant:
 		return null
 	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
 	var px := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
-	var size := (px + Vector2.ONE * 2 * label.outline_size) * label.pixel_size
+	# The label's own scale shrinks or grows its text on screen (round 6, Claude note F5).
+	var scale := label.global_basis.get_scale()
+	var size := (px + Vector2.ONE * 2 * label.outline_size) * label.pixel_size * Vector2(scale.x, scale.y)
 	var right := _cam.global_basis.x * size.x * 0.5
 	var up := _cam.global_basis.y * size.y * 0.5
 	# The label's pixel offset shifts its text along the camera's right and up (round 5, Kimi note 5).

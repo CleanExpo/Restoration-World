@@ -28,6 +28,11 @@ static var STATES := {}
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
 var _reference := {}
+## Label3D settings a zone label must keep as build_world sets them, and a label from a fresh build to compare with.
+const LABEL_SETTINGS := ["billboard", "no_depth_test", "font_size", "pixel_size", "outline_size", "modulate",
+	"outline_modulate", "transparency", "visible", "layers", "visibility_range_begin", "visibility_range_end", "font",
+	"double_sided", "alpha_cut", "texture_filter", "fixed_size"]
+var _fresh_label: Label3D
 ## file name -> {mesh node path inside the piece: transform from the piece to that mesh}, from the files on disk.
 var _inner := {}
 var _disk := {}
@@ -50,6 +55,9 @@ func _init() -> void:
 			return
 	_load_reference()
 	_check_mappings()
+	var fresh := RWClaimSite.build_world()
+	_fresh_label = (fresh.get_node("zone_" + RWTypes.ZONEID_ALL[0]) as Label3D).duplicate()
+	fresh.free()
 	var triangles := 0
 	for state in STATES:
 		var zones := zones_for(STATES[state])
@@ -137,6 +145,10 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if mi.mesh == null:
 			_fail("%s: no mesh" % where)
 			continue
+		# Drawn, not merely visible: opaque, not culled by distance, on the camera's render layer (round 6, Claude F4).
+		if mi.transparency != 0.0 or mi.visibility_range_begin != 0.0 or mi.visibility_range_end != 0.0 or mi.layers != 1:
+			_fail("%s: mesh is see-through, distance-culled or off render layer 1 (transparency %s, range %s..%s, layers %d)" % [where,
+				mi.transparency, mi.visibility_range_begin, mi.visibility_range_end, mi.layers])
 		if mi.material_override != null or mi.material_overlay != null:
 			_fail("%s: material_override or material_overlay is set; only the audited surface materials may render" % where)
 		var scale := SceneAudit._world_basis(mi, world).get_scale()
@@ -204,6 +216,13 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			continue
 		if lbl.offset != Vector2.ZERO:
 			_fail("%s: label for zone %s is drawn offset by %s pixels from its anchor" % [label, id, lbl.offset])
+		# Every drawing setting build_world gives a zone label, compared with a fresh label (round 6, Claude note F5:
+		# a shrunk label, one turned off the camera or one a wall can hide passed). Scale is checked here; place above.
+		for prop in LABEL_SETTINGS:
+			if lbl.get(prop) != _fresh_label.get(prop):
+				_fail("%s: label for zone %s has %s = %s, build_world sets %s" % [label, id, prop, lbl.get(prop), _fresh_label.get(prop)])
+		if not lbl.transform.basis.is_equal_approx(Basis.IDENTITY):
+			_fail("%s: label for zone %s is scaled or turned (%s); build_world draws it at scale 1" % [label, id, lbl.transform.basis])
 		if not lbl.transform.origin.is_equal_approx(RWClaimSite.ZONE_ANCHORS[id]):
 			_fail("%s: label for zone %s floats at %s, claim_site.gd anchors it at %s" % [label, id, lbl.transform.origin, RWClaimSite.ZONE_ANCHORS[id]])
 		var text := ""
@@ -427,6 +446,18 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(d[0].get_node("zone_lounge-carpet") as Node3D).position.y += 5.0
 	_control("lounge carpet label lifted 5 m", d[0], d[1], "label for zone lounge-carpet floats at")
+
+	d = _drawn(STATES["on-site"])
+	(RWHomeBase._meshes(d[0].get_node("piece_13"), [])[0] as MeshInstance3D).transparency = 1.0
+	_control("lounge wall panel fully transparent", d[0], d[1], "mesh is see-through")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).no_depth_test = false
+	_control("lounge wall label hidden by walls", d[0], d[1], "label for zone lounge-wall has no_depth_test")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).scale = Vector3.ONE * 0.1
+	_control("lounge wall label shrunk", d[0], d[1], "label for zone lounge-wall is scaled")
 
 	d = _drawn(STATES["on-site"])
 	d[0].get_node("yard_0_0").free()

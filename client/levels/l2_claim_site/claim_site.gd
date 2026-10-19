@@ -250,10 +250,12 @@ func _outline(label: Label3D) -> Variant:
 	var size := (px + Vector2.ONE * 2 * label.outline_size) * label.pixel_size
 	var right := _cam.global_basis.x * size.x * 0.5
 	var up := _cam.global_basis.y * size.y * 0.5
+	# The label's pixel offset shifts its text along the camera's right and up (round 5, Kimi note 5).
+	var shift := (_cam.global_basis.x * label.offset.x + _cam.global_basis.y * label.offset.y) * label.pixel_size
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for corner in [-right - up, -right + up, right - up, right + up]:
-		var at: Vector3 = label.global_position + corner
+		var at: Vector3 = label.global_position + shift + corner
 		if _cam.is_position_behind(at):
 			return null
 		var p := _cam.unproject_position(at)
@@ -267,7 +269,7 @@ func _outline(label: Label3D) -> Variant:
 func _covers() -> Array:
 	var out := []
 	for entry in RWScreenRead.painted(get_tree().root):
-		out.append(RWScreenRead.screen_rect(entry[1] as Control))
+		out.append(RWScreenRead.screen_rect(entry[1] as CanvasItem))
 	return out
 
 

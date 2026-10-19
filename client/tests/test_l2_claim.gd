@@ -126,6 +126,25 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	add_child(over2)
 	assert_str(panel.displayed().options[3].boundary).is_equal("")
 	over2.free()
+	# A drawn 2D polygon in a higher layer covers as a control does.
+	var over3 := CanvasLayer.new()
+	over3.layer = 50
+	var poly := Polygon2D.new()
+	var at: Vector2 = panel._rows[3].boundary.get_global_rect().position
+	poly.polygon = PackedVector2Array([at, at + Vector2(40, 0), at + Vector2(40, 40), at + Vector2(0, 40)])
+	over3.add_child(poly)
+	add_child(over3)
+	assert_str(panel.displayed().options[3].boundary).is_equal("")
+	over3.free()
+	# A canvas layer 0 inside a sub-window still draws above every main-window layer (headless Godot cannot open a
+	# sub-window, so the draw order is checked on nodes outside the tree).
+	var win := Window.new()
+	var inner := CanvasLayer.new()
+	var item := ColorRect.new()
+	inner.add_child(item)
+	win.add_child(inner)
+	assert_int(RWScreenRead.layer_of(item, null)).is_equal(RWScreenRead.WINDOW_LAYER + inner.layer)
+	win.free()
 	panel._rows[0].cost.visible_ratio = 0.5
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	panel._rows[0].cost.visible_ratio = 1.0
@@ -162,6 +181,9 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	carpet.pixel_size = 0.0005
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
 	carpet.pixel_size = 0.005
+	carpet.offset = Vector2(4000, 0)
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.offset = Vector2.ZERO
 	# A cover under a zero-size root control in a canvas layer, over the label's outline.
 	var outline: Rect2 = site._outline(carpet)
 	var over := CanvasLayer.new()

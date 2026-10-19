@@ -113,6 +113,11 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		declared_names.append("piece_%d" % i)
 	for i in RWClaimSite.PROPS.size():
 		declared_names.append("prop_%d" % i)
+	# The yard ring, as build_world lays it (round 5, Kimi note 4: a deleted slab was not missed).
+	for x in range(-3, 10, 2):
+		for z in range(-3, 12, 2):
+			if not (x > 0 and x < 6 and z > 0 and z < 8):
+				declared_names.append("yard_%d_%d" % [x + 3, z + 3])
 	for pname in declared_names:
 		var node := world.get_node_or_null(NodePath(pname))
 		if node == null:
@@ -197,6 +202,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if lbl == null:
 			_fail("%s: label for zone %s missing" % [label, id])
 			continue
+		if lbl.offset != Vector2.ZERO:
+			_fail("%s: label for zone %s is drawn offset by %s pixels from its anchor" % [label, id, lbl.offset])
 		if not lbl.transform.origin.is_equal_approx(RWClaimSite.ZONE_ANCHORS[id]):
 			_fail("%s: label for zone %s floats at %s, claim_site.gd anchors it at %s" % [label, id, lbl.transform.origin, RWClaimSite.ZONE_ANCHORS[id]])
 		var text := ""
@@ -420,6 +427,14 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(d[0].get_node("zone_lounge-carpet") as Node3D).position.y += 5.0
 	_control("lounge carpet label lifted 5 m", d[0], d[1], "label for zone lounge-carpet floats at")
+
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("yard_0_0").free()
+	_control("yard slab deleted", d[0], d[1], "yard_0_0 declared in claim_site.gd is missing")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-wall") as Label3D).offset = Vector2(2000, 0)
+	_control("lounge wall label drawn offset", d[0], d[1], "label for zone lounge-wall is drawn offset")
 
 	# The whole site shifted 2 m by moving the world root; every piece keeps its declared local place.
 	d = _drawn(STATES["on-site"])

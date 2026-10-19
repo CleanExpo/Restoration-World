@@ -39,8 +39,18 @@ static func paints(c: Control) -> bool:
 
 ## A control's rectangle on screen, with its canvas layer's offset, scale and turn (round 4, Claude note 1: a layer
 ## moved off screen kept its controls' get_global_rect() on screen).
-static func screen_rect(c: Control) -> Rect2:
-	return c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
+static func screen_rect(c: CanvasItem) -> Rect2:
+	var local := Rect2()
+	if c is Control:
+		local = Rect2(Vector2.ZERO, (c as Control).size)
+	elif c is Sprite2D:
+		local = (c as Sprite2D).get_rect()
+	elif c is Polygon2D and not (c as Polygon2D).polygon.is_empty():
+		var poly := (c as Polygon2D).polygon
+		local = Rect2(poly[0], Vector2.ZERO)
+		for v in poly:
+			local = local.expand(v)
+	return c.get_global_transform_with_canvas() * local
 
 
 ## Draw order of a sub-window: above every canvas layer of the main window (L2 round 4, Kimi note 2).
@@ -60,20 +70,26 @@ static func painted(root: Node) -> Array:
 			continue
 		if n is Control and paints(n as Control):
 			out.append([layer_of(n, root), n])
+		elif (n is Sprite2D or n is Polygon2D) and (n as CanvasItem).is_visible_in_tree() and opacity(n as CanvasItem) > 0.0:
+			out.append([layer_of(n, root), n])  # round 5, Kimi note 1: a drawn 2D node covers as a control does
 		stack.append_array(n.get_children())
 	return out
 
 
-## The draw layer of a node: its nearest CanvasLayer's layer, WINDOW_LAYER inside a sub-window, else 0.
+## The draw layer of a node: WINDOW_LAYER plus the inner layer inside a sub-window (a sub-window draws above every layer
+## of the main window, round 5 Kimi note 3), else its nearest CanvasLayer's layer, else 0.
 static func layer_of(n: Node, root: Node) -> int:
+	var layer := 0
+	var found := false
 	var p := n.get_parent()
 	while p != null and p != root:
-		if p is CanvasLayer:
-			return (p as CanvasLayer).layer
+		if p is CanvasLayer and not found:
+			layer = (p as CanvasLayer).layer
+			found = true
 		if p is Window:
-			return WINDOW_LAYER
+			return WINDOW_LAYER + layer
 		p = p.get_parent()
-	return 0
+	return layer
 
 
 ## True if something paints over `l`: a control in a higher canvas layer, or one later in the same layer (drawn after
@@ -83,7 +99,7 @@ static func covered(l: Control) -> bool:
 	var own_layer := layer_of(l, root)
 	var rect := screen_rect(l)
 	for entry in painted(root):
-		var c: Control = entry[1]
+		var c: CanvasItem = entry[1]
 		if c == l or c.is_ancestor_of(l) or not screen_rect(c).intersects(rect):
 			continue
 		if entry[0] > own_layer or (entry[0] == own_layer and c.is_greater_than(l)):

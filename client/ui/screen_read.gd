@@ -32,6 +32,9 @@ const SILENT := ["Control", "BoxContainer", "HBoxContainer", "VBoxContainer", "F
 static func paints(c: Control) -> bool:
 	if not c.is_visible_in_tree() or opacity(c) <= 0.0:
 		return false
+	# A script that draws for itself paints, whatever its class (round 10, Kimi note 3: an empty Label with _draw).
+	if draws_itself(c):
+		return true
 	if c is Label:
 		return (c as Label).text != ""
 	return not (SILENT.has(c.get_class()) and c.get_script() == null)
@@ -212,7 +215,12 @@ static func covered(l: Control) -> bool:
 	var rect := screen_rect(l)
 	for entry in painted(root):
 		var c: CanvasItem = entry[1]
-		if c == l or c.is_ancestor_of(l) or not overlaps(screen_rect(c), rect):
+		if c == l or not overlaps(screen_rect(c), rect):
+			continue
+		# An ancestor draws under its children, unless the label's z index sinks it below (round 10, Kimi note 2).
+		if c.is_ancestor_of(l):
+			if z_of(c) > z_of(l):
+				return true
 			continue
 		var cw := window_of(c, root)
 		if cw != own_window:

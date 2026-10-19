@@ -285,6 +285,27 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	raised.z_index = 100
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	raised.free()
+	# Round 10: text sunk below its own card by an absolute z index is drawn under the card's background.
+	var cost_label: Label = panel._rows[0].cost
+	cost_label.z_as_relative = false
+	cost_label.z_index = -10
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	cost_label.z_as_relative = true
+	cost_label.z_index = 0
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	# Round 10: an empty Label whose script draws over the text covers it.
+	var label_drawer := GDScript.new()
+	label_drawer.source_code = "extends Label\nfunc _draw() -> void:\n\tdraw_rect(Rect2(-200, -200, 400, 400), Color.WHITE)\n"
+	label_drawer.reload()
+	var empty_label := Label.new()
+	empty_label.set_script(label_drawer)
+	empty_label.position = cost_label.get_global_rect().position
+	var top3 := CanvasLayer.new()
+	top3.layer = 50
+	top3.add_child(empty_label)
+	add_child(top3)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	top3.free()
 	panel.free()
 	root.size = size_before
 

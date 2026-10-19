@@ -34,10 +34,91 @@ func test_schema_hash_is_present() -> void:
 	assert_int(RWTypes.SCHEMA_SHA256.length()).is_equal(64)
 
 
-func test_service_client_does_not_accept_non_state() -> void:
-	var client := auto_free(RWServiceClient.new()) as RWServiceClient
-	assert_dict(client.state).is_empty()
-	assert_int(client.revision()).is_equal(0)
+## A local stand-in for the world service: answers every request with the status and body last set by `reply`.
+class FakeService extends Node:
+	var _server := TCPServer.new()
+	var _peers: Array = []
+	var _status := 200
+	var _body := ""
+
+	func start() -> int:
+		_server.listen(0, "127.0.0.1")
+		return _server.get_local_port()
+
+	func reply(status: int, body: Variant) -> void:
+		_status = status
+		_body = JSON.stringify(body)
+
+	func _process(_delta: float) -> void:
+		while _server.is_connection_available():
+			_peers.append({"peer": _server.take_connection(), "buf": PackedByteArray()})
+		for e in _peers.duplicate():
+			var peer: StreamPeerTCP = e.peer
+			peer.poll()
+			if peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+				_peers.erase(e)
+				continue
+			var n := peer.get_available_bytes()
+			if n > 0:
+				e.buf.append_array(peer.get_data(n)[1])
+			var text: String = (e.buf as PackedByteArray).get_string_from_utf8()
+			var end := text.find("\r\n\r\n")
+			if end < 0:
+				continue
+			var length := 0
+			for line in text.substr(0, end).split("\r\n"):
+				if line.to_lower().begins_with("content-length:"):
+					length = int(line.split(":")[1].strip_edges())
+			if (e.buf as PackedByteArray).size() < end + 4 + length:
+				continue
+			var body := _body.to_utf8_buffer()
+			var head := "HTTP/1.1 %d X\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % [_status, body.size()]
+			peer.put_data(head.to_utf8_buffer() + body)
+			peer.disconnect_from_host()
+			_peers.erase(e)
+
+
+static func world_state(revision: int) -> Dictionary:
+	var s := {}
+	for k in RWTypes.WORLD_STATE_KEYS:
+		s[k] = null
+	s["stage"] = RWTypes.STAGE_BRIEFING
+	s["revision"] = revision
+	return s
+
+
+## The client keeps the last world state the service returned and nothing else: a malformed body, from a read or a
+## command, and a failed read never replace it (gate review of 80ad87d, P0-VACUOUS-SERVICE-REGRESSION: the old test
+## only looked at a fresh client and passed with the guard removed). A guard that lets a non-dictionary through stops the
+## client with a script error and the awaited call never returns, so the test has a time limit and fails on it.
+func test_service_client_does_not_accept_non_state(_timeout := 20000) -> void:
+	var svc := auto_free(FakeService.new()) as FakeService
+	add_child(svc)
+	var client := auto_free(RWServiceClient.new("http://127.0.0.1:%d" % svc.start())) as RWServiceClient
+	add_child(client)
+	# A good state is taken, so the refusals below come from the guard and not from a request that never arrived.
+	svc.reply(200, {"state": world_state(4)})
+	await client.refresh()
+	assert_int(client.revision()).is_equal(4)
+	var extra := world_state(9)
+	extra["score"] = 99
+	# The dictionary-shaped bodies come first: a weakened guard takes them and fails an assertion before the text body
+	# can stop the client with a script error.
+	for bad in [{"state": {"revision": 9}}, {"state": extra}, [{"state": world_state(9)}], {"state": "revision 9"}]:
+		svc.reply(200, bad)
+		await client.refresh()
+		assert_int(client.revision()).is_equal(4)
+		svc.reply(409, bad)
+		await client.send(RWTypes.reflect("r", 4))
+		assert_int(client.revision()).is_equal(4)
+	# A read that failed is not the service's state, even when its body is well formed.
+	svc.reply(500, {"state": world_state(9)})
+	await client.refresh()
+	assert_int(client.revision()).is_equal(4)
+	# A refused command still reports the service's current state, and the client shows it.
+	svc.reply(409, {"state": world_state(5)})
+	await client.send(RWTypes.reflect("r", 4))
+	assert_int(client.revision()).is_equal(5)
 
 
 func test_create_business_builds_exact_wire_shape() -> void:

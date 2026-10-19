@@ -67,11 +67,10 @@ def main():
     global OUT
     if "--out" in sys.argv:
         OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
-    # Delete only a folder this check wrote before (it holds the marker, or the phase4-check.json of a run older than
-    # the marker) or an empty one: --out pointed at any other folder must not wipe it (L2 review round 3, note 5).
+    # Delete only a folder this check wrote before (it holds the marker) or an empty one: --out pointed at any other
+    # folder must not wipe it (L2 review round 3, note 5; round 4: a phase4-check.json alone is not proof of ownership).
     if os.path.isdir(OUT):
-        ours = any(os.path.isfile(os.path.join(OUT, f)) for f in (MARKER, "phase4-check.json"))
-        if os.listdir(OUT) and not ours:
+        if os.listdir(OUT) and not os.path.isfile(os.path.join(OUT, MARKER)):
             print(f"refusing to delete {OUT}: it is not empty and has no {MARKER}, so phase4_check did not write it")
             return 2
         shutil.rmtree(OUT)

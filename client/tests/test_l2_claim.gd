@@ -306,6 +306,52 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	add_child(top3)
 	assert_str(panel.displayed().options[0].cost).is_equal("")
 	top3.free()
+	# Round 10: a zero-size control that draws on NOTIFICATION_DRAW, or from its draw signal, covers too.
+	var notifier := GDScript.new()
+	notifier.source_code = "extends Control\nfunc _notification(what: int) -> void:\n\tif what == NOTIFICATION_DRAW:\n\t\tdraw_rect(Rect2(-200, -200, 400, 400), Color.WHITE)\n"
+	notifier.reload()
+	var by_note := Control.new()
+	by_note.set_script(notifier)
+	var by_signal := Control.new()
+	by_signal.draw.connect(func() -> void: by_signal.draw_rect(Rect2(-200, -200, 400, 400), Color.WHITE))
+	for drawer_node: Control in [by_note, by_signal]:
+		drawer_node.position = cost_label.get_global_rect().position
+		var top4 := CanvasLayer.new()
+		top4.layer = 50
+		top4.add_child(drawer_node)
+		add_child(top4)
+		assert_str(panel.displayed().options[0].cost).is_equal("")
+		top4.free()
+	# Round 10: a line's box cap reaches round the corner on a diagonal: its corner, not its bounds grown by half the
+	# width, reaches the text.
+	var capped := Line2D.new()
+	capped.width = 40.0
+	capped.end_cap_mode = Line2D.LINE_CAP_BOX
+	var end := cost_label.get_global_rect().position + Vector2(-24, 5)
+	capped.points = PackedVector2Array([end - Vector2(60, 60), end])
+	var top5 := CanvasLayer.new()
+	top5.layer = 50
+	top5.add_child(capped)
+	add_child(top5)
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	top5.free()
+	# Round 10: Godot holds a summed z index to 4096, so a cover at 3000 + 3000 ties with a label at 4096 and the later
+	# label draws on top.
+	var tall := Control.new()
+	tall.z_index = 3000
+	var tall_cover := ColorRect.new()
+	tall_cover.z_index = 3000
+	tall_cover.position = cost_label.get_global_rect().position
+	tall_cover.size = Vector2(40, 40)
+	tall.add_child(tall_cover)
+	panel.add_child(tall)
+	panel.move_child(tall, 0)
+	cost_label.z_as_relative = false
+	cost_label.z_index = 4096
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
+	cost_label.z_as_relative = true
+	cost_label.z_index = 0
+	tall.free()
 	panel.free()
 	root.size = size_before
 

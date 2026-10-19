@@ -81,11 +81,12 @@ static func local_rect(c: CanvasItem) -> Rect2:
 		return r.grow(pg.invert_border) if pg.invert_enabled else r
 	if c is Line2D:
 		var ln := c as Line2D
-		# Half the width each side, more at a sharp corner (its tip reaches 1 / cos(turn / 2) half-widths, the turn at
-		# most sharp_limit) and where the width curve rises above 1 (round 9, Kimi note 2).
-		var reach := 1.0
+		# Half the width each side, more where the line reaches further (round 9, Kimi note 2; round 10, Claude notes 2
+		# and 3): a box cap's corner on a diagonal reaches sqrt(2) half-widths; a sharp corner's tip reaches up to
+		# sharp_limit half-widths before Godot bevels it (measured in 4.7.2), and at a small limit up to 1 / cos(0.75).
+		var reach := sqrt(2.0) if ln.begin_cap_mode == Line2D.LINE_CAP_BOX or ln.end_cap_mode == Line2D.LINE_CAP_BOX else 1.0
 		if ln.joint_mode == Line2D.LINE_JOINT_SHARP and (ln.points.size() > 2 or ln.closed):
-			reach = maxf(1.0 / maxf(cos(minf(ln.sharp_limit, PI) / 2.0), 0.01), ln.sharp_limit)
+			reach = maxf(reach, maxf(1.0 / cos(minf(ln.sharp_limit, 1.5) / 2.0), ln.sharp_limit))
 		if ln.width_curve != null:
 			reach *= maxf(1.0, ln.width_curve.max_value)
 		return _bounds(ln.points, Vector2.ZERO).grow(ln.width / 2.0 * reach)
@@ -108,15 +109,11 @@ static func local_rect(c: CanvasItem) -> Rect2:
 	return EVERYWHERE
 
 
-## True if the item's script has its own _draw.
+## True if the item has a script or anything connected to its draw signal: either can draw anywhere, in _draw, on
+## NOTIFICATION_DRAW or from the signal, so no method name settles it (round 10, Claude note 1). No shipped control or
+## 2D node has a script or a draw connection.
 static func draws_itself(c: CanvasItem) -> bool:
-	var s: Script = c.get_script()
-	while s != null:
-		for m in s.get_script_method_list():
-			if m["name"] == "_draw":
-				return true
-		s = s.get_base_script()
-	return false
+	return c.get_script() != null or not c.get_signal_connection_list("draw").is_empty()
 
 
 static func _bounds(points: PackedVector2Array, shift: Vector2) -> Rect2:
@@ -240,7 +237,8 @@ static func drawn_after(c: CanvasItem, l: CanvasItem) -> bool:
 	return cz > lz or (cz == lz and c.is_greater_than(l))
 
 
-## The z index an item is drawn at: its own, plus its parents' while it is relative to them.
+## The z index an item is drawn at: its own, plus its parents' while it is relative to them, held to Godot's range
+## (round 10, Claude note 4: the sum was not clamped).
 static func z_of(item: CanvasItem) -> int:
 	var z := 0
 	var n: Node = item
@@ -249,7 +247,7 @@ static func z_of(item: CanvasItem) -> int:
 		if not (n as CanvasItem).z_as_relative:
 			break
 		n = n.get_parent()
-	return z
+	return clampi(z, RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)
 
 
 ## True if a cover's rectangle overlaps a value's. A cover with no area paints nothing (round 8, Kimi note 4: an empty

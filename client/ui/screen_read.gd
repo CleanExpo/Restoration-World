@@ -21,18 +21,34 @@ static func opacity(item: CanvasItem) -> float:
 	return a
 
 
-## True if a Control paints something a viewer sees: a panel, a button, a picture or colour, or a label with text.
-## Plain containers draw nothing, so a zero-size or empty root control does not hide what is behind it.
+## True if a Control paints something a viewer sees. Every control counts except those known to draw nothing: a plain
+## Control or layout container with no script of its own, and a label with no text (L2 round 4, Kimi note 1: a list of
+## painting classes missed RichTextLabel, ProgressBar and custom _draw controls). So a zero-size or empty root control
+## does not hide what is behind it, and anything else does.
+const SILENT := ["Control", "BoxContainer", "HBoxContainer", "VBoxContainer", "FlowContainer", "HFlowContainer",
+	"VFlowContainer", "GridContainer", "MarginContainer", "CenterContainer", "AspectRatioContainer", "Container"]
+
+
 static func paints(c: Control) -> bool:
 	if not c.is_visible_in_tree() or opacity(c) <= 0.0:
 		return false
 	if c is Label:
 		return (c as Label).text != ""
-	return c is PanelContainer or c is Panel or c is BaseButton or c is ColorRect or c is TextureRect or c is NinePatchRect
+	return not (SILENT.has(c.get_class()) and c.get_script() == null)
 
 
-## Every control that paints over the 3D world, at any depth, in every visible CanvasLayer under `root`, as
-## [layer, control]. Layers that are hidden draw nothing.
+## A control's rectangle on screen, with its canvas layer's offset, scale and turn (round 4, Claude note 1: a layer
+## moved off screen kept its controls' get_global_rect() on screen).
+static func screen_rect(c: Control) -> Rect2:
+	return c.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, c.size)
+
+
+## Draw order of a sub-window: above every canvas layer of the main window (L2 round 4, Kimi note 2).
+const WINDOW_LAYER := 1 << 30
+
+
+## Every control that paints over the 3D world, at any depth, in every visible CanvasLayer or sub-window under `root`,
+## as [layer, control]. Hidden layers and windows draw nothing.
 static func painted(root: Node) -> Array:
 	var out := []
 	var stack: Array = [root]
@@ -40,26 +56,35 @@ static func painted(root: Node) -> Array:
 		var n: Node = stack.pop_back()
 		if n is CanvasLayer and not (n as CanvasLayer).visible:
 			continue
+		if n is Window and n != root and not (n as Window).visible:
+			continue
 		if n is Control and paints(n as Control):
-			var layer := n.get_parent()
-			while layer != null and not (layer is CanvasLayer):
-				layer = layer.get_parent()
-			out.append([(layer as CanvasLayer).layer if layer != null else 0, n])
+			out.append([layer_of(n, root), n])
 		stack.append_array(n.get_children())
 	return out
+
+
+## The draw layer of a node: its nearest CanvasLayer's layer, WINDOW_LAYER inside a sub-window, else 0.
+static func layer_of(n: Node, root: Node) -> int:
+	var p := n.get_parent()
+	while p != null and p != root:
+		if p is CanvasLayer:
+			return (p as CanvasLayer).layer
+		if p is Window:
+			return WINDOW_LAYER
+		p = p.get_parent()
+	return 0
 
 
 ## True if something paints over `l`: a control in a higher canvas layer, or one later in the same layer (drawn after
 ## it), whose rectangle overlaps the label's.
 static func covered(l: Control) -> bool:
-	var own := l.get_parent()
-	while own != null and not (own is CanvasLayer):
-		own = own.get_parent()
-	var own_layer: int = (own as CanvasLayer).layer if own != null else 0
-	var rect := l.get_global_rect()
-	for entry in painted(l.get_tree().root):
+	var root := l.get_tree().root
+	var own_layer := layer_of(l, root)
+	var rect := screen_rect(l)
+	for entry in painted(root):
 		var c: Control = entry[1]
-		if c == l or c.is_ancestor_of(l) or not c.get_global_rect().intersects(rect):
+		if c == l or c.is_ancestor_of(l) or not screen_rect(c).intersects(rect):
 			continue
 		if entry[0] > own_layer or (entry[0] == own_layer and c.is_greater_than(l)):
 			return true

@@ -219,8 +219,7 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 	# Faded or tiny text is not readable either (L2 review round 3, note 3).
 	if label.modulate.a * (1.0 - label.transparency) < RWScreenRead.MIN_OPACITY:
 		return ""
-	if (outline as Rect2).size.y / (label.text.count("
-") + 1) < RWScreenRead.MIN_TEXT_PX:
+	if _line_px(label, outline) < RWScreenRead.MIN_TEXT_PX:
 		return ""
 	for cover in _covers():
 		if (cover as Rect2).intersects(outline):
@@ -229,6 +228,15 @@ func _label_shown(label: Label3D, id: String, outlines: Dictionary) -> String:
 		if other != id and outlines[other] != null and (outlines[other] as Rect2).intersects(outline):
 			return ""
 	return label.text
+
+
+## The on-screen height of one line of the label's glyphs: the outline's height with the text outline taken off,
+## divided by the number of lines (round 4, Kimi note 4: the outline inflated a 48 px line by 24 px).
+static func _line_px(label: Label3D, outline: Rect2) -> float:
+	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+	var px := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
+	var glyphs := px.y / (px.y + 2.0 * label.outline_size)
+	return outline.size.y * glyphs / (label.text.count("\n") + 1)
 
 
 ## The label's outline on screen, or null when it is hidden, empty or partly behind the camera. The label always faces
@@ -259,7 +267,7 @@ func _outline(label: Label3D) -> Variant:
 func _covers() -> Array:
 	var out := []
 	for entry in RWScreenRead.painted(get_tree().root):
-		out.append((entry[1] as Control).get_global_rect())
+		out.append(RWScreenRead.screen_rect(entry[1] as Control))
 	return out
 
 

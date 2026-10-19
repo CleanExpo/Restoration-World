@@ -170,11 +170,16 @@ static func _shown(l: Label) -> String:
 	if l.is_inside_tree():
 		if not l.is_visible_in_tree():
 			return ""
-		if not l.get_viewport().get_visible_rect().encloses(l.get_global_rect()):
+		if not l.get_viewport().get_visible_rect().encloses(RWScreenRead.screen_rect(l)):
 			return ""
-		if RWScreenRead.opacity(l) < RWScreenRead.MIN_OPACITY:
+		# Text partly revealed, or drawn in a see-through colour, is not readable (round 4, Claude note 1).
+		if l.visible_characters != -1 or l.visible_ratio < 1.0:
 			return ""
-		var line_px := l.get_line_height() * l.get_global_transform_with_canvas().get_scale().y
+		if RWScreenRead.opacity(l) * l.get_theme_color("font_color").a < RWScreenRead.MIN_OPACITY:
+			return ""
+		# The smaller of the two scales: text squeezed flat in either direction is unreadable (round 4, Kimi note 3).
+		var scale := l.get_global_transform_with_canvas().get_scale()
+		var line_px := l.get_line_height() * minf(absf(scale.x), absf(scale.y))
 		if line_px < RWScreenRead.MIN_TEXT_PX:
 			return ""
 		if RWScreenRead.covered(l):

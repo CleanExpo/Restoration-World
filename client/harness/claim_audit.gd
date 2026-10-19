@@ -28,6 +28,8 @@ static var STATES := {}
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
 var _reference := {}
+## file name -> {mesh node path inside the piece: transform from the piece to that mesh}, from the files on disk.
+var _inner := {}
 var _disk := {}
 
 
@@ -102,6 +104,26 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if not (node is MeshInstance3D or node is Label3D):
 			_fail("%s: %s renders with %s, which the audit cannot check (only MeshInstance3D and Label3D may render)" % [label, node.name, node.get_class()])
 	var total := 0
+	# The world root itself stands at the origin: a shifted root moves every piece at once (round 4, Kimi note 5).
+	if not world.transform.is_equal_approx(Transform3D.IDENTITY):
+		_fail("%s: the world root is moved %s; pieces are declared from the origin" % [label, world.transform])
+	# Every declared piece and prop is there and drawn: a missing or hidden one is a finding (round 4, Claude note 2).
+	var declared_names := []
+	for i in RWClaimSite.PIECES.size():
+		declared_names.append("piece_%d" % i)
+	for i in RWClaimSite.PROPS.size():
+		declared_names.append("prop_%d" % i)
+	for pname in declared_names:
+		var node := world.get_node_or_null(NodePath(pname))
+		if node == null:
+			_fail("%s: %s declared in claim_site.gd is missing" % [label, pname])
+	for node in SceneAudit._visuals(world, []):
+		var n: Node = node
+		while n != null and n != world:
+			if n is Node3D and not (n as Node3D).visible:
+				_fail("%s: %s is hidden; every declared piece and label must be drawn" % [label, String(world.get_path_to(node))])
+				break
+			n = n.get_parent()
 	var meshes: Array = RWHomeBase._meshes(world, [])
 	if meshes.is_empty():
 		_fail("%s: no meshes" % label)
@@ -126,6 +148,12 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			continue
 		if file != declared["file"]:
 			_fail("%s: carries %s, claim_site.gd declares %s" % [where, file, declared["file"]])
+		# Where the mesh sits inside its piece: as in the file on disk (round 4, Kimi note 5).
+		var inner := _inside(mi)
+		if not (_inner.get(file, {}) as Dictionary).has(inner[0]):
+			_fail("%s: %s has no mesh node %s in the file on disk" % [where, file, inner[0]])
+		elif not (inner[1] as Transform3D).is_equal_approx(_inner[file][inner[0]]):
+			_fail("%s: %s mesh node %s moved inside the piece: %s, the file has %s" % [where, file, inner[0], inner[1], _inner[file][inner[0]]])
 		# Where the piece stands: the position and turn claim_site.gd declares (L2 review round 3, note 6).
 		var placed: Transform3D = (_piece(mi) as Node3D).transform
 		var want_at := Transform3D(Basis(Vector3.UP, deg_to_rad(declared["turn"])), declared["at"])
@@ -169,6 +197,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		if lbl == null:
 			_fail("%s: label for zone %s missing" % [label, id])
 			continue
+		if not lbl.transform.origin.is_equal_approx(RWClaimSite.ZONE_ANCHORS[id]):
+			_fail("%s: label for zone %s floats at %s, claim_site.gd anchors it at %s" % [label, id, lbl.transform.origin, RWClaimSite.ZONE_ANCHORS[id]])
 		var text := ""
 		if by_id.has(id):
 			var z: Dictionary = by_id[id]
@@ -178,6 +208,17 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 	if total >= BUDGET:
 		_fail("%s: %d triangles on screen, budget %d" % [label, total, BUDGET])
 	return total
+
+
+## A mesh's path and transform inside its piece: [path relative to the piece, transform from piece to mesh].
+static func _inside(mi: Node) -> Array:
+	var piece := _piece(mi)
+	var t := Transform3D.IDENTITY
+	var n := mi
+	while n != piece and n != null:
+		t = (n as Node3D).transform * t if n is Node3D else t
+		n = n.get_parent()
+	return [String(piece.get_path_to(mi)) if piece != null else String(mi.name), t]
 
 
 ## The piece node a mesh belongs to: the direct child of the World root it sits under.
@@ -233,9 +274,16 @@ func _load_reference() -> void:
 		var file: String = path.get_file()
 		var hashes := {}
 		var piece: Node = (load(path) as PackedScene).instantiate()
+		var inner := {}
+		var holder := Node3D.new()
+		holder.add_child(piece)
 		for mi: MeshInstance3D in RWHomeBase._meshes(piece, []):
+			inner[_inside(mi)[0]] = _inside(mi)[1]
 			for s in mi.mesh.get_surface_count():
 				hashes[SceneAudit._arrays_hash(mi.mesh, s)] = mi.mesh.surface_get_name(s)
+		holder.remove_child(piece)
+		holder.free()
+		_inner[file] = inner
 		piece.free()
 		_reference[file] = hashes
 
@@ -360,6 +408,28 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(d[0].get_node("prop_0") as Node3D).position.x -= 2.0
 	_control("washing machine out of place", d[0], d[1], "prop_0: placed at")
+
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("piece_13").free()
+	_control("lounge wall panel deleted", d[0], d[1], "piece_13 declared in claim_site.gd is missing")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("prop_0") as Node3D).visible = false
+	_control("washing machine hidden", d[0], d[1], "prop_0")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("zone_lounge-carpet") as Node3D).position.y += 5.0
+	_control("lounge carpet label lifted 5 m", d[0], d[1], "label for zone lounge-carpet floats at")
+
+	# The whole site shifted 2 m by moving the world root; every piece keeps its declared local place.
+	d = _drawn(STATES["on-site"])
+	(d[0] as Node3D).position.x += 2.0
+	_control("world root moved", d[0], d[1], "the world root is moved")
+
+	# The washing machine's mesh moved inside its own instance; the prop node stays where it is declared.
+	d = _drawn(STATES["on-site"])
+	(RWHomeBase._meshes(d[0].get_node("prop_0"), [])[0] as Node3D).position.y += 0.5
+	_control("mesh moved inside the washing machine", d[0], d[1], "moved inside the piece")
 
 	d = _drawn(STATES["on-site"])
 	d[0].add_child(CSGBox3D.new())

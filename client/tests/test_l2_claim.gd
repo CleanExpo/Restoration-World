@@ -115,7 +115,67 @@ func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void
 	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
 	over.free()
 	assert_str(panel.displayed().options[3].boundary).is_equal("SIMULATION BOUNDARY: unsafe shortcut")
+	# Round 4: a cover the old class list missed, text half revealed, a see-through font colour, the layer moved away.
+	var over2 := CanvasLayer.new()
+	over2.layer = 50
+	var rich := RichTextLabel.new()
+	rich.text = "x"
+	rich.global_position = panel._rows[3].boundary.get_global_rect().position
+	rich.size = Vector2(40, 40)
+	over2.add_child(rich)
+	add_child(over2)
+	assert_str(panel.displayed().options[3].boundary).is_equal("")
+	over2.free()
+	panel._rows[0].cost.visible_ratio = 0.5
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	panel._rows[0].cost.visible_ratio = 1.0
+	panel._rows[0].cost.add_theme_color_override("font_color", Color(1, 1, 1, 0))
+	assert_str(panel.displayed().options[0].cost).is_equal("")
+	panel._rows[0].cost.remove_theme_color_override("font_color")
+	panel.offset = Vector2(5000, 0)
+	assert_str(panel.displayed().title).is_equal("")
+	panel.offset = Vector2.ZERO
+	assert_str(panel.displayed().options[0].cost).is_equal("Cost: AUD 1,850")
 	panel.free()
+	root.size = size_before
+
+
+func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
+	var root := get_tree().root
+	var size_before := root.size
+	root.size = Vector2i(1920, 1080)
+	var site := (load("res://levels/l2_claim_site/claim_site.tscn") as PackedScene).instantiate() as RWClaimSite
+	add_child(site)
+	site.set_active(true)
+	RWClaimSite.apply_zones(site._world, [
+		{"id": "laundry-floor", "label": "Laundry floor tiles", "wetAreaPercent": 100, "dryingProgressPercent": 0},
+		{"id": "lounge-carpet", "label": "Lounge carpet by the doorway", "wetAreaPercent": 45, "dryingProgressPercent": 0},
+		{"id": "lounge-wall", "label": "Lounge wall behind the laundry", "wetAreaPercent": 30, "dryingProgressPercent": 0}])
+	await await_idle_frame()
+	await await_idle_frame()
+	var carpet := site._world.get_node("zone_lounge-carpet") as Label3D
+	var shown := "Lounge carpet by the doorway\nwet area 45% | dried 0%"
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal(shown)
+	carpet.modulate.a = 0.0
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.modulate.a = 1.0
+	carpet.pixel_size = 0.0005
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	carpet.pixel_size = 0.005
+	# A cover under a zero-size root control in a canvas layer, over the label's outline.
+	var outline: Rect2 = site._outline(carpet)
+	var over := CanvasLayer.new()
+	var holder := Control.new()
+	over.add_child(holder)
+	var block := ColorRect.new()
+	block.position = outline.get_center()
+	block.size = Vector2(20, 20)
+	holder.add_child(block)
+	add_child(over)
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal("")
+	over.free()
+	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal(shown)
+	site.free()
 	root.size = size_before
 
 

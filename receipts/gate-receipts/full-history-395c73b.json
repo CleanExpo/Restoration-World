@@ -1,0 +1,16 @@
+{
+  "head": "395c73bc58611d3b1924cfd1dc2c204a4061ec85",
+  "created_at": 1792287530.3052309,
+  "checks": [
+    {
+      "cmd": "python -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py",
+      "exit": 0
+    }
+  ],
+  "review": {
+    "file": "receipts/push-full-history/codex.md",
+    "sha256": "0ECF3109F6502F6A496B784A695FA82CC9D46A9A3D326B2C18633CFDA952284E",
+    "verdict": "CLEARED FOR USE"
+  },
+  "sig": "6e3c60bf8c58dc3ec030b5bc8765e2db2a0c38079aad2c06361c1d390dee1186"
+}

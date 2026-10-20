@@ -1,0 +1,55 @@
+{
+  "run_id": "l1-home-base",
+  "purpose": "L1 (UNI-2953): the owner creates a fictional business profile. The service owns the address rule (Australia or New Zealand only), the currency, the time zone, the four separate stats and the five home-base areas; the client displays them. Checks ACC-1a, ACC-1b, NEG-1 and RUL-1 of docs/checks/L1-exact-checks.md; ACC-1c and ACC-1d are read from the film and the display snapshots.",
+  "setup": {"goto": "briefing"},
+  "actions": [
+    {"raw": {"id": "l1-create", "expectedRevision": 0, "type": "create-business", "name": "Fictional Restorers Pty Ltd",
+             "address": {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"}}},
+    {"raw": {"id": "l1-abroad", "expectedRevision": 1, "type": "create-business", "name": "Offshore Restorers",
+             "address": {"line1": "1 Example Street", "suburb": "Springfield", "region": "OR", "postcode": "97477", "country": "US"}}},
+    {"raw": {"id": "l1-missing", "expectedRevision": 1, "type": "create-business", "name": "Incomplete Restorers",
+             "address": {"line1": "3 Fictional Lane", "suburb": "Newmarket", "region": "QLD", "country": "AU"}}},
+    {"raw": {"id": "l1-second", "expectedRevision": 1, "type": "create-business", "name": "Second Restorers",
+             "address": {"line1": "9 Fictional Street", "suburb": "Ponsonby", "region": "Auckland", "postcode": "1011", "country": "NZ"}}}
+  ],
+  "assertions": [
+    {"after_action": 0, "path": "business", "equals": null},
+    {"after_action": 0, "path": "homeBase", "equals": null},
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 1, "path": "business.name", "equals": "Fictional Restorers Pty Ltd"},
+    {"after_action": 1, "path": "business.address.country", "equals": "AU"},
+    {"after_action": 1, "path": "business.address.region", "equals": "QLD"},
+    {"after_action": 1, "path": "business.address.postcode", "equals": "4006"},
+    {"after_action": 1, "path": "business.currency", "equals": "AUD"},
+    {"after_action": 1, "path": "business.timeZone", "equals": "Australia/Brisbane"},
+    {"after_action": 1, "path": "business.stats.reputation", "equals": 0},
+    {"after_action": 1, "path": "business.stats.businessCredits", "equals": 0},
+    {"after_action": 1, "path": "business.stats.capability", "equals": null},
+    {"after_action": 1, "path": "person.stats.capability", "equals": 0},
+    {"after_action": 1, "path": "person.stats.industryContribution", "equals": 0},
+    {"after_action": 1, "path": "homeBase.areas", "equals": [
+      {"id": "office", "label": "Office"}, {"id": "dispatch", "label": "Dispatch"}, {"id": "equipment-bay", "label": "Equipment bay"},
+      {"id": "vehicle-area", "label": "Vehicle area"}, {"id": "drying-storage", "label": "Drying storage"}]},
+    {"after_action": 1, "path": "revision", "equals": 1},
+    {"after_action": 1, "path": "stage", "equals": "briefing"},
+    {"after_action": 2, "response": "status", "equals": 400},
+    {"after_action": 2, "response": "code", "equals": "invalid-address"},
+    {"after_action": 2, "response": "reason", "equals": "country-outside-au-nz"},
+    {"after_action": 2, "path": "revision", "equals": 1},
+    {"after_action": 2, "path": "business.name", "equals": "Fictional Restorers Pty Ltd"},
+    {"after_action": 3, "response": "status", "equals": 400},
+    {"after_action": 3, "response": "code", "equals": "invalid-command"},
+    {"after_action": 3, "path": "revision", "equals": 1},
+    {"after_action": 4, "response": "status", "equals": 409},
+    {"after_action": 4, "response": "code", "equals": "invalid-stage"},
+    {"after_action": 4, "path": "revision", "equals": 1},
+    {"after_action": 4, "path": "business.address.country", "equals": "AU"},
+    {"after_action": 4, "path": "source", "equals": "simulation"},
+    {"after_action": 4, "path": "professionalEvidence", "equals": "not-assessed"}
+  ],
+  "checkpoints": [
+    {"name": "wide", "after_action": 1, "camera": "wide"},
+    {"name": "office", "after_action": 3, "camera": "office", "labels_in_view": ["office"]},
+    {"name": "equipment-bay", "after_action": 4, "camera": "equipment-bay", "labels_in_view": ["equipment-bay"]}
+  ]
+}

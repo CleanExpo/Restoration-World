@@ -1,0 +1,54 @@
+{
+  "client_commit": "c085d949a734b055230eefa13e102109b733cdd4",
+  "client_tree_clean": true,
+  "service_commit": "99984f47270a4b6ef4b7ac4daa3706ddbfadfdff",
+  "service_tree_clean": true,
+  "run": "l2-claim",
+  "film": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "note": "Movie Maker recording; record-keeping only, never a performance measure"
+  },
+  "client_exit": 0,
+  "attempts_before": 0,
+  "problems": [],
+  "avi_frames": [
+    510,
+    510
+  ],
+  "avi_sha256": "27b04aceae5ef6e931877bccacdd90cffbe7b0660a820abab4fc58dbcdd68ec1",
+  "avi_bytes": 98011216,
+  "checkpoints": {
+    "home-before": "checkpoints\\home-before.png",
+    "claim-wide": "checkpoints\\claim-wide.png",
+    "zone-close": "checkpoints\\zone-close.png",
+    "decision-card": "checkpoints\\decision-card.png",
+    "consequence": "checkpoints\\consequence.png",
+    "home-after": "checkpoints\\home-after.png"
+  },
+  "controls": {
+    "display shows a business name the service never held": true,
+    "display shows a stat value the service never held": true,
+    "display shows a field the service does not hold": true,
+    "checkpoint without a display snapshot": true,
+    "decision card showing five options": true,
+    "decision card showing three options": true,
+    "an effect value the service never sent": true,
+    "the unsafe option's simulation-boundary mark hidden": true,
+    "the unsafe option shown with no consequence (NEG-2b)": true,
+    "the home base shown at the claim checkpoint": true,
+    "home base after completion showing the pre-claim stats": true,
+    "missing checkpoint frame": true,
+    "blank checkpoint frame": true,
+    "checkpoint frame at the wrong resolution": true,
+    "film truncated to its header": true,
+    "film that is not an AVI": true,
+    "film whose frame chunks hold no images": true,
+    "film whose frame chunks hold bare JPEG markers": true,
+    "film whose frames hold JPEG markers around padding": true,
+    "film whose frames are hollow JPEG segments": true,
+    "film whose frames are JPEGs at half the run resolution": true,
+    "film whose frames decode but show no picture": true
+  },
+  "verdict": "PASS"
+}

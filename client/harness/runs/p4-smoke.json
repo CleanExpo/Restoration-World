@@ -1,0 +1,27 @@
+{
+  "run_id": "p4-smoke",
+  "purpose": "Phase 4 harness self-test: ordinary commands through the isolated test service, happy path.",
+  "setup": {"goto": "briefing"},
+  "actions": [
+    {"type": "decide", "choice": "seek-support"},
+    {"type": "reflect"},
+    {"type": "complete"}
+  ],
+  "assertions": [
+    {"after_action": 0, "path": "stage", "equals": "briefing"},
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 1, "path": "stage", "equals": "consequence"},
+    {"after_action": 1, "path": "warehouse.availableCapacity", "equals": 60},
+    {"after_action": 1, "path": "consequence.kind", "equals": "support-requested"},
+    {"after_action": 2, "path": "progression.reflections", "equals": 1},
+    {"after_action": 3, "path": "stage", "equals": "complete"},
+    {"after_action": 3, "path": "revision", "equals": 3},
+    {"after_action": 3, "path": "professionalEvidence", "equals": "not-assessed"},
+    {"after_action": 3, "path": "source", "equals": "simulation"}
+  ],
+  "checkpoints": [
+    {"name": "start", "after_action": 0},
+    {"name": "after-decide", "after_action": 1},
+    {"name": "end", "after_action": 3}
+  ]
+}

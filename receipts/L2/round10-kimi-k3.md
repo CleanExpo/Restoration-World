@@ -1,0 +1,33 @@
+Reviewer: openrouter/moonshotai/kimi-k3 (founder-directed 19/10/2026), run outside independent_review.py; fix diff eb6355f3c7acf7c95582f4def28331a90ddd9dc7..ae273b0abf30fa5af26c921596e82edb1018f509, whole L2 client diff fc32157ec804b5fc3548b98711c42c5498c2d2b2..ae273b0abf30fa5af26c921596e82edb1018f509 (receipts, logs, binaries excluded); usage {"prompt_tokens": 48192, "completion_tokens": 21060, "total_tokens": 69252, "cost": 0.267963056, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 64, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 0.267963056, "upstream_inference_prompt_cost": 0.017349056, "upstream_inference_completions_cost": 0.250614}, "completion_tokens_details": {"reasoning_tokens": 19585, "image_tokens": 0, "audio_tokens": 0}}
+
+## Review, round 10, head ae273b0
+
+Limits up front: I could not run the gdUnit suite, claim_audit, the 27 mutants, donectl verify, or open the filmed frames; all of those are taken as the author's claims. I reviewed the screen_read.gd and test diffs statically, checking the geometry maths and Godot 4.7 semantics by hand (including the miter arithmetic for the new test, which I recomputed).
+
+### Check 1 — does each change close its note?
+
+- **Claude F1 / Kimi r9 n1 (zero-size Control with `_draw`)**: Closed. `draws_itself()` is checked before the `c is Control` case, so a zero-size Control with a drawing script now gets EVERYWHERE instead of a no-area rect. The method-list walk plus `get_base_script()` covers `_draw` defined on a base script. Verified against the new test: `paints(dot)` is true because the SILENT list requires `get_script() == null`, and `local_rect` now returns EVERYWHERE before the size-zero rect is reached. One residual input still passes wrongly — finding 3.
+- **Kimi r9 n2 (Line2D sharp miter + width curve)**: Closed, and I checked the numbers. The test corner (arms (−50,−60)/(50,−60), width 40) turns ~100.4°, so the real miter tip is (w/2)/cos(turn/2) = 20/0.640 ≈ 31 px below the corner — the test's "about 31 px" is honest, and the tip lands ~6 px inside the text rect, so the engine genuinely covers. The code takes `maxf(1/cos(min(limit, π)/2), limit)`, which dominates both plausible engine semantics of `sharp_limit` (max-turn-angle and miter-ratio) at every value I probed, including 0, 0.1, 2.0 (default), 3.0 and ≥ π (cosine floored at 0.01). Two-point lines keep half width; box caps are inside `grow(w/2)`; `width_curve` multiplies by `max_value`, which Curve enforces as an upper bound on point values. No input I could construct under-covers; over-covers are bounded and there is no shipped Line2D.
+- **Claude F2 (z index within one layer)**: Closed for the sibling case. `z_of` accumulates own z and walks parents while `z_as_relative`, stopping correctly at a non-relative item or a non-CanvasItem (CanvasLayer) boundary; equal z falls back to `is_greater_than`, matching the engine's (z, tree-order) sort. The new test exercises both branches. Two residual inputs still pass wrongly — findings 1 and 2.
+- **Claude F3 (silent 2D nodes)**: Closed. NavigationLink2D, ParallaxLayer, the three joints and PhysicalBone2D all draw nothing without a script; PhysicalBone2D genuinely needed its own entry (`get_class()` is exact, RigidBody2D's entry didn't cover it). Any of them *with* a script still paints and falls through to EVERYWHERE, so the fail-safe direction is kept. None is shipped.
+
+### Check 2 — weakened guarantees / real-scene misreads
+
+None found. No shipped script defines `_draw` (confirmed across the whole L2 client diff), so `draws_itself` never fires in real scenes. No shipped Line2D exists, so the reach change cannot make a real card, label or piece read as hidden; the reach is at most ~2 half-widths at the default `sharp_limit` in any case. No shipped control sets `z_index` (the panel sets only `layer = 11`), so with all z = 0 `drawn_after` degenerates to the round-9 `is_greater_than` behaviour — identical ordering for the shipped HUD and panel. The six newly silent node types appear in no shipped scene. The round-8 "no area paints nothing" guarantee is untouched (`overlaps` unchanged; EVERYWHERE has area by construction).
+
+### Check 3 — scope
+
+The commit touches only the four noted areas plus tests and docs (HANDOFF, the R9 brief). Nothing beyond the notes.
+
+### Findings
+
+1. **NOTE** — Input: CanvasLayer → outer Control with `z_index = 5` (relative) → plain `Node` (not a CanvasItem) → ColorRect over a label whose own chain sums to z = 3. Expected: the ColorRect's effective z is 6, it draws over the label, `covered()` returns true. Actual: `z_of()` walks `n.get_parent()` only `while n is CanvasItem`, so it stops at the plain Node and misses the grandparent's 5; z = 0 < 3 → not covered, hidden text reads as shown. File: client/ui/screen_read.gd, `z_of()` (~line 245–255). No shipped scene puts a plain Node between canvas items or sets z at all.
+
+2. **NOTE** — Input: a label with `z_as_relative = false` and `z_index = -4096` inside an opaque ancestor (e.g. its PanelContainer) at z = 0. Expected: the engine sorts the canvas globally by effective z, so the ancestor's background draws over the label; covered. Actual: `covered()` skips any ancestor via `c.is_ancestor_of(l)` before the z comparison, so it reads as shown. File: client/ui/screen_read.gd, `covered()` (~line 227). Pre-existing since round 6; F2's z fix covers siblings only. Nothing shipped uses z.
+
+3. **NOTE** — Input: a `Label` with `text = ""` and a script defining `_draw()` that paints an opaque rect over a value. Expected: it paints, so it covers. Actual: `paints()` returns `(c as Label).text != ""` for a Label before the script check is reached, so the item is never enumerated and `draws_itself` never gets to fire; the value under it reads as shown. File: client/ui/screen_read.gd, `paints()` (~line 43–44). Same family as F1 through the Label early-return; pre-existing, and no shipped label has a drawing script.
+
+None of the three is reachable from the shipped HUD, panel or claim-site scenes, and all require deliberately adversarial node setups the test suite and mutants already guard in the shipped code paths. The four round-9 notes are closed, earlier guarantees hold, and the diff stays in scope.
+
+VERDICT: CLEARED FOR USE
+REVIEWED-HEAD: ae273b0abf30fa5af26c921596e82edb1018f509

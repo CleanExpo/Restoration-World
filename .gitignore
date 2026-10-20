@@ -1,3 +1,13 @@
+__pycache__/
+*.pyc
 .claude/gate-receipt.json
 .claude/settings.json.bak-*
-__pycache__/
+client/.godot/
+build/
+*.import.tmp
+client/reports/
+# Level films (tools/run_level.py) stay on disk; their sha256 and size are in the level-run.json beside them.
+receipts/**/run.avi
+
+# donectl rewrites this on every verify; the contract stays tracked, the runtime state does not
+.claude/done/work/*/state.json

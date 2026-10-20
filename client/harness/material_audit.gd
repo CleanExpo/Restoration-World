@@ -1,0 +1,373 @@
+extends SceneTree
+## Semantic material audit (Phase 5, UNI-2952). Run:
+##   <godot console exe> --headless --path client --script res://harness/material_audit.gd [-- --control]
+## Inventory: every .tres under res://assets/materials must be in MATERIALS and vice versa.
+## For each material: it is an ORMMaterial3D; each slot holds the texture at the canonical path
+## res://assets/textures/<asset>_<suffix>_1k.jpg whose manifest entry has that asset AND that map (albedo = Diffuse,
+## ORM = arm, normal = nor_gl); the image is 1024 wide and within 5% of 1024 high (MAX_ASPECT_OFF); uv1_scale = 1 / physical size (kit UVs are in metres);
+## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
+## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
+## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
+## normal_scale must be 1 (review A2 note 5). No material may carry a next_pass (R6 review round 1, finding 1). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
+## texture slot empty, roughness in 0..1 and triplanar off.
+## `--control` plants single defects in memory and fails unless each one produces its own named finding.
+## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
+
+const MATERIALS := {
+	"res://assets/materials/concrete_floor.tres": "anti_slip_concrete",
+	"res://assets/materials/beige_wall.tres": "beige_wall_001",
+	## L2 claim site: the same canonical textures, darker and glossier where the service says a zone is wet.
+	"res://assets/materials/concrete_floor_wet.tres": "anti_slip_concrete",
+	"res://assets/materials/beige_wall_wet.tres": "beige_wall_001",
+	## Demo slice item 2a: the claim house in the bright-home look (white walls, ceramic laundry tiles, woven carpet),
+	## dry and wet, Poly Haven CC0 textures approved for the demo (founder, 19/10/2026).
+	"res://assets/materials/plaster_wall.tres": "white_stucco",
+	"res://assets/materials/plaster_wall_wet.tres": "white_stucco",
+	"res://assets/materials/tile_floor.tres": "interior_tiles",
+	"res://assets/materials/tile_floor_wet.tres": "interior_tiles",
+	"res://assets/materials/carpet.tres": "poly_wool_herringbone",
+	"res://assets/materials/carpet_wet.tres": "poly_wool_herringbone",
+	## Demo slice item 2b part 2: the claim house roof, galvanised corrugated iron, and the lawn round the site.
+	"res://assets/materials/roof.tres": "corrugated_iron",
+	"res://assets/materials/lawn.tres": "leafy_grass",
+}
+## The albedo tint multiplies the approved texture, so it is part of the look: each textured material carries the tint
+## listed here, and every one not listed is untinted white (release review of 899a09d, P1-PLASTER-COLOR-UNAUDITED: white
+## plaster turned green passed every audit).
+const TINTS := {
+	"res://assets/materials/concrete_floor_wet.tres": Color(0.55, 0.56, 0.6, 1),
+	"res://assets/materials/beige_wall_wet.tres": Color(0.7, 0.62, 0.52, 1),
+	"res://assets/materials/plaster_wall_wet.tres": Color(0.66, 0.64, 0.6, 1),
+	"res://assets/materials/tile_floor_wet.tres": Color(0.72, 0.72, 0.74, 1),
+	"res://assets/materials/carpet_wet.tres": Color(0.5, 0.5, 0.54, 1),
+	"res://assets/materials/lawn.tres": Color(0.5, 0.62, 0.36, 1),
+}
+const UNTEXTURED: Array[String] = [
+	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
+	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
+	## Demo slice item 2b part 2: clear window glass in the claim house (the van's glass is dark and opaque).
+	"res://assets/materials/window_glass.tres",
+]
+## The approved colour (alpha included) and transparency mode of each untextured material (release review of 0aa6ab3,
+## P1-WINDOW-GLASS-OPAQUE-UNDETECTED: opaque red window glass passed).
+const UNTEXTURED_LOOK := {
+	"res://assets/materials/equipment_paint.tres": [Color(0.82, 0.62, 0.16, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/van_paint.tres": [Color(0.88, 0.89, 0.9, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/trim.tres": [Color(0.06, 0.06, 0.065, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/glass.tres": [Color(0.1, 0.13, 0.16, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/window_glass.tres": [Color(0.82, 0.88, 0.9, 0.12), BaseMaterial3D.TRANSPARENCY_ALPHA],
+}
+const MATERIAL_DIR := "res://assets/materials"
+const TEXTURE_DIR := "res://assets/textures/"
+const MANIFEST := TEXTURE_DIR + "textures-manifest.json"
+const EXPECTED_PX := 1024
+## Poly Haven's 1k maps are 1024 wide; fabric scans keep their real proportions, so the height can differ by a few
+## percent (poly_wool_herringbone is 1024x1048; demo slice item 2a). Anything else is not the 1k download.
+const MAX_ASPECT_OFF := 0.05
+
+
+## "" when a map has the 1k download's size, else what is wrong.
+static func size_problem(w: int, h: int) -> String:
+	if w != EXPECTED_PX:
+		return "expected %d wide (the 1k download)" % EXPECTED_PX
+	if abs(h - EXPECTED_PX) > EXPECTED_PX * MAX_ASPECT_OFF:
+		return "expected a height within %d%% of %d (the 1k download)" % [int(MAX_ASPECT_OFF * 100), EXPECTED_PX]
+	return ""
+const SLOTS := {"albedo": ["Diffuse", "diff"], "orm": ["arm", "arm"], "normal": ["nor_gl", "nor_gl"]}
+const IMPORT_PARAMS := {
+	"process/channel_remap/red": 0, "process/channel_remap/green": 1, "process/channel_remap/blue": 2,
+	"process/channel_remap/alpha": 3, "process/normal_map_invert_y": false, "roughness/src_normal": "",
+	"process/size_limit": 0, "mipmaps/generate": true, "compress/mode": 2,
+}
+
+var fails: Array[String] = []
+var logged := {}
+var parsed := {}
+
+
+func _fail(msg: String) -> void:
+	fails.append(msg)
+	printerr("FAIL: ", msg)
+
+
+func _check_texture(mat_name: String, slot: String, tex: Texture2D, asset: String) -> void:
+	var want_map: String = SLOTS[slot][0]
+	var want_path: String = TEXTURE_DIR + asset + "_" + SLOTS[slot][1] + "_1k.jpg"
+	if tex == null:
+		_fail("%s: %s slot is empty" % [mat_name, slot])
+		return
+	if tex.resource_path != want_path:
+		_fail("%s: %s slot holds %s, expected %s" % [mat_name, slot, tex.resource_path, want_path])
+		return
+	var file := want_path.get_file()
+	if not logged.has(file):
+		_fail("%s: %s file %s is not in textures-manifest.json" % [mat_name, slot, file])
+		return
+	var entry: Dictionary = logged[file]
+	if entry.get("asset", "") != asset or entry.get("map", "") != want_map:
+		_fail("%s: %s manifest entry is asset %s map %s, expected %s %s" % [mat_name, slot, entry.get("asset"), entry.get("map"), asset, want_map])
+	var img := tex.get_image()
+	if img == null:
+		_fail("%s: %s image could not be read" % [mat_name, slot])
+	elif size_problem(img.get_width(), img.get_height()) != "":
+		_fail("%s: %s is %dx%d, %s" % [mat_name, slot, img.get_width(), img.get_height(), size_problem(img.get_width(), img.get_height())])
+	_check_import(mat_name, slot, want_path)
+
+
+func _check_import(mat_name: String, slot: String, path: String) -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(path + ".import") != OK:
+		_fail("%s: %s has no readable .import file" % [mat_name, slot])
+		return
+	_check_import_cfg(mat_name, slot, path, cfg)
+
+
+func _check_import_cfg(mat_name: String, slot: String, path: String, cfg: ConfigFile) -> void:
+	if cfg.get_value("deps", "source_file", "") != path:
+		_fail("%s: %s .import source_file is %s" % [mat_name, slot, cfg.get_value("deps", "source_file", "")])
+	for key in IMPORT_PARAMS:
+		var got = cfg.get_value("params", key, null)
+		if got != IMPORT_PARAMS[key]:
+			_fail("%s: %s import %s is %s, expected %s" % [mat_name, slot, key, str(got), str(IMPORT_PARAMS[key])])
+
+
+func _audit(path: String, mat, asset: String) -> void:
+	if not (mat is ORMMaterial3D):
+		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
+		return
+	var m: ORMMaterial3D = mat
+	var tint: Color = TINTS.get(path, Color(1, 1, 1, 1))
+	if not m.albedo_color.is_equal_approx(tint):
+		_fail("%s: albedo_color %s, expected the approved tint %s" % [path, m.albedo_color, tint])
+	_check_texture(path, "albedo", m.albedo_texture, asset)
+	_check_texture(path, "orm", m.orm_texture, asset)
+	if not m.normal_enabled:
+		_fail("%s: normal mapping disabled" % path)
+	_check_texture(path, "normal", m.normal_texture, asset)
+	var size_m := 0.0
+	for e in parsed["files"]:
+		if e["asset"] == asset:
+			size_m = float(e["physical_size_m"])
+	if size_m <= 0.0:
+		_fail("%s: no physical_size_m logged for %s" % [path, asset])
+	else:
+		var want := 1.0 / size_m
+		for i in 3:
+			if abs(m.uv1_scale[i] - want) > 0.001:
+				_fail("%s: uv1_scale[%d]=%f, expected 1/%.2f m = %f" % [path, i, m.uv1_scale[i], size_m, want])
+	if m.uv1_triplanar:
+		_fail("%s: triplanar on; kit UVs are authored in metres" % path)
+	if m.texture_repeat == false:
+		_fail("%s: texture_repeat off; tiling disabled" % path)
+	if absf(m.normal_scale - 1.0) > 0.001:
+		_fail("%s: normal_scale %f, expected 1 (the publisher's normal map as shipped)" % [path, m.normal_scale])
+	_check_no_pass(path, m)
+	print("checked ", path)
+
+
+## An extra render pass draws over the audited one and is not itself audited, so none is allowed (R6 review round 1,
+## finding 1: an embedded ShaderMaterial in trim.tres next_pass passed every check).
+func _check_no_pass(path: String, m: Material) -> void:
+	if m.next_pass != null:
+		_fail("%s: has a next_pass %s; extra render passes are not audited" % [path, m.next_pass.get_class()])
+
+
+func _audit_untextured(path: String, mat) -> void:
+	if not (mat is ORMMaterial3D):
+		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
+		return
+	var m: ORMMaterial3D = mat
+	for slot in BaseMaterial3D.TEXTURE_MAX:  # every slot, not three named ones (review L1 round 1, note 14)
+		if m.get_texture(slot) != null:
+			_fail("%s: untextured material has a texture in its slot %d" % [path, slot])
+	if m.roughness < 0.0 or m.roughness > 1.0:
+		_fail("%s: roughness %f outside 0..1" % [path, m.roughness])
+	var look: Array = UNTEXTURED_LOOK.get(path, [])
+	if look.is_empty():
+		_fail("%s: no approved colour and transparency in UNTEXTURED_LOOK" % path)
+	else:
+		if not m.albedo_color.is_equal_approx(look[0]):
+			_fail("%s: albedo_color %s, expected the approved %s" % [path, m.albedo_color, look[0]])
+		if m.transparency != look[1]:
+			_fail("%s: transparency mode %d, expected %d" % [path, m.transparency, look[1]])
+	if m.uv1_triplanar:
+		_fail("%s: triplanar on" % path)
+	_check_no_pass(path, m)
+	print("checked ", path, " (untextured)")
+
+
+func _control(label: String, mat: ORMMaterial3D, asset: String, needle: String) -> void:
+	var before := fails.size()
+	_audit("<control: %s>" % label, mat, asset)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _control_untextured(label: String, mat: ORMMaterial3D, needle: String) -> void:
+	var before := fails.size()
+	_audit_untextured("<control: %s>" % label, mat)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _good(asset: String) -> ORMMaterial3D:
+	var m := ORMMaterial3D.new()
+	m.albedo_texture = load(TEXTURE_DIR + asset + "_diff_1k.jpg")
+	m.orm_texture = load(TEXTURE_DIR + asset + "_arm_1k.jpg")
+	m.normal_enabled = true
+	m.normal_texture = load(TEXTURE_DIR + asset + "_nor_gl_1k.jpg")
+	m.uv1_scale = Vector3.ONE / 3.0
+	return m
+
+
+func _init() -> void:
+	if not FileAccess.file_exists(MANIFEST):
+		printerr("manifest missing: ", MANIFEST)
+		quit(2)
+		return
+	var p = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if typeof(p) != TYPE_DICTIONARY or not p.has("files"):
+		printerr("manifest unreadable")
+		quit(2)
+		return
+	parsed = p
+	for e in parsed["files"]:
+		logged[e["file"]] = e
+	# inventory: discovered materials must equal the audited set
+	var found := {}
+	for f in DirAccess.get_files_at(MATERIAL_DIR):
+		if f.ends_with(".tres"):
+			found[MATERIAL_DIR + "/" + f] = true
+	for path in found:
+		if not (MATERIALS.has(path) or UNTEXTURED.has(path)):
+			_fail("%s: material on disk but not audited (add it to MATERIALS or UNTEXTURED)" % path)
+	for path in MATERIALS.keys() + UNTEXTURED:
+		if not found.has(path):
+			_fail("%s: audited material missing on disk" % path)
+	for path in MATERIALS:
+		var mat = load(path)
+		if mat == null:
+			_fail("%s: did not load" % path)
+			continue
+		_audit(path, mat, MATERIALS[path])
+	for path in UNTEXTURED:
+		var mat = load(path)
+		if mat == null:
+			_fail("%s: did not load" % path)
+			continue
+		_audit_untextured(path, mat)
+	if "--control" in OS.get_cmdline_user_args():
+		var a := "beige_wall_001"
+		var g := _good(a)
+		var before := fails.size()
+		_audit("<control: good in-memory material>", g, a)
+		if fails.size() != before:
+			_fail("control baseline: a correct in-memory material produced findings")
+		var c := _good(a); c.albedo_texture = c.orm_texture
+		_control("ARM map in the albedo slot", c, a, "albedo slot holds")
+		c = _good(a); c.normal_enabled = false
+		_control("normal mapping off", c, a, "normal mapping disabled")
+		c = _good(a); c.normal_texture = load(TEXTURE_DIR + "anti_slip_concrete_nor_gl_1k.jpg")
+		_control("normal map from another asset", c, a, "normal slot holds")
+		c = _good(a); c.uv1_scale = Vector3.ONE
+		_control("wrong UV scale", c, a, "uv1_scale")
+		c = _good(a); c.uv1_triplanar = true
+		_control("triplanar on", c, a, "triplanar")
+		c = _good(a); c.texture_repeat = false
+		_control("tiling off", c, a, "texture_repeat off")
+		c = _good(a); c.orm_texture = null
+		_control("empty ORM slot", c, a, "orm slot is empty")
+		c = _good(a); c.normal_scale = 0.0
+		_control("normal_scale 0", c, a, "normal_scale")
+		c = _good(a); c.next_pass = ShaderMaterial.new()
+		_control("ShaderMaterial in next_pass", c, a, "has a next_pass")
+		# The finding as reported: plaster_wall.tres from disk, tinted green.
+		var plaster: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		plaster.albedo_color = Color(0, 1, 0, 1)
+		_control("white plaster tinted green", plaster, "white_stucco", "albedo_color")
+		var wet: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		var before_tint := fails.size()
+		wet.albedo_color = Color(1, 1, 1, 1)
+		_audit("res://assets/materials/plaster_wall_wet.tres", wet, "white_stucco")
+		var tint_hit := false
+		for i in range(before_tint, fails.size()):
+			if fails[i].contains("albedo_color"):
+				tint_hit = true
+		fails.resize(before_tint)
+		if tint_hit:
+			print("control wet plaster drawn untinted: caught")
+		else:
+			_fail("control not caught: wet plaster drawn untinted")
+		for bad_size in [[512, 512], [2048, 2048], [1024, 1200], [1000, 1024]]:
+			if size_problem(bad_size[0], bad_size[1]) == "":
+				_fail("control not caught: a %dx%d map passes the 1k size rule" % bad_size)
+			else:
+				print("control %dx%d map: caught" % bad_size)
+		if size_problem(1024, 1048) != "":
+			_fail("control baseline: the 1024x1048 Poly Haven fabric map is refused")
+		var u := ORMMaterial3D.new(); u.albedo_texture = load(TEXTURE_DIR + a + "_diff_1k.jpg")
+		_control_untextured("untextured material with a texture", u, "has a texture in its")
+		# The finding as reported: trim.tres from disk with an embedded ShaderMaterial in next_pass.
+		var t: ORMMaterial3D = ResourceLoader.load("res://assets/materials/trim.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		t.next_pass = ShaderMaterial.new()
+		_control_untextured("trim with a ShaderMaterial in next_pass", t, "has a next_pass")
+		# The finding as reported: window_glass.tres from disk made opaque and red, audited under its own path.
+		var wg: ORMMaterial3D = ResourceLoader.load("res://assets/materials/window_glass.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		wg.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+		wg.albedo_color = Color(1, 0, 0, 1)
+		for needle in ["albedo_color", "transparency mode"]:
+			var from_wg := fails.size()
+			_audit_untextured("res://assets/materials/window_glass.tres", wg)
+			var wg_hit := false
+			for i in range(from_wg, fails.size()):
+				if fails[i].contains(needle):
+					wg_hit = true
+			fails.resize(from_wg)
+			if wg_hit:
+				print("control window glass opaque and red (%s): caught" % needle)
+			else:
+				_fail("control not caught: window glass opaque and red (%s)" % needle)
+		# import-setting controls: a real .import file with one parameter changed in memory
+		var tex_path := TEXTURE_DIR + a + "_nor_gl_1k.jpg"
+		var bad_params := {
+			"normal map Y inverted on import": ["process/normal_map_invert_y", true, "normal_map_invert_y"],
+			"roughness channel remapped on import": ["process/channel_remap/green", 2, "channel_remap/green"],
+			"mipmaps off on import": ["mipmaps/generate", false, "mipmaps/generate"],
+		}
+		for label in bad_params:
+			var cfg := ConfigFile.new()
+			if cfg.load(tex_path + ".import") != OK:
+				_fail("control %s: could not load %s.import" % [label, tex_path])
+				continue
+			cfg.set_value("params", bad_params[label][0], bad_params[label][1])
+			var before2 := fails.size()
+			_check_import_cfg("<control: %s>" % label, "normal", tex_path, cfg)
+			var hit := false
+			for i in range(before2, fails.size()):
+				if fails[i].contains(bad_params[label][2]):
+					hit = true
+			fails.resize(before2)
+			if hit:
+				print("control %s: caught" % label)
+			else:
+				_fail("control not caught: %s" % label)
+	if fails.is_empty():
+		print("MATERIAL AUDIT: PASS (", MATERIALS.size() + UNTEXTURED.size(), " materials)")
+		quit(0)
+	else:
+		print("MATERIAL AUDIT: FAIL (", fails.size(), " problems)")
+		quit(1)

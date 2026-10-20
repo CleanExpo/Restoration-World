@@ -1,0 +1,38 @@
+Reviewer: openrouter/moonshotai/kimi-k3 (founder-directed 19/10/2026), run outside independent_review.py; fix diff 2ec86d0de29559c5b7e8ee005adfbeef233f40bb..ccc906cf044917372a4926df118b345bbaaaa721, whole L2 client diff fc32157ec804b5fc3548b98711c42c5498c2d2b2..ccc906cf044917372a4926df118b345bbaaaa721 (receipts, logs, binaries excluded); usage {"prompt_tokens": 42583, "completion_tokens": 21913, "total_tokens": 64496, "cost": 0.4562712, "is_byok": false, "prompt_tokens_details": {"cached_tokens": 64, "cache_write_tokens": 0, "audio_tokens": 0, "video_tokens": 0}, "cost_details": {"upstream_inference_cost": 0.4562712, "upstream_inference_prompt_cost": 0.1275762, "upstream_inference_completions_cost": 0.328695}, "completion_tokens_details": {"reasoning_tokens": 20218, "image_tokens": 0, "audio_tokens": 0}}
+
+# L2 review, round 7 — head ccc906cf
+
+**What I could not do:** I cannot run Godot, gdUnit, claim_audit, the mutants, or the filmed run, and I saw no receipts or frames. Everything below is static reading of the supplied diffs. Where a finding rests on engine behaviour (Label/label_settings colour fallback, Camera3D default cull_mask, Basis.get_scale sign) it rests on Godot 4.7.2 source knowledge, not execution. The service is taken as unchanged (99984f47) per the brief.
+
+## Check 1 — does each change close its note?
+
+- **F2 (claim_panel.gd `_shown()`, ~lines 176–181):** Closed for the named inputs. `label_settings.font_color` is consulted when `label_settings != null`, else the theme colour — this matches Godot's precedence (label_settings wins over theme and theme overrides when its alpha > 0). `max_lines_visible != -1` and `lines_skipped != 0` are the right conditions for partly-revealed text. The new tests exercise both, with state restored afterwards.
+- **F4 (claim_audit.gd, ~lines 148–151):** Closed for the three named properties (transparency, visibility ranges, layers), checked on every mesh including props and yard slabs, before the kit-membership `continue`, so existing control needles still fire. The three new controls (transparent panel, no_depth_test label, shrunk label) match needles to messages correctly ("is scaled or turned" contains "is scaled"; "has no_depth_test = false" contains the needle).
+- **F5 (claim_audit.gd lines 31–34, 58–60, 219–226; claim_site.gd `_outline()` ~lines 250–252):** Closed. The fresh label is taken from the same `build_world()`, so the shipped scene passes by construction while any post-build mutation differs. `transform.basis` covers shrink and turn; `_outline()` now multiplies by `global_basis.get_scale()`, so a 0.1-scaled label drops below `MIN_TEXT_PX` in the live read-back (test at test_l2_claim.gd ~line 195). `_fresh_label = (...).duplicate()` is fine: GDScript permits the Node→Label3D narrowing assignment with a runtime check (the same pattern as `instantiate()`→`Node3D` in build_world, running since round 3).
+
+Inputs that still pass wrongly are listed as findings 2, 3, 5 below; all are pre-existing residuals in the same families, none reachable from the shipped scenes.
+
+## Check 2 — weakening / false failures in the real scenes
+
+None found. In the shipped scenes no panel label sets `label_settings`, `max_lines_visible` or `lines_skipped`, so `_shown()` behaves identically to round 6 there. Every zone label in the real scenes comes from `build_world()` and is touched only by `apply_zones()` (text only), so scale is 1 in `_outline()` (identical math) and every LABEL_SETTINGS value equals the fresh label — no false audit finding is possible in the real scenes. The audit world is built by the same `build_world()` the fresh reference comes from; the "untouched world" baseline control would catch any slip, and the reported evidence says it is clean. No earlier guarantee (kit hash, placement, materials, anchors, offset-zero, text equality, budget) is relaxed; the changes only add findings or shrink what reads as shown.
+
+## Check 3 — scope
+
+Code changes are exactly the four files named in the brief. Beyond them: docs/HANDOFF.md bookkeeping and the round-6 brief committed late (docs/checks/L2-REVIEW-PROMPT-R6.md). Docs only, no behaviour. In scope.
+
+## Findings
+
+1. **NOTE** — label_settings colour with alpha 0 reads hidden while the engine draws the theme colour. *Input:* a panel Label with `label_settings.font_color = Color(1,1,1,0)` and an opaque theme font colour (exactly what the new test plants). *Expected (renderer):* Godot's Label applies `label_settings.font_color` only when its alpha > 0, so with alpha 0 the theme colour renders and the text is visible. *Actual:* `_shown()` multiplies by alpha 0 and returns "" (client/ui/claim_panel.gd ~lines 180–181; test_l2_claim.gd ~lines 154–157). Fail-safe direction only (a visible value reads as hidden, never the reverse); no shipped label sets label_settings.
+
+2. **NOTE** — F4 residual: `cast_shadow = SHADOW_CASTING_SETTING_SHADOWS_ONLY` makes a piece invisible yet passes the audit. *Input:* `(piece_13's MeshInstance3D).cast_shadow = 3` on a drawn world. *Expected:* a finding like the new "mesh is see-through" check. *Actual:* no finding — the new check covers transparency, visibility_range and layers only, and the `visible`-flag walk does not see it (client/harness/claim_audit.gd ~lines 148–151). Requires editing shipped scene code and leaves a hole in the filmed frames; the shipped scenes never set cast_shadow.
+
+3. **NOTE** — F2 family residuals in `_shown()`: clipping is not modelled. *Input (a):* an ancestor Control with `clip_contents = true` shrunk to half the card's height; *Input (b):* `cost.clip_text = true` (or a trimming `text_overrun_behavior`) with the label's rect made smaller than its text. *Expected:* "" (partly-clipped text is not readable). *Actual:* full text returned, because `screen_rect()` measures the label's own rect and `max_lines_visible`/`lines_skipped`/`visible_ratio` all stay at defaults (client/ui/claim_panel.gd ~lines 173–189, client/ui/screen_read.gd `screen_rect`). The shipped panel uses auto-sized containers with no clipping.
+
+4. **NOTE** — the layer check is stricter than the cameras, and the cameras are outside the audit. *Input (a):* a piece with `layers = 3`. *Expected:* still on screen (the level cameras use the default cull_mask, all 20 layers). *Actual:* audit finding (client/harness/claim_audit.gd ~line 148) — false positive, fail-safe. *Input (b):* a level script narrowing `Camera3D.cull_mask` to exclude layer 1. *Expected:* hidden pieces flagged. *Actual:* audit passes; only the filmed run's display checks would notice, since the camera is created in `claim_site._ready()` and is not part of the audited world. Both directions are fail-safe or film-visible.
+
+5. **NOTE** — LABEL_SETTINGS omits a few Label3D drawing properties. *Input:* a zone label with `horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT` (or changed `render_priority`, `shaded`, `alpha_scissor_threshold`) in a drawn world. *Expected:* arguably a finding, since the text is then drawn off its anchor. *Actual:* no finding (client/harness/claim_audit.gd lines 31–34), and the live `_outline()` assumes centred text. Text content, anchor and readability are still verified by the run's read-back, and any such change in build_world would be reproduced in the fresh reference — defence-in-depth only.
+
+None of these is reachable from the shipped scenes, none weakens an earlier guarantee, and each of F2, F4 and F5 is closed for the inputs the notes named, with controls and mutants that match the diff. The follow-ups list in HANDOFF.md accurately reflects what remains open.
+
+VERDICT: CLEARED FOR USE
+REVIEWED-HEAD: ccc906cf044917372a4926df118b345bbaaaa721

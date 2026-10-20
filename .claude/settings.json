@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "deny": [
+      "PowerShell",
+      "mcp__codex",
+      "mcp__artlist",
+      "mcp__higgsfield",
+      "mcp__minimax"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Program Files\\Python311\\python.exe",
+            "args": ["docs/governance/enforcer/pretool_gate.py"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Program Files\\Python311\\python.exe",
+            "args": ["-c", "import sys; print(open(sys.argv[1], encoding='utf-8').read())", "docs/governance/enforcer/PRODUCTION-RULES.md"]
+          }
+        ]
+      }
+    ]
+  }
+}

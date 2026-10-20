@@ -1,0 +1,83 @@
+"""L2 value drift check (L2 review round 3, note 7): the claim audit draws the zone states listed in
+client/harness/l2_zone_values.json; this check fails when that file and the service's own reducer disagree, so a change
+to the service's zones or outcomes cannot leave the audit passing on old values.
+
+tools/l2_values.ts replays ordinary commands through the service's scenario.ts with the service's tsx and prints the
+zones on arrival and each option's drying progress; the file must equal that output exactly.
+
+Usage: python tools/check_l2_values.py [--values FILE] [--control]
+  --control  also checks that a copy of the file with one changed value is rejected.
+Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from run_harness import tool_env  # noqa: E402
+
+SERVICE = r"D:\Restoration World\rw-service"
+SCENARIO = os.path.join(SERVICE, "apps", "web", "src", "lib", "restoration-world", "scenario.ts")
+TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.mjs")
+VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
+
+
+def service_values():
+    env = tool_env()
+    node = None
+    for d in env.get("PATH", "").split(os.pathsep):
+        if os.path.isfile(os.path.join(d, "node.exe")):
+            node = os.path.join(d, "node.exe")
+            break
+    if node is None or not os.path.isfile(TSX) or not os.path.isfile(SCENARIO):
+        print("cannot run: node, the service's tsx or scenario.ts not found", node, TSX, SCENARIO)
+        sys.exit(2)
+    r = subprocess.run([node, TSX, os.path.join(ROOT, "tools", "l2_values.ts"), SCENARIO], capture_output=True,
+                       text=True, encoding="utf-8", env=env, timeout=120)
+    if r.returncode != 0:
+        print("cannot run: l2_values.ts exited", r.returncode, (r.stderr or "")[-800:])
+        sys.exit(2)
+    return json.loads(r.stdout)
+
+
+def drift(path, want):
+    with open(path, encoding="utf-8") as f:
+        have = json.load(f)
+    if have == want:
+        return []
+    out = []
+    for key in sorted(set(have) | set(want)):
+        if have.get(key) != want.get(key):
+            out.append(f"{key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}")
+    return out
+
+
+def main():
+    values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
+    want = service_values()
+    problems = drift(values, want)
+    for p in problems:
+        print("DRIFT", p)
+    ok = not problems
+    if "--control" in sys.argv:
+        with open(values, encoding="utf-8") as f:
+            forged = json.load(f)
+        forged["after"]["replace-flooring"][2] += 1
+        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-values-")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(forged, f)
+        try:
+            caught = any(p.startswith("after:") for p in drift(tmp, want))
+        finally:
+            os.remove(tmp)
+        print("control one changed drying value:", "caught" if caught else "NOT CAUGHT")
+        ok = ok and caught
+    print("L2 VALUES:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

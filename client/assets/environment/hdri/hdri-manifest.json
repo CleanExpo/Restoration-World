@@ -1,0 +1,19 @@
+{
+  "provider": "Poly Haven",
+  "licence": "CC0 1.0 (https://polyhaven.com/license)",
+  "note": "md5 and URL come from https://api.polyhaven.com/files/<asset> (hdri, resolution, hdr); tools/check_textures.py re-fetches them live. Founder OK: CC0 libraries approved for the demo slice (founder, 19/10/2026, plan jazzy-sprouting-meteor).",
+  "files": [
+    {
+      "file": "qwantani_afternoon_puresky_2k.hdr",
+      "asset": "qwantani_afternoon_puresky",
+      "resolution": "2k",
+      "authors": "Greg Zaal (photography), Jarod Guest (processing)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_afternoon_puresky_2k.hdr",
+      "bytes": 4225710,
+      "md5": "e6e21b36c07538bc73ae0ce56f0ecfea",
+      "sha256": "a8924a59217b2cdc775459b960d638451dc1452e874d49cbe88c32a520aa828c",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    }
+  ]
+}

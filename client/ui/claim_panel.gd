@@ -1,0 +1,324 @@
+class_name RWClaimPanel
+extends CanvasLayer
+## L2 claim panel and decision card. Shows the claim the service holds: one row per option the service sent, each with
+## its four effects, the simulation-boundary mark and the consequence the service shows before the choice; then the
+## chosen option and its consequence. Nothing is computed here except number formatting. displayed() reads every value
+## back from the labels on screen (L2 RUL-2a, NEG-2b; the run compares it with the service state).
+
+const THEME := preload("res://assets/theme/hud_theme.tres")
+const NONE := "-"
+const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
+## 36% of a 1920 px screen, wide enough for an option's four effects on one row (L2 review round 3, note 8: at 780 px the
+## card took 40% of the screen and ran to the bottom edge).
+const WIDTH := 700
+## Hover and keyboard-focus outline round a choosable option row; drawn outside the row so the card keeps its size.
+const ROW_ACCENT := Color(0.42, 0.65, 0.88)
+
+## A person chose an option row (SP-01, gap G3). The claim site sends the service the command; this panel decides nothing.
+signal option_chosen(option_id: String)
+
+var _fields := {}
+## True while the claim the service sent is on site and the service answers, so its options can be chosen.
+var _choosable := false
+var _on_site := false
+## False while the service does not answer (the world says so; set_link_ok): the card shows the last state and takes no
+## choice (pre-review of 743ad69, F12).
+var _link_ok := true
+## The first row takes keyboard focus once when the card becomes choosable: Tab order stays inside one CanvasLayer, so
+## Tab from the HUD never reached the rows (pre-review of 743ad69, F11).
+var _focus_due := false
+var _options_box: VBoxContainer
+var _heading: Label
+## What became of the last choice sent; "" unless the service did not take it (release review of 044fa91,
+## P1-FAILED-CLAIM-DECISION-SILENT).
+var _notice: Label
+var _rows: Array = []
+## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
+## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
+var _row_source := ""
+
+
+func _init() -> void:
+	layer = 11
+	var panel := PanelContainer.new()
+	panel.theme = THEME
+	# Anchored top right and as tall as its content: no empty panel below the last line.
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -WIDTH - 16
+	panel.offset_right = -16
+	panel.offset_top = 112
+	panel.offset_bottom = 112
+	add_child(panel)
+	# No scroll container: the whole card must fit on screen. A label pushed below the screen edge reads back as not
+	# shown (displayed()), so the run's display check fails instead of passing on text nobody can see.
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = WIDTH - 32
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	_fields.title = _label(column)
+	var who := _flow(column)
+	for field in ["site", "technician"]:
+		_fields[field] = _cell(who)
+	var money := _flow(column)
+	for field in ["fee", "stage", "evidence"]:
+		_fields[field] = _cell(money)
+	_heading = _label(column)
+	_notice = _label(column)
+	_notice.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_options_box = VBoxContainer.new()
+	_options_box.add_theme_constant_override("separation", 8)
+	column.add_child(_options_box)
+	for field in ["chosen", "consequence", "learning_outcome"]:
+		_fields[field] = _label(column)
+	show_claim({})
+
+
+static func _label(parent: Node) -> Label:
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = WIDTH - 48
+	parent.add_child(l)
+	return l
+
+
+## A row that wraps its cells onto the next line only when they do not fit the card width.
+static func _flow(parent: Node) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 16)
+	parent.add_child(f)
+	return f
+
+
+static func _cell(parent: Node) -> Label:
+	var l := Label.new()
+	parent.add_child(l)
+	return l
+
+
+## Renders the claim the service returned. An empty dictionary (no claim) shows NONE everywhere and no options.
+func show_claim(claim: Dictionary) -> void:
+	_fields.title.text = String(claim.get("title", NONE))
+	_fields.site.text = "Site: " + String(claim.get("site", NONE))
+	_fields.technician.text = "Technician: " + String(claim.get("technician", NONE))
+	_fields.fee.text = "Claim fee: " + (aud(int(claim.feeAud)) if claim.has("feeAud") else NONE)
+	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
+	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
+	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
+	_on_site = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
+	if var_to_str(options) != _row_source:
+		_row_source = var_to_str(options)
+		for row in _rows:
+			row.box.queue_free()
+			_options_box.remove_child(row.box)
+		_rows.clear()
+		for option in options:
+			if typeof(option) == TYPE_DICTIONARY:
+				_rows.append(_option_row(option))
+	_apply_choosable()
+	var chosen := NONE
+	for option in options:
+		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
+			chosen = String(option.get("label", NONE))
+	_fields.chosen.text = "Chosen: " + chosen
+	var consequence: Variant = claim.get("consequence")
+	_fields.consequence.text = "Consequence: " + (String(consequence) if typeof(consequence) == TYPE_STRING else NONE)
+	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
+
+
+## Shows what became of a choice. No answer or a server error reads differently from a refusal (the service names its
+## code); the rows stay choosable, so the person can choose again.
+func show_send_result(r: Dictionary) -> void:
+	var status := int(r.get("status", 0))
+	var body: Variant = r.get("body")
+	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
+	if r.get("ok", false) and not (typeof(body) == TYPE_DICTIONARY and body.get("ok") == false):
+		_notice.text = ""
+	elif status == 0 or status >= 500:
+		_notice.text = "Your choice did not reach the service (%s). Choose again when it answers." % (
+			"no answer" if status == 0 else "HTTP %d" % status)
+	else:
+		_notice.text = "The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
+			status, (", " + code) if code != "" else ""]
+
+
+## Whether the service answers. While it does not, the card keeps the last state and takes no choice.
+func set_link_ok(ok: bool) -> void:
+	_link_ok = ok
+	_apply_choosable()
+
+
+## Rows are choosable while the claim is on site and the service answers; the heading says which.
+func _apply_choosable() -> void:
+	var was := _choosable
+	_choosable = _on_site and _link_ok
+	if _choosable:
+		_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter"
+	elif _on_site:
+		_heading.text = "Decision card (simulation): waiting for the service"
+	else:
+		_heading.text = "Decision card (simulation)"
+	for row in _rows:
+		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
+		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
+		# The world redraws the card every poll: keep the outline on a focused or hovered row (release review of
+		# a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL).
+		_outline(row.box, _choosable and (row.box.has_focus() or row.box.get_meta("hovered", false)))
+	if _choosable and not was:
+		_focus_due = true
+	elif not _choosable:
+		_focus_due = false
+	if _focus_due and visible and not _rows.is_empty() and (_rows[0].box as Control).is_visible_in_tree():
+		_focus_due = false
+		var focused: Control = get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if not _rows.any(func(r: Dictionary) -> bool: return r.box == focused):
+			(_rows[0].box as Control).grab_focus()
+
+
+## One option as a row a person can choose: click it, or give it keyboard focus and press Enter.
+func _option_row(option: Dictionary) -> Dictionary:
+	var row_panel := PanelContainer.new()
+	row_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_options_box.add_child(row_panel)
+	var id := String(option.get("id", ""))
+	row_panel.gui_input.connect(_on_row_input.bind(id))
+	row_panel.mouse_entered.connect(func() -> void:
+		row_panel.set_meta("hovered", true)
+		_outline(row_panel, _choosable))
+	row_panel.mouse_exited.connect(func() -> void:
+		row_panel.set_meta("hovered", false)
+		_outline(row_panel, row_panel.has_focus()))
+	row_panel.focus_entered.connect(func() -> void: _outline(row_panel, _choosable))
+	row_panel.focus_exited.connect(func() -> void: _outline(row_panel, false))
+	var box := VBoxContainer.new()
+	row_panel.add_child(box)
+	var effects: Dictionary = option.get("effects", {}) if typeof(option.get("effects")) == TYPE_DICTIONARY else {}
+	var row := {"box": row_panel, "id": id}
+	row.label = _label(box)
+	row.label.text = String(option.get("label", NONE))
+	var line := _flow(box)
+	row.drying_time = _cell(line)
+	row.drying_time.text = "Drying time: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
+	row.cost = _cell(line)
+	row.cost.text = "Cost: " + (aud(int(effects.costAud)) if effects.has("costAud") else NONE)
+	row.client_satisfaction = _cell(line)
+	row.client_satisfaction.text = "Client satisfaction: " + (signed(int(effects.clientSatisfaction)) if effects.has("clientSatisfaction") else NONE)
+	row.reputation = _cell(line)
+	row.reputation.text = "Reputation: " + (signed(int(effects.reputation)) if effects.has("reputation") else NONE)
+	row.boundary = _label(box)
+	row.boundary.text = BOUNDARY if option.get("simulationBoundary") == true else ""
+	row.shown_consequence = _label(box)
+	var shown: Variant = option.get("shownConsequence")
+	row.shown_consequence.text = String(shown) if typeof(shown) == TYPE_STRING else ""
+	# An empty line takes no room on the card.
+	row.boundary.visible = row.boundary.text != ""
+	row.shown_consequence.visible = row.shown_consequence.text != ""
+	# The whole row takes the click, wherever on it the pointer is.
+	for c in row_panel.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return row
+
+
+## A left click, or Enter or Space with the row focused, chooses the row while the claim is on site.
+func _on_row_input(event: InputEvent, id: String) -> void:
+	if not _choosable:
+		return
+	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if click or event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		option_chosen.emit(id)
+
+
+## The row outline: an accent border outside the row while it is hovered or focused, nothing otherwise.
+static func _outline(row_panel: PanelContainer, on: bool) -> void:
+	if not on:
+		row_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		return
+	var s := StyleBoxFlat.new()
+	s.draw_center = false
+	s.border_color = ROW_ACCENT
+	s.set_border_width_all(2)
+	s.set_expand_margin_all(4)
+	s.set_corner_radius_all(3)
+	row_panel.add_theme_stylebox_override("panel", s)
+
+
+## The option rows on the card, in order: [{box, id}] (the UI audit presses them).
+func option_rows() -> Array:
+	return _rows.map(func(r: Dictionary) -> Dictionary: return {"box": r.box, "id": r.id})
+
+
+## AUD with thousands separators: aud(1850) = "AUD 1,850", aud(-800) = "AUD -800".
+static func aud(n: int) -> String:
+	var digits := str(absi(n))
+	var out := ""
+	while digits.length() > 3:
+		out = "," + digits.substr(digits.length() - 3) + out
+		digits = digits.substr(0, digits.length() - 3)
+	return "AUD %s%s%s" % ["-" if n < 0 else "", digits, out]
+
+
+## "+8", "-12", "0".
+static func signed(n: int) -> String:
+	return ("+%d" % n) if n > 0 else str(n)
+
+
+## Exactly what the panel shows right now, read back from the labels' text.
+func displayed() -> Dictionary:
+	var shown := {}
+	for field in _fields:
+		shown[field] = _shown(_fields[field])
+	var options: Array = []
+	for row in _rows:
+		var o := {}
+		for key in ["label", "drying_time", "cost", "client_satisfaction", "reputation", "boundary", "shown_consequence"]:
+			o[key] = _shown(row[key])
+		options.append(o)
+	shown["options"] = options
+	return shown
+
+
+## A label's text if a viewer can see it: in a running scene the label must be visible and lie wholly inside the screen,
+## otherwise it reads back as "" (L2 review of the first filmed run: the unsafe option and the consequence were below the
+## screen edge while the old read-back still reported their text). A panel outside a scene tree (unit tests) has no
+## screen, so its text is read as is. It must also be opaque, large enough and not under another control
+## (RWScreenRead; L2 review round 3, note 3).
+static func _shown(l: Label) -> String:
+	if l.is_inside_tree():
+		if not l.is_visible_in_tree():
+			return ""
+		if not l.get_tree().root.get_visible_rect().encloses(RWScreenRead.screen_rect(l)) or RWScreenRead.clipped(l):
+			return ""
+		# Drawn only when it and every parent share a visibility layer the viewport draws (round 7, Kimi note 4; gate review
+		# of 80ad87d, P1-CLAIM-PARENT-LAYER).
+		if RWScreenRead.culled(l):
+			return ""
+		# Text cut to the label's box: clipped or trimmed with lines below the box, or one line wider than the box (round
+		# 7, Kimi note 3).
+		if l.clip_text or l.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+			if l.get_visible_line_count() < l.get_line_count():
+				return ""
+			if l.autowrap_mode == TextServer.AUTOWRAP_OFF and _text_width(l) > l.size.x:
+				return ""
+		# Text partly revealed, or drawn in a see-through colour, is not readable (round 4, Claude note 1).
+		if l.visible_characters != -1 or l.visible_ratio < 1.0 or l.max_lines_visible != -1 or l.lines_skipped != 0:
+			return ""
+		# The font colour comes from label_settings when it is set, else from the theme (round 6, Claude note F2).
+		var colour := l.label_settings.font_color if l.label_settings != null else l.get_theme_color("font_color")
+		if RWScreenRead.opacity(l) * colour.a < RWScreenRead.MIN_OPACITY:
+			return ""
+		# The smaller of the two scales: text squeezed flat in either direction is unreadable (round 4, Kimi note 3).
+		var scale := l.get_global_transform_with_canvas().get_scale()
+		var line_px := l.get_line_height() * minf(absf(scale.x), absf(scale.y))
+		if line_px < RWScreenRead.MIN_TEXT_PX:
+			return ""
+		if RWScreenRead.covered(l):
+			return ""
+	return l.text
+
+
+## The width the label's text needs in its own font and size.
+static func _text_width(l: Label) -> float:
+	var ls := l.label_settings
+	var font: Font = ls.font if ls != null and ls.font != null else l.get_theme_font("font")
+	var size: int = ls.font_size if ls != null else l.get_theme_font_size("font_size")
+	return font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

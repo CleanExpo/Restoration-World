@@ -1,0 +1,70 @@
+{
+  "schema": "done/1",
+  "work_id": "w_798795f7f981",
+  "version": 1,
+  "supersedes": null,
+  "goal": "R6 on rw/r6-wip. Replaces w_8abf17893a64 (v14), whose lock is bound to main@ and does not authorise rw/r6-wip. Goal and the 9 criteria C1-C9 are copied verbatim from v14. v14 goal: R6 surfaces by role on the L1 equipment (docs/REALISM-GROWTH-PLAN.md, R5 review note 8: the van is all yellow, tyres and windows included): tools/build_equipment.py gives every part a role (paint, white_paint, trim, glass) as its Blender material, so each .glb has one primitive per role; three new untextured audited materials (trim, glass, van paint); home_base.gd paints each surface by its role; the van gets white paint, black tyres and bumpers, and glass side windows and windscreen. Sizes and placements unchanged; triangle counts unchanged except the van's new windscreen panel (12 triangles). No download, no spend.",
+  "created_at_utc": "2026-10-18T09:28:49Z",
+  "identity_key": "rw/r6-wip@C:\\Users\\Disaster Recovery 4\\restoration-world-r0\\.git",
+  "baseline_observed": {
+    "head": "d1f1707be19350a9403a09c1090f4169540060c2",
+    "branch": "rw/r6-wip",
+    "dirty_count": 1
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Service worktree D:/ug-wt-rw-service: vitest for restoration-world passes (scenario incl. create-business accept/refuse with reason, service owner-role check and attempt-log reason, schema parity) and the strict type check passes",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/service_check.py",
+      "timeout": 600
+    },
+    {
+      "id": "C2",
+      "text": "client/core/rw_types.gd equals a fresh generation from world.schema.json byte for byte (business, homeBase, country, currency, area and address-reason enums included)",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_types.py",
+      "timeout": 300
+    },
+    {
+      "id": "C3",
+      "text": "Headless Godot 4.7.2 material audit: every material under res://assets/materials audited (textured kit materials bound to canonical textures, 1024 px, uv1_scale = 1 / physical size, normal_scale 1, tiling on; untextured equipment paint has empty slots); single-defect controls each raise their own finding R6: the untextured list holds equipment paint, van paint, trim and glass; each passes the untextured checks.",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C4",
+      "text": "Headless Godot 4.7.2 scene audit of the home base: every MeshInstance3D comes from an audited kit or equipment .glb (no primitive placeholder meshes), every surface carries the audited material for its kind, kit and equipment surfaces carry metre UVs (every triangle edge as long in UV as in metres), on-screen triangle total under 150000, five area labels present; single-defect controls each raise their own finding R5 (review R5 round 1): on the built scene a van is drawn with its drawn outline inside the vehicle area floor, and at least 40 apron floor slabs are drawn outside the five areas; controls (van not drawn, apron not drawn, van front past the vehicle area) are each caught. R6: an equipment surface's material comes from its role, read from the audited file's surface of the same geometry hash (not from the instance), so a trim surface painted with body paint, or glass painted as trim, fails; controls for both are caught.",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/scene_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C5",
+      "text": "Filmed L1 run against the isolated test service: run file l1-home-base.json with 4 actions and the ACC-1a..NEG-1 assertions is ACCEPTED by check_completion against the service attempt log; run.avi has frames; checkpoint PNGs wide, office, equipment-bay exist and are not blank; the HUD display snapshot equals the service state at every checkpoint; controls (altered display, missing PNG, blank PNG) are each rejected",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l1-home-base.json --out %TEMP%\\rw-l1-verify",
+      "timeout": 900
+    },
+    {
+      "id": "C6",
+      "text": "Headless Godot 4.7.2 look audit of the home base environment and sun (R1): sky background with a PhysicalSkyMaterial, ambient and reflected light from the sky, filmic tone map, SSAO, SDFGI, glow and fog on with fog density at most 0.01, sun shadows on with angular distance above 0 (soft shadows); one control per setting turns it off or changes it and each raises its own finding",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/look_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C7",
+      "text": "Mesh inventory (R2): every kit and equipment .glb is in its manifest with matching sha256 and triangle count derived from the file; kit and equipment primitives carry UVs; each equipment piece's size, read from the GLB position bounds, is within 10 percent of its recorded real class dimensions on every axis; every closed part of every equipment piece has its faces pointing outward (positive signed volume); controls (unlisted file, wrong hash, wrong triangle count, missing UVs, equipment swap, piece at half scale, inside-out part, equipment without UVs) are each caught R6: every equipment primitive's material is one of paint, white_paint, trim, glass, and each piece has at least two roles; controls (an unknown role, a piece with one role) each fail.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py --control",
+      "timeout": 300
+    },
+    {
+      "id": "C8",
+      "text": "Filmed R4 photo run against the isolated test service: run file l1-photo.json creates the fictional business and is ACCEPTED by check_completion against the service attempt log; one checkpoint frame per named view (wide, office, dispatch, equipment-bay, drying-storage, vehicle-area, equipment-close, storage-close) exists at 1920x1080 and is not blank; every film frame decodes; the display snapshot equals the service state at every checkpoint; the film controls are each rejected",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l1-photo.json --out %TEMP%/rw-r4-verify",
+      "timeout": 600
+    },
+    {
+      "id": "C9",
+      "text": "The van is registered where the checkers read it: equipment-manifest.json lists van.glb, the file is on disk, and real-dimensions.json records its class size [1.950, 2.280, 5.915] m with a source. Checked by tools/check_r5.py (exit 1 on any gap; --control: four altered copies each fail). Placement is C4.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_r5.py",
+      "timeout": 60
+    }
+  ]
+}

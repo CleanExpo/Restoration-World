@@ -1,0 +1,41 @@
+# R5 review brief (cross-vendor, yard and van)
+
+This is a quality-assurance review of step R5 of docs/REALISM-GROWTH-PLAN.md: a van at the real size of its class in the L1 vehicle area, and a concrete apron around the building so the views end at a yard instead of grey ground.
+
+You are an independent reviewer. R4 (photo mode) was cleared by review round 2 (receipts/R4/round2-codex.md, reviewed head 480ea28). R3 (textures, HDRI) has not started: it needs a download the founder has not approved. Two repositories: this one (Godot 4.7.2 client, tools, receipts) and the service worktree D:/ug-wt-rw-service (TypeScript, branch rw/uni-2951-service, commit b21b9322; unchanged by R5). The rule: ONE WORLD STATE, MANY RENDERERS. Rules live only in the service; the Godot client renders.
+
+What changed (compare with b39f5ff: `git diff b39f5ff -- client tools docs .claude/done`):
+- tools/build_equipment.py: new prism_x helper and van(); the van is built from closed solids (load box, cab prism, bumpers, grille, four wheels, side window bands) with metre UVs, like the other props. The three existing prop files were NOT rebuilt (their bytes and manifest entries are unchanged; a fresh Blender export changes bytes but not geometry).
+- client/assets/equipment/van.glb (+ .import), equipment-manifest.json (van entry added), real-dimensions.json (van class size [1.950, 2.280, 5.915] m, source: Toyota Australia HiAce spec table Aug 2025 for the SLWB van: 1950 W, 2280 H, 5915 L, wheelbase 3860, track 1670, overhangs 950 front and 1105 rear; carexpert.com.au gives the same figures).
+- client/levels/l1_home_base/home_base.gd: "van.glb" in KIND as equipment (so it takes the audited equipment paint and the scene audit's real-size and metre-UV checks); placed at (11.4, 1.6) rotated 90 so its rear faces the equipment-bay door; apron_cells() places 42 more floor_2x2 slabs on cells x -1..17, z -1..9 that the five areas do not already floor; the vehicle-area label moved from 1.5 m to 2.9 m so it sits above the 2.28 m roof.
+- tools/check_r5.py (new, done-gate C9): the van is in the manifest and on disk, has its class size with a source, is placed inside the vehicle area, and the apron gives at least 40 cells. `--control` runs six altered cases that must each fail.
+- Done-gate contract v11 (.claude/done/work/w_4989e0e3de9c/contract.json): C1 to C8 unchanged from v10, plus C9.
+- Docs: client/assets/ASSET_LOG.md (van row, inventory 9 meshes / 1,944 triangles, scene 98 instances / 5,356 triangles), docs/REALISM-GROWTH-PLAN.md (R5 row), docs/HANDOFF.md.
+- Evidence: receipts/R5/ (photo run on faab02c: level-run.json, record, service evidence, checkpoints/*.png); receipts/phase4/; done-gate verify PASS on ebd9273 (C1 to C9).
+
+Round 2. Round 1 (receipts/R5/round1-codex.md, reviewed head 005340f) was BLOCKED on two findings. Fixes in 9af5de9, receipts after it:
+- F1 C9 read source text, not the built scene: client/harness/scene_audit.gd _check_yard now runs inside audit() on every built world: a van must be drawn, its drawn outline (mesh bounds through every parent transform) must lie inside the vehicle-area floor cells, and at least 40 floor slabs must be drawn outside the five areas. Three controls (van not drawn, apron not drawn, van front past the vehicle area) are caught; with the _check_yard call replaced by pass, all three are reported not caught (exit 1). tools/check_r5.py now checks only the van's registration (manifest, file, class size and source), four controls.
+- F2 van past the vehicle area: the 0.15 m wall at x 8 left 1 cm for a 5.915 m van in x 8..14, so the vehicle area gained two slabs (cells [15, 1], [15, 3]; now x 8..16); the van stands at x 11.6 (drawn x 8.6425..14.5575, z 0.625..2.575); the apron range is x -1..19 (46 slabs). Scene: 104 meshes, 5,428 triangles.
+- Contract v12 (.claude/done/work/w_fe1c98fbe3a8/contract.json): C4 text covers the yard checks, C9 is the data check; recipes unchanged.
+Check that each fix holds and that nothing else changed (git diff 005340f -- client tools .claude/done). Read the v12 contract.
+
+Round 3. Round 2 (receipts/R5/round2-codex.md, reviewed head 2e6ec1b) was BLOCKED on one finding: a hidden van or apron mesh still counted as drawn. Note 5 added: the vehicle area floor was taken from declarations, and stacked apron slabs counted once each. Fixes in client/harness/scene_audit.gd only:
+- _drawn(node): a mesh counts only when it and every Node3D above it is visible. _check_yard skips meshes that are not drawn.
+- The apron count is a set of distinct cells (stacked slabs count once); every vehicle-area floor cell must have a drawn floor slab.
+- Five new controls are caught: van mesh hidden, van parent hidden, apron hidden, apron stacked on one cell, vehicle area floor removed. With the visibility check and the cell set turned off, the first four are reported not caught (exit 1).
+Check that each fix holds and that nothing else changed (git diff 2e6ec1b -- client tools .claude/done).
+
+Round 4. Round 3 (receipts/R5/round3-codex.md, reviewed head f4f8378) was BLOCKED on one finding: a mesh with layers = 0 still counted as drawn. Fix in client/harness/scene_audit.gd only: _drawn() also requires the mesh's render layers to overlap CAMERA_MASK (0xFFFFF, Godot's default Camera3D cull_mask; no client code changes cull_mask or layers, and a control fails if a new Camera3D has a different mask). Two new controls are caught: van on no render layer, apron on no render layer. With the layer check turned off, both are reported not caught (exit 1).
+Check that the fix holds and that nothing else changed (git diff f4f8378 -- client tools .claude/done).
+
+Read only: docs/REALISM-GROWTH-PLAN.md, docs/HANDOFF.md (top section), tools/build_equipment.py, tools/check_kit.py, tools/check_r5.py, client/levels/l1_home_base/home_base.gd, client/harness/scene_audit.gd, client/assets/equipment/*.json, client/assets/ASSET_LOG.md, .claude/done/work/w_fe1c98fbe3a8/contract.json, receipts/R5/* (open every PNG), receipts/R4/checkpoints/*.png (before), receipts/phase4/phase4-check.txt. You may run the checkers and tools read-only, writing only into a temporary directory: `python tools/check_kit.py --control`, `python tools/check_r5.py --control`, and the Godot scene audit `--headless --path client --script res://harness/scene_audit.gd -- --control`. A filmed run opens a Godot window off-screen. Godot: C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe. Do not change tracked files.
+
+Check each requirement and say whether the evidence supports it:
+1. Van size: does van.glb, read from its vertex positions, match the class size on every axis within the 10% tolerance, and do the parts match the cited figures (wheelbase, track, overhangs, tyre size)? Is every part a closed solid wound outward with metre UVs? Is the source real and correctly quoted? No brand, badge or make is shown.
+2. Placement: is the van inside the vehicle area, on the ground, not intersecting a wall or the building, facing as described? Does the vehicle-area label still show the service's label text and stay readable?
+3. Apron: are the 42 slabs real audited kit, on the 2 m grid, not overlapping the area floors or each other (no z-fighting), and under the budget? Does anything count floors or meshes in a way the apron breaks?
+4. Checks: do check_kit and the scene audit really cover the van (real size, UVs, material, hash)? Can check_r5.py pass while the van or apron is missing from what Godot draws? Its controls must each fail.
+5. Scope: did anything change other than the van, its data, its placement, the apron, the label height, check_r5.py, the contract and docs (no rule, service, HUD, material or lighting change)? Were the three existing props left byte for byte?
+6. Look: name what still makes the frames read as unreal, with the view where it shows (for the founder's next steps).
+
+Describe each finding as a plain test case: the input state, the expected result and the actual result, with file and line. Report numbered findings, each tagged BLOCKING or NOTE. Finish with exactly two lines: `VERDICT: CLEARED FOR USE` or `VERDICT: BLOCKED`, then `REVIEWED-HEAD: <full sha of git rev-parse HEAD>`.

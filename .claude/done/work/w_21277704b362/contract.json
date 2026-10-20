@@ -1,0 +1,88 @@
+{
+  "schema": "done/1",
+  "work_id": "w_21277704b362",
+  "version": 2,
+  "supersedes": "w_4b7ac007130d",
+  "goal": "L2 Technician claim (LEVEL_MANIFEST v0.5 L2; docs/checks/L2-exact-checks.md, approved by the founder 19 Oct 2026: go ahead with L2). From home base the assigned technician enters a fictional single-storey water-loss claim site (two rooms: laundry and lounge; wet tiles, carpet and wall), sees each moisture zone with wet-area and drying-progress values from the service, chooses one of four options on a decision card (drying time h, cost AUD, client satisfaction, reputation; one unsafe shortcut shown only with its consequence and a simulation-boundary mark), sees the consequence, completes the claim and returns to home base where the stats changed. The service (rw-service, child branch of rw/uni-2951-service) computes every effect; the client renders only. Procedural stand-ins logged in ASSET_LOG; no download, no spend, no push. The nine R6 criteria carry over so L1 and R1-R6 do not regress. Version 2: same finish line; only C12's recipe changes, adding --out to a temporary folder, because the v1 recipe rewrote the tracked receipts/phase4 folder and so moved the tree it verified (verify on c2b7465).",
+  "created_at_utc": "2026-10-18T17:01:44Z",
+  "identity_key": "rw/l2-claim@D:\\Restoration World\\restoration-world-r0\\.git",
+  "baseline_observed": {
+    "head": "ef852c3c3aee5d85228960e211497ccdbb6104fe",
+    "branch": "rw/l2-claim",
+    "dirty_count": 2
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Service worktree D:/ug-wt-rw-service: vitest for restoration-world passes (scenario incl. create-business accept/refuse with reason, service owner-role check and attempt-log reason, schema parity) and the strict type check passes L2: the service holds a water-loss claim (null until enter-claim) with three moisture zones (wet-area and drying-progress percent), a decision card with exactly four options each carrying four effects (drying time h, cost AUD, client satisfaction, reputation) and one unsafe shortcut with simulationBoundary true and a consequence; enter-claim, decide-claim (option id) and complete-claim are replayable WorldCommands with exact key sets (a decide-claim carrying an effects object, or any extra key, is invalid-command); complete-claim moves reputation by the chosen effect and businessCredits by the claim fee minus the chosen cost; tests cover every command, every refusal, replay equality, frozen state and whole-set enum parity for the new enums.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/service_check.py",
+      "timeout": 600
+    },
+    {
+      "id": "C2",
+      "text": "client/core/rw_types.gd equals a fresh generation from world.schema.json byte for byte (business, homeBase, country, currency, area and address-reason enums included)",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_types.py",
+      "timeout": 300
+    },
+    {
+      "id": "C3",
+      "text": "Headless Godot 4.7.2 material audit: every material under res://assets/materials audited (textured kit materials bound to canonical textures, 1024 px, uv1_scale = 1 / physical size, normal_scale 1, tiling on; untextured equipment paint has empty slots); single-defect controls each raise their own finding R6: the untextured list holds equipment paint, van paint, trim and glass; each passes the untextured checks. L2: the claim-site stand-in materials (carpet, wet carpet: untextured; wet concrete, wet wall: the canonical textures, darker and glossier) are in the inventory and pass the same checks.",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C4",
+      "text": "Headless Godot 4.7.2 scene audit of the home base: every MeshInstance3D comes from an audited kit or equipment .glb (no primitive placeholder meshes), every surface carries the audited material for its kind, kit and equipment surfaces carry metre UVs (every triangle edge as long in UV as in metres), on-screen triangle total under 150000, five area labels present; single-defect controls each raise their own finding R5 (review R5 round 1): on the built scene a van is drawn with its drawn outline inside the vehicle area floor, and at least 40 apron floor slabs are drawn outside the five areas; controls (van not drawn, apron not drawn, van front past the vehicle area) are each caught. R6: an equipment surface's material comes from its role, read from the audited file's surface of the same geometry hash (not from the instance), so a trim surface painted with body paint, or glass painted as trim, fails; controls for both are caught.",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/scene_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C5",
+      "text": "Filmed L1 run against the isolated test service: run file l1-home-base.json with 4 actions and the ACC-1a..NEG-1 assertions is ACCEPTED by check_completion against the service attempt log; run.avi has frames; checkpoint PNGs wide, office, equipment-bay exist and are not blank; the HUD display snapshot equals the service state at every checkpoint; controls (altered display, missing PNG, blank PNG) are each rejected",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l1-home-base.json --out %TEMP%\\rw-l1-verify",
+      "timeout": 900
+    },
+    {
+      "id": "C6",
+      "text": "Headless Godot 4.7.2 look audit of the home base environment and sun (R1): sky background with a PhysicalSkyMaterial, ambient and reflected light from the sky, filmic tone map, SSAO, SDFGI, glow and fog on with fog density at most 0.01, sun shadows on with angular distance above 0 (soft shadows); one control per setting turns it off or changes it and each raises its own finding",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/look_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C7",
+      "text": "Mesh inventory (R2): every kit and equipment .glb is in its manifest with matching sha256 and triangle count derived from the file; kit and equipment primitives carry UVs; each equipment piece's size, read from the GLB position bounds, is within 10 percent of its recorded real class dimensions on every axis; every closed part of every equipment piece has its faces pointing outward (positive signed volume); controls (unlisted file, wrong hash, wrong triangle count, missing UVs, equipment swap, piece at half scale, inside-out part, equipment without UVs) are each caught R6: every equipment primitive's material is one of paint, white_paint, trim, glass, and each piece has at least two roles; controls (an unknown role, a piece with one role) each fail.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py --control",
+      "timeout": 300
+    },
+    {
+      "id": "C8",
+      "text": "Filmed R4 photo run against the isolated test service: run file l1-photo.json creates the fictional business and is ACCEPTED by check_completion against the service attempt log; one checkpoint frame per named view (wide, office, dispatch, equipment-bay, drying-storage, vehicle-area, equipment-close, storage-close) exists at 1920x1080 and is not blank; every film frame decodes; the display snapshot equals the service state at every checkpoint; the film controls are each rejected",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l1-photo.json --out %TEMP%/rw-r4-verify",
+      "timeout": 600
+    },
+    {
+      "id": "C9",
+      "text": "The van is registered where the checkers read it: equipment-manifest.json lists van.glb, the file is on disk, and real-dimensions.json records its class size [1.950, 2.280, 5.915] m with a source. Checked by tools/check_r5.py (exit 1 on any gap; --control: four altered copies each fail). Placement is C4.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_r5.py",
+      "timeout": 60
+    },
+    {
+      "id": "C10",
+      "text": "Filmed L2 run against the isolated test service: run file l2-claim.json (create business, enter-claim, a forged decide-claim carrying effects refused invalid-command with nothing changed, decide-claim, complete-claim) is ACCEPTED by check_completion against the service attempt log; checkpoint frames home-before, claim-wide, zone-close, decision-card, consequence and home-after exist at 1920x1080 and are not blank; every film frame decodes; at every checkpoint the display snapshot (level shown, HUD, area labels at home base; zones, decision card options with all four effects and the boundary mark, consequence at the claim site) equals the service state; controls are each rejected: five options shown, three options shown, an effect value the service never sent, the unsafe option's boundary mark hidden, the home base shown at the claim checkpoint, home base after completion showing the pre-claim stats.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/run_level.py client/harness/runs/l2-claim.json --out %TEMP%/rw-l2-verify",
+      "timeout": 900
+    },
+    {
+      "id": "C11",
+      "text": "Headless Godot 4.7.2 claim-site audit of RWClaimSite.build_world() for every zone state the service can send: nothing draws except MeshInstance3D and Label3D; every mesh is from an audited kit .glb whose surface geometry hash matches the file on disk; every surface carries the material the claim site declares for its piece, read back from disk and equal property by property, and that material is in the material audit's inventory; metre UVs; no scale; triangles under 150000; one zone label per service zone id; the wet look follows the service (a zone with drying progress 100 is drawn dry); single-defect controls (a primitive mesh, an unaudited material, a dry zone drawn wet, a wet zone drawn dry, a missing zone label, a CSG node) each raise their own finding.",
+      "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/claim_audit.gd -- --control",
+      "timeout": 600
+    },
+    {
+      "id": "C12",
+      "text": "Phase 4 gate passes (tools/phase4_check.py: PHASE 4 CHECK: PASS, every check and control as before), and its gdUnit4 client suite includes the L2 tests: RWTypes builds enter_claim, decide_claim and complete_claim with the exact wire keys; the decision card shows exactly the service's options and effects and reads its display back from the controls; the world shows the level the service state names (claim present and not complete = claim site, otherwise home base).",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/phase4_check.py --out %TEMP%/rw-l2-phase4",
+      "timeout": 900
+    }
+  ]
+}

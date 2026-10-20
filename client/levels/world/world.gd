@@ -1,0 +1,121 @@
+class_name RWWorld
+extends Node
+## L2 main scene. Holds both levels and shows the one the service state names: the claim site while a claim is open
+## (present and not complete), the home base otherwise. The level follows the service; the client never moves the
+## technician on its own. Scripted runs call camera_ready, show_view, refresh and displayed_state on this scene, and it
+## passes each to the level on screen.
+
+const HOME_BASE := preload("res://levels/l1_home_base/home_base.tscn")
+const CLAIM_SITE := preload("res://levels/l2_claim_site/claim_site.tscn")
+const HOME := "home-base"
+const SITE := "claim-site"
+const REFRESH_S := 1.0
+
+var _client: RWServiceClient
+var _home: RWHomeBase
+var _site: RWClaimSite
+## Shown while the service does not answer: the screen keeps the last state and says how old it is (pre-review of
+## 743ad69, F12: an outage looked like current data).
+var _link_label: Label
+
+
+func _ready() -> void:
+	_home = HOME_BASE.instantiate()
+	add_child(_home)
+	_site = CLAIM_SITE.instantiate()
+	add_child(_site)
+	_show_level(HOME)
+	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
+	_client = RWServiceClient.new(url)
+	_client.ordered = true
+	add_child(_client)
+	_client.state_changed.connect(_on_state)
+	_client.link_changed.connect(_on_link)
+	var layer := CanvasLayer.new()
+	layer.layer = 12
+	add_child(layer)
+	_link_label = Label.new()
+	_link_label.theme = preload("res://assets/theme/hud_theme.tres")
+	_link_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_link_label.offset_top = 64
+	_link_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_link_label.visible = false
+	layer.add_child(_link_label)
+	var timer := Timer.new()
+	timer.wait_time = REFRESH_S
+	timer.autostart = true
+	timer.timeout.connect(func() -> void: _client.refresh())
+	add_child(timer)
+	_client.refresh()
+
+
+## The level a service state names. A claim that is present and not complete means the technician is on site.
+static func level_for(state: Dictionary) -> String:
+	var claim: Variant = state.get("claim")
+	if typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE:
+		return SITE
+	return HOME
+
+
+## Every state the world reads shows the level it names and is drawn on that level, so ordinary polling keeps the site
+## current without a scripted refresh (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the claim site has no poll of its
+## own and showed an empty card after the world switched to it).
+func _on_state(state: Dictionary) -> void:
+	_show_level(level_for(state))
+	_active()._show(state)
+
+
+## The service answered or did not. While it does not, the line names the last update and the card takes no choice.
+func _on_link(ok: bool, detail: String) -> void:
+	_link_label.visible = not ok
+	_link_label.text = "" if ok else "Service unreachable (%s). Showing the last update, from %s." % [detail,
+		RWServiceClient.shown_time if RWServiceClient.shown_time != "" else "never"]
+	_site.set_link_ok(ok)
+
+
+func _show_level(level: String) -> void:
+	_site.set_active(level == SITE)
+	_home.set_active(level == HOME)
+
+
+## The level on screen, read from which level is visible (not from the state it was given).
+func shown_level() -> String:
+	if _site.visible and not _home.visible:
+		return SITE
+	if _home.visible and not _site.visible:
+		return HOME
+	return "none"
+
+
+func _active() -> Node:
+	return (_site as Node) if shown_level() == SITE else (_home as Node)
+
+
+func camera_ready() -> void:
+	await _active().camera_ready()
+
+
+## Reads the service, shows the level it names, then has that level re-read and render.
+func refresh() -> Dictionary:
+	var r: Dictionary = await _client.refresh()
+	await _active().refresh()
+	return r
+
+
+## Moves the camera of the level the service names to `view`. A view the level does not have is an error.
+func show_view(view: String) -> void:
+	await _client.refresh()
+	var level := _active()
+	if not level.VIEWS.has(view):
+		push_error("%s has no camera view %s" % [shown_level(), view])
+		return
+	# The level renders the latest state before the camera moves, so a checkpoint after the move never reads a card
+	# built in the same frame and not yet laid out (L2 round 3: the claim-wide read raced the level's own refresh).
+	await level.refresh()
+	await level.show_view(view)
+
+
+func displayed_state() -> Dictionary:
+	var shown: Dictionary = _active().displayed_state()
+	shown["level"] = shown_level()
+	return shown

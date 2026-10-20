@@ -1,0 +1,321 @@
+{
+  "actions_run": 3,
+  "assertions_passed": 10,
+  "assertions_run": 10,
+  "checkpoints_hit": [
+    "start",
+    "after-decide",
+    "end"
+  ],
+  "commands_sent": [
+    {
+      "choice": "seek-support",
+      "expectedRevision": 0,
+      "id": "p4-smoke-1",
+      "type": "decide"
+    },
+    {
+      "expectedRevision": 1,
+      "id": "p4-smoke-2",
+      "type": "reflect"
+    },
+    {
+      "expectedRevision": 2,
+      "id": "p4-smoke-3",
+      "type": "complete"
+    }
+  ],
+  "debug_build": true,
+  "final_state": {
+    "business": null,
+    "claim": null,
+    "consequence": {
+      "kind": "support-requested",
+      "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+    },
+    "history": [
+      {
+        "choice": "seek-support",
+        "expectedRevision": 0.0,
+        "id": "p4-smoke-1",
+        "type": "decide"
+      },
+      {
+        "expectedRevision": 1.0,
+        "id": "p4-smoke-2",
+        "type": "reflect"
+      },
+      {
+        "expectedRevision": 2.0,
+        "id": "p4-smoke-3",
+        "type": "complete"
+      }
+    ],
+    "homeBase": null,
+    "professionalEvidence": "not-assessed",
+    "progression": {
+      "completedScenarios": 1.0,
+      "reflections": 1.0
+    },
+    "revision": 3.0,
+    "role": "technician",
+    "scenarioVersion": "capacity-pressure-v1",
+    "schemaVersion": 1.0,
+    "source": "simulation",
+    "stage": "complete",
+    "warehouse": {
+      "availableCapacity": 60.0,
+      "name": "Fictional training warehouse"
+    }
+  },
+  "godot_version": "4.7.2-stable (official)",
+  "responses": [
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "actual": "briefing",
+      "assertion": {
+        "after_action": 0.0,
+        "equals": "briefing",
+        "path": "stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "consequence",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "consequence",
+        "path": "stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 60.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 60.0,
+        "path": "warehouse.availableCapacity"
+      },
+      "passed": true
+    },
+    {
+      "actual": "support-requested",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "support-requested",
+        "path": "consequence.kind"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 1.0,
+        "path": "progression.reflections"
+      },
+      "passed": true
+    },
+    {
+      "actual": "complete",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "complete",
+        "path": "stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 3.0,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": 3.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "not-assessed",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "not-assessed",
+        "path": "professionalEvidence"
+      },
+      "passed": true
+    },
+    {
+      "actual": "simulation",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "simulation",
+        "path": "source"
+      },
+      "passed": true
+    }
+  ],
+  "run_file_sha256": "6d0bf36c196d6ee72d80b8cfa90bc825d62381e3723cb047dbcd703114834372",
+  "run_id": "p4-smoke",
+  "states": [
+    {
+      "business": null,
+      "claim": null,
+      "consequence": null,
+      "history": [],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": null,
+      "claim": null,
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        }
+      ],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "consequence",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": null,
+      "claim": null,
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "p4-smoke-2",
+          "type": "reflect"
+        }
+      ],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 1.0
+      },
+      "revision": 2.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "reflected",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": null,
+      "claim": null,
+      "consequence": {
+        "kind": "support-requested",
+        "summary": "The fictional response waits for qualified support. Capacity is reserved and the customer receives an honest delay."
+      },
+      "history": [
+        {
+          "choice": "seek-support",
+          "expectedRevision": 0.0,
+          "id": "p4-smoke-1",
+          "type": "decide"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "p4-smoke-2",
+          "type": "reflect"
+        },
+        {
+          "expectedRevision": 2.0,
+          "id": "p4-smoke-3",
+          "type": "complete"
+        }
+      ],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 1.0,
+        "reflections": 1.0
+      },
+      "revision": 3.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "complete",
+      "warehouse": {
+        "availableCapacity": 60.0,
+        "name": "Fictional training warehouse"
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+PASS service_tests_and_typecheck
+s deprecated, please use `oxc` instead.[39m
+[33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.mts:80:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[2m3:24:48 am[22m [33m[1m[vite][22m[39m [33mwarning: `esbuild` option was specified by "vitest:project" plugin. This option is deprecated, please use `oxc` instead.[39m
+[33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.mts:80:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[2m3:24:48 am[22m [33m[1m[vite][22m[39m [33mwarning: `esbuild` option was specified by "vitest:project" plugin. This option is deprecated, please use `oxc` instead.[39m
+[33mThe plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the [1mresolve.tsconfigPaths[22m option. You can remove the plugin and set [1mresolve.tsconfigPaths: true[22m in your Vite config instead.[39m
+
+PASS generated_types_match_fresh_generation
+TYPES CURRENT: rw_types.gd matches a fresh generation byte for byte
+
+PASS control_edited_types_rejected
+STALE TYPES at line 12:
+  have: const STAGE_CONSEQUENCE := "complete"
+  want: const STAGE_CONSEQUENCE := "consequence"
+
+PASS client_scripts_parse
+ok   res://core/boot.gd
+ok   res://core/http_json.gd
+ok   res://core/rw_types.gd
+ok   res://core/service_client.gd
+ok   res://debug/debug_console.gd
+ok   res://debug/run_executor.gd
+ok   res://harness/benchmark.gd
+ok   res://harness/bench_scene.gd
+ok   res://harness/claim_audit.gd
+ok   res://harness/film_decode.gd
+ok   res://harness/look_audit.gd
+ok   res://harness/material_audit.gd
+ok   res://harness/probe.gd
+ok   res://harness/scene_audit.gd
+ok   res://levels/l1_home_base/home_base.gd
+ok   res://levels/l2_claim_site/claim_site.gd
+ok   res://levels/world/world.gd
+ok   res://tests/test_l2_claim.gd
+ok   res://tests/test_rw_types.gd
+ok   res://tests_control/test_must_fail.gd
+ok   res://ui/claim_panel.gd
+ok   res://ui/hud.gd
+PARSE CHECK: ALL OK
+
+PASS control_broken_script_fails_parse
+FAIL res://broken.gd
+
+godot_console.exe : SCRIPT ERROR: Parse Error: Expected parameter name.
+    + CategoryInfo          : NotSpecified: (SCRIPT ERROR: P...parameter name.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ERROR: Failed to load script "res://broken.gd" with error "Parse error".
+
+
+
+PARSE CHECK: 1 FAILED
+
+PASS gdunit_client_tests_pass
+lures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mOverall Summary:[0m[38;2;255;255;255m 13 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m
+[38;2;233;150;122mExecuted test suites: (2/2)[0m
+[38;2;233;150;122mExecuted test cases : (13/13)[0m
+[38;2;233;150;122mTotal execution time: 102ms[0m
+[38;2;255;255;255m [0m[38;2;100;149;237mOpen XML Report at: file://D:/Restoration World/restoration-world-r0/client/reports/report_101/results.xml[0m
+[38;2;100;149;237mOpen HTML Report at: file://D:/Restoration World/restoration-world-r0/client/reports/report_101/index.html[0m
+[38;2;233;150;122mExit code: 0[0m
+Run dispose test resources
+WARNING: The class variable "_labels" is declared but never used in the class.
+   at: GDScript::reload (res://levels/l1_home_base/home_base.gd:89)
+   GDScript backtrace (most recent call first):
+       [0] load_with_disabled_warnings (res://addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd:225)
+       [1] _load_is_test_suite (res://addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd:129)
+       [2] _scan_test_suites_scripts (res://addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd:95)
+       [3] scan_directory (res://addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd:69)
+       [4] scan (res://addons/gdUnit4/src/core/GdUnitTestSuiteScanner.gd:54)
+       [5] discover_tests (res://addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd:407)
+       [6] init_gd_unit (res://addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd:382)
+       [7] init_runner (res://addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd:117)
+       [8] _process (res://addons/gdUnit4/src/core/runners/GdUnitTestSessionRunner.gd:120)
+
+PASS control_gdunit_reports_failure
+149;237mSession hook 'GdUnitHtmlTestReporter' installed.[0m
+[38;2;100;149;237mSession hook 'GdUnitXMLTestReporter' installed.[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests_control/test_must_fail.gd[0m
+  [38;2;250;235;215mres://tests_control/test_must_fail.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_control_deliberately_fails[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests_control/test_must_fail.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_control_deliberately_fails[0m[38;2;178;34;34m[1m FAILED[0m[38;2;100;149;237m 5ms[0m
+  [38;2;0;206;209m[1m[4mReport:[0m
+  [38;2;128;128;128m[38;2;255;69;0mExpecting:[0m
+ [38;2;30;144;255m3[0m
+ but was
+ [38;2;30;144;255m2[0m[0m[38;2;173;216;230m	at 'test_control_deliberately_fails' in res://tests_control/test_must_fail.gd:7[0m[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 1 test cases | 0 errors | 1 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;178;34;34m[1m FAILED[0m[38;2;100;149;237m 9ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mOverall Summary:[0m[38;2;255;255;255m 1 test cases | 0 errors | 1 failures | 0 flaky | 0 skipped | 0 orphans |[0m
+[38;2;233;150;122mExecuted test suites: (1/1)[0m
+[38;2;233;150;122mExecuted test cases : (1/1)[0m
+[38;2;233;150;122mTotal execution time: 9ms[0m
+[38;2;255;255;255m [0m[38;2;100;149;237mOpen XML Report at: file://D:/Restoration World/restoration-world-r0/client/reports/report_102/results.xml[0m
+[38;2;100;149;237mOpen HTML Report at: file://D:/Restoration World/restoration-world-r0/client/reports/report_102/index.html[0m
+[38;2;178;34;34mExit code: 100[0m
+Run dispose test resources
+
+PASS completion_checker_unit_tests
+....................................
+----------------------------------------------------------------------
+Ran 36 tests in 0.206s
+
+OK
+
+PASS export_scan_and_exported_smoke_test
+PASS types_current_before_export
+PASS player_scan_clean
+PASS player_probe_ran
+PASS player_probe_every_route_failed
+PASS control_debug_scan_detects_console
+PASS control_debug_probe_reaches_each_route
+player probe attempts: {"boot_holds_console": false, "console_node_present": false, "console_script_exists": false, "console_script_loads": false, "debug_build_flag": false, "debug_dir_exists": false, "run_executor_script_exists": false, "toggle_key_opened_console": false}
+debug  probe attempts: {"boot_holds_console": true, "console_node_present": true, "console_script_exists": true, "console_script_loads": true, "debug_build_flag": true, "debug_dir_exists": true, "run_executor_script_exists": true, "toggle_key_opened_console": true}
+debug scan hits: ['res://debug/debug_console.gd.remap', 'res://debug/debug_console.gdc', 'res://debug/run_executor.gd.remap', 'res://debug/run_executor.gdc'] []
+EXPORT CHECK: PASS
+
+PASS scripted_runs_accepted_and_live_control_refused
+ACCEPTED p4-smoke 
+ACCEPTED p4-negative 
+PASS control: debug client refuses to run against a live service
+RUN HARNESS: PASS
+
+PASS control_forged_records_rejected_against_service_attempt_log
+PASS original smoke record accepted
+PASS original negative record accepted
+PASS F8 declared action changed, record rebound to the new file: rejected
+PASS F9 fabricated intermediate state: rejected
+PASS F10 rejected attempt missing from service evidence: rejected
+PASS F11 goto, hidden rejected reflect, second goto, then the run's actions: rejected
+PASS F12 a rejected privileged control (malformed /test/reset) logged after setup: rejected
+PASS F13 an attempt between the client launch and its setup: rejected
+PASS F14 assertion on an invented response field, record and run file rebound: rejected
+PASS F15 final_state differs from the service only by a nested true for 1: rejected
+PASS F16 assertion expecting a nested true, record rebound to it: rejected
+PASS F17 correct numeric expectation, recorded actual fabricated with a nested true: rejected
+PASS F18 run file, record and service evidence all hold an overflowing number: rejected
+PASS F19 run file, record and service evidence all hold an integer beyond 2^53: rejected
+PASS F20 run file writes 100.000000000000001 where the client read and sent 100: rejected
+PASS F21 a checkpoint at an action count the run can never reach: rejected
+PASS F22 run file repeats an object key: rejected
+FORGERY CONTROLS: PASS
+
+PASS control_wrong_assertion_rejected
+REJECTED control-wrong-assertion ['client exited 1', 'assertion 1 fails on recomputation: {"after_action": 1, "path": "warehouse.availableCapacity", "equals": 60} actual=20.0']
+PASS control: debug client refuses to run against a live service
+RUN HARNESS: FAIL
+
+PASS benchmark_runs_and_records
+frames=13701 avg_fps=456.7 1%low=241.8 p99=3.78ms max=5.68ms stalls=0 adapter=NVIDIA GeForce GTX 1050 res=1920x1080
+BENCH RECORDED (record-only): C:\Users\DISAST~1\AppData\Local\Temp\rw-l2-phase4\bench-selftest.json
+
+PASS control_missing_bench_scene_refused
+BENCH FAILED TO RUN 4 {
+  "error": "benchmark scene not found: res://harness/does_not_exist.tscn",
+  "scene": "res://harness/does_not_exist.tscn"
+}
+
+PHASE 4 CHECK: PASS

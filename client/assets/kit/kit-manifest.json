@@ -1,0 +1,135 @@
+{
+  "blender": "4.5.10 LTS",
+  "pieces": [
+    {
+      "name": "floor_2x2",
+      "file": "floor_2x2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.15
+      ],
+      "sha256": "2400f39fc767477cea74905d33e2728cbed8286fb6bd1f5e129dca142a9cf785",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "ceiling_2x2",
+      "file": "ceiling_2x2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        2.0,
+        0.15
+      ],
+      "sha256": "2d179fd96f0a99f5c82669e5572f31d2d345eeb92593bb0cf43a6ee2b6f9c446",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "wall_2",
+      "file": "wall_2.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        2.0,
+        0.15,
+        3.0
+      ],
+      "sha256": "9c768c0469556689e744c53ec89475b41178649bcdc52a96e65a2692f18faf7c",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "wall_door_2",
+      "file": "wall_door_2.glb",
+      "triangles": 36,
+      "dimensions_m": [
+        2.0,
+        0.15,
+        3.0
+      ],
+      "sha256": "5f48e73664c78619f33a5f8fa6d36aeae5b9382215360224a63417704964e84f",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "corner_post",
+      "file": "corner_post.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        0.3,
+        0.3,
+        3.0
+      ],
+      "sha256": "e64dc93f6da305ef9cf24c0e95f0ac537f650fd95b42f8a1df0e818100ae1189",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "wall_window_2",
+      "file": "wall_window_2.glb",
+      "triangles": 48,
+      "dimensions_m": [
+        2.0,
+        0.15,
+        3.0
+      ],
+      "sha256": "d7af9862abbabab6761d253972152e3fda25ad531f6332fdf33af230a556e816",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "window_2",
+      "file": "window_2.glb",
+      "triangles": 72,
+      "dimensions_m": [
+        1.6,
+        0.06,
+        1.8
+      ],
+      "sha256": "c1b5c91547fc6669c61ad7e865acf2efb7e819dea799ac1e667a7278ccc86667",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "roof_gable_2",
+      "file": "roof_gable_2.glb",
+      "triangles": 36,
+      "dimensions_m": [
+        7.034,
+        2.0,
+        1.364
+      ],
+      "sha256": "4cbdb837a4f105c7010ab390be8f5125cf0870a97cba03d8b60e4c017a2dbe5a",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "ground_200",
+      "file": "ground_200.glb",
+      "triangles": 12,
+      "dimensions_m": [
+        200.0,
+        200.0,
+        0.1
+      ],
+      "sha256": "d718a7ac01436e18f865d0912e243748a70c894879210829a1c4e28e3e5b53e7",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "gable_end_6",
+      "file": "gable_end_6.glb",
+      "triangles": 16,
+      "dimensions_m": [
+        6.15,
+        0.15,
+        1.269
+      ],
+      "sha256": "af145b0953d3975c2af82b5575b17660ea1c6ef2ee894daae8634d20a5ba1e97",
+      "source": "tools/build_room_kit.py (modelled from primitives, UVs in world metres)",
+      "licence": "project-owned, no third-party content"
+    }
+  ]
+}

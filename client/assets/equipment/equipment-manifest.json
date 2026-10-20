@@ -1,0 +1,75 @@
+{
+  "blender": "4.5.10 LTS",
+  "pieces": [
+    {
+      "name": "air_mover",
+      "file": "air_mover.glb",
+      "triangles": 544,
+      "dimensions_m": [
+        0.406,
+        0.405,
+        0.495
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "c83ea79049e4fb8f8ee717ee8f48835eb80cf8868e0b792e9ced2d48b1f39f5d",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "dehumidifier",
+      "file": "dehumidifier.glb",
+      "triangles": 592,
+      "dimensions_m": [
+        0.61,
+        0.571,
+        1.029
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "b1be72ecb7942dd1c521d4f1fdeab8feb31de588244ddb2a6c0bc2494bd495d2",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "moisture_meter",
+      "file": "moisture_meter.glb",
+      "triangles": 136,
+      "dimensions_m": [
+        0.049,
+        0.18,
+        0.028
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "86fefe8e2e9f7556c60f6279c2039bac87968b9c31b974f2ad7c25ac456c49ec",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "van",
+      "file": "van.glb",
+      "triangles": 600,
+      "dimensions_m": [
+        1.95,
+        5.915,
+        2.28
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "a68d9d25a400a195adab24986389800046c9d0838916027d23d65ab5c9b8c5e7",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
+    },
+    {
+      "name": "washing_machine",
+      "file": "washing_machine.glb",
+      "triangles": 472,
+      "dimensions_m": [
+        0.6,
+        0.675,
+        0.85
+      ],
+      "dimensions_axes": "Blender x, y, z (z up)",
+      "sha256": "ceb68a06ffa6fd673783a196f14e8e5a296cadebd5f10c2742ecdd74bada5057",
+      "source": "tools/build_equipment.py (modelled from simple solids at real class size)",
+      "licence": "project-owned, no third-party content"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+===RED=== 
+FAIL: test_check_that_fails_on_rerun_blocked (test_gate.GateTests.test_check_that_fails_on_rerun_blocked)
+FAIL: test_dirty_tracked_tree_blocked (test_gate.GateTests.test_dirty_tracked_tree_blocked)
+FAIL: test_empty_final_verdict_cancels_earlier_clearance (test_gate.GateTests.test_empty_final_verdict_cancels_earlier_clearance)
+FAIL: test_forged_unsigned_receipt_blocked (test_gate.GateTests.test_forged_unsigned_receipt_blocked)
+FAIL: test_git_alias_to_push_blocked (test_gate.GateTests.test_git_alias_to_push_blocked)
+FAIL: test_hidden_modification_blocked (test_gate.GateTests.test_hidden_modification_blocked)
+FAIL: test_history_change_bundled_with_push_blocked (test_gate.GateTests.test_history_change_bundled_with_push_blocked)
+FAIL: test_last_verdict_wins_over_echoed_earlier_cleared (test_gate.GateTests.test_last_verdict_wins_over_echoed_earlier_cleared)
+FAIL: test_malformed_receipt_blocked (test_gate.GateTests.test_malformed_receipt_blocked)
+FAIL: test_missing_key_blocked (test_gate.GateTests.test_missing_key_blocked)
+FAIL: test_nan_timestamp_blocked (test_gate.GateTests.test_nan_timestamp_blocked)
+FAIL: test_negative_or_odd_verdicts_blocked (test_gate.GateTests.test_negative_or_odd_verdicts_blocked)
+FAIL: test_other_production_shapes_blocked_without_receipt (test_gate.GateTests.test_other_production_shapes_blocked_without_receipt)
+FAIL: test_other_repository_not_covered_by_this_receipt (test_gate.GateTests.test_other_repository_not_covered_by_this_receipt)
+FAIL: test_push_blocked_without_receipt (test_gate.GateTests.test_push_blocked_without_receipt)
+FAIL: test_pushing_a_different_commit_blocked (test_gate.GateTests.test_pushing_a_different_commit_blocked)
+FAIL: test_receipt_edited_after_signing_blocked (test_gate.GateTests.test_receipt_edited_after_signing_blocked)
+FAIL: test_receipt_for_old_head_blocked (test_gate.GateTests.test_receipt_for_old_head_blocked)
+FAIL: test_recorded_failed_check_blocked (test_gate.GateTests.test_recorded_failed_check_blocked)
+FAIL: test_review_edited_after_receipt_blocked (test_gate.GateTests.test_review_edited_after_receipt_blocked)
+FAIL: test_stale_and_future_receipt_blocked (test_gate.GateTests.test_stale_and_future_receipt_blocked)
+Ran 25 tests in 29.695s
+FAILED (failures=21, skipped=1)
+===GREEN=== 
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 47.846s
+
+OK

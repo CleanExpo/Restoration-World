@@ -1,0 +1,22 @@
+{
+  "client_commit": "c085d949a734b055230eefa13e102109b733cdd4",
+  "service_commit": "99984f47270a4b6ef4b7ac4daa3706ddbfadfdff",
+  "checks": {
+    "service_tests_and_typecheck": true,
+    "generated_types_match_fresh_generation": true,
+    "control_edited_types_rejected": true,
+    "client_scripts_parse": true,
+    "control_broken_script_fails_parse": true,
+    "gdunit_client_tests_pass": true,
+    "control_gdunit_reports_failure": true,
+    "completion_checker_unit_tests": true,
+    "export_scan_and_exported_smoke_test": true,
+    "scripted_runs_accepted_and_live_control_refused": true,
+    "control_forged_records_rejected_against_service_attempt_log": true,
+    "control_wrong_assertion_rejected": true,
+    "benchmark_runs_and_records": true,
+    "control_missing_bench_scene_refused": true
+  },
+  "verdict": "PASS",
+  "note": "Benchmark numbers are record-only before L22 and vary with desktop load; level benchmarks need a quiet machine."
+}

@@ -1,0 +1,49 @@
+{
+  "client_commit": "d259dfd6557c5d56fd13c5330112057fd20a54d9",
+  "client_tree_clean": true,
+  "service_commit": "b21b932255ce41049cf503cf0b06f58804323dae",
+  "service_tree_clean": true,
+  "run": "l1-photo",
+  "film": {
+    "fps": 30,
+    "resolution": "1920x1080",
+    "note": "Movie Maker recording; record-keeping only, never a performance measure"
+  },
+  "client_exit": 0,
+  "attempts_before": 0,
+  "problems": [],
+  "avi_frames": [
+    428,
+    428
+  ],
+  "avi_sha256": "71c3280247bf19acc134ef84b5e844393ff83f86967fbd07bb14f7b8931aadd1",
+  "avi_bytes": 75817632,
+  "checkpoints": {
+    "wide": "checkpoints\\wide.png",
+    "office": "checkpoints\\office.png",
+    "dispatch": "checkpoints\\dispatch.png",
+    "equipment-bay": "checkpoints\\equipment-bay.png",
+    "drying-storage": "checkpoints\\drying-storage.png",
+    "vehicle-area": "checkpoints\\vehicle-area.png",
+    "equipment-close": "checkpoints\\equipment-close.png",
+    "storage-close": "checkpoints\\storage-close.png"
+  },
+  "controls": {
+    "display shows a business name the service never held": true,
+    "display shows a stat value the service never held": true,
+    "display shows a field the service does not hold": true,
+    "checkpoint without a display snapshot": true,
+    "missing checkpoint frame": true,
+    "blank checkpoint frame": true,
+    "checkpoint frame at the wrong resolution": true,
+    "film truncated to its header": true,
+    "film that is not an AVI": true,
+    "film whose frame chunks hold no images": true,
+    "film whose frame chunks hold bare JPEG markers": true,
+    "film whose frames hold JPEG markers around padding": true,
+    "film whose frames are hollow JPEG segments": true,
+    "film whose frames are JPEGs at half the run resolution": true,
+    "film whose frames decode but show no picture": true
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,1785 @@
+{
+  "actions_run": 5,
+  "assertions_passed": 30,
+  "assertions_run": 30,
+  "checkpoints_hit": [
+    "home-before",
+    "claim-wide",
+    "zone-close",
+    "decision-card",
+    "consequence",
+    "home-after"
+  ],
+  "commands_sent": [
+    {
+      "address": {
+        "country": "AU",
+        "line1": "12 Fictional Road",
+        "postcode": "4006",
+        "region": "QLD",
+        "suburb": "Fortitude Valley"
+      },
+      "expectedRevision": 0.0,
+      "id": "l2-create",
+      "name": "Fictional Restorers Pty Ltd",
+      "type": "create-business"
+    },
+    {
+      "expectedRevision": 1.0,
+      "id": "l2-enter",
+      "type": "enter-claim"
+    },
+    {
+      "effects": {
+        "clientSatisfaction": 99.0,
+        "costAud": 0.0,
+        "dryingTimeHours": 1.0,
+        "reputation": 99.0
+      },
+      "expectedRevision": 2.0,
+      "id": "l2-forged",
+      "optionId": "dry-in-place",
+      "type": "decide-claim"
+    },
+    {
+      "expectedRevision": 2.0,
+      "id": "l2-decide",
+      "optionId": "dry-in-place",
+      "type": "decide-claim"
+    },
+    {
+      "expectedRevision": 3.0,
+      "id": "l2-complete",
+      "type": "complete-claim"
+    }
+  ],
+  "debug_build": true,
+  "display": {
+    "claim-wide": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "business_name": "Fictional Restorers Pty Ltd",
+      "claim": {
+        "chosen": "Chosen: -",
+        "consequence": "Consequence: -",
+        "evidence": "Evidence level: simulated",
+        "fee": "Claim fee: AUD 3,500",
+        "learning_outcome": "Learning outcome: Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "options": [
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +8",
+            "cost": "Cost: AUD 1,850",
+            "drying_time": "Drying time: 72 h",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "reputation": "Reputation: +6",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +5",
+            "cost": "Cost: AUD 2,600",
+            "drying_time": "Drying time: 60 h",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "reputation": "Reputation: +4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +2",
+            "cost": "Cost: AUD 4,300",
+            "drying_time": "Drying time: 48 h",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "reputation": "Reputation: -4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "SIMULATION BOUNDARY: unsafe shortcut",
+            "client_satisfaction": "Client satisfaction: -12",
+            "cost": "Cost: AUD 2,950",
+            "drying_time": "Drying time: 96 h",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "reputation": "Reputation: -15",
+            "shown_consequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first."
+          }
+        ],
+        "site": "Site: Single-storey house (fictional)",
+        "stage": "Claim stage: on-site",
+        "technician": "Technician: Fictional Technician",
+        "title": "Burst washing machine hose: laundry and lounge"
+      },
+      "currency": "AUD",
+      "level": "claim-site",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "2",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane",
+      "zone_labels": {
+        "laundry-floor": "Laundry floor tiles\nwet area 100% | dried 0%",
+        "lounge-carpet": "Lounge carpet by the doorway\nwet area 45% | dried 0%",
+        "lounge-wall": "Lounge wall behind the laundry\nwet area 30% | dried 0%"
+      }
+    },
+    "consequence": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "business_name": "Fictional Restorers Pty Ltd",
+      "claim": {
+        "chosen": "Chosen: Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+        "consequence": "Consequence: The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
+        "evidence": "Evidence level: simulated",
+        "fee": "Claim fee: AUD 3,500",
+        "learning_outcome": "Learning outcome: Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "options": [
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +8",
+            "cost": "Cost: AUD 1,850",
+            "drying_time": "Drying time: 72 h",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "reputation": "Reputation: +6",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +5",
+            "cost": "Cost: AUD 2,600",
+            "drying_time": "Drying time: 60 h",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "reputation": "Reputation: +4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +2",
+            "cost": "Cost: AUD 4,300",
+            "drying_time": "Drying time: 48 h",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "reputation": "Reputation: -4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "SIMULATION BOUNDARY: unsafe shortcut",
+            "client_satisfaction": "Client satisfaction: -12",
+            "cost": "Cost: AUD 2,950",
+            "drying_time": "Drying time: 96 h",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "reputation": "Reputation: -15",
+            "shown_consequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first."
+          }
+        ],
+        "site": "Site: Single-storey house (fictional)",
+        "stage": "Claim stage: decided",
+        "technician": "Technician: Fictional Technician",
+        "title": "Burst washing machine hose: laundry and lounge"
+      },
+      "currency": "AUD",
+      "level": "claim-site",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "3",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane",
+      "zone_labels": {
+        "laundry-floor": "Laundry floor tiles\nwet area 100% | dried 100%",
+        "lounge-carpet": "Lounge carpet by the doorway\nwet area 45% | dried 100%",
+        "lounge-wall": "Lounge wall behind the laundry\nwet area 30% | dried 100%"
+      }
+    },
+    "decision-card": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "business_name": "Fictional Restorers Pty Ltd",
+      "claim": {
+        "chosen": "Chosen: -",
+        "consequence": "Consequence: -",
+        "evidence": "Evidence level: simulated",
+        "fee": "Claim fee: AUD 3,500",
+        "learning_outcome": "Learning outcome: Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "options": [
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +8",
+            "cost": "Cost: AUD 1,850",
+            "drying_time": "Drying time: 72 h",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "reputation": "Reputation: +6",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +5",
+            "cost": "Cost: AUD 2,600",
+            "drying_time": "Drying time: 60 h",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "reputation": "Reputation: +4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +2",
+            "cost": "Cost: AUD 4,300",
+            "drying_time": "Drying time: 48 h",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "reputation": "Reputation: -4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "SIMULATION BOUNDARY: unsafe shortcut",
+            "client_satisfaction": "Client satisfaction: -12",
+            "cost": "Cost: AUD 2,950",
+            "drying_time": "Drying time: 96 h",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "reputation": "Reputation: -15",
+            "shown_consequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first."
+          }
+        ],
+        "site": "Site: Single-storey house (fictional)",
+        "stage": "Claim stage: on-site",
+        "technician": "Technician: Fictional Technician",
+        "title": "Burst washing machine hose: laundry and lounge"
+      },
+      "currency": "AUD",
+      "level": "claim-site",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "2",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane",
+      "zone_labels": {
+        "laundry-floor": "Laundry floor tiles\nwet area 100% | dried 0%",
+        "lounge-carpet": "Lounge carpet by the doorway\nwet area 45% | dried 0%",
+        "lounge-wall": "Lounge wall behind the laundry\nwet area 30% | dried 0%"
+      }
+    },
+    "home-after": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "area_labels": {
+        "dispatch": "Dispatch",
+        "drying-storage": "Drying storage",
+        "equipment-bay": "Equipment bay",
+        "office": "Office",
+        "vehicle-area": "Vehicle area"
+      },
+      "business_name": "Fictional Restorers Pty Ltd",
+      "currency": "AUD",
+      "level": "home-base",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "4",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "1650",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "6"
+      },
+      "time_zone": "Australia/Brisbane"
+    },
+    "home-before": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "area_labels": {
+        "dispatch": "Dispatch",
+        "drying-storage": "Drying storage",
+        "equipment-bay": "Equipment bay",
+        "office": "Office",
+        "vehicle-area": "Vehicle area"
+      },
+      "business_name": "Fictional Restorers Pty Ltd",
+      "currency": "AUD",
+      "level": "home-base",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "1",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane"
+    },
+    "zone-close": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "business_name": "Fictional Restorers Pty Ltd",
+      "claim": {
+        "chosen": "Chosen: -",
+        "consequence": "Consequence: -",
+        "evidence": "Evidence level: simulated",
+        "fee": "Claim fee: AUD 3,500",
+        "learning_outcome": "Learning outcome: Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "options": [
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +8",
+            "cost": "Cost: AUD 1,850",
+            "drying_time": "Drying time: 72 h",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "reputation": "Reputation: +6",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +5",
+            "cost": "Cost: AUD 2,600",
+            "drying_time": "Drying time: 60 h",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "reputation": "Reputation: +4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "",
+            "client_satisfaction": "Client satisfaction: +2",
+            "cost": "Cost: AUD 4,300",
+            "drying_time": "Drying time: 48 h",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "reputation": "Reputation: -4",
+            "shown_consequence": ""
+          },
+          {
+            "boundary": "SIMULATION BOUNDARY: unsafe shortcut",
+            "client_satisfaction": "Client satisfaction: -12",
+            "cost": "Cost: AUD 2,950",
+            "drying_time": "Drying time: 96 h",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "reputation": "Reputation: -15",
+            "shown_consequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first."
+          }
+        ],
+        "site": "Site: Single-storey house (fictional)",
+        "stage": "Claim stage: on-site",
+        "technician": "Technician: Fictional Technician",
+        "title": "Burst washing machine hose: laundry and lounge"
+      },
+      "currency": "AUD",
+      "level": "claim-site",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "2",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane",
+      "zone_labels": {
+        "laundry-floor": "Laundry floor tiles\nwet area 100% | dried 0%",
+        "lounge-carpet": "Lounge carpet by the doorway\nwet area 45% | dried 0%",
+        "lounge-wall": "Lounge wall behind the laundry\nwet area 30% | dried 0%"
+      }
+    }
+  },
+  "final_state": {
+    "business": {
+      "address": {
+        "country": "AU",
+        "line1": "12 Fictional Road",
+        "postcode": "4006",
+        "region": "QLD",
+        "suburb": "Fortitude Valley"
+      },
+      "currency": "AUD",
+      "name": "Fictional Restorers Pty Ltd",
+      "stats": {
+        "businessCredits": 1650.0,
+        "capability": 0.0,
+        "industryContribution": 0.0,
+        "reputation": 6.0
+      },
+      "timeZone": "Australia/Brisbane"
+    },
+    "claim": {
+      "chosenOptionId": "dry-in-place",
+      "consequence": "The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
+      "evidenceLevel": "simulated",
+      "feeAud": 3500.0,
+      "id": "l2-water-loss",
+      "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+      "lossType": "water",
+      "options": [
+        {
+          "effects": {
+            "clientSatisfaction": 8.0,
+            "costAud": 1850.0,
+            "dryingTimeHours": 72.0,
+            "reputation": 6.0
+          },
+          "id": "dry-in-place",
+          "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+          "shownConsequence": null,
+          "simulationBoundary": false
+        },
+        {
+          "effects": {
+            "clientSatisfaction": 5.0,
+            "costAud": 2600.0,
+            "dryingTimeHours": 60.0,
+            "reputation": 4.0
+          },
+          "id": "lift-and-dry",
+          "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+          "shownConsequence": null,
+          "simulationBoundary": false
+        },
+        {
+          "effects": {
+            "clientSatisfaction": 2.0,
+            "costAud": 4300.0,
+            "dryingTimeHours": 48.0,
+            "reputation": -4.0
+          },
+          "id": "replace-flooring",
+          "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+          "shownConsequence": null,
+          "simulationBoundary": false
+        },
+        {
+          "effects": {
+            "clientSatisfaction": -12.0,
+            "costAud": 2950.0,
+            "dryingTimeHours": 96.0,
+            "reputation": -15.0
+          },
+          "id": "power-on-shortcut",
+          "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+          "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first.",
+          "simulationBoundary": true
+        }
+      ],
+      "site": "Single-storey house (fictional)",
+      "stage": "complete",
+      "technician": "Fictional Technician",
+      "tier": "beginner",
+      "title": "Burst washing machine hose: laundry and lounge",
+      "zones": [
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "laundry-floor",
+          "label": "Laundry floor tiles",
+          "surface": "tile",
+          "wetAreaPercent": 100.0
+        },
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "lounge-carpet",
+          "label": "Lounge carpet by the doorway",
+          "surface": "carpet",
+          "wetAreaPercent": 45.0
+        },
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "lounge-wall",
+          "label": "Lounge wall behind the laundry",
+          "surface": "plasterboard",
+          "wetAreaPercent": 30.0
+        }
+      ]
+    },
+    "consequence": null,
+    "history": [
+      {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "expectedRevision": 0.0,
+        "id": "l2-create",
+        "name": "Fictional Restorers Pty Ltd",
+        "type": "create-business"
+      },
+      {
+        "expectedRevision": 1.0,
+        "id": "l2-enter",
+        "type": "enter-claim"
+      },
+      {
+        "expectedRevision": 2.0,
+        "id": "l2-decide",
+        "optionId": "dry-in-place",
+        "type": "decide-claim"
+      },
+      {
+        "expectedRevision": 3.0,
+        "id": "l2-complete",
+        "type": "complete-claim"
+      }
+    ],
+    "homeBase": {
+      "areas": [
+        {
+          "id": "office",
+          "label": "Office"
+        },
+        {
+          "id": "dispatch",
+          "label": "Dispatch"
+        },
+        {
+          "id": "equipment-bay",
+          "label": "Equipment bay"
+        },
+        {
+          "id": "vehicle-area",
+          "label": "Vehicle area"
+        },
+        {
+          "id": "drying-storage",
+          "label": "Drying storage"
+        }
+      ]
+    },
+    "professionalEvidence": "not-assessed",
+    "progression": {
+      "completedScenarios": 0.0,
+      "reflections": 0.0
+    },
+    "revision": 4.0,
+    "role": "technician",
+    "scenarioVersion": "capacity-pressure-v1",
+    "schemaVersion": 1.0,
+    "source": "simulation",
+    "stage": "briefing",
+    "warehouse": {
+      "availableCapacity": 100.0,
+      "name": "Fictional training warehouse"
+    }
+  },
+  "godot_version": "4.7.2-stable (official)",
+  "responses": [
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "invalid-command",
+      "reason": "",
+      "replayed": false,
+      "status": 400
+    },
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    }
+  ],
+  "results": [
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 0.0,
+        "equals": null,
+        "path": "claim"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": null,
+        "path": "claim"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "business.stats.reputation"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": 2.0,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 2.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "on-site",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "on-site",
+        "path": "claim.stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": "water",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "water",
+        "path": "claim.lossType"
+      },
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "dryingProgressPercent": 0.0,
+          "id": "laundry-floor",
+          "label": "Laundry floor tiles",
+          "surface": "tile",
+          "wetAreaPercent": 100.0
+        },
+        {
+          "dryingProgressPercent": 0.0,
+          "id": "lounge-carpet",
+          "label": "Lounge carpet by the doorway",
+          "surface": "carpet",
+          "wetAreaPercent": 45.0
+        },
+        {
+          "dryingProgressPercent": 0.0,
+          "id": "lounge-wall",
+          "label": "Lounge wall behind the laundry",
+          "surface": "plasterboard",
+          "wetAreaPercent": 30.0
+        }
+      ],
+      "assertion": {
+        "after_action": 2.0,
+        "equals": [
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ],
+        "path": "claim.zones"
+      },
+      "passed": true
+    },
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": null,
+        "path": "claim.chosenOptionId"
+      },
+      "passed": true
+    },
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": null,
+        "path": "claim.consequence"
+      },
+      "passed": true
+    },
+    {
+      "actual": 400,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": 400.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-command",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "invalid-command",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": 2.0,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": 2.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "on-site",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "on-site",
+        "path": "claim.stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": null,
+        "path": "claim.chosenOptionId"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 4.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "decided",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "decided",
+        "path": "claim.stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": "dry-in-place",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "dry-in-place",
+        "path": "claim.chosenOptionId"
+      },
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "laundry-floor",
+          "label": "Laundry floor tiles",
+          "surface": "tile",
+          "wetAreaPercent": 100.0
+        },
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "lounge-carpet",
+          "label": "Lounge carpet by the doorway",
+          "surface": "carpet",
+          "wetAreaPercent": 45.0
+        },
+        {
+          "dryingProgressPercent": 100.0,
+          "id": "lounge-wall",
+          "label": "Lounge wall behind the laundry",
+          "surface": "plasterboard",
+          "wetAreaPercent": 30.0
+        }
+      ],
+      "assertion": {
+        "after_action": 4.0,
+        "equals": [
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ],
+        "path": "claim.zones"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 4.0,
+        "equals": 0.0,
+        "path": "business.stats.reputation"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "complete",
+      "assertion": {
+        "after_action": 5.0,
+        "equals": "complete",
+        "path": "claim.stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 6.0,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 6.0,
+        "path": "business.stats.reputation"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1650.0,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 1650.0,
+        "path": "business.stats.businessCredits"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 0.0,
+        "path": "business.stats.capability"
+      },
+      "passed": true
+    },
+    {
+      "actual": 4.0,
+      "assertion": {
+        "after_action": 5.0,
+        "equals": 4.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "simulated",
+      "assertion": {
+        "after_action": 5.0,
+        "equals": "simulated",
+        "path": "claim.evidenceLevel"
+      },
+      "passed": true
+    },
+    {
+      "actual": "not-assessed",
+      "assertion": {
+        "after_action": 5.0,
+        "equals": "not-assessed",
+        "path": "professionalEvidence"
+      },
+      "passed": true
+    },
+    {
+      "actual": "simulation",
+      "assertion": {
+        "after_action": 5.0,
+        "equals": "simulation",
+        "path": "source"
+      },
+      "passed": true
+    }
+  ],
+  "run_file_sha256": "4d0933fb6abe52f2c1188a92a521fa0978f128c79324de3ecb51621b6bcf71c7",
+  "run_id": "l2-claim",
+  "states": [
+    {
+      "business": null,
+      "claim": null,
+      "consequence": null,
+      "history": [],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "claim": null,
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l2-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "claim": {
+        "chosenOptionId": null,
+        "consequence": null,
+        "evidenceLevel": "simulated",
+        "feeAud": 3500.0,
+        "id": "l2-water-loss",
+        "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "lossType": "water",
+        "options": [
+          {
+            "effects": {
+              "clientSatisfaction": 8.0,
+              "costAud": 1850.0,
+              "dryingTimeHours": 72.0,
+              "reputation": 6.0
+            },
+            "id": "dry-in-place",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 5.0,
+              "costAud": 2600.0,
+              "dryingTimeHours": 60.0,
+              "reputation": 4.0
+            },
+            "id": "lift-and-dry",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 2.0,
+              "costAud": 4300.0,
+              "dryingTimeHours": 48.0,
+              "reputation": -4.0
+            },
+            "id": "replace-flooring",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": -12.0,
+              "costAud": 2950.0,
+              "dryingTimeHours": 96.0,
+              "reputation": -15.0
+            },
+            "id": "power-on-shortcut",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first.",
+            "simulationBoundary": true
+          }
+        ],
+        "site": "Single-storey house (fictional)",
+        "stage": "on-site",
+        "technician": "Fictional Technician",
+        "tier": "beginner",
+        "title": "Burst washing machine hose: laundry and lounge",
+        "zones": [
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ]
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l2-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "l2-enter",
+          "type": "enter-claim"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 2.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "claim": {
+        "chosenOptionId": null,
+        "consequence": null,
+        "evidenceLevel": "simulated",
+        "feeAud": 3500.0,
+        "id": "l2-water-loss",
+        "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "lossType": "water",
+        "options": [
+          {
+            "effects": {
+              "clientSatisfaction": 8.0,
+              "costAud": 1850.0,
+              "dryingTimeHours": 72.0,
+              "reputation": 6.0
+            },
+            "id": "dry-in-place",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 5.0,
+              "costAud": 2600.0,
+              "dryingTimeHours": 60.0,
+              "reputation": 4.0
+            },
+            "id": "lift-and-dry",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 2.0,
+              "costAud": 4300.0,
+              "dryingTimeHours": 48.0,
+              "reputation": -4.0
+            },
+            "id": "replace-flooring",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": -12.0,
+              "costAud": 2950.0,
+              "dryingTimeHours": 96.0,
+              "reputation": -15.0
+            },
+            "id": "power-on-shortcut",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first.",
+            "simulationBoundary": true
+          }
+        ],
+        "site": "Single-storey house (fictional)",
+        "stage": "on-site",
+        "technician": "Fictional Technician",
+        "tier": "beginner",
+        "title": "Burst washing machine hose: laundry and lounge",
+        "zones": [
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 0.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ]
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l2-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "l2-enter",
+          "type": "enter-claim"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 2.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "claim": {
+        "chosenOptionId": "dry-in-place",
+        "consequence": "The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
+        "evidenceLevel": "simulated",
+        "feeAud": 3500.0,
+        "id": "l2-water-loss",
+        "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "lossType": "water",
+        "options": [
+          {
+            "effects": {
+              "clientSatisfaction": 8.0,
+              "costAud": 1850.0,
+              "dryingTimeHours": 72.0,
+              "reputation": 6.0
+            },
+            "id": "dry-in-place",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 5.0,
+              "costAud": 2600.0,
+              "dryingTimeHours": 60.0,
+              "reputation": 4.0
+            },
+            "id": "lift-and-dry",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 2.0,
+              "costAud": 4300.0,
+              "dryingTimeHours": 48.0,
+              "reputation": -4.0
+            },
+            "id": "replace-flooring",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": -12.0,
+              "costAud": 2950.0,
+              "dryingTimeHours": 96.0,
+              "reputation": -15.0
+            },
+            "id": "power-on-shortcut",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first.",
+            "simulationBoundary": true
+          }
+        ],
+        "site": "Single-storey house (fictional)",
+        "stage": "decided",
+        "technician": "Fictional Technician",
+        "tier": "beginner",
+        "title": "Burst washing machine hose: laundry and lounge",
+        "zones": [
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ]
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l2-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "l2-enter",
+          "type": "enter-claim"
+        },
+        {
+          "expectedRevision": 2.0,
+          "id": "l2-decide",
+          "optionId": "dry-in-place",
+          "type": "decide-claim"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 3.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 1650.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 6.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "claim": {
+        "chosenOptionId": "dry-in-place",
+        "consequence": "The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
+        "evidenceLevel": "simulated",
+        "feeAud": 3500.0,
+        "id": "l2-water-loss",
+        "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+        "lossType": "water",
+        "options": [
+          {
+            "effects": {
+              "clientSatisfaction": 8.0,
+              "costAud": 1850.0,
+              "dryingTimeHours": 72.0,
+              "reputation": 6.0
+            },
+            "id": "dry-in-place",
+            "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 5.0,
+              "costAud": 2600.0,
+              "dryingTimeHours": 60.0,
+              "reputation": 4.0
+            },
+            "id": "lift-and-dry",
+            "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": 2.0,
+              "costAud": 4300.0,
+              "dryingTimeHours": 48.0,
+              "reputation": -4.0
+            },
+            "id": "replace-flooring",
+            "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+            "shownConsequence": null,
+            "simulationBoundary": false
+          },
+          {
+            "effects": {
+              "clientSatisfaction": -12.0,
+              "costAud": 2950.0,
+              "dryingTimeHours": 96.0,
+              "reputation": -15.0
+            },
+            "id": "power-on-shortcut",
+            "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+            "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first.",
+            "simulationBoundary": true
+          }
+        ],
+        "site": "Single-storey house (fictional)",
+        "stage": "complete",
+        "technician": "Fictional Technician",
+        "tier": "beginner",
+        "title": "Burst washing machine hose: laundry and lounge",
+        "zones": [
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "laundry-floor",
+            "label": "Laundry floor tiles",
+            "surface": "tile",
+            "wetAreaPercent": 100.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-carpet",
+            "label": "Lounge carpet by the doorway",
+            "surface": "carpet",
+            "wetAreaPercent": 45.0
+          },
+          {
+            "dryingProgressPercent": 100.0,
+            "id": "lounge-wall",
+            "label": "Lounge wall behind the laundry",
+            "surface": "plasterboard",
+            "wetAreaPercent": 30.0
+          }
+        ]
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l2-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        },
+        {
+          "expectedRevision": 1.0,
+          "id": "l2-enter",
+          "type": "enter-claim"
+        },
+        {
+          "expectedRevision": 2.0,
+          "id": "l2-decide",
+          "optionId": "dry-in-place",
+          "type": "decide-claim"
+        },
+        {
+          "expectedRevision": 3.0,
+          "id": "l2-complete",
+          "type": "complete-claim"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 4.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "done/1",
+  "criterion_evidence": "PROVEN",
+  "verification_status": "PASS",
+  "delivery_status": "NOT_STARTED",
+  "verified_head": "98ad4dd20905a049f5c1fcaae3b839fcd0862858",
+  "updated_at_utc": "2026-10-11T10:29:59Z",
+  "last_verify": {
+    "head": "98ad4dd20905a049f5c1fcaae3b839fcd0862858",
+    "at_utc": "2026-10-11T10:29:59Z",
+    "matrix": [
+      {
+        "id": "C1",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_textures.py --control",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.4,
+        "output_digest": "f7bf9f542a6581a6679e903efedda134fe64af0926654460c338a7f668d99e4d",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_4c3916cc69e7\\98ad4dd20905\\C1-ab861dc170dc-f7bf9f542a6581a6.log",
+        "output_tail": "TEXTURES: 6 listed, 6 on disk, 2911397 bytes of source files (inventory ceiling 2147483648)\ncontrol stray file: caught\ncontrol wrong md5: caught\ncontrol wrong sha256: caught\ncontrol missing authors: caught\ncontrol asset/map mismatch: caught\ncontrol publisher md5 mismatch: caught\nTEXTURE CHECK: PASS"
+      },
+      {
+        "id": "C2",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Program Files/Python311/python.exe\" tools/check_kit.py --control",
+        "exit_code": 0,
+        "timeout_s": 300,
+        "duration_s": 0.1,
+        "output_digest": "692cda409039e978f4cf78d58f3b26607037329685089d6dc861cb9217cf0068",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_4c3916cc69e7\\98ad4dd20905\\C2-9685eb765661-692cda409039e978.log",
+        "output_tail": "MESHES: 8 files, 212 triangles derived from the files (inventory ceiling 150000)\ncontrol unlisted file: caught\ncontrol wrong hash: caught\ncontrol wrong triangle count: caught\ncontrol missing UVs: caught\ncontrol equipment swap: caught\nMESH CHECK: PASS"
+      },
+      {
+        "id": "C3",
+        "required": true,
+        "evidence": "PROVEN",
+        "recipe": "\"C:/Users/Disaster Recovery 4/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path client --script res://harness/material_audit.gd -- --control",
+        "exit_code": 0,
+        "timeout_s": 600,
+        "duration_s": 0.3,
+        "output_digest": "4d9691c65e966aca3e584cf6642f2d7492f0aade24d7b0ac2f68c86e7ea98c49",
+        "output_log": "C:\\Users\\Disaster Recovery 4\\.cache\\donectl\\w_4c3916cc69e7\\98ad4dd20905\\C3-8a214cef6d47-4d9691c65e966aca.log",
+        "output_tail": "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\n\nchecked res://assets/materials/concrete_floor.tres\nchecked res://assets/materials/beige_wall.tres\nchecked <control: good in-memory material>\nFAIL: <control: ARM map in the albedo slot>: albedo slot holds res://assets/textures/beige_wall_001_arm_1k.jpg, expected res://assets/textures/beige_wall_001_diff_1k.jpg\nchecked <control: ARM map in the albedo slot>\ncontrol ARM map in the albedo slot: caught\nFAIL: <control: normal mapping off>: normal mapping disabled\nchecked <control: normal mapping off>\ncontrol normal mapping off: caught\nFAIL: <control: normal map from another asset>: normal slot holds res://assets/textures/anti_slip_concrete_nor_gl_1k.jpg, expected res://assets/textures/beige_wall_001_nor_gl_1k.jpg\nchecked <control: normal map from another asset>\ncontrol normal map from another asset: caught\nFAIL: <control: wrong UV scale>: uv1_scale[0]=1.000000, expected 1/3.00 m = 0.333333\nFAIL: <control: wrong UV scale>: uv1_scale[1]=1.000000, expected 1/3.00 m = 0.333333\nFAIL: <control: wrong UV scale>: uv1_scale[2]=1.000000, expected 1/3.00 m = 0.333333\nchecked <control: wrong UV scale>\ncontrol wrong UV scale: caught\nFAIL: <control: triplanar on>: triplanar on; kit UVs are authored in metres\nchecked <control: triplanar on>\ncontrol triplanar on: caught\nFAIL: <control: tiling off>: texture_repeat off; tiling disabled\nchecked <control: tiling off>\ncontrol tiling off: caught\nFAIL: <control: empty ORM slot>: orm slot is empty\nchecked <control: empty ORM slot>\ncontrol empty ORM slot: caught\nFAIL: <control: normal map Y inverted on import>: normal import process/normal_map_invert_y is true, expected false\ncontrol normal map Y inverted on import: caught\nFAIL: <control: roughness channel remapped on import>: normal import process/channel_remap/green is 2, expected 1\ncontrol roughness channel remapped on import: caught\nFAIL: <control: mipmaps off on import>: normal import mipmaps/generate is false, expected true\ncontrol mipmaps off on import: caught\nMATERIAL AUDIT: PASS (2 materials)"
+      }
+    ],
+    "blockers": []
+  }
+}

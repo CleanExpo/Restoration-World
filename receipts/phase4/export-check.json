@@ -1,0 +1,75 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "types_check": {
+    "ok": true,
+    "output": "TYPES CURRENT: rw_types.gd matches a fresh generation byte for byte"
+  },
+  "player": {
+    "exe_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "pck_sha256": "c2161148856406f2f97ff62a8c5fd266f606466400fffd21710cc1e08340f25d",
+    "scan": {
+      "files_in_pack": 146,
+      "forbidden_paths": [],
+      "forbidden_strings": [],
+      "clean": true
+    },
+    "probe": {
+      "any_succeeded": false,
+      "attempts": {
+        "boot_holds_console": false,
+        "console_node_present": false,
+        "console_script_exists": false,
+        "console_script_loads": false,
+        "debug_build_flag": false,
+        "debug_dir_exists": false,
+        "run_executor_script_exists": false,
+        "toggle_key_opened_console": false
+      },
+      "executable": "D:/Restoration World/restoration-world-r0/build/player/RestorationWorld.exe",
+      "godot_version": "4.7.2-stable (official)",
+      "ran": true,
+      "exit": 0
+    }
+  },
+  "debug": {
+    "exe_sha256": "51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107",
+    "pck_sha256": "ad4e5e4a0e714c4b711201ac59645f6d522ee1599a257a42ba3093f89db324d1",
+    "scan": {
+      "files_in_pack": 156,
+      "forbidden_paths": [
+        "res://debug/debug_console.gd.remap",
+        "res://debug/debug_console.gdc",
+        "res://debug/run_executor.gd.remap",
+        "res://debug/run_executor.gdc"
+      ],
+      "forbidden_strings": [],
+      "clean": false
+    },
+    "probe": {
+      "any_succeeded": true,
+      "attempts": {
+        "boot_holds_console": true,
+        "console_node_present": true,
+        "console_script_exists": true,
+        "console_script_loads": true,
+        "debug_build_flag": true,
+        "debug_dir_exists": true,
+        "run_executor_script_exists": true,
+        "toggle_key_opened_console": true
+      },
+      "executable": "D:/Restoration World/restoration-world-r0/build/debug/RestorationWorld-debug.exe",
+      "godot_version": "4.7.2-stable (official)",
+      "ran": true,
+      "exit": 1
+    }
+  },
+  "checks": {
+    "types_current_before_export": true,
+    "player_scan_clean": true,
+    "player_probe_ran": true,
+    "player_probe_every_route_failed": true,
+    "control_debug_scan_detects_console": true,
+    "control_debug_probe_reaches_each_route": true
+  },
+  "verdict": "PASS"
+}

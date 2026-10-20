@@ -1,0 +1,894 @@
+{
+  "actions_run": 4,
+  "assertions_passed": 30,
+  "assertions_run": 30,
+  "checkpoints_hit": [
+    "wide",
+    "office",
+    "equipment-bay"
+  ],
+  "commands_sent": [
+    {
+      "address": {
+        "country": "AU",
+        "line1": "12 Fictional Road",
+        "postcode": "4006",
+        "region": "QLD",
+        "suburb": "Fortitude Valley"
+      },
+      "expectedRevision": 0.0,
+      "id": "l1-create",
+      "name": "Fictional Restorers Pty Ltd",
+      "type": "create-business"
+    },
+    {
+      "address": {
+        "country": "US",
+        "line1": "1 Example Street",
+        "postcode": "97477",
+        "region": "OR",
+        "suburb": "Springfield"
+      },
+      "expectedRevision": 1.0,
+      "id": "l1-abroad",
+      "name": "Offshore Restorers",
+      "type": "create-business"
+    },
+    {
+      "address": {
+        "country": "AU",
+        "line1": "3 Fictional Lane",
+        "region": "QLD",
+        "suburb": "Newmarket"
+      },
+      "expectedRevision": 1.0,
+      "id": "l1-missing",
+      "name": "Incomplete Restorers",
+      "type": "create-business"
+    },
+    {
+      "address": {
+        "country": "NZ",
+        "line1": "9 Fictional Street",
+        "postcode": "1011",
+        "region": "Auckland",
+        "suburb": "Ponsonby"
+      },
+      "expectedRevision": 1.0,
+      "id": "l1-second",
+      "name": "Second Restorers",
+      "type": "create-business"
+    }
+  ],
+  "debug_build": true,
+  "display": {
+    "equipment-bay": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "area_labels": {
+        "dispatch": "Dispatch",
+        "drying-storage": "Drying storage",
+        "equipment-bay": "Equipment bay",
+        "office": "Office",
+        "vehicle-area": "Vehicle area"
+      },
+      "business_name": "Fictional Restorers Pty Ltd",
+      "currency": "AUD",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "1",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane"
+    },
+    "office": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "area_labels": {
+        "dispatch": "Dispatch",
+        "drying-storage": "Drying storage",
+        "equipment-bay": "Equipment bay",
+        "office": "Office",
+        "vehicle-area": "Vehicle area"
+      },
+      "business_name": "Fictional Restorers Pty Ltd",
+      "currency": "AUD",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "1",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane"
+    },
+    "wide": {
+      "address": "12 Fictional Road, Fortitude Valley QLD 4006, AU",
+      "area_labels": {
+        "dispatch": "Dispatch",
+        "drying-storage": "Drying storage",
+        "equipment-bay": "Equipment bay",
+        "office": "Office",
+        "vehicle-area": "Vehicle area"
+      },
+      "business_name": "Fictional Restorers Pty Ltd",
+      "currency": "AUD",
+      "nav": [
+        "Home Base",
+        "Missions",
+        "Training",
+        "Business",
+        "Community",
+        "Opportunities"
+      ],
+      "revision": "1",
+      "stage": "briefing",
+      "stats": {
+        "Business Credits": "0",
+        "Capability": "0",
+        "Industry Contribution": "0",
+        "Reputation": "0"
+      },
+      "time_zone": "Australia/Brisbane"
+    }
+  },
+  "final_state": {
+    "business": {
+      "address": {
+        "country": "AU",
+        "line1": "12 Fictional Road",
+        "postcode": "4006",
+        "region": "QLD",
+        "suburb": "Fortitude Valley"
+      },
+      "currency": "AUD",
+      "name": "Fictional Restorers Pty Ltd",
+      "stats": {
+        "businessCredits": 0.0,
+        "capability": 0.0,
+        "industryContribution": 0.0,
+        "reputation": 0.0
+      },
+      "timeZone": "Australia/Brisbane"
+    },
+    "consequence": null,
+    "history": [
+      {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "expectedRevision": 0.0,
+        "id": "l1-create",
+        "name": "Fictional Restorers Pty Ltd",
+        "type": "create-business"
+      }
+    ],
+    "homeBase": {
+      "areas": [
+        {
+          "id": "office",
+          "label": "Office"
+        },
+        {
+          "id": "dispatch",
+          "label": "Dispatch"
+        },
+        {
+          "id": "equipment-bay",
+          "label": "Equipment bay"
+        },
+        {
+          "id": "vehicle-area",
+          "label": "Vehicle area"
+        },
+        {
+          "id": "drying-storage",
+          "label": "Drying storage"
+        }
+      ]
+    },
+    "professionalEvidence": "not-assessed",
+    "progression": {
+      "completedScenarios": 0.0,
+      "reflections": 0.0
+    },
+    "revision": 1.0,
+    "role": "technician",
+    "scenarioVersion": "capacity-pressure-v1",
+    "schemaVersion": 1.0,
+    "source": "simulation",
+    "stage": "briefing",
+    "warehouse": {
+      "availableCapacity": 100.0,
+      "name": "Fictional training warehouse"
+    }
+  },
+  "godot_version": "4.7.2-stable (official)",
+  "responses": [
+    {
+      "code": "",
+      "reason": "",
+      "replayed": false,
+      "status": 200
+    },
+    {
+      "code": "invalid-address",
+      "reason": "country-outside-au-nz",
+      "replayed": false,
+      "status": 400
+    },
+    {
+      "code": "invalid-command",
+      "reason": "",
+      "replayed": false,
+      "status": 400
+    },
+    {
+      "code": "invalid-stage",
+      "reason": "",
+      "replayed": false,
+      "status": 409
+    }
+  ],
+  "results": [
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 0.0,
+        "equals": null,
+        "path": "business"
+      },
+      "passed": true
+    },
+    {
+      "actual": null,
+      "assertion": {
+        "after_action": 0.0,
+        "equals": null,
+        "path": "homeBase"
+      },
+      "passed": true
+    },
+    {
+      "actual": 200,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 200.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "Fictional Restorers Pty Ltd",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "Fictional Restorers Pty Ltd",
+        "path": "business.name"
+      },
+      "passed": true
+    },
+    {
+      "actual": "AU",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "AU",
+        "path": "business.address.country"
+      },
+      "passed": true
+    },
+    {
+      "actual": "QLD",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "QLD",
+        "path": "business.address.region"
+      },
+      "passed": true
+    },
+    {
+      "actual": "4006",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "4006",
+        "path": "business.address.postcode"
+      },
+      "passed": true
+    },
+    {
+      "actual": "AUD",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "AUD",
+        "path": "business.currency"
+      },
+      "passed": true
+    },
+    {
+      "actual": "Australia/Brisbane",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "Australia/Brisbane",
+        "path": "business.timeZone"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "business.stats.reputation"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "business.stats.businessCredits"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "business.stats.capability"
+      },
+      "passed": true
+    },
+    {
+      "actual": 0.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 0.0,
+        "path": "business.stats.industryContribution"
+      },
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "id": "office",
+          "label": "Office"
+        },
+        {
+          "id": "dispatch",
+          "label": "Dispatch"
+        },
+        {
+          "id": "equipment-bay",
+          "label": "Equipment bay"
+        },
+        {
+          "id": "vehicle-area",
+          "label": "Vehicle area"
+        },
+        {
+          "id": "drying-storage",
+          "label": "Drying storage"
+        }
+      ],
+      "assertion": {
+        "after_action": 1.0,
+        "equals": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ],
+        "path": "homeBase.areas"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 1.0,
+        "equals": 1.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "briefing",
+      "assertion": {
+        "after_action": 1.0,
+        "equals": "briefing",
+        "path": "stage"
+      },
+      "passed": true
+    },
+    {
+      "actual": 400,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 400.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-address",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "invalid-address",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": "country-outside-au-nz",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "country-outside-au-nz",
+        "response": "reason"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 2.0,
+        "equals": 1.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "Fictional Restorers Pty Ltd",
+      "assertion": {
+        "after_action": 2.0,
+        "equals": "Fictional Restorers Pty Ltd",
+        "path": "business.name"
+      },
+      "passed": true
+    },
+    {
+      "actual": 400,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": 400.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-command",
+      "assertion": {
+        "after_action": 3.0,
+        "equals": "invalid-command",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 3.0,
+        "equals": 1.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": 409,
+      "assertion": {
+        "after_action": 4.0,
+        "equals": 409.0,
+        "response": "status"
+      },
+      "passed": true
+    },
+    {
+      "actual": "invalid-stage",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "invalid-stage",
+        "response": "code"
+      },
+      "passed": true
+    },
+    {
+      "actual": 1.0,
+      "assertion": {
+        "after_action": 4.0,
+        "equals": 1.0,
+        "path": "revision"
+      },
+      "passed": true
+    },
+    {
+      "actual": "AU",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "AU",
+        "path": "business.address.country"
+      },
+      "passed": true
+    },
+    {
+      "actual": "simulation",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "simulation",
+        "path": "source"
+      },
+      "passed": true
+    },
+    {
+      "actual": "not-assessed",
+      "assertion": {
+        "after_action": 4.0,
+        "equals": "not-assessed",
+        "path": "professionalEvidence"
+      },
+      "passed": true
+    }
+  ],
+  "run_file_sha256": "6a48f42e49ba37005e3b613f78d0b1a9d8e344d606cd0a2fbf79e36d43df3781",
+  "run_id": "l1-home-base",
+  "states": [
+    {
+      "business": null,
+      "consequence": null,
+      "history": [],
+      "homeBase": null,
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 0.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l1-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l1-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l1-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    },
+    {
+      "business": {
+        "address": {
+          "country": "AU",
+          "line1": "12 Fictional Road",
+          "postcode": "4006",
+          "region": "QLD",
+          "suburb": "Fortitude Valley"
+        },
+        "currency": "AUD",
+        "name": "Fictional Restorers Pty Ltd",
+        "stats": {
+          "businessCredits": 0.0,
+          "capability": 0.0,
+          "industryContribution": 0.0,
+          "reputation": 0.0
+        },
+        "timeZone": "Australia/Brisbane"
+      },
+      "consequence": null,
+      "history": [
+        {
+          "address": {
+            "country": "AU",
+            "line1": "12 Fictional Road",
+            "postcode": "4006",
+            "region": "QLD",
+            "suburb": "Fortitude Valley"
+          },
+          "expectedRevision": 0.0,
+          "id": "l1-create",
+          "name": "Fictional Restorers Pty Ltd",
+          "type": "create-business"
+        }
+      ],
+      "homeBase": {
+        "areas": [
+          {
+            "id": "office",
+            "label": "Office"
+          },
+          {
+            "id": "dispatch",
+            "label": "Dispatch"
+          },
+          {
+            "id": "equipment-bay",
+            "label": "Equipment bay"
+          },
+          {
+            "id": "vehicle-area",
+            "label": "Vehicle area"
+          },
+          {
+            "id": "drying-storage",
+            "label": "Drying storage"
+          }
+        ]
+      },
+      "professionalEvidence": "not-assessed",
+      "progression": {
+        "completedScenarios": 0.0,
+        "reflections": 0.0
+      },
+      "revision": 1.0,
+      "role": "technician",
+      "scenarioVersion": "capacity-pressure-v1",
+      "schemaVersion": 1.0,
+      "source": "simulation",
+      "stage": "briefing",
+      "warehouse": {
+        "availableCapacity": 100.0,
+        "name": "Fictional training warehouse"
+      }
+    }
+  ]
+}

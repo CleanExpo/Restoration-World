@@ -1,0 +1,35 @@
+# L2 review, round 2 — independent reviewer report
+
+## Limits of this review (stated up front, per instructions)
+
+I reviewed from the two diffs only. That limits the following checks, and I say so plainly:
+
+- I **cannot open any receipt**: `receipts/L2/level-run.json`, the completion record, `donectl-verify-c085d94.json`, the checkpoint PNGs, `run.avi`, `receipts/phase4/*`. Every claim that rests on those (C1–C12 exit 0, frames matching the service, wet look, label readability in the filmed frames) is taken as asserted, not verified.
+- I **cannot run** the claim/scene/material audits, vitest, the grep for effect values, or `git rev-parse`. My conclusions on those are from code reading.
+- I **cannot read files outside the diff**: `home_base.gd` beyond its one hunk, the HUD, `rw_service_client.gd`, `scene_audit.gd` internals, `check_completion.py`, and `docs/checks/L2-exact-checks.md` itself.
+- The service `world-service.test.ts` diff is a whole-file rewrite. The carried-over tests look substance-preserved by eye (plus the L2 additions), but I cannot confirm it is whitespace-only apart from those.
+
+## Item-by-item assessment
+
+**1. Rules in the service — supported by the diff.** Effects, zone outcomes, consequences and stat changes live only in `scenario.ts` (`CLAIM_OPTIONS`, `OUTCOMES`, `CLAIM_FEE_AUD`; `decide-claim` sets zones/consequence, `complete-claim` moves reputation by the option and credits by fee minus cost). `parseCommand` accepts decide-claim only with the exact key set `expectedRevision,id,optionId,type` and an enum option id; a forged `effects` field, any extra key, an unknown option, or a missing `optionId` is `invalid-command`, state reference unchanged, attempt logged at 400 (scenario.test.ts NEG-2a table; world-service.test.ts L2 NEG-2a test incl. rebuild-equals-current; the l2-claim.json run asserts the same over HTTP). Stage order is enforced and tested (no business → invalid-stage; re-enter → invalid-stage; decide before enter, complete before decide, re-decide, and all post-completion commands → invalid-stage). Replay equality and deep freeze are tested. `checkDecisionCard` runs at module load and throws (scenario.ts ~lines 199–201), so a bad card is refused before any claim is served; the mark/consequence mutants are tested. Two gaps, both NOTEs: a card with **two** unsafe options passes the authoring check (finding 5), and role denial for decide/complete-claim is not explicitly tested (finding 8d). I could not run vitest.
+
+**2. Client holds no rules — supported by the diff; the grep itself I could not run.** Every hit of the listed values in `client/` is one of: the test fixture in `client/tests/test_l2_claim.gd` (all effect numbers and `feeAud: 3500`, explicitly service-sent fixture data); harness data in `client/harness/runs/l2-claim.json` (6, 1650, zone values — assertions against the service) and `client/harness/claim_audit.gd` (`WET_AREA`, `STATES` — deliberately independent copies, "written here so the scene cannot set its own answer"); or display constants (`font_size = 48`, `outline_size = 12` in claim_site.gd). Game code paths hold no effect value: the panel and labels render only service dictionaries, and `show_claim({})` renders placeholders. RUL-2a holds from reading.
+
+**3. Display equals service — the read-back chain is sound as designed; the frames I cannot check; the live path is broken (finding 1).** The round-1 finding is **resolved for the filmed layout**: zone labels now read as shown only when wholly on screen, in front of the camera, clear of the HUD/panel rects and of the other zone labels (claim_site.gd `_outline`/`_label_shown`/`_covers`); panel labels read as shown only when visible and wholly on screen (claim_panel.gd `_shown`), with a gdUnit test for the off-screen case. The four named vectors are closed: off-screen → enclosure check; hidden → `is_visible_in_tree`; covered by the panel → `_covers()` for zone labels; behind a wall → impossible by construction (`no_depth_test = true` draws labels over walls). Residual ways a value can still pass while unreadable are named in finding 2. Whether the PNGs actually show the values is beyond my reach.
+
+**4. Controls — supported, with one coupling note.** Each listed control forges exactly the recorded field its comparison reads (five/three options, forged cost, boundary mark emptied, shown consequence emptied → claim-dict mismatch; home base at the claim checkpoint → `level` mismatch; pre-claim stats → `stats` mismatch, with an explicit non-vacuity guard). Each fails for its own reason today; the five card controls all stand on the one claim-dict equality, so removing that one comparison greens them together (finding 8b).
+
+**5. Claim-site geometry — supported for the listed controls; every reachable zone state is audited.** The audit walks all five zone rows the service can produce plus the no-claim case, refuses non-MeshInstance3D/Label3D renderers, geometry-hash-checks every surface against the audited file (a placeholder carrying an audited path fails), and computes wet/dry from the zones it sent, not from the scene — the four single-defect material/label controls are real. Two blind spots: the wet/dry oracle is the scene's own `MATERIALS` table (finding 3), and node visibility is never audited (finding 4).
+
+**6. Level switch — supported on the harness path, broken on the live path (finding 1).** `level_for` and `shown_level` are correct and unit-tested; C5/C8/R1–R6 regression rests on the donectl verify receipt I cannot open, and that verify is bound to c085d94, not the reviewed head (finding 6).
+
+**7. Scope — clean from the diff.** Everything is L2, the declared junction-path fix, the declared gate-environment fixes, contracts/docs. The whole-file rewrite of `world-service.test.ts` is the only place I cannot fully exclude a hidden change (limits).
+
+**8. Look — finding 9.**
+
+**Gate-environment sub-question:** answered in finding 7 — the only caller-dependent input is `USERPROFILE`→`APPDATA`, and it is fail-closed.
+
+## Findings
+
+**1. BLOCKING — the live path shows the claim site with empty content.**
+*Input state:* the game running live (the `REFRESH_S = 1.0` timer path, e.g. another renderer sent `enter-claim`, or the game starts while a claim is already open). *Expected:* the world switches to the claim site **and** the site renders the service's claim: three zone labels with the service's values, the claim fields, the four option rows with effects, the boundary mark. *Actual:* the timer calls only the world client's refresh (`client/levels/world/world.gd` ~line 31, `timer.timeout.connect(func() -> void: _client.refresh())`), and `state_changed` only calls `_show_level` (~line 26), which toggles visibility. The claim site's `_show` is connected solely to its **own** service client (`client/levels/l2_claim_site/claim_site.gd` `_ready`, ~lines 74–90), and that client's `refresh()` is invoked only from `RWWorld.refresh()` (world.gd ~lines 66–69) — which only scripted runs call; the timer never does. So the site becomes visible

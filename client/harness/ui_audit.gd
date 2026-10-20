@@ -14,16 +14,29 @@ extends SceneTree
 
 const OPTIONS := ["dry-in-place", "lift-and-dry", "replace-flooring", "power-on-shortcut"]
 const SCREEN := Vector2i(1920, 1080)
+## The decided claim as the live service returns it (fresh live service, create-business, enter-claim, decide-claim
+## dry-in-place, then GET /world; captured 21/10/2026).
+const REAL_CLAIM := "res://harness/l2_decided_claim.json"
 
 var fails: Array[String] = []
 
 
-## Records the commands the claim site sends instead of sending them.
+## Records the commands the claim site or the world sends instead of sending them, answers with `reply`, and never polls
+## a real service.
 class Recorder extends RWServiceClient:
+	signal released
 	var sent: Array = []
+	var reply: Dictionary = {"status": 200, "ok": true, "body": {"ok": true}}
+	## While true, each send waits for `released` and then answers with the reply set at that moment.
+	var hold := false
 
 	func send(command: Dictionary, _as_actor: Variant = null) -> Dictionary:
 		sent.append(command)
+		if hold:
+			await released
+		return reply
+
+	func refresh() -> Dictionary:
 		return {}
 
 
@@ -58,6 +71,8 @@ func _all(prefix: String) -> void:
 		_fail(prefix + "claim panel: the check stopped before its end (script error)")
 	if not await audit_site(Callable(), prefix + "claim site"):
 		_fail(prefix + "claim site: the check stopped before its end (script error)")
+	if not await audit_play(Callable(), prefix + "play controls"):
+		_fail(prefix + "play controls: the check stopped before its end (script error)")
 
 
 ## Every .gd under dir, outside the addons and the test suites, that does not compile.
@@ -209,6 +224,169 @@ func audit_site(plant: Callable, label: String) -> bool:
 	return true
 
 
+## Demo slice item 6a: the world with a recorder for a service, walked through the four states a person plays through.
+## In each, only the controls that state allows are shown, and a click on the one that is shows sends exactly its command
+## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason, and a
+## command answered with an error status says so. In every state, and after each failed Finish, the play bar and the
+## start form cover no other panel on screen (gate review of a7d9d27).
+## plant(world, state_name) runs after each state is shown.
+func audit_play(plant: Callable, label: String) -> bool:
+	var world: RWWorld = (load("res://levels/world/world.tscn") as PackedScene).instantiate()
+	root.add_child(world)
+	await _settle()
+	var real := world._client
+	real.state_changed.disconnect(world._on_state)
+	world.remove_child(real)
+	real.free()
+	var rec := Recorder.new()
+	world._client = rec
+	world.add_child(rec)
+	rec.state_changed.connect(world._on_state)
+	var play := world._play
+	var business := {"name": "Audit Restorers", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}}
+	# The service's own decided claim, so the card is as tall as in play (the stub's short text left room the real card
+	# does not: gate review of a7d9d27).
+	var decided: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REAL_CLAIM))
+	var on_site := decided.duplicate(true)
+	on_site.merge({"stage": RWTypes.CLAIMSTAGE_ON_SITE, "chosenOptionId": null, "consequence": null}, true)
+	var complete := decided.duplicate(true)
+	complete.stage = RWTypes.CLAIMSTAGE_COMPLETE
+	var completed_state := {"revision": 4, "stage": "briefing", "business": business, "claim": complete}
+	var states := [
+		["no business", {"revision": 0, "stage": "briefing", "business": null, "claim": null}, "form", play.start_button,
+			RWTypes.create_business("ui-create-0", 0, RWPlayControls.DEFAULTS.name, {"line1": RWPlayControls.DEFAULTS.line1,
+				"suburb": RWPlayControls.DEFAULTS.suburb, "region": RWPlayControls.DEFAULTS.region,
+				"postcode": RWPlayControls.DEFAULTS.postcode, "country": "AU"})],
+		["home base", {"revision": 1, "stage": "briefing", "business": business, "claim": null}, "job", play.job_button,
+			RWTypes.enter_claim("ui-enter-1", 1)],
+		["on site", {"revision": 2, "stage": "briefing", "business": business, "claim": on_site}, "", null, {}],
+		["decided", {"revision": 3, "stage": "briefing", "business": business, "claim": decided}, "finish",
+			play.finish_button, RWTypes.complete_claim("ui-complete-3", 3)],
+	]
+	for s in states:
+		rec._accept(s[1])
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+		for key in shown:
+			if shown[key] != (key == s[2]):
+				_fail("%s: in state %s the %s control is %s" % [label, s[0], key, "shown" if shown[key] else "hidden"])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
+		if s[3] != null:
+			rec.sent.clear()
+			await _click(s[3])
+			await _settle()
+			if rec.sent != [s[4]]:
+				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], (s[3] as Button).text, rec.sent, [s[4]]])
+	# Still decided: a refused Finish (stale revision) and a Finish answered with HTTP 500 and no body.
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-3"}}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("stale-revision (expected-3)")):
+		_fail("%s: a refused Finish shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	_overlaps(world, "%s: after a refused Finish" % label)
+	rec.reply = {"status": 500, "ok": false, "body": null}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("HTTP 500")):
+		_fail("%s: a Finish answered with HTTP 500 shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	_overlaps(world, "%s: after a Finish answered with HTTP 500" % label)
+	# A Finish with no answer, then a poll shows the claim complete: the failure message goes with the old screen.
+	rec.reply = {"status": 0, "ok": false, "body": null}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("no answer")):
+		_fail("%s: a Finish with no answer shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	rec._accept(completed_state)
+	await _settle()
+	if play.message.visible:
+		_fail("%s: after a poll showed the claim complete the message shows %s" % [label, JSON.stringify(play.message.text)])
+	rec._accept(states[3][1])
+	await _settle()
+	rec.reply = Recorder.new().reply
+	# Delayed and double sends: Finish clicked twice at revision 3, the screen moves to the completed revision 4, then
+	# both replies arrive as stale-revision refusals. The message must not describe the screen that is gone.
+	play.show_refusal("", "")
+	rec.hold = true
+	rec.sent.clear()
+	await _click(play.finish_button)
+	await _click(play.finish_button)
+	rec._accept(completed_state)
+	await _settle()
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-4"}}
+	rec.released.emit()
+	rec.hold = false
+	await _settle()
+	if rec.sent.size() != 2:
+		_fail("%s: a double click on Finish sent %d commands, expected 2" % [label, rec.sent.size()])
+	if play.message.visible:
+		_fail("%s: a Finish refused after the screen moved on shows %s" % [label, JSON.stringify(play.message.text)])
+	# The completed home base: the service keeps the completed claim and refuses enter-claim while any claim exists, so
+	# only Next view is offered.
+	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+	for key in done:
+		if done[key]:
+			_fail("%s: in state complete the %s control is shown" % [label, key])
+	_overlaps(world, "%s: in state complete" % label)
+	# An older Finish reply that arrives after a newer command's result leaves that newer result on screen.
+	rec._accept(states[3][1])
+	await _settle()
+	rec.hold = true
+	await _click(play.finish_button)
+	rec._accept(completed_state)
+	await _settle()
+	rec.hold = false
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "invalid-stage", "reason": "claim-exists"}}
+	await world.send_play(RWTypes.enter_claim("ui-enter-4", 4))
+	rec.released.emit()
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("invalid-stage (claim-exists)")):
+		_fail("%s: an older Finish reply replaced the newer command's result, the message shows %s" % [label,
+			JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	rec.reply = Recorder.new().reply
+	var before: String = world._views[world.shown_level()]
+	await _click(play.view_button)
+	var after: String = world._views[world.shown_level()]
+	var keys: Array = world._active().VIEWS.keys()
+	if after != keys[(keys.find(before) + 1) % keys.size()] or play.view_label.text != "View: " + after:
+		_fail("%s: Next view went from %s to %s and shows %s" % [label, before, after, JSON.stringify(play.view_label.text)])
+	rec._accept(states[0][1])
+	await _settle()
+	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
+	await _click(play.start_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("invalid-address (postcode-invalid)")):
+		_fail("%s: a refused create-business shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	world.free()
+	return true
+
+
+## Fails when the play bar or the start form, while shown, covers any other shown panel or line on screen: each Control
+## placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
+func _overlaps(world: RWWorld, where: String) -> void:
+	for mine in [world._play.bar, world._play.form]:
+		if not _shown(mine):
+			continue
+		for layer in world.find_children("*", "CanvasLayer", true, false):
+			if layer == world._play:
+				continue
+			for other in layer.get_children():
+				if other is Control and _shown(other) and (mine as Control).get_global_rect().intersects((other as Control).get_global_rect()):
+					_fail("%s the play %s %s overlaps %s %s" % [where, "bar" if mine == world._play.bar else "form",
+						(mine as Control).get_global_rect(), layer.get_class() if layer.get_script() == null else layer.get_script().get_global_name(),
+						(other as Control).get_global_rect()])
+
+
+## Shown on screen: the node and every ancestor that can be hidden are visible.
+func _shown(n: Node) -> bool:
+	while n != null:
+		if (n is CanvasItem or n is Node3D or n is CanvasLayer) and not n.visible:
+			return false
+		n = n.get_parent()
+	return true
+
+
 func _control(label: String, needle: String, run: Callable) -> void:
 	var before := fails.size()
 	await run.call()
@@ -245,6 +423,68 @@ func _controls() -> void:
 	await _control("claim site that does not send the choice", "a click on option lift-and-dry sent []", func() -> void:
 		await audit_site(func(site: RWClaimSite) -> void:
 			site._panel.option_chosen.disconnect(site.choose), "<control>"))
+	# Demo slice item 6a: a play button with no handler, one shown in a state that does not allow it, a command at the
+	# wrong revision, and a refusal that is not shown.
+	await _control("Take the job without a handler", "a click on Take the job: burst washing machine hose sent []", func() -> void:
+		await audit_play(func(w: RWWorld, _s: String) -> void:
+			for c in w._play.job_button.pressed.get_connections():
+				w._play.job_button.pressed.disconnect(c.callable), "<control>"))
+	await _control("Finish shown on the home base", "in state home base the finish control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base":
+				w._play.finish_button.visible = true, "<control>"))
+	await _control("create-business at the wrong revision", "in state no business a click on Open for business sent", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "no business":
+				for c in w._play.create_requested.get_connections():
+					w._play.create_requested.disconnect(c.callable)
+				w._play.create_requested.connect(func(n: String, a: Dictionary) -> void:
+					w.send_play(RWTypes.create_business("ui-create-0", 1, n, a))), "<control>"))
+	await _control("refusal not shown", "a refused create-business shows nothing", func() -> void:
+		await audit_play(func(w: RWWorld, _s: String) -> void:
+			w._play.message.visibility_changed.connect(func() -> void: w._play.message.visible = false), "<control>"))
+	# Gate review of a7d9d27: the play bar back in the claim card's column, and a Finish that ignores an error status.
+	await _control("play bar in the claim card column", "after a refused Finish the play bar", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._play.bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+				w._play.bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				w._play.bar.offset_left = -16
+				w._play.bar.offset_right = -16, "<control>"))
+	await _control("Finish that ignores an error status", "a Finish answered with HTTP 500 shows nothing", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				for c in w._play.complete_requested.get_connections():
+					w._play.complete_requested.disconnect(c.callable)
+				w._play.complete_requested.connect(func() -> void:
+					await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
+					w._play.show_refusal("", "")), "<control>"))
+	# Gate review of 9b16d8c: Take the job offered after the claim is complete, and a late refusal shown anyway.
+	await _control("Take the job offered after completion", "in state complete the job control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._client.state_changed.connect(func(st: Dictionary) -> void:
+					if int(st.get("revision", 0)) == 4:
+						w._play.job_button.visible = true), "<control>"))
+	await _control("late Finish refusal shown", "a Finish refused after the screen moved on shows", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				for c in w._play.complete_requested.get_connections():
+					w._play.complete_requested.disconnect(c.callable)
+				w._play.complete_requested.connect(func() -> void:
+					var r: Dictionary = await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
+					var b: Variant = r.get("body")
+					if typeof(b) == TYPE_DICTIONARY and b.get("ok") == false:
+						w._play.show_refusal(String(b.get("code")), String(b.get("reason")))), "<control>"))
+	# Gate review of 0baab55: a play message kept after the screen moved to a new revision.
+	await _control("play message kept across a new revision", "after a poll showed the claim complete the message shows", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._client.state_changed.disconnect(w._on_state)
+				w._client.state_changed.connect(func(st: Dictionary) -> void:
+					w._show_level(RWWorld.level_for(st))
+					w._active()._show(st)
+					w._play.show_state(st, w._views[w.shown_level()])), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

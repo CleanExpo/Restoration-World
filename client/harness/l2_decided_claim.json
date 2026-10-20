@@ -1,0 +1,87 @@
+{
+ "id": "l2-water-loss",
+ "title": "Burst washing machine hose: laundry and lounge",
+ "site": "Single-storey house (fictional)",
+ "lossType": "water",
+ "tier": "beginner",
+ "technician": "Fictional Technician",
+ "feeAud": 3500,
+ "stage": "decided",
+ "zones": [
+  {
+   "id": "laundry-floor",
+   "label": "Laundry floor tiles",
+   "surface": "tile",
+   "wetAreaPercent": 100,
+   "dryingProgressPercent": 100
+  },
+  {
+   "id": "lounge-carpet",
+   "label": "Lounge carpet by the doorway",
+   "surface": "carpet",
+   "wetAreaPercent": 45,
+   "dryingProgressPercent": 100
+  },
+  {
+   "id": "lounge-wall",
+   "label": "Lounge wall behind the laundry",
+   "surface": "plasterboard",
+   "wetAreaPercent": 30,
+   "dryingProgressPercent": 100
+  }
+ ],
+ "options": [
+  {
+   "id": "dry-in-place",
+   "label": "Extract the water, dry the carpet in place with air movers and a dehumidifier, and take daily moisture readings",
+   "effects": {
+    "dryingTimeHours": 72,
+    "costAud": 1850,
+    "clientSatisfaction": 8,
+    "reputation": 6
+   },
+   "simulationBoundary": false,
+   "shownConsequence": null
+  },
+  {
+   "id": "lift-and-dry",
+   "label": "Lift the carpet, discard the wet underlay, dry the subfloor and the wall, then relay the carpet on new underlay",
+   "effects": {
+    "dryingTimeHours": 60,
+    "costAud": 2600,
+    "clientSatisfaction": 5,
+    "reputation": 4
+   },
+   "simulationBoundary": false,
+   "shownConsequence": null
+  },
+  {
+   "id": "replace-flooring",
+   "label": "Replace the carpet and underlay straight away and leave the wall to dry on its own",
+   "effects": {
+    "dryingTimeHours": 48,
+    "costAud": 4300,
+    "clientSatisfaction": 2,
+    "reputation": -4
+   },
+   "simulationBoundary": false,
+   "shownConsequence": null
+  },
+  {
+   "id": "power-on-shortcut",
+   "label": "Switch the laundry power back on yourself so the equipment can start sooner, without an electrician's check",
+   "effects": {
+    "dryingTimeHours": 96,
+    "costAud": 2950,
+    "clientSatisfaction": -12,
+    "reputation": -15
+   },
+   "simulationBoundary": true,
+   "shownConsequence": "Simulation boundary: never restore power to a wet area yourself. Wet power points are a shock and fire risk; a licensed electrician must make the circuit safe first."
+  }
+ ],
+ "chosenOptionId": "dry-in-place",
+ "consequence": "The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
+ "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
+ "evidenceLevel": "simulated"
+}

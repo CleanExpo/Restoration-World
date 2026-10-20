@@ -404,10 +404,10 @@ func _check_required(world: Node, label: String) -> void:
 			continue
 		var src := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0)
 		var p := piece as Node3D
-		placed["%s@%d,%d,%d" % [src, roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
+		# To the centimetre, not the metre (release review of 0aa6ab3, P1-L1-WINDOW-POSITION-ROUNDED: x 3.49 passed for 3).
 		placed["%s@%.2f,%.2f,%d" % [src, p.position.x, p.position.z, roundi(p.rotation_degrees.y)]] = true
 	for r in REQUIRED_PIECES:
-		var key := "%s@%d,%d,%d" % [RWHomeBase.KIT + r[0], r[1], r[2], r[3]]
+		var key := "%s@%.2f,%.2f,%d" % [RWHomeBase.KIT + r[0], float(r[1]), float(r[2]), r[3]]
 		if not placed.has(key):
 			_fail("%s: required piece %s at x %d, z %d, turned %d is missing" % [label, r[0], r[1], r[2], r[3]])
 	for f in REQUIRED_FURNITURE:
@@ -959,6 +959,14 @@ func _controls(scene: RWHomeBase) -> void:
 	roof_copy.mesh = roof_moved
 	roof_mi.get_parent().add_child(roof_copy)
 	_control("roof mesh from an unlisted kit subfolder", w, "is not from the audited kit")
+
+	# Release review of 0aa6ab3: a window 0.49 m off its wall opening.
+	w = scene.build_world()
+	var win_piece: Node = _first(w, "window_2.glb")
+	while win_piece.get_parent() != w:
+		win_piece = win_piece.get_parent()
+	(win_piece as Node3D).position.x += 0.49
+	_control("window 0.49 m off its opening", w, "required piece window_2.glb")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

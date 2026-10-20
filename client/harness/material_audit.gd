@@ -48,6 +48,15 @@ const UNTEXTURED: Array[String] = [
 	## Demo slice item 2b part 2: clear window glass in the claim house (the van's glass is dark and opaque).
 	"res://assets/materials/window_glass.tres",
 ]
+## The approved colour (alpha included) and transparency mode of each untextured material (release review of 0aa6ab3,
+## P1-WINDOW-GLASS-OPAQUE-UNDETECTED: opaque red window glass passed).
+const UNTEXTURED_LOOK := {
+	"res://assets/materials/equipment_paint.tres": [Color(0.82, 0.62, 0.16, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/van_paint.tres": [Color(0.88, 0.89, 0.9, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/trim.tres": [Color(0.06, 0.06, 0.065, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/glass.tres": [Color(0.1, 0.13, 0.16, 1), BaseMaterial3D.TRANSPARENCY_DISABLED],
+	"res://assets/materials/window_glass.tres": [Color(0.82, 0.88, 0.9, 0.12), BaseMaterial3D.TRANSPARENCY_ALPHA],
+}
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"
 const MANIFEST := TEXTURE_DIR + "textures-manifest.json"
@@ -173,6 +182,14 @@ func _audit_untextured(path: String, mat) -> void:
 			_fail("%s: untextured material has a texture in its slot %d" % [path, slot])
 	if m.roughness < 0.0 or m.roughness > 1.0:
 		_fail("%s: roughness %f outside 0..1" % [path, m.roughness])
+	var look: Array = UNTEXTURED_LOOK.get(path, [])
+	if look.is_empty():
+		_fail("%s: no approved colour and transparency in UNTEXTURED_LOOK" % path)
+	else:
+		if not m.albedo_color.is_equal_approx(look[0]):
+			_fail("%s: albedo_color %s, expected the approved %s" % [path, m.albedo_color, look[0]])
+		if m.transparency != look[1]:
+			_fail("%s: transparency mode %d, expected %d" % [path, m.transparency, look[1]])
 	if m.uv1_triplanar:
 		_fail("%s: triplanar on" % path)
 	_check_no_pass(path, m)
@@ -308,6 +325,22 @@ func _init() -> void:
 		var t: ORMMaterial3D = ResourceLoader.load("res://assets/materials/trim.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 		t.next_pass = ShaderMaterial.new()
 		_control_untextured("trim with a ShaderMaterial in next_pass", t, "has a next_pass")
+		# The finding as reported: window_glass.tres from disk made opaque and red, audited under its own path.
+		var wg: ORMMaterial3D = ResourceLoader.load("res://assets/materials/window_glass.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		wg.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+		wg.albedo_color = Color(1, 0, 0, 1)
+		for needle in ["albedo_color", "transparency mode"]:
+			var from_wg := fails.size()
+			_audit_untextured("res://assets/materials/window_glass.tres", wg)
+			var wg_hit := false
+			for i in range(from_wg, fails.size()):
+				if fails[i].contains(needle):
+					wg_hit = true
+			fails.resize(from_wg)
+			if wg_hit:
+				print("control window glass opaque and red (%s): caught" % needle)
+			else:
+				_fail("control not caught: window glass opaque and red (%s)" % needle)
 		# import-setting controls: a real .import file with one parameter changed in memory
 		var tex_path := TEXTURE_DIR + a + "_nor_gl_1k.jpg"
 		var bad_params := {

@@ -35,6 +35,25 @@ static var STATES := {}
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
 var _reference := {}
+## Every claim-house piece by file, place and turn, written here and not read from claim_site.gd PIECES, so a piece deleted
+## from that list is missed (release review of 0aa6ab3, P1-L2-REQUIRED-PIECES-SELF-DECLARED). [file, x, z, turn].
+const REQUIRED_PIECES := [
+	["floor_2x2.glb", 1, 1, 0], ["floor_2x2.glb", 3, 1, 0], ["floor_2x2.glb", 5, 1, 0], ["floor_2x2.glb", 1, 3, 0],
+	["floor_2x2.glb", 3, 3, 0], ["floor_2x2.glb", 1, 5, 0], ["floor_2x2.glb", 3, 5, 0], ["floor_2x2.glb", 5, 3, 0],
+	["floor_2x2.glb", 5, 5, 0], ["floor_2x2.glb", 1, 7, 0], ["floor_2x2.glb", 3, 7, 0], ["floor_2x2.glb", 5, 7, 0],
+	["wall_door_2.glb", 1, 2, 0], ["wall_2.glb", 3, 2, 0], ["wall_2.glb", 5, 2, 0], ["wall_2.glb", 1, 0, 0],
+	["wall_2.glb", 3, 0, 0], ["wall_2.glb", 5, 0, 0], ["wall_window_2.glb", 1, 8, 0], ["wall_door_2.glb", 3, 8, 0],
+	["wall_window_2.glb", 5, 8, 0], ["wall_2.glb", 0, 1, 90], ["wall_2.glb", 0, 3, 90], ["wall_2.glb", 0, 5, 90],
+	["wall_2.glb", 0, 7, 90], ["wall_window_2.glb", 6, 1, 90], ["wall_2.glb", 6, 3, 90], ["wall_2.glb", 6, 5, 90],
+	["wall_window_2.glb", 6, 7, 90], ["corner_post.glb", 0, 0, 0], ["corner_post.glb", 6, 0, 0], ["corner_post.glb", 0, 2, 0],
+	["corner_post.glb", 6, 2, 0], ["corner_post.glb", 0, 8, 0], ["corner_post.glb", 6, 8, 0], ["window_2.glb", 1, 8, 0],
+	["window_2.glb", 5, 8, 0], ["window_2.glb", 6, 1, 90], ["window_2.glb", 6, 7, 90], ["ceiling_2x2.glb", 1, 1, 0],
+	["ceiling_2x2.glb", 3, 1, 0], ["ceiling_2x2.glb", 5, 1, 0], ["ceiling_2x2.glb", 1, 3, 0], ["ceiling_2x2.glb", 3, 3, 0],
+	["ceiling_2x2.glb", 5, 3, 0], ["ceiling_2x2.glb", 1, 5, 0], ["ceiling_2x2.glb", 3, 5, 0], ["ceiling_2x2.glb", 5, 5, 0],
+	["ceiling_2x2.glb", 1, 7, 0], ["ceiling_2x2.glb", 3, 7, 0], ["ceiling_2x2.glb", 5, 7, 0], ["roof_gable_2.glb", 3, 1, 0],
+	["roof_gable_2.glb", 3, 3, 0], ["roof_gable_2.glb", 3, 5, 0], ["roof_gable_2.glb", 3, 7, 0], ["gable_end_6.glb", 3, 0, 0],
+	["gable_end_6.glb", 3, 8, 0], ["ground_200.glb", 3, 4, 0],
+]
 ## The full res:// path of every audited file (_files): a mesh is accepted only from one of these.
 var _paths := {}
 ## A label from a fresh build to compare each zone label with: every stored Label3D property must equal it except the
@@ -181,6 +200,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		var node := world.get_node_or_null(NodePath(pname))
 		if node == null:
 			_fail("%s: %s declared in claim_site.gd is missing" % [label, pname])
+	_check_inventory(world, label)
 	for node in SceneAudit._visuals(world, []):
 		var n: Node = node
 		while n != null and n != world:
@@ -366,6 +386,30 @@ static func _files() -> Array:
 		if not out.has(RWClaimSite.PROPS_DIR + f[0]):
 			out.append(RWClaimSite.PROPS_DIR + f[0])
 	return out
+
+
+## The house pieces in the world (piece_*) against REQUIRED_PIECES, as counts per file, place (to the centimetre) and
+## turn: a missing piece, an extra one and a moved one are each a finding.
+func _check_inventory(world: Node, label: String) -> void:
+	var placed := {}
+	for piece in world.get_children():
+		if not String(piece.name).begins_with("piece_"):
+			continue
+		var meshes: Array = RWHomeBase._meshes(piece, [])
+		var file := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file() if not meshes.is_empty() and (meshes[0] as MeshInstance3D).mesh else "<no mesh>"
+		var p := piece as Node3D
+		var key := "%s at x %.2f, z %.2f, turned %d" % [file, p.position.x, p.position.z, roundi(p.rotation_degrees.y)]
+		placed[key] = placed.get(key, 0) + 1
+	var want := {}
+	for r in REQUIRED_PIECES:
+		var key := "%s at x %.2f, z %.2f, turned %d" % [r[0], float(r[1]), float(r[2]), r[3]]
+		want[key] = want.get(key, 0) + 1
+	for key in want:
+		if placed.get(key, 0) != want[key]:
+			_fail("%s: required piece %s is drawn %d times, expected %d" % [label, key, placed.get(key, 0), want[key]])
+	for key in placed:
+		if not want.has(key):
+			_fail("%s: piece %s is not in the required inventory" % [label, key])
 
 
 ## The props manifest against the files on disk: every model is CC0, every listed file is there with the sha256 the
@@ -724,6 +768,18 @@ func _controls() -> void:
 			break
 	RWClaimSite.apply_cutaway(cut, "claim-wide")
 	_cutaway_control("roof sheet labelled as a wall", cut, "claim-wide", "is shown in view claim-wide; the cutaway hides it")
+
+	# Release review of 0aa6ab3: a roof sheet and a window gone from the house.
+	for gone in [["roof_gable_2.glb", "required piece roof_gable_2.glb at x 3.00, z 1.00, turned 0 is drawn 0 times"],
+			["window_2.glb", "required piece window_2.glb at x 1.00, z 8.00, turned 0 is drawn 0 times"]]:
+		d = _drawn(STATES["on-site"])
+		for node in d[0].get_children():
+			var ms: Array = RWHomeBase._meshes(node, [])
+			if String(node.name).begins_with("piece_") and not ms.is_empty() and String((ms[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file() == gone[0]:
+				d[0].remove_child(node)
+				node.free()
+				break
+		_control("%s removed from the house" % gone[0], d[0], d[1], gone[1])
 
 	# Release review of dad8532: a roof mesh second inside the lounge wall panel.
 	cut = RWClaimSite.build_world()

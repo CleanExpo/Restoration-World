@@ -14,6 +14,9 @@ const REFRESH_S := 1.0
 var _client: RWServiceClient
 var _home: RWHomeBase
 var _site: RWClaimSite
+## Shown while the service does not answer: the screen keeps the last state and says how old it is (pre-review of
+## 743ad69, F12: an outage looked like current data).
+var _link_label: Label
 
 
 func _ready() -> void:
@@ -26,6 +29,17 @@ func _ready() -> void:
 	_client = RWServiceClient.new(url)
 	add_child(_client)
 	_client.state_changed.connect(_on_state)
+	_client.link_changed.connect(_on_link)
+	var layer := CanvasLayer.new()
+	layer.layer = 12
+	add_child(layer)
+	_link_label = Label.new()
+	_link_label.theme = preload("res://assets/theme/hud_theme.tres")
+	_link_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_link_label.offset_top = 64
+	_link_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_link_label.visible = false
+	layer.add_child(_link_label)
 	var timer := Timer.new()
 	timer.wait_time = REFRESH_S
 	timer.autostart = true
@@ -48,6 +62,14 @@ static func level_for(state: Dictionary) -> String:
 func _on_state(state: Dictionary) -> void:
 	_show_level(level_for(state))
 	_active()._show(state)
+
+
+## The service answered or did not. While it does not, the line names the last update and the card takes no choice.
+func _on_link(ok: bool, detail: String) -> void:
+	_link_label.visible = not ok
+	_link_label.text = "" if ok else "Service unreachable (%s). Showing the last update, from %s." % [detail,
+		_client.last_ok_time if _client.last_ok_time != "" else "never"]
+	_site.set_link_ok(ok)
 
 
 func _show_level(level: String) -> void:

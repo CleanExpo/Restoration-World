@@ -18,8 +18,15 @@ const ROW_ACCENT := Color(0.42, 0.65, 0.88)
 signal option_chosen(option_id: String)
 
 var _fields := {}
-## True while the claim the service sent is on site, so its options can be chosen.
+## True while the claim the service sent is on site and the service answers, so its options can be chosen.
 var _choosable := false
+var _on_site := false
+## False while the service does not answer (the world says so; set_link_ok): the card shows the last state and takes no
+## choice (pre-review of 743ad69, F12).
+var _link_ok := true
+## The first row takes keyboard focus once when the card becomes choosable: Tab order stays inside one CanvasLayer, so
+## Tab from the HUD never reached the rows (pre-review of 743ad69, F11).
+var _focus_due := false
 var _options_box: VBoxContainer
 var _heading: Label
 var _rows: Array = []
@@ -92,8 +99,7 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
 	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
-	_choosable = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
-	_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter" if _choosable else "Decision card (simulation)"
+	_on_site = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
 	if var_to_str(options) != _row_source:
 		_row_source = var_to_str(options)
 		for row in _rows:
@@ -103,12 +109,7 @@ func show_claim(claim: Dictionary) -> void:
 		for option in options:
 			if typeof(option) == TYPE_DICTIONARY:
 				_rows.append(_option_row(option))
-	for row in _rows:
-		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
-		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
-		# The world redraws the card every poll: keep the outline on a focused or hovered row (release review of
-		# a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL).
-		_outline(row.box, _choosable and (row.box.has_focus() or row.box.get_meta("hovered", false)))
+	_apply_choosable()
 	var chosen := NONE
 	for option in options:
 		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
@@ -117,6 +118,39 @@ func show_claim(claim: Dictionary) -> void:
 	var consequence: Variant = claim.get("consequence")
 	_fields.consequence.text = "Consequence: " + (String(consequence) if typeof(consequence) == TYPE_STRING else NONE)
 	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
+
+
+## Whether the service answers. While it does not, the card keeps the last state and takes no choice.
+func set_link_ok(ok: bool) -> void:
+	_link_ok = ok
+	_apply_choosable()
+
+
+## Rows are choosable while the claim is on site and the service answers; the heading says which.
+func _apply_choosable() -> void:
+	var was := _choosable
+	_choosable = _on_site and _link_ok
+	if _choosable:
+		_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter"
+	elif _on_site:
+		_heading.text = "Decision card (simulation): waiting for the service"
+	else:
+		_heading.text = "Decision card (simulation)"
+	for row in _rows:
+		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
+		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
+		# The world redraws the card every poll: keep the outline on a focused or hovered row (release review of
+		# a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL).
+		_outline(row.box, _choosable and (row.box.has_focus() or row.box.get_meta("hovered", false)))
+	if _choosable and not was:
+		_focus_due = true
+	elif not _choosable:
+		_focus_due = false
+	if _focus_due and visible and not _rows.is_empty() and (_rows[0].box as Control).is_visible_in_tree():
+		_focus_due = false
+		var focused: Control = get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if not _rows.any(func(r: Dictionary) -> bool: return r.box == focused):
+			(_rows[0].box as Control).grab_focus()
 
 
 ## One option as a row a person can choose: click it, or give it keyboard focus and press Enter.

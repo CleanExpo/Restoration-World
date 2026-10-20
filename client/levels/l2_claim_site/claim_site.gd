@@ -144,6 +144,11 @@ func set_active(on: bool) -> void:
 		_cam.make_current()
 
 
+## Whether the service answers (the world reads it): the decision card takes no choice while it does not.
+func set_link_ok(ok: bool) -> void:
+	_panel.set_link_ok(ok)
+
+
 ## Builds the house and one label per zone. Deterministic; needs no scene tree or service. Every piece starts dry.
 static func build_world() -> Node3D:
 	var world := Node3D.new()

@@ -83,6 +83,80 @@ func test_decision_card_label_off_the_screen_reads_as_not_shown() -> void:
 	root.size = size_before
 
 
+# Pre-review of 743ad69, F11: Tab order stays inside one CanvasLayer, so the card gives its first row keyboard focus
+# once when it becomes choosable, and a later redraw does not move focus off the row the player is on.
+func test_card_gives_the_first_option_keyboard_focus_when_it_becomes_choosable() -> void:
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(claim("on-site"))
+	await await_idle_frame()
+	var rows := panel.option_rows()
+	assert_object(get_viewport().gui_get_focus_owner()).override_failure_message("first row has no focus").is_same(rows[0].box)
+	(rows[1].box as Control).grab_focus()
+	panel.show_claim(claim("on-site"))
+	await await_idle_frame()
+	assert_object(get_viewport().gui_get_focus_owner()).override_failure_message("redraw moved focus").is_same(rows[1].box)
+	panel.free()
+
+
+# Pre-review of 743ad69, F12: while the service does not answer, the card takes no choice and says it is waiting; the
+# client reports the lost link; the world shows how old the state on screen is.
+func test_lost_service_link_stops_choices_and_is_shown() -> void:
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(claim("on-site"))
+	var chosen := []
+	panel.option_chosen.connect(func(id: String) -> void: chosen.append(id))
+	panel.set_link_ok(false)
+	var row := panel.option_rows()[0].box as Control
+	assert_int(row.focus_mode).is_equal(Control.FOCUS_NONE)
+	var enter := InputEventAction.new()
+	enter.action = "ui_accept"
+	enter.pressed = true
+	panel._on_row_input(enter, panel.option_rows()[0].id)
+	assert_array(chosen).override_failure_message("a choice was taken while the service is down").is_empty()
+	assert_str(panel._heading.text).contains("waiting for the service")
+	panel.set_link_ok(true)
+	assert_int(row.focus_mode).is_equal(Control.FOCUS_ALL)
+	panel.free()
+
+	var client := RWServiceClient.new("http://127.0.0.1:1")
+	add_child(client)
+	var links := []
+	client.link_changed.connect(func(ok: bool, detail: String) -> void: links.append([ok, detail]))
+	await client.refresh()
+	assert_bool(client.link_ok).is_false()
+	assert_array(links).override_failure_message("no link_changed on a failed read").is_not_empty()
+	client.queue_free()
+
+	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
+	add_child(world)
+	world._on_link(false, "no answer")
+	assert_bool(world._link_label.visible).is_true()
+	assert_str(world._link_label.text).contains("Service unreachable (no answer)")
+	world._on_link(true, "")
+	assert_bool(world._link_label.visible).is_false()
+	world.free()
+
+
+# Pre-review of 743ad69, F13: the world and the claim site each have a service client. A reply to an older request,
+# arriving after a newer reply is shown, is dropped by every client, so a slow poll cannot undo a decision on screen.
+func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
+	var poller := RWServiceClient.new()
+	var decider := RWServiceClient.new()
+	var poll_seq := RWServiceClient._begin()
+	var decide_seq := RWServiceClient._begin()
+	decider._finish(decide_seq, {"revision": 6})
+	var shown := []
+	poller.state_changed.connect(func(s: Dictionary) -> void: shown.append(int(s.revision)))
+	poller._finish(poll_seq, {"revision": 5})
+	assert_array(shown).override_failure_message("an older reply replaced a newer one").is_empty()
+	poller._finish(RWServiceClient._begin(), {"revision": 7})
+	assert_array(shown).is_equal([7])
+	poller.free()
+	decider.free()
+
+
 # Release review of a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL: the world redraws the card every poll with the same
 # claim; a keyboard-focused option row must keep its outline.
 func test_option_row_keeps_its_focus_outline_when_the_card_is_redrawn() -> void:

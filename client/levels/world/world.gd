@@ -79,14 +79,18 @@ func _on_state(state: Dictionary) -> void:
 
 
 ## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
-## and reason, and no answer at all says so.
+## and reason, and no answer or any other status outside 2xx says the command did not go through (gate review of
+## a7d9d27, P1-HTTP500-ACTION-FAILURE-SILENT: a 500 with no refusal body cleared the message).
 func send_play(command: Dictionary) -> Dictionary:
 	var r: Dictionary = await _client.send(command)
 	var body: Variant = r.get("body")
+	var status := int(r.get("status", 0))
 	if typeof(body) == TYPE_DICTIONARY and body.get("ok") == false:
 		_play.show_refusal(String(body.get("code", "refused")), String(body.get("reason", "")))
-	elif int(r.get("status", 0)) == 0:
-		_play.show_refusal("no-answer-from-service", "")
+	elif status == 0:
+		_play.show_failure("no answer from the service")
+	elif not r.get("ok", false):
+		_play.show_failure("HTTP %d" % status)
 	else:
 		_play.show_refusal("", "")
 	return r

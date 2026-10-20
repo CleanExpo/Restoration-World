@@ -6,7 +6,9 @@ extends CanvasLayer
 ##   - "Take the job" on the home base while no claim is open: enter-claim;
 ##   - "Finish the job and return to base" while the claim is decided: complete-claim;
 ##   - "Next view" (or the V key) steps the level on screen through its camera views.
-## A refused command shows the service's code and reason (show_refusal).
+## A refused command shows the service's code and reason (show_refusal); one that got no answer or an error status says
+## so (show_failure). The bar sits at the bottom centre, between the HUD and the claim card, so the message can grow
+## without covering either (gate review of a7d9d27, P1-REFUSAL-COVERS-DECISION-OUTCOME).
 
 signal create_requested(business_name: String, address: Dictionary)
 signal enter_requested
@@ -21,6 +23,7 @@ const JOB_TEXT := "Take the job: burst washing machine hose"
 const FINISH_TEXT := "Finish the job and return to base"
 
 var form: PanelContainer
+var bar: PanelContainer
 var fields := {}
 var country: OptionButton
 var start_button: Button
@@ -73,19 +76,18 @@ func _init() -> void:
 	start_button.pressed.connect(_on_start)
 	column.add_child(start_button)
 
-	var bar := PanelContainer.new()
+	bar = PanelContainer.new()
 	bar.theme = THEME
-	bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bar.offset_right = -16
 	bar.offset_bottom = -16
 	add_child(bar)
 	var row := VBoxContainer.new()
 	bar.add_child(row)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.custom_minimum_size.x = 520
+	message.custom_minimum_size.x = 420
 	message.visible = false
 	row.add_child(message)
 	job_button = Button.new()
@@ -129,6 +131,12 @@ func show_state(state: Dictionary, view: String) -> void:
 func show_refusal(code: String, reason: String) -> void:
 	message.text = "" if code == "" else "The service refused this: %s%s" % [code, " (%s)" % reason if reason != "" else ""]
 	message.visible = code != ""
+
+
+## Shows that a command did not go through and the service gave no refusal: no answer, or an error status.
+func show_failure(detail: String) -> void:
+	message.text = "This did not go through (%s). Try again when the service answers." % detail
+	message.visible = true
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

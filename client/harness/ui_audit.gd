@@ -14,6 +14,9 @@ extends SceneTree
 
 const OPTIONS := ["dry-in-place", "lift-and-dry", "replace-flooring", "power-on-shortcut"]
 const SCREEN := Vector2i(1920, 1080)
+## The decided claim as the live service returns it (fresh live service, create-business, enter-claim, decide-claim
+## dry-in-place, then GET /world; captured 21/10/2026).
+const REAL_CLAIM := "res://harness/l2_decided_claim.json"
 
 var fails: Array[String] = []
 
@@ -218,7 +221,9 @@ func audit_site(plant: Callable, label: String) -> bool:
 
 ## Demo slice item 6a: the world with a recorder for a service, walked through the four states a person plays through.
 ## In each, only the controls that state allows are shown, and a click on the one that is shows sends exactly its command
-## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason.
+## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason, and a
+## command answered with an error status says so. In every state, and after each failed Finish, the play bar and the
+## start form cover no other panel on screen (gate review of a7d9d27).
 ## plant(world, state_name) runs after each state is shown.
 func audit_play(plant: Callable, label: String) -> bool:
 	var world: RWWorld = (load("res://levels/world/world.tscn") as PackedScene).instantiate()
@@ -234,6 +239,11 @@ func audit_play(plant: Callable, label: String) -> bool:
 	rec.state_changed.connect(world._on_state)
 	var play := world._play
 	var business := {"name": "Audit Restorers", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}}
+	# The service's own decided claim, so the card is as tall as in play (the stub's short text left room the real card
+	# does not: gate review of a7d9d27).
+	var decided: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REAL_CLAIM))
+	var on_site := decided.duplicate(true)
+	on_site.merge({"stage": RWTypes.CLAIMSTAGE_ON_SITE, "chosenOptionId": null, "consequence": null}, true)
 	var states := [
 		["no business", {"revision": 0, "stage": "briefing", "business": null, "claim": null}, "form", play.start_button,
 			RWTypes.create_business("ui-create-0", 0, RWPlayControls.DEFAULTS.name, {"line1": RWPlayControls.DEFAULTS.line1,
@@ -241,8 +251,8 @@ func audit_play(plant: Callable, label: String) -> bool:
 				"postcode": RWPlayControls.DEFAULTS.postcode, "country": "AU"})],
 		["home base", {"revision": 1, "stage": "briefing", "business": business, "claim": null}, "job", play.job_button,
 			RWTypes.enter_claim("ui-enter-1", 1)],
-		["on site", {"revision": 2, "stage": "briefing", "business": business, "claim": _claim(RWTypes.CLAIMSTAGE_ON_SITE)}, "", null, {}],
-		["decided", {"revision": 3, "stage": "briefing", "business": business, "claim": _claim(RWTypes.CLAIMSTAGE_DECIDED)}, "finish",
+		["on site", {"revision": 2, "stage": "briefing", "business": business, "claim": on_site}, "", null, {}],
+		["decided", {"revision": 3, "stage": "briefing", "business": business, "claim": decided}, "finish",
 			play.finish_button, RWTypes.complete_claim("ui-complete-3", 3)],
 	]
 	for s in states:
@@ -254,12 +264,27 @@ func audit_play(plant: Callable, label: String) -> bool:
 		for key in shown:
 			if shown[key] != (key == s[2]):
 				_fail("%s: in state %s the %s control is %s" % [label, s[0], key, "shown" if shown[key] else "hidden"])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
 		if s[3] != null:
 			rec.sent.clear()
 			await _click(s[3])
 			await _settle()
 			if rec.sent != [s[4]]:
 				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], (s[3] as Button).text, rec.sent, [s[4]]])
+	# Still decided: a refused Finish (stale revision) and a Finish answered with HTTP 500 and no body.
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-3"}}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("stale-revision (expected-3)")):
+		_fail("%s: a refused Finish shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	_overlaps(world, "%s: after a refused Finish" % label)
+	rec.reply = {"status": 500, "ok": false, "body": null}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("HTTP 500")):
+		_fail("%s: a Finish answered with HTTP 500 shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	_overlaps(world, "%s: after a Finish answered with HTTP 500" % label)
+	rec.reply = Recorder.new().reply
 	var before: String = world._views[world.shown_level()]
 	await _click(play.view_button)
 	var after: String = world._views[world.shown_level()]
@@ -274,6 +299,31 @@ func audit_play(plant: Callable, label: String) -> bool:
 	if not (play.message.visible and play.message.text.contains("invalid-address (postcode-invalid)")):
 		_fail("%s: a refused create-business shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
 	world.free()
+	return true
+
+
+## Fails when the play bar or the start form, while shown, covers any other shown panel or line on screen: each Control
+## placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
+func _overlaps(world: RWWorld, where: String) -> void:
+	for mine in [world._play.bar, world._play.form]:
+		if not _shown(mine):
+			continue
+		for layer in world.find_children("*", "CanvasLayer", true, false):
+			if layer == world._play:
+				continue
+			for other in layer.get_children():
+				if other is Control and _shown(other) and (mine as Control).get_global_rect().intersects((other as Control).get_global_rect()):
+					_fail("%s the play %s %s overlaps %s %s" % [where, "bar" if mine == world._play.bar else "form",
+						(mine as Control).get_global_rect(), layer.get_class() if layer.get_script() == null else layer.get_script().get_global_name(),
+						(other as Control).get_global_rect()])
+
+
+## Shown on screen: the node and every ancestor that can be hidden are visible.
+func _shown(n: Node) -> bool:
+	while n != null:
+		if (n is CanvasItem or n is Node3D or n is CanvasLayer) and not n.visible:
+			return false
+		n = n.get_parent()
 	return true
 
 
@@ -333,6 +383,22 @@ func _controls() -> void:
 	await _control("refusal not shown", "a refused create-business shows nothing", func() -> void:
 		await audit_play(func(w: RWWorld, _s: String) -> void:
 			w._play.message.visibility_changed.connect(func() -> void: w._play.message.visible = false), "<control>"))
+	# Gate review of a7d9d27: the play bar back in the claim card's column, and a Finish that ignores an error status.
+	await _control("play bar in the claim card column", "after a refused Finish the play bar", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._play.bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+				w._play.bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				w._play.bar.offset_left = -16
+				w._play.bar.offset_right = -16, "<control>"))
+	await _control("Finish that ignores an error status", "a Finish answered with HTTP 500 shows nothing", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				for c in w._play.complete_requested.get_connections():
+					w._play.complete_requested.disconnect(c.callable)
+				w._play.complete_requested.connect(func() -> void:
+					await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
+					w._play.show_refusal("", "")), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

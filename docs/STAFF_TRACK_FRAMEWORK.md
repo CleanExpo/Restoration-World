@@ -1,8 +1,12 @@
-# Staff track framework: gap register, agent organisation, goals and specs (v0.1, draft for founder review)
+# Staff track framework: gap register, agent organisation, goals and specs (v0.2, draft for founder review)
 
 Founder directive, 20 October 2026: a brand-new staff member, trained or untrained and knowing nothing about the industry,
 is fast-tracked through admin training and can use everything this product knows to help customers by email, by phone and
 in person. The product represents CARSI, RestoreAssist, Disaster Recovery and NRPG (DR-002, `DECISION_REGISTER.md`).
+
+**v0.2, 20 October 2026.** Adds the opportunity register (section 9, workflow `wf_628b2847-333`), the scenario-library
+result (section 10, workflow `wf_6ec7c8c4-998`), goal O8 with specs SP-35 to SP-49, and decisions D16 to D34 in one list.
+Opportunities are numbered OP-01 to OP-10 so they do not clash with goals O1 to O8.
 
 **How this was made.** Four persona agents walked the product as first-time users (UA untrained admin, CH trained
 insurance claims handler, TA technician moving into admin, CC customer-channels auditor). Two agents mapped the four
@@ -242,6 +246,23 @@ Format: ID. Title. Persona story. Acceptance checks. Depends on. Owner.
 - **SP-33. Decision card redesign and moisture map panel.** TA: "I can read the card." Checks: headline, comparison table, "why" row; map is a UI panel; frame capture legible on white walls. Depends: SP-19. Owner: SA7 (7b).
 - **SP-34. Equipment names and cards, ground and van polish.** All: "I learn what an air mover looks like." Checks: named props, assets CC0 or owned with a licence note; no solid black props in frames. Depends: all above. Owner: SA7.
 
+**O8 Growth and scenario engine (v0.2)**
+- **SP-35. Loss-aware call judge (OP-01).** CH: "What I miss on the call shows up when I reach the house." Checks: 20 scripted calls with known-wrong answers each score FAILED; a golden-sample run keeps every grade when the model changes; a service test shows the site state differs by the call choices. Depends: SP-05, SP-08, D18, D30. Owners: SA4, SA8, SA9.
+- **SP-36. Code of Practice clock (OP-02).** CH: "I see the Code deadline before I miss it." Checks: a claim run past day 10 without an information request raises the complaint event; every timeframe row cites its Code paragraph and edition (the October 2023 update is current; a redraft is pending); a control that deletes a row goes red. Depends: SP-27, G57, D8. Owners: SA2 (2b), SA8.
+- **SP-37. Cohort dashboard and ANZIIF crosswalk (OP-03).** Supervisor: "I see where each new starter is." Checks: every mapped SP appears in the export; an unmapped competency is listed as a gap, not dropped. Depends: SP-29, G60, D31. Owners: SA1, SA7.
+- **SP-38. Standards tags on results (OP-04).** UA: "I see which rule each deduction comes from." Checks: any result-screen deduction without a clause or competency tag fails the build; each tag names an edition; no standard text enters the repo (D22). Depends: SP-29, D22. Owners: SA2, SA9.
+- **SP-39. Numbers register (OP-05, council A4).** All: "Every number I am shown has a source." Checks: every constant, material and house value has a row (value, unit, source tag published, tuned or UNVERIFIED, edition); the service loader refuses a scenario that uses a constant with no row; a lint control with an untagged value goes red. Depends: none. Owners: SA8, SA10.
+- **SP-40. Mould index (OP-06).** TA: "Slow response grows mould, faster on some materials." Checks: at equal humidity and temperature, particleboard reaches visible mould before plasterboard; the model is named and cited before release; no fixed onset hour is shown. Depends: SP-39, D21. Owners: SA6, SA10.
+- **SP-41. cmi5 and xAPI emitter (OP-07).** Employer: "Our learning system records the session." Checks: a test learning record store receives "initialized" and "completed" from a launch with cmi5 parameters; a launch without them records nothing and says so on screen. Depends: SP-29. Owners: SA8, SA7.
+- **SP-42. Credential sample (OP-08).** Technician: "I can show a signed record of what I practised." Checks: the sample validates against Open Badges 3.0; it states "not IICRC certification"; the NRPG name follows D4. Depends: D4, SP-29. Owners: SA5, SA8.
+- **SP-43. Day-2 recall (OP-09).** New handler: "Two days later I am asked what I chose and why." Checks: a recall answer is stored against the original decision id with its timestamp; a recall with no matching decision is refused. Depends: SP-29. Owners: SA1, SA8.
+- **SP-44. Seeded house layouts (OP-10).** Trainer: "No two trainees see the same house." Checks: seeds 1 to 20 give connected room graphs with no unreachable room; the same seed gives the same house twice. Depends: SP-46. Owners: SA7, SA6.
+- **SP-45. Data-driven scenario (council A1).** Dev: "W1 is data, not code." Checks: W1 loads from a validated scenario file; `ZoneId`, `OptionId` and the fee become data; old and new W1 give identical `/world` state and replay; a malformed file is refused with a reason. Depends: SP-39. Owners: SA8, SA9.
+- **SP-46. House description and generator with parity (council A2, A3).** Dev: "The house is a description file." Checks: the generator, given today's house, outputs the same 62 pieces as `PIECES`; `claim_audit.gd` passes unchanged; a control that drops one piece fails; the audits take a house and a scenario as input. Depends: none. Owners: SA7, SA9.
+- **SP-47. Phase-0 spikes (council A5).** SPM: "We know what T3, fibro and the ABS ranking cost before we commit." Checks: three reports, each listing what was searched or built: a filmed T3 raised-floor room; a CC0 search for fibro, weatherboard and lath and plaster with its query log; an ABS TableBuilder dwelling-structure query. Depends: none. Owners: SA10, SA7.
+- **SP-48. Commit-before-reveal triage (council B1).** TA: "I call category, class and hazards before I see the cause." Checks: the service records the prediction before the cause is shown; a reveal before the prediction is refused; the debrief names the specific miss. Depends: SP-45, SP-49. Owners: SA8, SA1.
+- **SP-49. Decision-structure matrix and practitioner panel (council B5).** SPM: "Each scenario earns its place by a decision the others lack." Checks: every slate scenario has a distinct critical decision in the matrix, or is merged and the merge reported; at least 5 practitioners rate the options with agreement published; split decisions are unscored or labelled "defensible either way". Depends: D16, D24. Owners: SA6, SA2, SPM.
+
 ---
 
 ## 4. Founder decisions
@@ -254,7 +275,7 @@ Format: ID. Title. Persona story. Acceptance checks. Depends on. Owner.
   - **Option C.** Make the track a separate product. This breaks "service owns state" and the shared progression model.
   - Recommendation: A. It is the only option where a new admin can start on day one.
 - **D3. Which Disaster Recovery voice does the trainee hear?** The sources conflict: a Brisbane contractor with a 1300 line (`DR-New/SITE_STRUCTURE.md`), a distributor "not service provider" (`Disaster Recovery/CLAUDE.md`), or the NRPG platform (`DR-New/AGENTS.md`) (BM-R). It blocks SP-25 and the phone scripts.
-- **D4. Which NRPG name, points split and module list are canonical?** The file evidence:
+- **D4. Which NRPG name, points split and module list are canonical?** The opportunity scan found the same three name expansions in public sources (its FD3); SP-42 waits on this. The file evidence:
   - Three name expansions (BM-C-F3).
   - Two points splits (BM-C-F9).
   - Module counts of 14, 20, 22 and 24, against the "21" RW assumes (BM-C-F6).
@@ -270,6 +291,25 @@ Format: ID. Title. Persona story. Acceptance checks. Depends on. Owner.
 - **D13. Authorise a live click test of the client?** Partly answered: the coordinator confirmed G2 and G3 in the code (see the evidence note at the top). A live click test needs no founder approval; SA9 (9c) runs it as the first step of SP-01.
 - **D14. Does RW define the admin curriculum before CARSI builds Administration Development (P8, IDEA, no spec), or wait?** I recommend RW goes first, with "coming in CARSI" labels (BM-C-Q3).
 - **D15. Who owns the "1%" backlog in G52 and G39 (assets, branded yard, van)?** I recommend deferral until O1 to O5 are closed, and CC0 or owned assets only.
+- **D16. Who reviews industry content (G54)?** A restoration reviewer and an insurance reviewer, named by the founder. Every content item ships with a source line and a reviewer tick. Also the opportunity scan's FD8.
+- **D17. May one named agent open `docs/research/IICRC-S500-facts.md` for category checks (G55)?** Until answered, no agent opens it.
+- **D18. How are calls presented to the trainee: text, recorded audio or synthetic voice (G62)?** I recommend text first, voice after the D30 trial.
+- **D19. What "36 scenarios" means (council D1).** I recommend 36 distinct base scenarios as the long-run target, tiers as a difficulty setting, and release one shipping only the water scenarios that pass the matrix (SP-49).
+- **D20. Release one scope (council D2).** I recommend water only, on T1 and T2, with T3 only if its spike passes (SP-47).
+- **D21. Approve or defer mould, fire, crime scene and biohazard (council D3).** I recommend mould approved for phase 2 design only (SP-40), and fire, crime scene and biohazard deferred until after the pilot and a psychologist review.
+- **D22. Licence route for IICRC material (council D4).** I recommend in-house rules only, no standard text in the repo or any AI pipeline, until a lawyer rules; physics from open or government references.
+- **D23. Strata as house type T6 (council D5).** I recommend yes in the model, built in phase 2 or later (also G58).
+- **D24. Scenario count set by evidence (council D6).** I recommend the matrix (SP-49) sets the honest count; scenarios that share a critical decision merge into one scenario with levers.
+- **D25. Sharing and user-written scenarios (council D7).** I recommend release one single-user, with a reviewed parameter whitelist and no free text.
+- **D26. "Real physics" wording (council D8).** I recommend never claiming it: "calibrated to X" only after a comparison, otherwise "indicative".
+- **D27. Neuroscience scope (council D9).** I recommend two testable mechanisms only: a time-pressure unlock and occupant communication decisions.
+- **D28. Expert and asset spend (council D10).** Founder only. I recommend a small subject-matter-expert budget for water in phase 1 (an electrician and a water restoration practitioner); it is not sized yet.
+- **D29. Pilot offers (opportunity FD1).** May the agents prepare, without contacting anyone, pilot offers for one IICRC school, one RTO, one insurer and one TAFE?
+- **D30. Voice and AI-judge budget (opportunity FD2).** Decide after a 20-call trial (SP-35).
+- **D31. Lead buyer (opportunity FD4).** I recommend insurers and their claims contractors first (OP-01 to OP-03), RTOs second.
+- **D32. Continuing-education credit (opportunity FD5).** May we ask IICRC whether simulation hours can count?
+- **D33. Disaster Ready Fund (opportunity FD6).** Pursue a grant? The applicant must be a state agency, council or non-profit.
+- **D34. Next market (opportunity FD7).** New Zealand before the UK and US, or hold both until the Australian insurer module is proven?
 
 ---
 
@@ -322,8 +362,7 @@ CG15 is settled by DR-002. The rest become gaps G53 to G62, each with an owner. 
 | G61 | Brand assets not mapped (logos, colours, fonts, tone rules) and brand wording rules not machine-checked (CG13, CG16) | M | SA5 (5d) | Brand asset inventory; a build-time banned-phrase and unsourced-number check |
 | G62 | Call presentation undecided: text, recorded audio or synthetic voice (CG19); privacy, Spam Act, call recording and state variation not applied (CG20) | m | SA4, SA2 | A format decision before call scripts are authored (D18); sources for each rule; legal review (D8) |
 
-New founder decisions from this section: **D16** who reviews industry content; **D17** whether one named agent may open
-`docs/research/IICRC-S500-facts.md` for category checks; **D18** how calls are presented to the trainee.
+New founder decisions from this section are D16, D17 and D18 in section 4.
 
 ## 7. How the agents run
 
@@ -335,4 +374,81 @@ as separate dispatches carrying that senior's brief, not as nested calls.
 
 A separate council (house types, scenario catalogue and science, learning science, market) is running for the founder's
 scenario-library directive: 36 or more scenarios across water, fire and smoke, mould, crime scene and biohazard, on the
-five most common Australian house types. Its result feeds SA6 and the L17 scenario list in v0.2 of this document.
+five most common Australian house types. Its result is section 10.
+
+---
+
+## 9. Opportunity register (v0.2)
+
+Six market scouts (training simulations, claims handling, Australian building science, credentials and learning,
+adjacent markets, technology) ran 57 searches and returned 44 opportunities; a strategist ranked them by value to the
+founder's goals, speed of a first slice and difficulty to copy (workflow `wf_628b2847-333`, 20 October 2026). Sources are
+scout-reported (class L). Three were reopened by the coordinator: the Insurance Council Code of Practice page and the
+1EdTech Open Badges page confirmed the memo; training.gov.au returned no text to the fetch tool, so CPPCLO4104 is not
+checked. Fifteen claims the scouts flagged as unverified (vendor outcome figures, market sizes, insurer willingness to pay,
+mould onset hours) are leads only and must not appear in product or marketing copy.
+
+- **OP-01. Claims-handler track where the call hits the same simulated house.** A wrong answer on the phone produces a wrong outcome on site. No competitor links the two. Build: a scripted FNOL call with hidden facts drawn from L2 state and a rubric judge. Run it text-only first, voice later. Three dialogue choices change what the site visit finds. Benefits: new handlers, insurers, TPAs, restorers. Brands: RestoreAssist, Disaster Recovery, CARSI. First step: attach one call scene to the burst-hose loss. Serves: G9, G12, G34, G33, SP-05, SP-08, SP-20. The AI-judge layer is a new spec (SP-35). Sources: https://www.outdoo.ai/solutions/claims-roleplay-training ; https://wireface.dev/simulator/ ; https://github.com/aws-samples/sample-ai-assisted-call-center-agent-training ; https://tsagroup.com.au/services/ai-conversation-simulation/
+- **OP-02. Code-of-Practice clock and AFCA failure-path scenarios.** Score handlers on General Insurance Code timeframes, with a visible "AFCA complaint" consequence. Build: a rules table plus calendar, then 5 scenario cards. Each has a clean path and a failure path. Benefits: handlers, loss adjusters, insurers. Brands: CARSI, NRPG, RestoreAssist. First step: encode Code paragraphs 68-77 and 81 and run 3 scripted claims. Serves: G32, G57, SP-27, SP-14. New spec: SP-36. Sources: https://insurancecouncil.com.au/cop/ ; https://www.afca.org.au/media/2104/download ; https://financialrights.org.au/wp-content/uploads/2025/09/250829_afcaapproach_gi-claims-handling.pdf
+- **OP-03. Surge-onboarding pack, white-label for insurers.** A 90-minute "first catastrophe week" module plus a cohort dashboard. Build: map 8-10 SPs to ANZIIF Level 1 competencies, then a handler scorecard. Benefits: insurers, TPAs, loss adjusters. Brands: RestoreAssist, CARSI, NRPG. First step: a one-page crosswalk. Serves: G1, G60, SP-04, SP-29, SP-32. New spec: SP-37. Sources: https://insurancecouncil.com.au/wp-content/uploads/2025/09/ICA-Submission_Building-a-skilled-and-adaptable-workforce.pdf ; https://anziif.com/-/media/files/about/claims-handling-framework/anziif-claims-handling-framework-pdf.pdf?hash=0E12DD47C000F6789DEFBEF62E050D6E&rev=59550ed814f04b099d72eff2f6e5e4b0 ; https://www.fma.govt.nz/assets/Reports/Weather-Events-Claims-Insights.pdf ; https://tools.naturalhazards.com.au/recommendation/rec330-4415
+- **OP-04. Standards-tagged scoring (S500/S520, CPPCLO4104, ANZIIF) on every result screen.** Every score deduction shows the standard or competency behind it. Build: a tag table plus an evidence export mapped to unit elements. This is mapping, not replacement of an RTO assessor. Benefits: RTOs, employers, insurers. Brands: CARSI, NRPG. First step: tag 3 L2 outcomes. Serves: G6, G25, G34, SP-19, SP-29. New spec: SP-38. Sources: https://www.insurancenews.com.au/local/water-restoration-standard-sets-new-benchmark-for-claims ; https://incleanmag.com.au/recognition-not-reinvention/ ; https://training.gov.au/training/details/CPPCLO4104 ; https://www.asqa.gov.au/sites/default/files/2025-10/Practice%20Guide%20%20-%20Recognition%20of%20Prior%20Learning%20and%20Credit%20Transfer.pdf
+- **OP-05. Cited house library: five archetypes, climate zone, labelled materials.** Every house, zone and material value carries a source tag. Published values are separated from tuned ones. Build: an archetype table (ABS, CSIRO), a postcode-to-climate-zone lookup, and a materials CSV with a "source" column. Benefits: learners, facility builders, marketing. Brands: CARSI, Disaster Recovery, RestoreAssist. First step: a one-page table of five archetypes against their ABS and CSIRO rows. Serves: scenario library work (section 8 of the framework), G51, G55. New spec: SP-39. Sources: https://www.abs.gov.au/census/about-census/census-statistical-independent-assurance-panel-report/36-dwellings ; https://ahd.csiro.au/australian-housing-data/ ; https://www.abcb.gov.au/abcb-data-resources ; https://abcb.prod.abcb.gov.au/editions/ncc-2025/adopted/volume-one/j-energy-efficiency/36-material-properties
+- **OP-06. Mould engine and graph-based moisture/smoke solver.** The player feels slow response. Particleboard hits visible mould before plasterboard. Build: an RH/temperature/time index per material, then a room-graph moisture model. Validate offline only. Benefits: learners, CARSI assessment. Brands: CARSI, Disaster Recovery. First step: a scratch-scene index test. Serves: G25, G55, SP-19. New spec: SP-40. Sources: https://web.ornl.gov/sci/buildings/conf-archive/2007%20B10%20papers/162_Viitanen.pdf ; https://github.com/FireDynamics/ARTSS ; https://github.com/godotengine/godot-proposals/issues/2094
+- **OP-07. Godot cmi5/xAPI emitter and scenario ladder (guided, challenge, unguided).** Any LMS or RTO can launch and track the game. Unguided results feed a manager skills-gap view. Build: cmi5 launch, "initialized" and "completed" statements to a test LRS, and a mode flag on the L2 card. Benefits: employers, RTOs. Brands: CARSI, RestoreAssist. First step: the mode flag with a local JSON log, then the emitter. Serves: G3, G6, G60, SP-01, SP-29. New spec: SP-41. Sources: https://aicc.github.io/CMI-5_Spec_Current/flows/cmi5-overview.html ; https://github.com/xapijs/cmi5 ; https://github.com/e-ucm/xasu ; https://www.knoxlabs.com/products/interplay-learning
+- **OP-08. Verifiable credential ledger plus NRPG registry feed.** Signed Open Badges 3.0 with replay evidence. NRPG profiles show live verified training next to IICRC status. Build: one JSON-LD sample, a credential schema and a mock NRPG profile. CARSI credentials stay "not IICRC certification". Benefits: technicians, employers, insurers. Brands: CARSI, NRPG, Disaster Recovery. First step: the sample. Settle the NRPG legal name first (FD3). Serves: G6, G42, G45, G60, SP-25, SP-29. New spec: SP-42. Sources: https://www.1edtech.org/standards/open-badges ; https://standards.1edtech.org/open-badges/guides/standards/v3p0/impl ; https://disasterrecovery.com.au/about/nrpg-expertise ; https://iicrc.org/iicrcfaqs/
+- **OP-09. Spaced retrieval loop with measured retention.** Day-2, week-1 and month-1 recall prompts keyed to L2 decisions, with published retention data. Build: a 3-question day-2 prompt logged against the original choice. Benefits: new handlers, employers, CEC applications. Brands: CARSI, RestoreAssist. First step: the day-2 prompt and one week of internal pilot data. Serves: G6, SP-29. New spec: SP-43. Sources: https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2021.581216/full ; https://journals.sagepub.com/doi/full/10.3102/0034654320933544 ; https://doi.org/10.1186/s40594-024-00468-5
+- **OP-10. Procedural AU house generator plus learner-built facility.** Seeded layouts of the five builds, so no two trainees see the same loss. Players design a training facility and export it. Build: a treemap and backbone-corridor generator whose room graph doubles as the water-migration and smoke graph. Add a minimal facility data file that L1 writes and L2 reads. Benefits: learners, aspiring RTOs. Brands: CARSI, NRPG, Disaster Recovery. First step: one house type, seeds 1-20. Serves: G33, G58, scenario library. New spec: SP-44. Sources: https://github.com/Ryan-M3/housify ; https://mpewsey.github.io/ManiaMap.Godot/md_pages_layout_generation_instructions.html ; https://www.accuserve.com/flood-house-training ; https://www.lever360.com/lv/rti/restoration-technical-institute
+
+Later, not top 10:
+- IICRC schools lab-extension (https://www.coach8.com.au/).
+- CEC approval for logged game hours (https://iicrc.org/iicrcfaqs/).
+- NZ pack (https://www.branz.co.nz/design-build/publications/household-energy-end-use-project-2-moisture-in-new-zealand-homes).
+- Disaster Ready Fund community game (https://www.nema.gov.au/our-work/key-programs/disaster-ready-fund).
+- Strata first hour of a leak (https://www.strataplus.com.au/wp-content/uploads/2025/04/Australasian_Strata_Insights_2024_Report.pdf).
+- Biohazard pack (https://incleanmag.com.au/recognition-not-reinvention/).
+- Godot 4.6 uplift (https://godotengine.org/releases/4.6/).
+- Gaussian splats (https://godotengine.org/asset-library/asset/5076).
+
+## 10. Scenario library (v0.2)
+
+From the scenario-library council's DEV agent (workflow `wf_6ec7c8c4-998`, 20 October 2026). It verified four code facts
+itself: `PIECES` in `claim_site.gd` is a hard-coded list of 62 pieces; `tools/build_room_kit.py` takes no room list;
+`scenario.ts` holds `ZoneId` and `OptionId` as closed unions and the fee as a constant; `claim_audit.gd` walks `PIECES`
+directly.
+
+**Verdict.** Build a data-driven simulator: houses are parameter sets, scenarios are data files, the service computes
+every outcome. Release one is water only on two or three house types, single-user, with every number tagged by source and
+labelled "indicative" where it is not calibrated (D20, D26).
+
+**House types.** Rank order is UNVERIFIED: ABS publishes no count by build type, and wall-material shares are 2008 data.
+
+| Code | Type | Release |
+|---|---|---|
+| T1 | Slab-on-ground brick veneer or clad project home, c. 1990 to now | Release one |
+| T2 | Post-war to 1980s brick veneer cottage, slab or subfloor; high asbestos probability to about 1990 | Release one |
+| T3 | Raised timber "Queenslander" on stumps, c. 1880 to 1940s | If the SP-47 spike passes |
+| T4 | Fibro cottage, c. 1940s to 1980s | Phase 2, if assets exist |
+| T5 | Federation, Victorian or interwar double brick, terraces | Phase 2 or later |
+| T6 | Low-rise strata (D23) | Phase 2 or later |
+
+**Phase 1 water slate**, one distinct critical decision each, subject to the matrix (SP-49):
+- W1 washing machine hose (built; the guided onboarding run).
+- W3 kitchen flexi hose under cabinetry: remove cabinetry or dry in place.
+- W9 dishwasher leak under timber flooring: dry the floor or replace it.
+- W4 concealed wall pipe leak: cavity drying or removal, as category ages with time.
+
+Mould (WM1 to WM10, M1 to M5) is design-only until D21. Fire, crime scene and biohazard are not scheduled.
+
+**Phases.**
+- Phase 0, no new content: SP-45, SP-46, SP-39, SP-47. Gate: the service check, the type check, the claim audit and the filmed run all pass with W1 played identically.
+- Phase 1, first variation: SP-48, T1 and T2 as parameter sets, the slate above, levers (hours to response, occupant, hidden-damage reveal), SP-49, a pilot with about 10 experienced restorers and 10 novices.
+- Phase 2: the rest of the water slate the matrix supports, T4 to T6 where assets allow, a single-user facility builder, mould if D21 says yes.
+
+**Fidelity rules.** Psychrometrics is a real model with public formulas. Material drying is a tagged lookup with property
+tests (more airflow cannot slow drying; wetter cannot dry sooner) until compared with real dry logs. Mould needs a named
+published model before any mould scenario ships (SP-40). Hard safety rules are service code, each with a test that tries
+the forbidden action and a control that goes red when the rule is removed.
+
+**Facility builder.** A facility is a saved configuration (site, climate zone, season, house type, era, rooms from a
+whitelist, occupants, loss source, hours before response, hazard overlays), validated by the service, which refuses
+invalid combinations with a reason (D25).

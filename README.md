@@ -37,7 +37,8 @@ a drying plan on the decision card, and the house shows the consequence.
 |---|---|
 | ![Lounge](docs/media/l2-lounge-eye.jpg) | ![Claim house](docs/media/l2-exterior.jpg) |
 
-Before and after the decision:
+After the decision: the card shows the chosen plan and its consequence, and every zone reads dried. Left, the house
+before the windows, roof and lawn were added; right, the house now.
 
 ![Decision and consequence](docs/media/l2-consequence.jpg)
 

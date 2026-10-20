@@ -199,6 +199,84 @@
       "md5": "30cb990f0569e90c5e7e7ef81f0e3b6f",
       "sha256": "f565985fe68d42b6638080c52628f13312b178001d758ef89fe76adb773fb227",
       "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "corrugated_iron_diff_1k.jpg",
+      "asset": "corrugated_iron",
+      "map": "Diffuse",
+      "physical_size_m": 1.12,
+      "authors": "Jenelle van Heerden (Processing), Dimitrios Savva (Photography)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_diff_1k.jpg",
+      "bytes": 719557,
+      "md5": "fabb629c5ad6f427e6862bb4043564bd",
+      "sha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "corrugated_iron_nor_gl_1k.jpg",
+      "asset": "corrugated_iron",
+      "map": "nor_gl",
+      "physical_size_m": 1.12,
+      "authors": "Jenelle van Heerden (Processing), Dimitrios Savva (Photography)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+      "bytes": 755185,
+      "md5": "02249d61a2b1839552938f35a20d075a",
+      "sha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "corrugated_iron_arm_1k.jpg",
+      "asset": "corrugated_iron",
+      "map": "arm",
+      "physical_size_m": 1.12,
+      "authors": "Jenelle van Heerden (Processing), Dimitrios Savva (Photography)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_arm_1k.jpg",
+      "bytes": 513485,
+      "md5": "1aa3a922ef522a8b98e6d38a810d8a3e",
+      "sha256": "5502fae08a0b530cff8608951dc180d45c06b2f2f92f2f893c894710b7ee1792",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "leafy_grass_diff_1k.jpg",
+      "asset": "leafy_grass",
+      "map": "Diffuse",
+      "physical_size_m": 2.0,
+      "authors": "Charlotte Baglioni (All)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+      "bytes": 1195394,
+      "md5": "0dbc071e91d6905edfcfbe8eb785a1ab",
+      "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "leafy_grass_nor_gl_1k.jpg",
+      "asset": "leafy_grass",
+      "map": "nor_gl",
+      "physical_size_m": 2.0,
+      "authors": "Charlotte Baglioni (All)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+      "bytes": 1466049,
+      "md5": "8279e096e204ea326d57a318869f99df",
+      "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
+    },
+    {
+      "file": "leafy_grass_arm_1k.jpg",
+      "asset": "leafy_grass",
+      "map": "arm",
+      "physical_size_m": 2.0,
+      "authors": "Charlotte Baglioni (All)",
+      "licence": "CC0 1.0",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_arm_1k.jpg",
+      "bytes": 1010081,
+      "md5": "44fb4e40ef0f3425a7d1a14bc328e4d8",
+      "sha256": "95432451cb2693794459fe7ea339ea9ffdb5959c40373740f80a4aa1703f089d",
+      "founder_ok": "yes (CC0 libraries for the demo slice, founder, 19/10/2026)"
     }
   ]
 }

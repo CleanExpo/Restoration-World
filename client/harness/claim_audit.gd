@@ -13,7 +13,11 @@ extends SceneTree
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
-##     and it draws only its own glTF material, whose textures are listed files. No metre-UV or real-size rule.
+##     and it draws only its own glTF material, whose textures are listed files. No metre-UV or real-size rule;
+##   - windows, ceiling, roof, gable ends and lawn (demo slice item 2b part 2) are kit pieces like the walls; a window's
+##     frame and glass take claim_site.gd WINDOW_ROLES by surface name;
+##   - the camera cutaway in every view hides the ceiling, gable ends and roof outside ROOFED_VIEWS, the zone labels inside
+##     them, and nothing else.
 ## `--control` plants single defects and fails unless each raises its own named finding.
 ## Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
@@ -106,6 +110,15 @@ func _init() -> void:
 	audit(bare, [], "claim site, no claim")
 	bare.free()
 	print("CLAIM AUDIT: %d zone states, %d triangles on screen (budget %d)" % [STATES.size() + 1, triangles, BUDGET])
+	for view in RWClaimSite.ROOFED_VIEWS:
+		if not RWClaimSite.VIEWS.has(view):
+			_fail("claim_site.gd: roofed view %s is not a camera view" % view)
+	for view in RWClaimSite.VIEWS:
+		var cut := RWClaimSite.build_world()
+		RWClaimSite.apply_cutaway(cut, view)
+		check_cutaway(cut, view, "cutaway")
+		cut.free()
+	print("CLAIM AUDIT: cutaway checked in %d camera views" % RWClaimSite.VIEWS.size())
 	if "--control" in OS.get_cmdline_user_args():
 		_controls()
 	if fails.is_empty():
@@ -219,7 +232,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 				placed.basis.get_euler() * 180.0 / PI, declared["at"], declared["turn"]])
 		var zone: String = declared["zone"]
 		var wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
-		var want: String = "" if declared["kind"] in ["equipment", "furniture"] else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
+		var want: String = "" if declared["kind"] in ["equipment", "furniture", "window"] else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
 			continue
@@ -227,14 +240,17 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			if declared["kind"] == "furniture":
 				_check_own_material(mi, s, file, where)
 			else:
+				var r: String = (_reference[file] as Dictionary).get(SceneAudit._arrays_hash(mi.mesh, s), "")
 				if declared["kind"] == "equipment":
 					# A prop surface takes the material for the role its geometry has in the file on disk (as the home base).
-					var r: String = (_reference[file] as Dictionary).get(SceneAudit._arrays_hash(mi.mesh, s), "")
 					want = RWHomeBase.ROLE_MATERIALS.get(r, "<no material for role %s>" % r)
+				elif declared["kind"] == "window":
+					# A window surface likewise: frame or glass, by its name in window_2.glb (demo slice item 2b part 2).
+					want = RWClaimSite.WINDOW_ROLES.get(r, "<no material for window surface %s>" % r)
 				var mat := mi.get_surface_override_material(s)
 				if mat == null or not SceneAudit._audited().has(mat.resource_path):
 					_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
-				elif mat.resource_path != want and declared["kind"] == "equipment":
+				elif mat.resource_path != want and declared["kind"] in ["equipment", "window"]:
 					_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
 				elif mat.resource_path != want:
 					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
@@ -416,6 +432,41 @@ func _check_mappings() -> void:
 	for r in RWHomeBase.ROLE_MATERIALS:
 		if not SceneAudit._audited().has(RWHomeBase.ROLE_MATERIALS[r]):
 			_fail("home_base.gd: role %s maps to %s, which the material audit does not check" % [r, RWHomeBase.ROLE_MATERIALS[r]])
+	for r in RWClaimSite.WINDOW_ROLES:
+		if not SceneAudit._audited().has(RWClaimSite.WINDOW_ROLES[r]):
+			_fail("claim_site.gd: window surface %s maps to %s, which the material audit does not check" % [r, RWClaimSite.WINDOW_ROLES[r]])
+
+
+## The camera cutaway for one view (demo slice item 2b part 2): the ceiling, gable ends and roof are hidden exactly in the
+## views outside ROOFED_VIEWS, the zone labels exactly in ROOFED_VIEWS, and nothing else is hidden. The world was built
+## by build_world and then cut away for the view.
+func check_cutaway(world: Node3D, view: String, label: String) -> void:
+	var roofed := view in RWClaimSite.ROOFED_VIEWS
+	for node in world.get_children():
+		var shown := (node as Node3D).visible
+		var want := true
+		if node.has_meta("kind") and String(node.get_meta("kind")) in RWClaimSite.CUTAWAY_KINDS:
+			want = roofed
+		elif node is Label3D:
+			want = not roofed
+		if shown != want:
+			_fail("%s: %s is %s in view %s; the cutaway %s it" % [label, node.name, "shown" if shown else "hidden", view,
+				"shows" if want else "hides"])
+
+
+func _cutaway_control(label: String, world: Node3D, view: String, needle: String) -> void:
+	var before := fails.size()
+	check_cutaway(world, view, "<control: %s>" % label)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	world.free()
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
 
 
 func _from_disk(path: String) -> Material:
@@ -627,6 +678,34 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(d[0].get_node("furn_0") as Node3D).position.x += 1.0
 	_control("sofa out of place", d[0], d[1], "furn_0: placed at")
+
+	# Demo slice item 2b part 2: a window's glass painted with the wall material, and three broken cutaways.
+	d = _drawn(STATES["on-site"])
+	for node in d[0].get_children():
+		if node.has_meta("kind") and node.get_meta("kind") == "window":
+			var win := RWHomeBase._meshes(node, [])[0] as MeshInstance3D
+			for s in win.mesh.get_surface_count():
+				if win.mesh.surface_get_name(s) == "glass":
+					win.set_surface_override_material(s, load(RWClaimSite.MATERIALS["wall"]["dry"]))
+			break
+	_control("window glass drawn as wall", d[0], d[1], "its role takes res://assets/materials/window_glass.tres")
+
+	var cut := RWClaimSite.build_world()
+	RWClaimSite.apply_cutaway(cut, "claim-wide")
+	(cut.get_node("piece_13") as Node3D).visible = false
+	_cutaway_control("cutaway hides the lounge wall", cut, "claim-wide", "piece_13 is hidden in view claim-wide")
+
+	cut = RWClaimSite.build_world()
+	RWClaimSite.apply_cutaway(cut, "claim-wide")
+	for node in cut.get_children():
+		if node.has_meta("kind") and node.get_meta("kind") == "roof":
+			(node as Node3D).visible = true
+	_cutaway_control("roof left on in the overhead view", cut, "claim-wide", "is shown in view claim-wide; the cutaway hides it")
+
+	cut = RWClaimSite.build_world()
+	RWClaimSite.apply_cutaway(cut, "lounge-eye")
+	(cut.get_node("zone_lounge-carpet") as Node3D).visible = true
+	_cutaway_control("zone label drawn at eye height", cut, "lounge-eye", "zone_lounge-carpet is shown in view lounge-eye")
 
 	d = _drawn(STATES["on-site"])
 	before = fails.size()

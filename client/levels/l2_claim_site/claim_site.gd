@@ -15,7 +15,19 @@ const MATERIALS := {
 	"carpet": {"dry": "res://assets/materials/carpet.tres", "wet": "res://assets/materials/carpet_wet.tres"},
 	"wall": {"dry": "res://assets/materials/plaster_wall.tres", "wet": "res://assets/materials/plaster_wall_wet.tres"},
 	"yard": {"dry": "res://assets/materials/concrete_floor.tres", "wet": "res://assets/materials/concrete_floor.tres"},
+	## Demo slice item 2b part 2: the ceiling and the gable ends are painted like the walls; the roof is galvanised iron.
+	"ceiling": {"dry": "res://assets/materials/plaster_wall.tres", "wet": "res://assets/materials/plaster_wall.tres"},
+	"gable": {"dry": "res://assets/materials/plaster_wall.tres", "wet": "res://assets/materials/plaster_wall.tres"},
+	"roof": {"dry": "res://assets/materials/roof.tres", "wet": "res://assets/materials/roof.tres"},
+	"lawn": {"dry": "res://assets/materials/lawn.tres", "wet": "res://assets/materials/lawn.tres"},
 }
+## A window insert (kind "window") takes a material per surface, by the surface's name in window_2.glb.
+const WINDOW_ROLES := {"frame": "res://assets/materials/trim.tres", "glass": "res://assets/materials/window_glass.tres"}
+## The camera cutaway: these kinds are hidden in every view except ROOFED_VIEWS, so the overhead views see into the rooms.
+## The zone labels are the other way round: they belong to the overhead inspection views, and at eye height a label drawn
+## over the walls would cover the room.
+const CUTAWAY_KINDS := ["ceiling", "gable", "roof"]
+const ROOFED_VIEWS := ["exterior", "lounge-eye"]
 ## The house on the kit's 2 m grid, y up: laundry x 0..6, z 0..2 (tiles); lounge x 0..6, z 2..8 (carpet).
 ## [file, x, z, rotation, kind, zone id or ""]. Zone ids are the service's (RWTypes.ZONEID_*).
 const PIECES := [
@@ -28,11 +40,25 @@ const PIECES := [
 	## The wall between the laundry and the lounge, with the laundry door at x 1. The two plain panels are the wet wall.
 	["wall_door_2.glb", 1, 2, 0, "wall", ""], ["wall_2.glb", 3, 2, 0, "wall", "lounge-wall"], ["wall_2.glb", 5, 2, 0, "wall", "lounge-wall"],
 	["wall_2.glb", 1, 0, 0, "wall", ""], ["wall_2.glb", 3, 0, 0, "wall", ""], ["wall_2.glb", 5, 0, 0, "wall", ""],
-	["wall_2.glb", 1, 8, 0, "wall", ""], ["wall_door_2.glb", 3, 8, 0, "wall", ""], ["wall_2.glb", 5, 8, 0, "wall", ""],
+	["wall_window_2.glb", 1, 8, 0, "wall", ""], ["wall_door_2.glb", 3, 8, 0, "wall", ""], ["wall_window_2.glb", 5, 8, 0, "wall", ""],
 	["wall_2.glb", 0, 1, 90, "wall", ""], ["wall_2.glb", 0, 3, 90, "wall", ""], ["wall_2.glb", 0, 5, 90, "wall", ""], ["wall_2.glb", 0, 7, 90, "wall", ""],
-	["wall_2.glb", 6, 1, 90, "wall", ""], ["wall_2.glb", 6, 3, 90, "wall", ""], ["wall_2.glb", 6, 5, 90, "wall", ""], ["wall_2.glb", 6, 7, 90, "wall", ""],
+	["wall_window_2.glb", 6, 1, 90, "wall", ""], ["wall_2.glb", 6, 3, 90, "wall", ""], ["wall_2.glb", 6, 5, 90, "wall", ""], ["wall_window_2.glb", 6, 7, 90, "wall", ""],
 	["corner_post.glb", 0, 0, 0, "wall", ""], ["corner_post.glb", 6, 0, 0, "wall", ""], ["corner_post.glb", 0, 2, 0, "wall", ""],
 	["corner_post.glb", 6, 2, 0, "wall", ""], ["corner_post.glb", 0, 8, 0, "wall", ""], ["corner_post.glb", 6, 8, 0, "wall", ""],
+	## Demo slice item 2b part 2. Windows on the sun side (the afternoon sun comes from +x, +z): two in the south lounge
+	## wall, one in the east lounge wall, one in the east laundry wall, each in a wall_window_2 above.
+	["window_2.glb", 1, 8, 0, "window", ""], ["window_2.glb", 5, 8, 0, "window", ""],
+	["window_2.glb", 6, 1, 90, "window", ""], ["window_2.glb", 6, 7, 90, "window", ""],
+	## A ceiling over every room cell, a gable roof along z with its ridge over x 3, and the two gable ends.
+	["ceiling_2x2.glb", 1, 1, 0, "ceiling", ""], ["ceiling_2x2.glb", 3, 1, 0, "ceiling", ""], ["ceiling_2x2.glb", 5, 1, 0, "ceiling", ""],
+	["ceiling_2x2.glb", 1, 3, 0, "ceiling", ""], ["ceiling_2x2.glb", 3, 3, 0, "ceiling", ""], ["ceiling_2x2.glb", 5, 3, 0, "ceiling", ""],
+	["ceiling_2x2.glb", 1, 5, 0, "ceiling", ""], ["ceiling_2x2.glb", 3, 5, 0, "ceiling", ""], ["ceiling_2x2.glb", 5, 5, 0, "ceiling", ""],
+	["ceiling_2x2.glb", 1, 7, 0, "ceiling", ""], ["ceiling_2x2.glb", 3, 7, 0, "ceiling", ""], ["ceiling_2x2.glb", 5, 7, 0, "ceiling", ""],
+	["roof_gable_2.glb", 3, 1, 0, "roof", ""], ["roof_gable_2.glb", 3, 3, 0, "roof", ""],
+	["roof_gable_2.glb", 3, 5, 0, "roof", ""], ["roof_gable_2.glb", 3, 7, 0, "roof", ""],
+	["gable_end_6.glb", 3, 0, 0, "gable", ""], ["gable_end_6.glb", 3, 8, 0, "gable", ""],
+	## The lawn the site stands on, so the yard slab no longer floats in the sky.
+	["ground_200.glb", 3, 4, 0, "lawn", ""],
 ]
 ## Equipment props (L2 review round 3, note 8): the washing machine whose hose burst stands in the laundry, and the
 ## technician's drying equipment waits on the slab along the east wall. [file in RWHomeBase.EQUIPMENT, x, z, rotation].
@@ -66,6 +92,10 @@ const VIEWS := {
 	"zone-close": [Vector3(7.8, 4.8, 10.0), Vector3(5.4, 0.9, 3.0), 55.0],
 	"decision-card": [Vector3(5.2, 16.0, 7.6), Vector3(4.6, 0.0, 3.2), 50.0],
 	"consequence": [Vector3(8.5, 7.5, 11.5), Vector3(5.8, 0.5, 3.5), 50.0],
+	## Demo slice item 2b part 2, with the roof on: the house from the street on the sun side, and the lounge at eye
+	## height looking at the sunlit windows.
+	"exterior": [Vector3(14.0, 2.4, 16.5), Vector3(5.5, 2.0, 5.0), 45.0],
+	"lounge-eye": [Vector3(0.9, 1.55, 2.5), Vector3(4.2, 0.9, 7.6), 65.0],
 }
 const VIEW_MOVE_S := 1.0
 
@@ -91,6 +121,7 @@ func _ready() -> void:
 	_cam = Camera3D.new()
 	add_child(_cam)
 	_set_pose(VIEWS["claim-wide"])
+	apply_cutaway(_world, "claim-wide")
 	_hud = RWHud.new()
 	add_child(_hud)
 	_panel = RWClaimPanel.new()
@@ -123,7 +154,12 @@ static func build_world() -> Node3D:
 		piece.set_meta("kind", p[4])
 		piece.set_meta("zone", p[5])
 		piece.set_meta("file", p[0])
-		_paint(piece, MATERIALS[p[4]]["dry"])
+		if p[4] == "window":
+			for mi in RWHomeBase._meshes(piece, []):
+				for s in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, load(WINDOW_ROLES[mi.mesh.surface_get_name(s)]))
+		else:
+			_paint(piece, MATERIALS[p[4]]["dry"])
 		world.add_child(piece)
 	for i in PROPS.size():
 		var q: Array = PROPS[i]
@@ -202,6 +238,16 @@ static func apply_zones(world: Node3D, zones: Array) -> void:
 		label.text = zone_text(zone) if typeof(zone) == TYPE_DICTIONARY else ""
 
 
+## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the zone labels
+## only outside them. Nothing else changes.
+static func apply_cutaway(world: Node3D, view: String) -> void:
+	for piece in world.get_children():
+		if piece.has_meta("kind") and String(piece.get_meta("kind")) in CUTAWAY_KINDS:
+			(piece as Node3D).visible = view in ROOFED_VIEWS
+	for id in ZONE_ANCHORS:
+		(world.get_node("zone_" + id) as Node3D).visible = not view in ROOFED_VIEWS
+
+
 static func zone_text(zone: Dictionary) -> String:
 	return "%s\nwet area %d%% | dried %d%%" % [zone.get("label", ""), int(zone.get("wetAreaPercent", 0)), int(zone.get("dryingProgressPercent", 0))]
 
@@ -246,6 +292,7 @@ func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:
 		return
 	_from = [_cam.position, get_meta("look_target", Vector3.ZERO), _cam.fov]
 	_to = VIEWS[view]
+	apply_cutaway(_world, view)
 	_t = 0.0
 	_dur = maxf(seconds, 0.001)
 	_moving = true

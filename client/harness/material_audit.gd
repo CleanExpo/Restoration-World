@@ -27,10 +27,15 @@ const MATERIALS := {
 	"res://assets/materials/tile_floor_wet.tres": "interior_tiles",
 	"res://assets/materials/carpet.tres": "poly_wool_herringbone",
 	"res://assets/materials/carpet_wet.tres": "poly_wool_herringbone",
+	## Demo slice item 2b part 2: the claim house roof, galvanised corrugated iron, and the lawn round the site.
+	"res://assets/materials/roof.tres": "corrugated_iron",
+	"res://assets/materials/lawn.tres": "leafy_grass",
 }
 const UNTEXTURED: Array[String] = [
 	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
 	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
+	## Demo slice item 2b part 2: clear window glass in the claim house (the van's glass is dark and opaque).
+	"res://assets/materials/window_glass.tres",
 ]
 const MATERIAL_DIR := "res://assets/materials"
 const TEXTURE_DIR := "res://assets/textures/"

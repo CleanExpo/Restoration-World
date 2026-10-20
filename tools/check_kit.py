@@ -23,8 +23,8 @@ For every .glb under client/assets/kit and client/assets/equipment:
     finding 1: a second buffer embedded as a data URI).
   - equipment only (R6): every primitive names its role through its glTF material, the name is one of ROLES (the keys
     of home_base.gd ROLE_MATERIALS, read from that file and compared), no role is on more than one primitive, and a piece has at least two roles.
-The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (no scene
-instantiates the kit yet; a scene check belongs to L1).
+The derived total must stay under 150,000, which is an inventory total, not an on-screen budget (both levels
+instantiate the kit; their on-screen totals are checked by harness/scene_audit.gd and harness/claim_audit.gd).
 
 Exit 0 pass, 1 fail. `--control` additionally runs in-memory defect controls (a file dropped from the manifest,
 a wrong hash, a wrong triangle count, a primitive without UVs, an equipment swap, an equipment piece at half scale,

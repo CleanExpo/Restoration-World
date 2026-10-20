@@ -4,7 +4,7 @@ extends SceneTree
 ## Inventory: every .tres under res://assets/materials must be in MATERIALS and vice versa.
 ## For each material: it is an ORMMaterial3D; each slot holds the texture at the canonical path
 ## res://assets/textures/<asset>_<suffix>_1k.jpg whose manifest entry has that asset AND that map (albedo = Diffuse,
-## ORM = arm, normal = nor_gl); the image is 1024x1024; uv1_scale = 1 / physical size (kit UVs are in metres);
+## ORM = arm, normal = nor_gl); the image is 1024 wide and within 5% of 1024 high (MAX_ASPECT_OFF); uv1_scale = 1 / physical size (kit UVs are in metres);
 ## triplanar off; texture_repeat on (tiling). Each texture's .import file must leave the channels alone
 ## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.

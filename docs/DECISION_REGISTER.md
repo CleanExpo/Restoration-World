@@ -29,7 +29,7 @@ Founder-intent conflicts and how each was handled (BRIEF stop condition 5). A co
 
 ## DR-004 — Person and business stats
 - Source: founder message, 20 October 2026, answering Q2: "Follow your recommendations". Same review: the player builds towards a qualified tradesperson and, if they leave one business, continues with their current position wherever they go.
-- Now: Capability, Industry Contribution, credentials and a personal reputation belong to the person; Business Credits and the business's reputation belong to the business (framework principle P2, spec SP-50). Today all four stats sit in the service's business record (`world.schema.json` Business.stats), so SP-50 changes the schema.
+- Now: Capability, Industry Contribution, credentials and a personal reputation belong to the person; Business Credits and the business's reputation belong to the business (framework principle P2, spec SP-50). When decided, all four stats sat in the service's business record (`world.schema.json` Business.stats), so SP-50 changes the schema. Since SP-50a (20 Oct 2026) the HUD reads Capability and Industry Contribution from the person record (`client/ui/hud.gd`).
 - Status: APPROVED by the founder, 20 October 2026.
 
 ## DR-005 — Open sources, referenced in the backend

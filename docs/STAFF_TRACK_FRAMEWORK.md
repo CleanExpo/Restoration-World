@@ -46,8 +46,8 @@ Severity: B = blocker, M = major, m = minor, P = 1% polish. Personas lists who h
 | ID | Gap | Sev | Personas | Evidence | Smallest change |
 |---|---|---|---|---|---|
 | G1 | No role-first start or "day one" path. L1 is "create your business" for an owner; no screen is for a new staff member | B | UA CH TA CC | UA-S1, CH-S1, CC-S1/S2, BRIEF decision 10 | One first-day screen: role picker (phone, email, counter, site) plus a 5-step checklist that launches the first scenario |
-| G2 | Six nav buttons have no handlers; Training, Community, Opportunities lead nowhere (INFERRED from `hud.gd` L32-38, `focus_mode = FOCUS_NONE`) | B | all 4 | UA-S1, CH-S14, TA-S1, CC-S5 | Wire each button to a screen, or grey it with "coming in L#". Confirm by a live click first (see D13) |
-| G3 | A human cannot choose a decision option. `claim_panel.gd` builds labels only; the harness picks (INFERRED) | B | TA CC | TA-S2, CC-S3, `index.html`, L4 ACC-4d (keyboard-only cards) | Make option rows buttons with keyboard focus; send `decide-claim` from the click |
+| G2 | CLOSED by SP-01 (882d37d): each nav button now opens its menu (`hud.gd:53`). Was: six nav buttons have no handlers; Training, Community, Opportunities lead nowhere (INFERRED from `hud.gd` L32-38, `focus_mode = FOCUS_NONE`) | B | all 4 | UA-S1, CH-S14, TA-S1, CC-S5 | Wire each button to a screen, or grey it with "coming in L#". Confirm by a live click first (see D13) |
+| G3 | CLOSED by SP-01 (882d37d): option rows are clickable and keyboard-selectable (`claim_panel.gd`, signal `option_chosen`). Was: a human cannot choose a decision option. `claim_panel.gd` builds labels only; the harness picks (INFERRED) | B | TA CC | TA-S2, CC-S3, `index.html`, L4 ACC-4d (keyboard-only cards) | Make option rows buttons with keyboard focus; send `decide-claim` from the click |
 | G4 | No "staff joins an existing business" or "invite a colleague" step. BRIEF's seven first-session steps include "person invited"; the build has none | M | UA CH | UA-S17, CH-S1 | Add a staff-join flow to L1 (name, role, access), service-owned |
 | G5 | No glossary or tooltips. Category, Class, extract, air mover, dehumidifier, subfloor, underlay, excess, scope are never defined | M | all 4 | UA-S6, CH-S8, TA-S16, CC-S6/S7; `ui/*.gd` has no glossary code (UA grep) | Service-held term list (plain meaning plus "say it to the customer like this"); hover card in the client |
 | G6 | No competence evidence for an admin: no knowledge check, no debrief with a reason, no progress record. L18 and L19 are unbuilt or blocked | M | UA TA | UA-P3, TA-R3, `LEVEL_MANIFEST.md` L18/L19 | Per-scenario debrief ("what the standard says versus what you did") and a stored attempt record |
@@ -302,7 +302,7 @@ Format: ID. Title. Persona story. Acceptance checks. Depends on. Owner.
 - **D10. Author in RW's own words, or reuse NRPG and CARSI material?** The tracker marks all NRP modules "Content Review: Pending" (BM-C-Q4). I recommend using them as source structure only (SCOPE method, claim lifecycle, quiz shape; BM-C §4 A1 to A8) and rewriting with fictional data.
 - **D11. May fictional insurers be modelled on real ones?** RA's profiles name six real insurer groups, with portal URLs and turnaround days I could not source (BM-R). I recommend fictional insurer names and no real contact details.
 - **D12. What is the measurable time-to-competence target, and what counts as pass?** I recommend the founder sets it. The only pass mark in the evidence is CARSI/NRPG quizzes at 80% with 3 attempts (BM-C §2.2). That is a precedent, not a decision for this track.
-- **D13. Authorise a live click test of the client?** Partly answered: the coordinator confirmed G2 and G3 in the code (see the evidence note at the top). A live click test needs no founder approval; SA9 (9c) runs it as the first step of SP-01.
+- **D13. Authorise a live click test of the client?** Partly answered: the coordinator confirmed G2 and G3 in the code (see the evidence note at the top); SP-01 (882d37d) has since closed both. A live click test needs no founder approval; SA9 (9c) runs it as the first step of SP-01.
 - **D14. Does RW define the admin curriculum before CARSI builds Administration Development (P8, IDEA, no spec), or wait?** I recommend RW goes first, with "coming in CARSI" labels (BM-C-Q3).
 - **D15. Who owns the "1%" backlog in G52 and G39 (assets, branded yard, van)?** I recommend deferral until O1 to O5 are closed, and CC0 or owned assets only.
 - **D16. Who reviews industry content (G54)?** A restoration reviewer and an insurance reviewer, named by the founder. Every content item ships with a source line and a reviewer tick. Also the opportunity scan's FD8.
@@ -352,7 +352,7 @@ SP-30 (four-persona regression) should start as soon as SP-01 lands, so every la
 
 **Not checked or unreliable.**
 - The architect did not re-open any frame, doc or source. All findings are from the supplied walkthroughs.
-- G7 rests on code search only. G2 and G3 are confirmed in the code (top of this file).
+- G7 rests on code search only. G2 and G3 were confirmed in the code (top of this file) and are closed by SP-01 (882d37d).
 - The `rw-service` source was only partly read (`scenario.ts`). What commands and data it holds beyond that is unknown.
 - Industry-practice items marked INFERRED in the walkthroughs (Code of Practice, APP, WHS, asbestos in older homes, QLD rules) have no named Australian source yet. SA2 must source each before it ships.
 - The CARSI course catalogue is stale (BM-C-Q5), so no course link should ship without a live check.

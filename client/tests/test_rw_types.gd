@@ -130,7 +130,7 @@ func test_create_business_builds_exact_wire_shape() -> void:
 func test_hud_displayed_reads_the_labels_not_a_cache() -> void:
 	var hud := auto_free(RWHud.new()) as RWHud
 	hud.show_state({"stage": "briefing", "revision": 1, "business": {"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
-		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+		"stats": {"reputation": 0, "businessCredits": 0}}, "person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}})
 	assert_str(hud.displayed().stats["Reputation"]).is_equal("0")
 	# Change what is on screen behind the HUD's back: the snapshot must follow the label, not the state it was given.
 	hud._stat_labels["reputation"].text = "Reputation: 999"
@@ -151,7 +151,7 @@ func test_hud_shows_only_values_the_service_holds() -> void:
 	hud.show_state({"stage": "briefing", "revision": 1, "business": {
 		"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "timeZone": "Australia/Brisbane",
 		"address": {"line1": "12 Fictional Road", "suburb": "Fortitude Valley", "region": "QLD", "postcode": "4006", "country": "AU"},
-		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+		"stats": {"reputation": 0, "businessCredits": 0}}, "person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}})
 	shown = hud.displayed()
 	assert_str(shown.business_name).is_equal("Fictional Restorers Pty Ltd")
 	assert_str(shown.address).is_equal("12 Fictional Road, Fortitude Valley QLD 4006, AU")
@@ -159,3 +159,53 @@ func test_hud_shows_only_values_the_service_holds() -> void:
 	assert_str(shown.time_zone).is_equal("Australia/Brisbane")
 	assert_dict(shown.stats).is_equal({"Reputation": "0", "Business Credits": "0", "Capability": "0", "Industry Contribution": "0"})
 	assert_str(shown.revision).is_equal("1")
+
+
+## SP-50a-2a-2a-1 (DR-004): a v2 state whose person and business hold different values, so a stat read from the wrong
+## record shows the wrong number.
+func person_state(revision: int, name: String, person: Variant, business_stats := {"reputation": 6, "businessCredits": 1650}) -> Dictionary:
+	return {"stage": "briefing", "revision": revision, "person": person,
+		"business": {"name": name, "currency": "AUD", "stats": business_stats}}
+
+
+func a6_state() -> Dictionary:
+	return person_state(4, "Fictional Restorers Pty Ltd", {"stats": {"capability": 3, "industryContribution": 5, "reputation": 10}})
+
+
+func test_hud_person_values_come_from_the_person_record() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	hud.show_state(a6_state())
+	assert_dict(hud.displayed().stats).is_equal({"Reputation": "6", "Business Credits": "1650", "Capability": "3", "Industry Contribution": "5"})
+
+
+func test_hud_before_a_business_shows_person_values() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	hud.show_state({"stage": "briefing", "revision": 0, "business": null,
+		"person": {"stats": {"capability": 2, "industryContribution": 4, "reputation": 0}}})
+	assert_dict(hud.displayed().stats).is_equal({"Reputation": "-", "Business Credits": "-", "Capability": "2", "Industry Contribution": "4"})
+
+
+func test_hud_tolerates_a_null_person() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	for person in [null, {"stats": null}]:
+		hud.show_state(a6_state())
+		hud.show_state(person_state(5, "Second Fictional Restorers", person, {"reputation": 7, "businessCredits": 900}))
+		var shown: Dictionary = hud.displayed()
+		assert_dict(shown.stats).is_equal({"Reputation": "7", "Business Credits": "900", "Capability": "-", "Industry Contribution": "-"})
+		assert_str(shown.business_name).is_equal("Second Fictional Restorers")
+		assert_str(shown.revision).is_equal("5")
+
+
+func test_hud_present_record_missing_a_key_shows_none() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	hud.show_state(person_state(4, "Fictional Restorers Pty Ltd", {"stats": {"capability": 3}}, {"reputation": 6}))
+	assert_dict(hud.displayed().stats).is_equal({"Reputation": "6", "Business Credits": "-", "Capability": "3", "Industry Contribution": "-"})
+
+
+func test_hud_null_stat_value_shows_none() -> void:
+	var hud := auto_free(RWHud.new()) as RWHud
+	hud.show_state(a6_state())
+	hud.show_state(person_state(5, "Fictional Restorers Pty Ltd", {"stats": {"capability": null, "industryContribution": 5, "reputation": 10}}))
+	var shown: Dictionary = hud.displayed()
+	assert_str(shown.stats["Capability"]).is_equal("-")
+	assert_str(shown.revision).is_equal("5")

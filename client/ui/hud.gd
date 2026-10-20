@@ -1,7 +1,8 @@
 class_name RWHud
 extends CanvasLayer
 ## L1 HUD (UNI-2953): six-item top nav and four-stat header. BRIEF: Reputation, Business Credits, Capability and
-## Industry Contribution are four separate simulation values, never combined. The HUD shows only values the service
+## Industry Contribution are four separate simulation values, never combined; since SP-50a-2a-2a-1 the last two come from
+## the person record (STAT_SOURCES). The HUD shows only values the service
 ## holds; anything the service has not provided is shown as NONE. displayed() returns exactly what is on screen so a
 ## checker can compare it with the service state (L1 RUL-1).
 
@@ -17,6 +18,9 @@ const NAV_INFO := {
 	"Opportunities": "Work and partners beyond your own jobs.\nNot planned yet in the level manifest.",
 }
 const STATS := {"reputation": "Reputation", "businessCredits": "Business Credits", "capability": "Capability", "industryContribution": "Industry Contribution"}
+## Which record each stat is read from (DR-004): the business owns Reputation and Business Credits, the person owns
+## Capability and Industry Contribution. Kept on one line so tools/run_level.py can read it from this file.
+const STAT_SOURCES := {"reputation": "business", "businessCredits": "business", "capability": "person", "industryContribution": "person"}
 const NONE := "-"
 const THEME := preload("res://assets/theme/hud_theme.tres")
 
@@ -121,14 +125,19 @@ func open_menu_item() -> String:
 	return _menu_title.text if _menu.visible else ""
 
 
-## Renders the state the service returned. Nothing here is computed; missing values are shown as NONE.
+## Renders the state the service returned. Nothing here is computed; missing values are shown as NONE. A stat is read
+## from its STAT_SOURCES record whenever that record and its stats are dictionaries, with or without a business (D43),
+## and shown only when it is a number. A null or wrongly typed record or value shows NONE and never raises.
 func show_state(state: Dictionary) -> void:
 	var business: Variant = state.get("business")
 	var has := typeof(business) == TYPE_DICTIONARY
 	for key in STATS:
 		var text: String = NONE
-		if has and typeof(business.get("stats")) == TYPE_DICTIONARY and business.stats.has(key):
-			text = str(int(business.stats[key]))
+		var source: Variant = state.get(STAT_SOURCES[key])
+		if typeof(source) == TYPE_DICTIONARY and typeof(source.get("stats")) == TYPE_DICTIONARY and source.stats.has(key):
+			var value: Variant = source.stats[key]
+			if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+				text = str(int(value))
 		_stat_labels[key].text = "%s: %s" % [STATS[key], text]
 	var address := NONE
 	if has and typeof(business.get("address")) == TYPE_DICTIONARY:

@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "683c92d25e773c6ce610e785ada65e17d9bbb02d23b86e6bcf3f9a6d5c0ba9d3"
-const SCHEMA_VERSION := 1
+const SCHEMA_SHA256 := "098d83d8027b3696f7552e18daa3d66ea384833878934f1f9c5daf3d93706465"
+const SCHEMA_VERSION := 2
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -90,7 +90,7 @@ const OPTIONID_REPLACE_FLOORING := "replace-flooring"
 const OPTIONID_POWER_ON_SHORTCUT := "power-on-shortcut"
 const OPTIONID_ALL: Array[String] = ["dry-in-place", "lift-and-dry", "replace-flooring", "power-on-shortcut"]
 
-const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "homeBase", "claim", "history"]
+const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "person", "homeBase", "claim", "history"]
 
 static func decide(id: String, expected_revision: int, choice: String) -> Dictionary:
 	assert(CHOICE_ALL.has(choice))

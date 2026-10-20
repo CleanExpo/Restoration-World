@@ -708,8 +708,8 @@ func test_home_base_hidden_area_label_reads_as_not_shown(_timeout := 30000) -> v
 	home.set_active(true)
 	await home.show_view("wide", 0.001)
 	home._show({"stage": "briefing", "revision": 1, "homeBase": {"areas": [{"id": "office", "label": "Office"}]},
-		"business": {"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
-			"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+		"business": {"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}},
+		"person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}})
 	await await_idle_frame()
 	assert_str(home.displayed_state().area_labels["office"]).is_equal("Office")
 	var label := home.get_node("World/label_office") as Label3D
@@ -732,8 +732,8 @@ func test_world_poll_draws_the_claim_it_switches_to() -> void:
 	await await_idle_frame()
 	assert_str(world._site._panel._fields.title.text).is_not_equal("Burst hose")
 	world._client.state_changed.emit({"stage": "briefing", "revision": 3, "claim": claim("on-site"), "business": {
-		"name": "Fictional Restorers Pty Ltd", "currency": "AUD",
-		"stats": {"reputation": 0, "businessCredits": 0, "capability": 0, "industryContribution": 0}}})
+		"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}},
+		"person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}})
 	await await_idle_frame()
 	assert_str(world.shown_level()).is_equal(RWWorld.SITE)
 	assert_str(world._site._panel._fields.title.text).is_equal("Burst hose")

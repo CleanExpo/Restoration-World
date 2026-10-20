@@ -41,6 +41,17 @@ const PROPS := [
 	["washing_machine.glb", 4.6, 0.45, 0],
 	["dehumidifier.glb", 6.8, 4.4, 90], ["air_mover.glb", 6.7, 5.4, 90], ["air_mover.glb", 6.8, 6.2, 70],
 ]
+## Demo slice item 2b: Poly Haven CC0 furniture in the lounge, listed in props-manifest.json. Each model draws its own
+## embedded materials and faces +z in its file. The sofa on the west wall faces the TV unit on the east wall; the chair
+## sits north of the table facing the cameras. [glTF path under PROPS_DIR, x, z, rotation].
+const PROPS_DIR := "res://assets/props/"
+const FURNITURE := [
+	["Sofa_01/Sofa_01_1k.gltf", 0.45, 4.6, 90],
+	["coffee_table_round_01/coffee_table_round_01_1k.gltf", 2.0, 4.6, 0],
+	["modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf", 5.66, 4.6, -90],
+	["mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf", 2.6, 3.0, 0],
+	["side_table_01/side_table_01_1k.gltf", 0.45, 3.5, 90],
+]
 ## Where each zone's label floats (x, height, z).
 const ZONE_ANCHORS := {
 	"laundry-floor": Vector3(1.5, 2.9, 1.0),
@@ -127,6 +138,16 @@ static func build_world() -> Node3D:
 			for s in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
 		world.add_child(prop)
+	for i in FURNITURE.size():
+		var f: Array = FURNITURE[i]
+		var furn: Node3D = (load(PROPS_DIR + f[0]) as PackedScene).instantiate()
+		furn.name = "furn_%d" % i
+		furn.position = Vector3(f[1], 0, f[2])
+		furn.rotation_degrees = Vector3(0, f[3], 0)
+		furn.set_meta("kind", "furniture")
+		furn.set_meta("zone", "")
+		furn.set_meta("file", f[0])
+		world.add_child(furn)
 	for cell: Vector2i in yard_cells():
 		var yard: Node3D = (load(KIT + "floor_2x2.glb") as PackedScene).instantiate()
 		yard.name = "yard_%d_%d" % [cell.x + 3, cell.y + 3]

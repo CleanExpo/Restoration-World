@@ -10,7 +10,10 @@ extends SceneTree
 ##   - every surface carries the material claim_site.gd declares for the piece's kind, wet while the service says the
 ##     piece's zone is below 100% dried and dry otherwise (the audit works out wet or dry from the zones it sent, not from
 ##     the scene); that material is in the material audit's inventory, has no next_pass, and equals the file on disk;
-##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent.
+##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
+##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
+##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
+##     and it draws only its own glTF material, whose textures are listed files. No metre-UV or real-size rule.
 ## `--control` plants single defects and fails unless each raises its own named finding.
 ## Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
@@ -36,6 +39,9 @@ var _fresh_label: Label3D
 ## file name -> {mesh node path inside the piece: transform from the piece to that mesh}, from the files on disk.
 var _inner := {}
 var _disk := {}
+const PROPS_MANIFEST := "res://assets/props/props-manifest.json"
+## Every file props-manifest.json lists, as a res:// path: the only textures a furniture material may sample.
+var _listed := {}
 
 
 ## Every .gd under dir, outside the addons and the test suites, that loads without compiling.
@@ -69,11 +75,20 @@ func _init() -> void:
 		printerr("zone values missing or malformed: ", VALUES)
 		quit(2)
 		return
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROPS_MANIFEST))
+	if typeof(manifest) != TYPE_DICTIONARY or typeof(manifest.get("models")) != TYPE_ARRAY:
+		printerr("props manifest missing or malformed: ", PROPS_MANIFEST)
+		quit(2)
+		return
 	for file in _files():
 		if not ResourceLoader.exists(file):
 			printerr("kit file missing: ", file)
 			quit(2)
 			return
+	_check_manifest(manifest, RWClaimSite.FURNITURE, "props-manifest.json")
+	for m in manifest.models:
+		for f in m.get("files", []):
+			_listed[RWClaimSite.PROPS_DIR + String(f.get("file", ""))] = true
 	_load_reference()
 	_check_mappings()
 	var fresh := RWClaimSite.build_world()
@@ -142,6 +157,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		declared_names.append("piece_%d" % i)
 	for i in RWClaimSite.PROPS.size():
 		declared_names.append("prop_%d" % i)
+	for i in RWClaimSite.FURNITURE.size():
+		declared_names.append("furn_%d" % i)
 	# The yard ring, as build_world lays it (round 5, Kimi note 4: a deleted slab was not missed).
 	for cell: Vector2i in RWClaimSite.yard_cells():
 		declared_names.append("yard_%d_%d" % [cell.x + 3, cell.y + 3])
@@ -180,7 +197,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
 		var declared := _declared(mi)
-		if not ((src.begins_with(RWClaimSite.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and _reference.has(file)):
+		if not ((src.begins_with(RWClaimSite.KIT) or src.begins_with(RWHomeBase.EQUIPMENT) or src.begins_with(RWClaimSite.PROPS_DIR)) and _reference.has(file)):
 			_fail("%s: mesh %s is not from the audited kit files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
 		if declared.is_empty():
@@ -202,33 +219,38 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 				placed.basis.get_euler() * 180.0 / PI, declared["at"], declared["turn"]])
 		var zone: String = declared["zone"]
 		var wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
-		var want: String = "" if declared["kind"] == "equipment" else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
+		var want: String = "" if declared["kind"] in ["equipment", "furniture"] else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
 			continue
 		for s in mi.mesh.get_surface_count():
-			if declared["kind"] == "equipment":
-				# A prop surface takes the material for the role its geometry has in the file on disk (as the home base).
-				var r: String = (_reference[file] as Dictionary).get(SceneAudit._arrays_hash(mi.mesh, s), "")
-				want = RWHomeBase.ROLE_MATERIALS.get(r, "<no material for role %s>" % r)
-			var mat := mi.get_surface_override_material(s)
-			if mat == null or not SceneAudit._audited().has(mat.resource_path):
-				_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
-			elif mat.resource_path != want and declared["kind"] == "equipment":
-				_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
-			elif mat.resource_path != want:
-				_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
-			elif mat.next_pass != null:
-				_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
-			elif not SceneAudit._same_material(mat, _from_disk(mat.resource_path)):
-				_fail("%s: %s surface %d material does not equal the audited material on disk at %s" % [where, file, s, mat.resource_path])
+			if declared["kind"] == "furniture":
+				_check_own_material(mi, s, file, where)
+			else:
+				if declared["kind"] == "equipment":
+					# A prop surface takes the material for the role its geometry has in the file on disk (as the home base).
+					var r: String = (_reference[file] as Dictionary).get(SceneAudit._arrays_hash(mi.mesh, s), "")
+					want = RWHomeBase.ROLE_MATERIALS.get(r, "<no material for role %s>" % r)
+				var mat := mi.get_surface_override_material(s)
+				if mat == null or not SceneAudit._audited().has(mat.resource_path):
+					_fail("%s: %s surface %d material %s is not an audited material" % [where, file, s, mat.resource_path if mat else "<none>"])
+				elif mat.resource_path != want and declared["kind"] == "equipment":
+					_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
+				elif mat.resource_path != want:
+					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
+				elif mat.next_pass != null:
+					_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
+				elif not SceneAudit._same_material(mat, _from_disk(mat.resource_path)):
+					_fail("%s: %s surface %d material does not equal the audited material on disk at %s" % [where, file, s, mat.resource_path])
 			if not (_reference[file] as Dictionary).has(SceneAudit._arrays_hash(mi.mesh, s)):
 				_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
 			var arrays := mi.mesh.surface_get_arrays(s)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			total += (idx.size() if not idx.is_empty() else verts.size()) / 3
-			_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
+			# Furniture is a scanned model with its own texture layout, so the kit's metre-UV rule does not apply.
+			if declared["kind"] != "furniture":
+				_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
 	var by_id := {}
 	for z in zones:
 		by_id[z["id"]] = z
@@ -298,6 +320,12 @@ static func _declared(mi: Node) -> Dictionary:
 			var q: Array = RWClaimSite.PROPS[j]
 			return {"file": q[0], "kind": "equipment", "zone": "", "at": Vector3(q[1], 0, q[2]), "turn": q[3]}
 		return {}
+	if pname.begins_with("furn_") and pname.trim_prefix("furn_").is_valid_int():
+		var k := pname.trim_prefix("furn_").to_int()
+		if k >= 0 and k < RWClaimSite.FURNITURE.size():
+			var f: Array = RWClaimSite.FURNITURE[k]
+			return {"file": String(f[0]).get_file(), "kind": "furniture", "zone": "", "at": Vector3(f[1], 0, f[2]), "turn": f[3]}
+		return {}
 	if pname.begins_with("piece_") and pname.trim_prefix("piece_").is_valid_int():
 		var i := pname.trim_prefix("piece_").to_int()
 		if i >= 0 and i < RWClaimSite.PIECES.size():
@@ -315,7 +343,47 @@ static func _files() -> Array:
 	for q in RWClaimSite.PROPS:
 		if not out.has(RWHomeBase.EQUIPMENT + q[0]):
 			out.append(RWHomeBase.EQUIPMENT + q[0])
+	for f in RWClaimSite.FURNITURE:
+		if not out.has(RWClaimSite.PROPS_DIR + f[0]):
+			out.append(RWClaimSite.PROPS_DIR + f[0])
 	return out
+
+
+## The props manifest against the files on disk: every model is CC0, every listed file is there with the sha256 the
+## manifest records, and every furniture glTF claim_site.gd places is a listed model.
+func _check_manifest(manifest: Dictionary, furniture: Array, label: String) -> void:
+	var models := {}
+	for m in manifest.get("models", []):
+		models[String(m.get("gltf", ""))] = true
+		if String(m.get("licence", "")) != "CC0 1.0":
+			_fail("%s: %s licence is %s, not CC0 1.0" % [label, m.get("asset", "?"), m.get("licence", "<none>")])
+		for f in m.get("files", []):
+			var path: String = RWClaimSite.PROPS_DIR + String(f.get("file", ""))
+			if not FileAccess.file_exists(path):
+				_fail("%s: %s is listed but not on disk" % [label, path])
+			elif FileAccess.get_sha256(path) != String(f.get("sha256", "")):
+				_fail("%s: %s sha256 %s differs from the manifest" % [label, path, FileAccess.get_sha256(path)])
+	for f in furniture:
+		if not models.has(String(f[0])):
+			_fail("%s: furniture %s is not listed in props-manifest.json" % [label, f[0]])
+
+
+## A furniture surface draws the material its glTF gives it and nothing else: no override, no extra pass, and every
+## texture it samples is a file props-manifest.json lists.
+func _check_own_material(mi: MeshInstance3D, s: int, file: String, where: String) -> void:
+	if mi.get_surface_override_material(s) != null:
+		_fail("%s: %s surface %d has an override material; furniture draws its own glTF material" % [where, file, s])
+		return
+	var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+	if mat == null:
+		_fail("%s: %s surface %d has no material of its own" % [where, file, s])
+		return
+	if mat.next_pass != null:
+		_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
+	for p in mat.get_property_list():
+		var tex: Variant = mat.get(p["name"])
+		if tex is Texture2D and not _listed.has((tex as Texture2D).resource_path):
+			_fail("%s: %s surface %d samples %s, which props-manifest.json does not list" % [where, file, s, (tex as Texture2D).resource_path])
 
 
 ## file name -> {hash of a surface's arrays: that surface's name in the file (an equipment surface's role)}.
@@ -382,6 +450,20 @@ func _control(label: String, world: Node3D, zones: Array, needle: String) -> voi
 			found = true
 	fails.resize(before)
 	world.free()
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _manifest_control(label: String, manifest: Dictionary, needle: String) -> void:
+	var before := fails.size()
+	_check_manifest(manifest, RWClaimSite.FURNITURE, "<control: %s>" % label)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
 	if found:
 		print("control %s: caught" % label)
 	else:
@@ -525,6 +607,26 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"])
 	(RWHomeBase._meshes(d[0].get_node("piece_13"), [])[0] as MeshInstance3D).custom_aabb = AABB(Vector3(100, 100, 100), Vector3.ONE)
 	_control("lounge wall panel culled by its bounding box", d[0], d[1], "piece_13: mesh is drawn as a shadow only or has a custom bounding box")
+
+	# Demo slice item 2b: furniture is a listed prop. Manifest defects are planted in a copy of the manifest.
+	var listed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PROPS_MANIFEST))
+	var unlisted: Dictionary = listed.duplicate(true)
+	unlisted.models = unlisted.models.filter(func(m: Dictionary) -> bool: return m.asset != "Sofa_01")
+	_manifest_control("sofa not in the manifest", unlisted, "furniture Sofa_01/Sofa_01_1k.gltf is not listed")
+	var changed: Dictionary = listed.duplicate(true)
+	changed.models[0].files[0].sha256 = "0".repeat(64)
+	_manifest_control("prop file whose bytes differ from the manifest", changed, "differs from the manifest")
+	var licensed: Dictionary = listed.duplicate(true)
+	licensed.models[0].licence = "CC-BY 4.0"
+	_manifest_control("prop with a licence that is not CC0", licensed, "not CC0 1.0")
+
+	d = _drawn(STATES["on-site"])
+	(RWHomeBase._meshes(d[0].get_node("furn_0"), [])[0] as MeshInstance3D).set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["dry"]))
+	_control("sofa drawn with the wall material", d[0], d[1], "furniture draws its own glTF material")
+
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("furn_0") as Node3D).position.x += 1.0
+	_control("sofa out of place", d[0], d[1], "furn_0: placed at")
 
 	d = _drawn(STATES["on-site"])
 	before = fails.size()

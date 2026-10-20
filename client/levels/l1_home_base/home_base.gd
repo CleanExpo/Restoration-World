@@ -6,10 +6,16 @@ extends Node3D
 
 const KIT := "res://assets/kit/"
 const EQUIPMENT := "res://assets/equipment/"
+## Demo slice item 7a: the claim house's look (items 2a and 2b) on the home base: white plaster walls, ceiling and gable
+## ends, a galvanised iron roof and a lawn.
 const MATERIALS := {
 	"floor": "res://assets/materials/concrete_floor.tres",
-	"wall": "res://assets/materials/beige_wall.tres",
+	"wall": "res://assets/materials/plaster_wall.tres",
 	"equipment": "res://assets/materials/equipment_paint.tres",
+	"ceiling": "res://assets/materials/plaster_wall.tres",
+	"gable": "res://assets/materials/plaster_wall.tres",
+	"roof": "res://assets/materials/roof.tres",
+	"lawn": "res://assets/materials/lawn.tres",
 }
 ## R6: an equipment surface takes the material for its role. tools/build_equipment.py names each surface after its role.
 const ROLE_MATERIALS := {
@@ -18,11 +24,17 @@ const ROLE_MATERIALS := {
 	"trim": "res://assets/materials/trim.tres",
 	"glass": "res://assets/materials/glass.tres",
 }
-## The material every mesh file takes. The scene audit refuses a mesh whose file is not listed here.
+## The material every mesh file takes. The scene audit refuses a mesh whose file is not listed here. A window insert takes
+## a material per surface, by the surface's name in window_2.glb (RWClaimSite.WINDOW_ROLES).
 const KIND := {
-	"floor_2x2.glb": "floor", "ceiling_2x2.glb": "floor", "wall_2.glb": "wall", "wall_door_2.glb": "wall", "corner_post.glb": "wall",
+	"floor_2x2.glb": "floor", "ceiling_2x2.glb": "ceiling", "wall_2.glb": "wall", "wall_door_2.glb": "wall", "corner_post.glb": "wall",
+	"wall_window_2.glb": "wall", "window_2.glb": "window", "roof_gable_2.glb": "roof", "gable_end_6.glb": "gable", "ground_200.glb": "lawn",
 	"air_mover.glb": "equipment", "dehumidifier.glb": "equipment", "moisture_meter.glb": "equipment", "van.glb": "equipment",
 }
+## The camera cutaway, as on the claim site: these kinds are hidden in every view except ROOFED_VIEWS, so the overhead
+## views see into the rooms; the area labels are hidden in ROOFED_VIEWS.
+const CUTAWAY_KINDS := ["ceiling", "gable", "roof"]
+const ROOFED_VIEWS := ["exterior", "office-eye", "bay-eye"]
 ## Metres on the kit's 2 m grid, y up, z toward the camera. Area ids are the service's (RWTypes.AREAID_*).
 ## Building: office and equipment bay at the back (z 0..4), dispatch and drying storage at the front (z 4..6),
 ## vehicle area an open slab east of the bay (x 8..16; R5 made it 8 m so a 5.9 m van fits clear of the bay wall).
@@ -34,13 +46,38 @@ const AREAS := {
 	"vehicle-area": {"floors": [[9, 1], [11, 1], [13, 1], [15, 1], [9, 3], [11, 3], [13, 3], [15, 3]], "anchor": [11, 2]},
 }
 ## [file, x, z, rotation about y in degrees]. Walls along x have rotation 0; walls along z have 90.
+## Item 7a: windows in the dispatch and drying-storage front walls and the bay's east wall (the sun side), and two in the
+## office's west wall; each wall_window_2 holds a window_2 at the same place (WINDOWS).
 const WALLS := [
 	["wall_2.glb", 1, 0, 0], ["wall_2.glb", 3, 0, 0], ["wall_2.glb", 5, 0, 0], ["wall_2.glb", 7, 0, 0],
-	["wall_door_2.glb", 1, 6, 0], ["wall_2.glb", 3, 6, 0], ["wall_door_2.glb", 5, 6, 0], ["wall_2.glb", 7, 6, 0],
+	["wall_door_2.glb", 1, 6, 0], ["wall_window_2.glb", 3, 6, 0], ["wall_door_2.glb", 5, 6, 0], ["wall_window_2.glb", 7, 6, 0],
 	["wall_door_2.glb", 1, 4, 0], ["wall_2.glb", 3, 4, 0], ["wall_2.glb", 5, 4, 0], ["wall_door_2.glb", 7, 4, 0],
-	["wall_2.glb", 0, 1, 90], ["wall_2.glb", 0, 3, 90], ["wall_2.glb", 0, 5, 90],
-	["wall_door_2.glb", 8, 1, 90], ["wall_2.glb", 8, 3, 90], ["wall_2.glb", 8, 5, 90],
+	["wall_window_2.glb", 0, 1, 90], ["wall_window_2.glb", 0, 3, 90], ["wall_2.glb", 0, 5, 90],
+	["wall_door_2.glb", 8, 1, 90], ["wall_window_2.glb", 8, 3, 90], ["wall_2.glb", 8, 5, 90],
 	["wall_door_2.glb", 4, 1, 90], ["wall_2.glb", 4, 3, 90], ["wall_2.glb", 4, 5, 90],
+]
+const WINDOWS := [
+	["window_2.glb", 3, 6, 0], ["window_2.glb", 7, 6, 0], ["window_2.glb", 0, 1, 90], ["window_2.glb", 0, 3, 90], ["window_2.glb", 8, 3, 90],
+]
+## A ceiling over every room cell, a gable roof with its ridge along x over z 3 (the kit roof spans 6 m, the building's
+## depth), its two gable ends on the east and west walls, and the lawn the site stands on.
+const ROOF := [
+	["ceiling_2x2.glb", 1, 1, 0], ["ceiling_2x2.glb", 3, 1, 0], ["ceiling_2x2.glb", 5, 1, 0], ["ceiling_2x2.glb", 7, 1, 0],
+	["ceiling_2x2.glb", 1, 3, 0], ["ceiling_2x2.glb", 3, 3, 0], ["ceiling_2x2.glb", 5, 3, 0], ["ceiling_2x2.glb", 7, 3, 0],
+	["ceiling_2x2.glb", 1, 5, 0], ["ceiling_2x2.glb", 3, 5, 0], ["ceiling_2x2.glb", 5, 5, 0], ["ceiling_2x2.glb", 7, 5, 0],
+	["roof_gable_2.glb", 1, 3, 90], ["roof_gable_2.glb", 3, 3, 90], ["roof_gable_2.glb", 5, 3, 90], ["roof_gable_2.glb", 7, 3, 90],
+	["gable_end_6.glb", 0, 3, 90], ["gable_end_6.glb", 8, 3, 90],
+	["ground_200.glb", 9, 4, 0],
+]
+## Item 7a: Poly Haven CC0 furniture listed in props-manifest.json (RWClaimSite.PROPS_DIR). Each model faces +z in its
+## file. The office has a cabinet on the north wall, a lounge chair turned to the room, a round table and a side table
+## between the west windows; dispatch has a waiting sofa on its north wall. [glTF path, x, z, rotation].
+const FURNITURE := [
+	["modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf", 2.6, 0.35, 0],
+	["mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf", 1.0, 1.3, 45],
+	["coffee_table_round_01/coffee_table_round_01_1k.gltf", 2.0, 2.3, 0],
+	["side_table_01/side_table_01_1k.gltf", 0.4, 2.0, 90],
+	["Sofa_01/Sofa_01_1k.gltf", 3.0, 4.5, 0],
 ]
 const POSTS := [[0, 0], [4, 0], [8, 0], [0, 4], [4, 4], [8, 4], [0, 6], [4, 6], [8, 6]]
 ## [file, x, z, rotation]. Equipment bay holds the working set; drying storage holds the spares. R5: the van stands in
@@ -75,6 +112,11 @@ const VIEWS := {
 	"vehicle-area": [Vector3(11.0, 9.0, 8.5), Vector3(11.0, 0.0, 2.0), 50.0],
 	"equipment-close": [Vector3(6.0, 1.9, 3.75), Vector3(6.0, 0.0, 1.7), 60.0],
 	"storage-close": [Vector3(7.7, 1.6, 5.5), Vector3(5.1, 0.6, 5.1), 60.0],
+	## Item 7a, with the roof on: the building and van from the street on the sun side, the office at eye height, and the
+	## equipment bay at eye height looking at the sunlit east window.
+	"exterior": [Vector3(15.5, 2.3, 15.0), Vector3(6.8, 1.8, 3.0), 45.0],
+	"office-eye": [Vector3(3.6, 1.55, 3.6), Vector3(0.6, 0.9, 0.8), 65.0],
+	"bay-eye": [Vector3(4.6, 1.6, 3.7), Vector3(7.6, 0.9, 0.9), 65.0],
 }
 const ENVIRONMENT := "res://assets/environment/training_room_env.tres"
 const TILT_ZOOM_S := 3.0
@@ -102,6 +144,7 @@ func _ready() -> void:
 	add_child(_cam)
 	_cam.make_current()
 	_set_pose(VIEWS["wide-start"])
+	apply_cutaway(get_node("World"), "wide-start")
 	_hud = RWHud.new()
 	add_child(_hud)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
@@ -176,21 +219,44 @@ func build_world() -> Node3D:
 		world.add_child(_place("corner_post.glb", p[0], p[1], 0))
 	for e in EQUIPMENT_PLACES:
 		world.add_child(_place(e[0], e[1], e[2], e[3]))
+	for w in WINDOWS + ROOF:
+		world.add_child(_place(w[0], w[1], w[2], w[3]))
+	for i in FURNITURE.size():
+		var f: Array = FURNITURE[i]
+		# Furniture draws its own embedded glTF materials (as on the claim site).
+		var furn: Node3D = (load(RWClaimSite.PROPS_DIR + f[0]) as PackedScene).instantiate()
+		furn.name = "furn_%d" % i
+		furn.position = Vector3(f[1], 0, f[2])
+		furn.rotation_degrees = Vector3(0, f[3], 0)
+		furn.set_meta("kind", "furniture")
+		world.add_child(furn)
 	return world
 
 
+## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the area labels
+## only outside them. Nothing else changes.
+static func apply_cutaway(world: Node3D, view: String) -> void:
+	for node in world.get_children():
+		if node.has_meta("kind") and String(node.get_meta("kind")) in CUTAWAY_KINDS:
+			(node as Node3D).visible = view in ROOFED_VIEWS
+		elif node is Label3D:
+			(node as Node3D).visible = not view in ROOFED_VIEWS
+
+
 ## One kit or equipment piece at (x, z) on the floor. A kit surface takes the audited material for its kind; an
-## equipment surface takes the audited material for its role (R6).
+## equipment surface takes the audited material for its role (R6), a window surface the material for its name.
 func _place(file: String, x: float, z: float, rot_deg: float) -> Node3D:
 	var dir := EQUIPMENT if KIND[file] == "equipment" else KIT
 	var piece: Node3D = (load(dir + file) as PackedScene).instantiate()
 	piece.position = Vector3(x, 0, z)
 	piece.rotation_degrees = Vector3(0, rot_deg, 0)
+	piece.set_meta("kind", KIND[file])
 	var is_equipment: bool = KIND[file] == "equipment"
-	var mat: Material = load(MATERIALS[KIND[file]])
 	for mi in _meshes(piece, []):
 		for i in mi.mesh.get_surface_count():
-			if is_equipment:
+			if KIND[file] == "window":
+				mi.set_surface_override_material(i, load(RWClaimSite.WINDOW_ROLES[mi.mesh.surface_get_name(i)]))
+			elif is_equipment:
 				var role: String = mi.mesh.surface_get_name(i)
 				var path: String = ROLE_MATERIALS.get(role, "")
 				if path == "":
@@ -198,7 +264,7 @@ func _place(file: String, x: float, z: float, rot_deg: float) -> Node3D:
 					continue
 				mi.set_surface_override_material(i, load(path))
 			else:
-				mi.set_surface_override_material(i, mat)
+				mi.set_surface_override_material(i, load(MATERIALS[KIND[file]]))
 	return piece
 
 
@@ -249,6 +315,7 @@ func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:
 		return
 	_from = [_cam.position, _target(), _cam.fov]
 	_to = VIEWS[view]
+	apply_cutaway(get_node("World"), view)
 	_t = 0.0
 	_dur = maxf(seconds, 0.001)
 	_moving = true

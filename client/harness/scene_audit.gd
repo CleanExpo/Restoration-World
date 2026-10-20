@@ -23,7 +23,12 @@ extends SceneTree
 ##     class size in assets/equipment/real-dimensions.json on every axis (R2; a second reader beside check_kit.py);
 ##   - the five area anchors and their labels exist;
 ##   - the on-screen triangle total (every placed instance) is under the 150,000 budget. This is the real scene budget the
-##     Phase 5 inventory totals deferred to L1.
+##     Phase 5 inventory totals deferred to L1;
+##   - demo slice item 7a: a window's frame and glass take RWClaimSite.WINDOW_ROLES by surface name; furniture is a glTF
+##     listed in props-manifest.json (CC0, every listed file's sha256 equals the file on disk), its geometry equals the
+##     file, and it draws only its own glTF material, whose textures are listed files (no metre-UV or real-size rule);
+##   - the camera cutaway in every view hides the ceiling, gable ends and roof outside ROOFED_VIEWS, the area labels
+##     inside them, and nothing else.
 ## `--control` plants single defects and fails unless each raises its own named finding.
 ## Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
@@ -43,6 +48,9 @@ var _reference := {}
 var _real := {}
 ## material path -> the material parsed from disk, bypassing the resource cache (what the material audit audited).
 var _disk := {}
+const PROPS_MANIFEST := "res://assets/props/props-manifest.json"
+## Every file props-manifest.json lists, as a res:// path: the only textures a furniture material may sample.
+var _listed := {}
 
 
 func _fail(msg: String) -> void:
@@ -55,13 +63,28 @@ func _init() -> void:
 		printerr("scene missing: ", SCENE)
 		quit(2)
 		return
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROPS_MANIFEST))
+	if typeof(manifest) != TYPE_DICTIONARY or typeof(manifest.get("models")) != TYPE_ARRAY:
+		printerr("props manifest missing or malformed: ", PROPS_MANIFEST)
+		quit(2)
+		return
 	var scene: RWHomeBase = (load(SCENE) as PackedScene).instantiate()
+	_check_manifest(manifest, RWHomeBase.FURNITURE, "props-manifest.json")
 	_load_reference()
 	_check_mappings(RWHomeBase.MATERIALS, RWHomeBase.ROLE_MATERIALS, "home_base.gd")
 	var world := scene.build_world()
 	var triangles := audit(world, "home base")
 	print("SCENE AUDIT: %d meshes, %d triangles on screen (budget %d)" % [RWHomeBase._meshes(world, []).size(), triangles, BUDGET])
 	world.free()
+	for view in RWHomeBase.ROOFED_VIEWS:
+		if not RWHomeBase.VIEWS.has(view):
+			_fail("home_base.gd: roofed view %s is not a camera view" % view)
+	for view in RWHomeBase.VIEWS:
+		var cut := scene.build_world()
+		RWHomeBase.apply_cutaway(cut, view)
+		check_cutaway(cut, view, "cutaway")
+		cut.free()
+	print("SCENE AUDIT: cutaway checked in %d camera views" % RWHomeBase.VIEWS.size())
 	if "--control" in OS.get_cmdline_user_args():
 		_controls(scene)
 	scene.free()
@@ -95,6 +118,9 @@ func audit(world: Node, label: String) -> int:
 			_fail("%s: instance is scaled %s; kit UVs are metres only at scale 1" % [where, scale])
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
+		if src.begins_with(RWClaimSite.PROPS_DIR) and _reference.has(file):
+			total += _audit_furniture(mi, file, where)
+			continue
 		if not ((src.begins_with(RWHomeBase.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and RWHomeBase.KIND.has(file)):
 			_fail("%s: mesh %s is not from the audited kit or equipment files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
@@ -260,19 +286,98 @@ func _load_reference() -> void:
 				hashes[_arrays_hash(mi.mesh, s)] = mi.mesh.surface_get_name(s)
 		piece.free()
 		_reference[file] = hashes
+	for f in RWHomeBase.FURNITURE:
+		var hashes := {}
+		var furn: Node = (load(RWClaimSite.PROPS_DIR + f[0]) as PackedScene).instantiate()
+		for mi: MeshInstance3D in RWHomeBase._meshes(furn, []):
+			for s in mi.mesh.get_surface_count():
+				hashes[_arrays_hash(mi.mesh, s)] = mi.mesh.surface_get_name(s)
+		furn.free()
+		_reference[String(f[0]).get_file()] = hashes
 
 
 ## The material a surface must carry: a kit piece takes its kind's material; an equipment surface takes the material for
-## the role its geometry has in the file on disk (R6). "" means the geometry is not in the file (the geometry check fails).
-## A role home_base.gd does not map returns a name no material has, so the surface fails as the wrong material (R6
-## review round 1, note 2).
+## the role its geometry has in the file on disk (R6), a window surface the material for its name (item 7a). "" means the
+## geometry is not in the file (the geometry check fails). A role home_base.gd does not map returns a name no material
+## has, so the surface fails as the wrong material (R6 review round 1, note 2).
 func _want(file: String, h: String) -> String:
-	if RWHomeBase.KIND[file] != "equipment":
+	if not RWHomeBase.KIND[file] in ["equipment", "window"]:
 		return RWHomeBase.MATERIALS[RWHomeBase.KIND[file]]
 	var role: String = (_reference.get(file, {}) as Dictionary).get(h, "")
 	if role == "":
 		return ""
+	if RWHomeBase.KIND[file] == "window":
+		return RWClaimSite.WINDOW_ROLES.get(role, "<no material for window surface %s>" % role)
 	return RWHomeBase.ROLE_MATERIALS.get(role, "<no material for role %s>" % role)
+
+
+## A furniture mesh (item 7a): geometry equal to its listed glTF on disk, and only its own glTF material, whose textures are
+## files props-manifest.json lists. Returns its triangles.
+func _audit_furniture(mi: MeshInstance3D, file: String, where: String) -> int:
+	var total := 0
+	if mi.mesh.get_surface_count() == 0:
+		_fail("%s: %s has no geometry" % [where, file])
+	for s in mi.mesh.get_surface_count():
+		if not (_reference[file] as Dictionary).has(_arrays_hash(mi.mesh, s)):
+			_fail("%s: %s surface %d geometry does not match the audited file (placeholder carrying an audited path?)" % [where, file, s])
+		if mi.get_surface_override_material(s) != null:
+			_fail("%s: %s surface %d has an override material; furniture draws its own glTF material" % [where, file, s])
+		var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+		if mat == null:
+			_fail("%s: %s surface %d has no material of its own" % [where, file, s])
+		else:
+			if mat.next_pass != null:
+				_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
+			for p in mat.get_property_list():
+				var tex: Variant = mat.get(p["name"])
+				if tex is Texture2D and not _listed.has((tex as Texture2D).resource_path):
+					_fail("%s: %s surface %d samples %s, which props-manifest.json does not list" % [where, file, s, (tex as Texture2D).resource_path])
+		var arrays := mi.mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		total += (idx.size() if not idx.is_empty() else verts.size()) / 3
+	return total
+
+
+## The props manifest against the files on disk (as the claim audit): every model is CC0, every listed file is there with
+## the sha256 the manifest records, and every furniture glTF home_base.gd places is a listed model.
+func _check_manifest(manifest: Dictionary, furniture: Array, label: String) -> void:
+	var models := {}
+	for m in manifest.get("models", []):
+		models[String(m.get("gltf", ""))] = true
+		if String(m.get("licence", "")) != "CC0 1.0":
+			_fail("%s: %s licence is %s, not CC0 1.0" % [label, m.get("asset", "?"), m.get("licence", "<none>")])
+		for f in m.get("files", []):
+			var path: String = RWClaimSite.PROPS_DIR + String(f.get("file", ""))
+			_listed[path] = true
+			if not FileAccess.file_exists(path):
+				_fail("%s: %s is listed but not on disk" % [label, path])
+			elif FileAccess.get_sha256(path) != String(f.get("sha256", "")):
+				_fail("%s: %s sha256 %s differs from the manifest" % [label, path, FileAccess.get_sha256(path)])
+	for f in furniture:
+		if not models.has(String(f[0])):
+			_fail("%s: furniture %s is not listed in props-manifest.json" % [label, f[0]])
+
+
+## The camera cutaway for one view (item 7a): the ceiling, gable ends and roof are hidden exactly in the views outside
+## ROOFED_VIEWS, the area labels exactly in ROOFED_VIEWS, and nothing else is hidden. Each cutaway kind must be present.
+func check_cutaway(world: Node3D, view: String, label: String) -> void:
+	var roofed := view in RWHomeBase.ROOFED_VIEWS
+	var seen := {}
+	for node in world.get_children():
+		var shown := (node as Node3D).visible
+		var want := true
+		if node.has_meta("kind") and String(node.get_meta("kind")) in RWHomeBase.CUTAWAY_KINDS:
+			want = roofed
+			seen[String(node.get_meta("kind"))] = true
+		elif node is Label3D:
+			want = not roofed
+		if shown != want:
+			_fail("%s: %s is %s in view %s; the cutaway %s it" % [label, node.name, "shown" if shown else "hidden", view,
+				"shows" if want else "hides"])
+	for kind in RWHomeBase.CUTAWAY_KINDS:
+		if not seen.has(kind):
+			_fail("%s: no %s piece in view %s" % [label, kind, view])
 
 
 ## The materials the material audit checks (material_audit.gd MATERIALS and UNTEXTURED).
@@ -289,6 +394,9 @@ func _check_mappings(kinds: Dictionary, roles: Dictionary, label: String) -> voi
 	for r in roles:
 		if not _audited().has(roles[r]):
 			_fail("%s: role %s maps to %s, which the material audit does not check" % [label, r, roles[r]])
+	for r in RWClaimSite.WINDOW_ROLES:
+		if not _audited().has(RWClaimSite.WINDOW_ROLES[r]):
+			_fail("claim_site.gd: window surface %s maps to %s, which the material audit does not check" % [r, RWClaimSite.WINDOW_ROLES[r]])
 
 
 ## sha256 of a surface's primitive type and arrays: the same arrays drawn as lines or points are a different surface
@@ -350,6 +458,21 @@ static func _world_basis(node: Node3D, _world: Node) -> Basis:
 func _control(label: String, world: Node, needle: String) -> void:
 	var before := fails.size()
 	audit(world, "<control: %s>" % label)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	world.free()
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _cutaway_control(label: String, world: Node3D, view: String, needle: String) -> void:
+	var before := fails.size()
+	check_cutaway(world, view, "<control: %s>" % label)
 	var found := false
 	for i in range(before, fails.size()):
 		if fails[i].contains(needle):
@@ -665,6 +788,46 @@ func _controls(scene: RWHomeBase) -> void:
 			mi.get_parent().remove_child(mi)
 			mi.free()
 	_control("vehicle area floor removed", w, "vehicle area floor cell")
+
+	# Item 7a: windows, furniture and the cutaway.
+	w = scene.build_world()
+	var win := _first(w, "window_2.glb")
+	win.set_surface_override_material(_surface_with_role(win, "window_2.glb", "glass"), load(RWClaimSite.WINDOW_ROLES["frame"]))
+	_control("window glass painted as the frame", w, "has the wrong material")
+	w = scene.build_world()
+	var furn := RWHomeBase._meshes(w.get_node("furn_0"), [])[0] as MeshInstance3D
+	furn.set_surface_override_material(0, load(RWHomeBase.MATERIALS["wall"]))
+	_control("furniture with an override material", w, "furniture draws its own glTF material")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PROPS_MANIFEST))
+	var before_listed := fails.size()
+	_check_manifest(manifest, RWHomeBase.FURNITURE + [["unlisted_chair/unlisted_chair_1k.gltf", 1.0, 1.0, 0]], "<control: unlisted furniture>")
+	var listed_found := false
+	for i in range(before_listed, fails.size()):
+		if fails[i].contains("unlisted_chair/unlisted_chair_1k.gltf is not listed"):
+			listed_found = true
+	fails.resize(before_listed)
+	if listed_found:
+		print("control unlisted furniture: caught")
+	else:
+		_fail("control not caught: unlisted furniture")
+	w = scene.build_world()
+	RWHomeBase.apply_cutaway(w, "wide")
+	for node in w.get_children():
+		if String(node.get_meta("kind", "")) == "roof":
+			(node as Node3D).visible = true
+			break
+	_cutaway_control("roof shown in the overhead wide view", w, "wide", "is shown in view wide")
+	w = scene.build_world()
+	RWHomeBase.apply_cutaway(w, "exterior")
+	(w.get_node("label_office") as Node3D).visible = true
+	_cutaway_control("area label shown in the roofed exterior view", w, "exterior", "label_office is shown in view exterior")
+	w = scene.build_world()
+	for node in w.get_children():
+		if String(node.get_meta("kind", "")) == "roof":
+			w.remove_child(node)
+			node.free()
+	RWHomeBase.apply_cutaway(w, "exterior")
+	_cutaway_control("roof removed", w, "exterior", "no roof piece")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

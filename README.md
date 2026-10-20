@@ -11,11 +11,12 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 ## Where it is now
 
-Two levels, driven today by scripted level runs. All pictures are rendered by the game itself.
+Two playable levels. All pictures are rendered by the game itself.
 
-On this branch the game shows whatever the service holds. Creating the business and taking the claim are sent to the
-service by the scripted runs (`tools/run_level.py`, see Checks below), not yet by in-game controls. The one in-game
-choice is the drying plan on the Level 2 decision card.
+The game shows whatever the service holds, and every control only sends the service's own command: a Start your
+business form while there is no business, Take the job on the home base, the drying plan on the Level 2 decision
+card, and Finish the job and return to base once the plan is chosen. Next view (or V) steps the camera views. The
+scripted level runs (`tools/run_level.py`, see Checks below) play the same steps for the filmed checks.
 
 ### Level 1: your business and home base
 
@@ -46,10 +47,19 @@ before the windows, roof and lawn were added; right, the house now.
 
 ![Decision and consequence](docs/media/l2-consequence.jpg)
 
+### Playing it
+
+Each control sends one command to the service, and the screen shows what the service returns.
+
+| Start your business | Take the job | Finish the job |
+|---|---|---|
+| ![Start your business form](docs/media/play-start-form.jpg) | ![Take the job on the home base](docs/media/play-take-job.jpg) | ![Finish the job after the decision](docs/media/play-finish.jpg) |
+
 ### What changed most recently
 
 | Date | Change |
 |---|---|
+| 21/10/2026 | Play controls: Start your business, Take the job, Finish the job and return to base, Next view (V) |
 | 20/10/2026 | Level 1 home base in the Level 2 look: white walls, windows, roof, lawn, furniture, three new camera views |
 | 20/10/2026 | The HUD reads Capability and Industry Contribution from the player's own person record, not the business |
 | 20/10/2026 | A GitHub workflow set to run the client checks on every push (`.github/workflows/ci.yml`) |
@@ -60,8 +70,7 @@ before the windows, roof and lawn were added; right, the house now.
 ## Run it
 
 The game needs two parts: the world service (rules and state) and the Godot client (what you see). Started this way,
-the client shows the home base and follows the service, but has no control yet to create the business or take the
-claim. The filmed runs under Checks do both, each on its own test service.
+the client opens on the home base with the Start your business form, and you play from there.
 
 1. Start the service from the `rw-service` checkout (`apps/web`):
    `node_modules/.bin/tsx src/lib/restoration-world/service/serve.ts --mode live --port 8787`
@@ -73,7 +82,7 @@ server is running. It is reachable only from that machine.
 
 ## Checks
 
-- **On GitHub, set to run on every push:** the scene, claim-site, material and look audits with their planted controls, the gdUnit
+- **On GitHub, set to run on every push:** the scene, claim-site, material, look and UI audits with their planted controls, the gdUnit
   client tests, the kit check and the staff-framework check.
 - **Locally, before a release:** `tools/phase4_check.py` (service tests, types, export, scripted runs, benchmark) and
   the filmed level runs, each into its own folder:

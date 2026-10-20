@@ -24,11 +24,16 @@ var fails: Array[String] = []
 ## Records the commands the claim site or the world sends instead of sending them, answers with `reply`, and never polls
 ## a real service.
 class Recorder extends RWServiceClient:
+	signal released
 	var sent: Array = []
 	var reply: Dictionary = {"status": 200, "ok": true, "body": {"ok": true}}
+	## While true, each send waits for `released` and then answers with the reply set at that moment.
+	var hold := false
 
 	func send(command: Dictionary, _as_actor: Variant = null) -> Dictionary:
 		sent.append(command)
+		if hold:
+			await released
 		return reply
 
 	func refresh() -> Dictionary:
@@ -244,6 +249,9 @@ func audit_play(plant: Callable, label: String) -> bool:
 	var decided: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(REAL_CLAIM))
 	var on_site := decided.duplicate(true)
 	on_site.merge({"stage": RWTypes.CLAIMSTAGE_ON_SITE, "chosenOptionId": null, "consequence": null}, true)
+	var complete := decided.duplicate(true)
+	complete.stage = RWTypes.CLAIMSTAGE_COMPLETE
+	var completed_state := {"revision": 4, "stage": "briefing", "business": business, "claim": complete}
 	var states := [
 		["no business", {"revision": 0, "stage": "briefing", "business": null, "claim": null}, "form", play.start_button,
 			RWTypes.create_business("ui-create-0", 0, RWPlayControls.DEFAULTS.name, {"line1": RWPlayControls.DEFAULTS.line1,
@@ -284,6 +292,46 @@ func audit_play(plant: Callable, label: String) -> bool:
 	if not (play.message.visible and play.message.text.contains("HTTP 500")):
 		_fail("%s: a Finish answered with HTTP 500 shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
 	_overlaps(world, "%s: after a Finish answered with HTTP 500" % label)
+	rec.reply = Recorder.new().reply
+	# Delayed and double sends: Finish clicked twice at revision 3, the screen moves to the completed revision 4, then
+	# both replies arrive as stale-revision refusals. The message must not describe the screen that is gone.
+	play.show_refusal("", "")
+	rec.hold = true
+	rec.sent.clear()
+	await _click(play.finish_button)
+	await _click(play.finish_button)
+	rec._accept(completed_state)
+	await _settle()
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-4"}}
+	rec.released.emit()
+	rec.hold = false
+	await _settle()
+	if rec.sent.size() != 2:
+		_fail("%s: a double click on Finish sent %d commands, expected 2" % [label, rec.sent.size()])
+	if play.message.visible:
+		_fail("%s: a Finish refused after the screen moved on shows %s" % [label, JSON.stringify(play.message.text)])
+	# The completed home base: the service keeps the completed claim and refuses enter-claim while any claim exists, so
+	# only Next view is offered.
+	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+	for key in done:
+		if done[key]:
+			_fail("%s: in state complete the %s control is shown" % [label, key])
+	_overlaps(world, "%s: in state complete" % label)
+	# An older Finish reply that arrives after a newer command's result leaves that newer result on screen.
+	rec._accept(states[3][1])
+	await _settle()
+	rec.hold = true
+	await _click(play.finish_button)
+	rec._accept(completed_state)
+	await _settle()
+	rec.hold = false
+	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "invalid-stage", "reason": "claim-exists"}}
+	await world.send_play(RWTypes.enter_claim("ui-enter-4", 4))
+	rec.released.emit()
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("invalid-stage (claim-exists)")):
+		_fail("%s: an older Finish reply replaced the newer command's result, the message shows %s" % [label,
+			JSON.stringify(play.message.text) if play.message.visible else "nothing"])
 	rec.reply = Recorder.new().reply
 	var before: String = world._views[world.shown_level()]
 	await _click(play.view_button)
@@ -399,6 +447,23 @@ func _controls() -> void:
 				w._play.complete_requested.connect(func() -> void:
 					await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
 					w._play.show_refusal("", "")), "<control>"))
+	# Gate review of 9b16d8c: Take the job offered after the claim is complete, and a late refusal shown anyway.
+	await _control("Take the job offered after completion", "in state complete the job control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._client.state_changed.connect(func(st: Dictionary) -> void:
+					if int(st.get("revision", 0)) == 4:
+						w._play.job_button.visible = true), "<control>"))
+	await _control("late Finish refusal shown", "a Finish refused after the screen moved on shows", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				for c in w._play.complete_requested.get_connections():
+					w._play.complete_requested.disconnect(c.callable)
+				w._play.complete_requested.connect(func() -> void:
+					var r: Dictionary = await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
+					var b: Variant = r.get("body")
+					if typeof(b) == TYPE_DICTIONARY and b.get("ok") == false:
+						w._play.show_refusal(String(b.get("code")), String(b.get("reason")))), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

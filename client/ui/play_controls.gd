@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Demo slice item 6a: the controls a person plays with. Each one only asks; the world sends the service's own command and
 ## the service decides. Which control shows follows the state the service returned (show_state); nothing is computed here.
 ##   - "Start your business" form while the service holds no business: create-business with the form's name and address;
-##   - "Take the job" on the home base while no claim is open: enter-claim;
+##   - "Take the job" on the home base while the service holds no claim: enter-claim (the service keeps a completed
+##     claim and refuses a second one, so after Finish no job is offered: gate review of 9b16d8c);
 ##   - "Finish the job and return to base" while the claim is decided: complete-claim;
 ##   - "Next view" (or the V key) steps the level on screen through its camera views.
 ## A refused command shows the service's code and reason (show_refusal); one that got no answer or an error status says
@@ -122,7 +123,7 @@ func show_state(state: Dictionary, view: String) -> void:
 	var claim: Variant = state.get("claim")
 	var claim_stage := String(claim.get("stage", "")) if typeof(claim) == TYPE_DICTIONARY else ""
 	form.visible = not state.is_empty() and not has_business
-	job_button.visible = has_business and (claim_stage == "" or claim_stage == RWTypes.CLAIMSTAGE_COMPLETE)
+	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY
 	finish_button.visible = claim_stage == RWTypes.CLAIMSTAGE_DECIDED
 	view_label.text = "View: " + view if view != "" else ""
 

@@ -20,6 +20,8 @@ var _link_label: Label
 ## Demo slice item 6a: the controls a person plays with, and the camera view on screen in each level.
 var _play: RWPlayControls
 var _views := {HOME: "wide", SITE: "claim-wide"}
+## Counts play commands sent, so only the newest one's result is shown.
+var _play_seq := 0
 
 
 func _ready() -> void:
@@ -80,9 +82,18 @@ func _on_state(state: Dictionary) -> void:
 
 ## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
 ## and reason, and no answer or any other status outside 2xx says the command did not go through (gate review of
-## a7d9d27, P1-HTTP500-ACTION-FAILURE-SILENT: a 500 with no refusal body cleared the message).
+## a7d9d27, P1-HTTP500-ACTION-FAILURE-SILENT: a 500 with no refusal body cleared the message). A result arriving after a
+## newer play command was sent is not shown, and one arriving after the screen moved past the revision it was sent at
+## clears the message instead: it describes a screen no longer shown (gate review of 9b16d8c, delayed or double sends).
 func send_play(command: Dictionary) -> Dictionary:
+	_play_seq += 1
+	var seq := _play_seq
 	var r: Dictionary = await _client.send(command)
+	if seq != _play_seq:
+		return r
+	if _client.revision() != int(command.get("expectedRevision", -1)):
+		_play.show_refusal("", "")
+		return r
 	var body: Variant = r.get("body")
 	var status := int(r.get("status", 0))
 	if typeof(body) == TYPE_DICTIONARY and body.get("ok") == false:

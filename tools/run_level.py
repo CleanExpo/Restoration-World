@@ -22,6 +22,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -43,6 +44,8 @@ MIN_COLOURS = 200         # a rendered home base has far more; a blank or single
 NONE = "-"
 NAV = ["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"]
 STATS = {"reputation": "Reputation", "businessCredits": "Business Credits", "capability": "Capability", "industryContribution": "Industry Contribution"}
+# Which record each stat is read from (DR-004), a copy of STAT_SOURCES in client/ui/hud.gd; a control binds the two.
+STAT_SOURCES = {"reputation": "business", "businessCredits": "business", "capability": "person", "industryContribution": "person"}
 AREAS = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
 ZONES = ["laundry-floor", "lounge-carpet", "lounge-wall"]  # client/levels/l2_claim_site/claim_site.gd ZONE_ANCHORS
 BOUNDARY = "SIMULATION BOUNDARY: unsafe shortcut"  # client/ui/claim_panel.gd BOUNDARY
@@ -250,13 +253,35 @@ def expected_claim(claim):
     }
 
 
-def expected_display(state):
+def present(state, record):
+    """The stats of a source record, or None: a record counts only when it and its stats are dicts (hud.gd show_state)."""
+    r = state.get(record)
+    return r["stats"] if isinstance(r, dict) and isinstance(r.get("stats"), dict) else None
+
+
+def missing_sources(state, table=STAT_SOURCES):
+    """A stat the HUD cannot read from its source record: the record is present but lacks the key, or the record is the
+    person and is not present (the v2 schema requires person and person.stats, so that is a producer fault). A missing
+    business is the state before create-business (D43) and is shown as NONE, not reported."""
+    out = []
+    for key, label in STATS.items():
+        record = table[key]
+        src = present(state, record)
+        if (src is not None and key not in src) or (src is None and record == "person"):
+            out.append(f"HUD source missing: {label} not in {record}")
+    return out
+
+
+def expected_display(state, table=STAT_SOURCES):
     """What the level on screen must show for a service state: every value from the state, NONE where the state holds none.
-    Home base: the HUD and the area labels. Claim site (L2): the HUD, the claim panel and the zone labels."""
+    Home base: the HUD and the area labels. Claim site (L2): the HUD, the claim panel and the zone labels. Each stat comes
+    from its table record whether or not a business exists (D43)."""
     business = state.get("business") if isinstance(state.get("business"), dict) else None
-    stats = {label: (str(int(business["stats"][key])) if business and isinstance(business.get("stats"), dict) and key in business["stats"] else NONE)
-             for key, label in STATS.items()}
-    a = business.get("address") if business and isinstance(business.get("address"), dict) else None
+    stats = {}
+    for key, label in STATS.items():
+        src = present(state, table[key])
+        stats[label] = str(int(src[key])) if src is not None and key in src else NONE
+    a =business.get("address") if business and isinstance(business.get("address"), dict) else None
     shown = {
         "level": level_for(state),
         "nav": NAV,
@@ -283,8 +308,9 @@ def expected_display(state):
     return shown
 
 
-def check_display(spec, rec):
-    """RUL-1: at every checkpoint the display equals the service state after that checkpoint's action."""
+def check_display(spec, rec, table=STAT_SOURCES):
+    """RUL-1: at every checkpoint the display equals the service state after that checkpoint's action, and every HUD stat's
+    source record holds it. A HUD source missing problem while the HUD shows NONE for the same stat is intended."""
     problems = []
     display = rec.get("display")
     if not isinstance(display, dict):
@@ -295,7 +321,8 @@ def check_display(spec, rec):
         if name not in display:
             problems.append(f"checkpoint {name}: no display snapshot")
             continue
-        want = expected_display(rec["states"][after])
+        state = rec["states"][after]
+        want = expected_display(state, table)
         got = display[name]
         for key in want:
             if key == "area_labels":
@@ -305,6 +332,7 @@ def check_display(spec, rec):
         for key in got:
             if key not in want:
                 problems.append(f"checkpoint {name}: display shows {key}, which the service does not hold")
+        problems += [f"checkpoint {name}: " + m for m in missing_sources(state, table)]
     return problems
 
 
@@ -354,7 +382,7 @@ def controls(spec, rec, avi, cp_dir, tmp):
     out.append(("display shows a business name the service never held", any("business_name" in p for p in check_display(spec, forged))))
     forged = copy.deepcopy(rec)
     forged["display"][first]["stats"]["Reputation"] = "50"
-    out.append(("display shows a stat value the service never held", any("stats" in p for p in check_display(spec, forged))))
+    out.append(("display shows a stat value the service never held", any("display stats" in p for p in check_display(spec, forged))))
     forged = copy.deepcopy(rec)
     forged["display"][first]["bonus"] = "99"
     out.append(("display shows a field the service does not hold", any("does not hold" in p for p in check_display(spec, forged))))
@@ -363,6 +391,7 @@ def controls(spec, rec, avi, cp_dir, tmp):
     out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
     out += area_label_controls(spec, rec)
     out += claim_controls(spec, rec)
+    out += stat_source_controls(spec, rec)
 
     ctl = os.path.join(tmp, "checkpoints")
     shutil.copytree(cp_dir, ctl)
@@ -470,6 +499,74 @@ def claim_controls(spec, rec):
     # Vacuous if the claim left the stats unchanged: then the forgery equals the truth and the control proves nothing.
     changed = old != expected_display(states[int(after["after_action"])])["stats"]
     out.append(("home base after completion showing the pre-claim stats", changed and any("stats" in p for p in check_display(spec, forged))))
+    return out
+
+
+def single(state, name="synthetic"):
+    """A one-checkpoint spec and record for a state the run never filmed, displaying what expected_display gives."""
+    return {"checkpoints": [{"name": name, "after_action": 0}]}, {"states": [state], "display": {name: copy.deepcopy(expected_display(state))}}
+
+
+def hud_table(text):
+    """The STAT_SOURCES literal of a hud.gd text, or None when the text holds no single one that parses as JSON."""
+    found = re.findall(r"^const STAT_SOURCES := (\{.*\})$", text, re.M)
+    try:
+        return json.loads(found[0]) if len(found) == 1 else None
+    except ValueError:
+        return None
+
+
+def stat_source_controls(spec, rec):
+    """SP-50a-2a-2a-2 (DR-004): the business holds Reputation and Business Credits, the person holds Capability and Industry
+    Contribution. Each control first proves its unforged record passes with the real table, then forges one thing. None
+    reassigns STAT_SOURCES: a reassigned table would let a later control pass on the wrong string."""
+    out = []
+
+    def state(business, person_stats):
+        return {"schemaVersion": 2, "stage": "briefing", "revision": 4, "business": business, "person": {"stats": person_stats}}
+
+    business = {"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "timeZone": "Australia/Brisbane",
+                "stats": {"reputation": 6, "businessCredits": 1650}}
+    a6 = state(business, {"capability": 3, "industryContribution": 5, "reputation": 10})
+    s, r = single(a6)
+    base = check_display(s, r) == []
+    want = expected_display(a6)["stats"] == {"Reputation": "6", "Business Credits": "1650", "Capability": "3", "Industry Contribution": "5"}
+    r["display"]["synthetic"]["stats"]["Reputation"] = "10"
+    out.append(("display shows the person's Reputation where the business holds it",
+                base and want and any("display stats" in p for p in check_display(s, r))))
+
+    s, r = single(a6)
+    wrong = dict(STAT_SOURCES, capability="business")
+    out.append(("a stat read from a record that does not hold it", check_display(s, r) == []
+                and any("HUD source missing: Capability not in business" in p for p in check_display(s, r, wrong))))
+
+    d43 = state(None, {"capability": 0, "industryContribution": 0, "reputation": 0})
+    s, r = single(d43)
+    base = check_display(s, r) == []
+    want = expected_display(d43)["stats"] == {"Reputation": NONE, "Business Credits": NONE, "Capability": "0", "Industry Contribution": "0"}
+    r["display"]["synthetic"]["stats"]["Capability"] = NONE
+    out.append(("Capability hidden before a business exists (D43)", base and want and any("display stats" in p for p in check_display(s, r))))
+
+    # A real filmed state and the HUD's real snapshot of it, then the person record nulled with the HUD showing NONE.
+    cp = spec["checkpoints"][0]
+    name = str(cp["name"])
+    s = {"checkpoints": [dict(cp, after_action=0)]}
+    filmed = {"states": [copy.deepcopy(rec["states"][int(cp["after_action"])])], "display": {name: copy.deepcopy(rec["display"][name])}}
+    ok = check_display(s, filmed) == []
+    expected = {f"checkpoint {name}: HUD source missing: Capability not in person",
+                f"checkpoint {name}: HUD source missing: Industry Contribution not in person"}
+    for person in (None, {"stats": None}):
+        forged = copy.deepcopy(filmed)
+        forged["states"][0]["person"] = person
+        forged["display"][name]["stats"].update({"Capability": NONE, "Industry Contribution": NONE})
+        ok = ok and set(check_display(s, forged)) == expected
+    out.append(("a null person record passed without a HUD source missing report", ok))
+
+    with open(os.path.join(ROOT, "client", "ui", "hud.gd"), encoding="utf-8") as f:
+        text = f.read()
+    edited = text.replace('"capability": "person"', '"capability": "business"', 1)
+    self_test = edited != text and hud_table(edited) is not None and hud_table(edited) != STAT_SOURCES
+    out.append(("the HUD source table differs from STAT_SOURCES in client/ui/hud.gd", self_test and hud_table(text) == STAT_SOURCES))
     return out
 
 

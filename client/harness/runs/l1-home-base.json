@@ -24,8 +24,9 @@
     {"after_action": 1, "path": "business.timeZone", "equals": "Australia/Brisbane"},
     {"after_action": 1, "path": "business.stats.reputation", "equals": 0},
     {"after_action": 1, "path": "business.stats.businessCredits", "equals": 0},
-    {"after_action": 1, "path": "business.stats.capability", "equals": 0},
-    {"after_action": 1, "path": "business.stats.industryContribution", "equals": 0},
+    {"after_action": 1, "path": "business.stats.capability", "equals": null},
+    {"after_action": 1, "path": "person.stats.capability", "equals": 0},
+    {"after_action": 1, "path": "person.stats.industryContribution", "equals": 0},
     {"after_action": 1, "path": "homeBase.areas", "equals": [
       {"id": "office", "label": "Office"}, {"id": "dispatch", "label": "Dispatch"}, {"id": "equipment-bay", "label": "Equipment bay"},
       {"id": "vehicle-area", "label": "Vehicle area"}, {"id": "drying-storage", "label": "Drying storage"}]},

@@ -1,0 +1,58 @@
+# Client checks that need no service: the Godot audits with their planted controls, the gdUnit client tests, the
+# kit check and the staff-framework check. The service checks, the filmed level runs and the export stay local
+# (tools/phase4_check.py, tools/run_level.py), because they need rw-service and the Windows export template.
+name: client-checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  client-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      # From https://github.com/godotengine/godot/releases/download/4.7.2-stable/SHA512-SUMS.txt
+      GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install Godot 4.7.2
+        run: |
+          set -euo pipefail
+          curl -sSfL -o "$RUNNER_TEMP/$GODOT_ZIP" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$GODOT_ZIP"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/$GODOT_ZIP" | sha512sum -c -
+          unzip -q "$RUNNER_TEMP/$GODOT_ZIP" -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import assets
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless --path client --import
+
+      - name: Scene audit (L1 home base)
+        run: '"$GODOT" --headless --path client --script res://harness/scene_audit.gd -- --control'
+
+      - name: Claim-site audit (L2)
+        run: '"$GODOT" --headless --path client --script res://harness/claim_audit.gd -- --control'
+
+      - name: Material audit
+        run: '"$GODOT" --headless --path client --script res://harness/material_audit.gd -- --control'
+
+      - name: Look audit
+        run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
+
+      - name: gdUnit client tests
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
+
+      - name: Kit check
+        run: python3 tools/check_kit.py --control
+
+      - name: Staff-framework check
+        run: python3 tools/check_staff_framework.py --control

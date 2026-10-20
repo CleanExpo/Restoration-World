@@ -48,7 +48,7 @@
   ],
   "checkpoints": [
     {"name": "wide", "after_action": 1, "camera": "wide"},
-    {"name": "office", "after_action": 3, "camera": "office"},
-    {"name": "equipment-bay", "after_action": 4, "camera": "equipment-bay"}
+    {"name": "office", "after_action": 3, "camera": "office", "labels_in_view": ["office"]},
+    {"name": "equipment-bay", "after_action": 4, "camera": "equipment-bay", "labels_in_view": ["equipment-bay"]}
   ]
 }

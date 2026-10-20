@@ -298,11 +298,29 @@ def check_display(spec, rec):
         want = expected_display(rec["states"][after])
         got = display[name]
         for key in want:
-            if check_completion._norm(got.get(key)) != check_completion._norm(want[key]):
+            if key == "area_labels":
+                problems += check_area_labels(name, cp, got.get(key), want[key])
+            elif check_completion._norm(got.get(key)) != check_completion._norm(want[key]):
                 problems.append(f"checkpoint {name}: display {key} = {json.dumps(got.get(key))}, service holds {json.dumps(want[key])}")
         for key in got:
             if key not in want:
                 problems.append(f"checkpoint {name}: display shows {key}, which the service does not hold")
+    return problems
+
+
+def check_area_labels(name, cp, got, want):
+    """L1 area labels. RUL-1: a label on screen must read exactly what the service holds for that area. ACC-1b: a checkpoint
+    shows every area unless the run lists the labels its camera frames ("labels_in_view"), as a close-up does; those must
+    then be on screen. A label off screen reads as "" (RWScreenRead), which is not a value the service never held."""
+    if not isinstance(got, dict) or sorted(got) != sorted(want):
+        return [f"checkpoint {name}: display area_labels = {json.dumps(got)}, service holds {json.dumps(want)}"]
+    problems = []
+    for area in want:
+        if got[area] != "" and got[area] != want[area]:
+            problems.append(f"checkpoint {name}: area label {area} shows {json.dumps(got[area])}, service holds {json.dumps(want[area])}")
+    for area in cp.get("labels_in_view", list(want)):
+        if area not in want or got.get(area) != want[area]:
+            problems.append(f"checkpoint {name}: area label {area} is not shown, service holds {json.dumps(want.get(area))}")
     return problems
 
 
@@ -343,6 +361,7 @@ def controls(spec, rec, avi, cp_dir, tmp):
     forged = copy.deepcopy(rec)
     del forged["display"][first]
     out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
+    out += area_label_controls(spec, rec)
     out += claim_controls(spec, rec)
 
     ctl = os.path.join(tmp, "checkpoints")
@@ -392,6 +411,30 @@ def controls(spec, rec, avi, cp_dir, tmp):
     # A JPEG that decodes at the run resolution but whose scan is padding: no picture.
     write_film(truncated, hdrl, fake_jpeg(WIDTH, HEIGHT))
     out.append(("film whose frames decode but show no picture", any("JPEG" in p for p in check_film(spec, truncated, cp_dir))))
+    return out
+
+
+def area_label_controls(spec, rec):
+    """L1 area labels: a wrong label off the close-up's frame, a missing label in a full view, and a missing label in a
+    close-up's frame must each be rejected. Only for checkpoints whose display holds area labels."""
+    out = []
+    held = [cp for cp in spec.get("checkpoints", []) if "area_labels" in rec["display"].get(str(cp.get("name", "")), {})]
+    full = [cp for cp in held if "labels_in_view" not in cp]
+    close = [cp for cp in held if "labels_in_view" in cp]
+    if full:
+        forged = copy.deepcopy(rec)
+        forged["display"][str(full[0]["name"])]["area_labels"][AREAS[0]] = ""
+        out.append(("full view missing an area label", any(f"area label {AREAS[0]} is not shown" in p for p in check_display(spec, forged))))
+    if close:
+        cp = close[0]
+        name = str(cp["name"])
+        outside = [a for a in AREAS if a not in cp["labels_in_view"]]
+        forged = copy.deepcopy(rec)
+        forged["display"][name]["area_labels"][outside[0]] = "A Label The Service Never Held"
+        out.append(("close-up showing a wrong label off its frame", any(f"area label {outside[0]} shows" in p for p in check_display(spec, forged))))
+        forged = copy.deepcopy(rec)
+        forged["display"][name]["area_labels"][cp["labels_in_view"][0]] = ""
+        out.append(("close-up missing a label in its frame", any(f"area label {cp['labels_in_view'][0]} is not shown" in p for p in check_display(spec, forged))))
     return out
 
 

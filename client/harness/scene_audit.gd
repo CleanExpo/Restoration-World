@@ -66,6 +66,19 @@ const REQUIRED_PIECES := [
 	["ceiling_2x2.glb", 1, 5, 0], ["ceiling_2x2.glb", 3, 5, 0], ["ceiling_2x2.glb", 5, 5, 0], ["ceiling_2x2.glb", 7, 5, 0],
 	["ground_200.glb", 9, 4, 0],
 ]
+## The approved furniture, by its full path under the props folder, where it stands and its turn, written here and not
+## read from home_base.gd FURNITURE (release review of 899a09d, P1-L1-FURNITURE-COMPLETENESS: the sofa could go).
+const REQUIRED_FURNITURE := [
+	["modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf", 2.6, 0.35, 0],
+	["mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf", 1.0, 1.3, 45],
+	["coffee_table_round_01/coffee_table_round_01_1k.gltf", 2.0, 2.3, 0],
+	["side_table_01/side_table_01_1k.gltf", 0.4, 2.0, 90],
+	["Sofa_01/Sofa_01_1k.gltf", 3.0, 4.5, 0],
+]
+## The kit files the camera cutaway takes away, by the file a piece draws and not by the kind the level writes on it, so
+## a roof sheet labelled as a wall is still a roof (release review of 899a09d, P1-L1-ROOF-CUTAWAY-METADATA). The claim
+## audit uses this list too.
+const CUTAWAY_FILES := {"ceiling_2x2.glb": "ceiling", "gable_end_6.glb": "gable", "roof_gable_2.glb": "roof"}
 
 
 func _fail(msg: String) -> void:
@@ -387,26 +400,33 @@ func _check_required(world: Node, label: String) -> void:
 		var meshes: Array = RWHomeBase._meshes(piece, [])
 		if meshes.is_empty() or (meshes[0] as MeshInstance3D).mesh == null:
 			continue
-		var file := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file()
+		var src := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0)
 		var p := piece as Node3D
-		placed["%s@%d,%d,%d" % [file, roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
+		placed["%s@%d,%d,%d" % [src.get_file(), roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
+		placed["%s@%.2f,%.2f,%d" % [src, p.position.x, p.position.z, roundi(p.rotation_degrees.y)]] = true
 	for r in REQUIRED_PIECES:
 		var key := "%s@%d,%d,%d" % [r[0], r[1], r[2], r[3]]
 		if not placed.has(key):
 			_fail("%s: required piece %s at x %d, z %d, turned %d is missing" % [label, r[0], r[1], r[2], r[3]])
+	for f in REQUIRED_FURNITURE:
+		var key := "%s@%.2f,%.2f,%d" % [RWClaimSite.PROPS_DIR + f[0], f[1], f[2], f[3]]
+		if not placed.has(key):
+			_fail("%s: required furniture %s at x %.2f, z %.2f, turned %d is missing" % [label, f[0], f[1], f[2], f[3]])
 
 
 ## The camera cutaway for one view (item 7a): the ceiling, gable ends and roof are hidden exactly in the views outside
 ## ROOFED_VIEWS, the area labels exactly in ROOFED_VIEWS, and nothing else is hidden. Each cutaway kind must be present.
+## A piece is a cutaway piece by the file it draws (CUTAWAY_FILES), not by its kind metadata.
 func check_cutaway(world: Node3D, view: String, label: String) -> void:
 	var roofed := view in RWHomeBase.ROOFED_VIEWS
 	var seen := {}
 	for node in world.get_children():
 		var shown := (node as Node3D).visible
 		var want := true
-		if node.has_meta("kind") and String(node.get_meta("kind")) in RWHomeBase.CUTAWAY_KINDS:
+		var cut_kind := cutaway_kind(node)
+		if cut_kind != "":
 			want = roofed
-			seen[String(node.get_meta("kind"))] = true
+			seen[cut_kind] = true
 		elif node is Label3D:
 			want = not roofed
 		if shown != want:
@@ -415,6 +435,14 @@ func check_cutaway(world: Node3D, view: String, label: String) -> void:
 	for kind in RWHomeBase.CUTAWAY_KINDS:
 		if not seen.has(kind):
 			_fail("%s: no %s piece in view %s" % [label, kind, view])
+
+
+## The cutaway kind of a piece by the kit file its first mesh comes from, or "" for a piece the cutaway leaves alone.
+static func cutaway_kind(node: Node) -> String:
+	var meshes: Array = RWHomeBase._meshes(node, [])
+	if meshes.is_empty() or (meshes[0] as MeshInstance3D).mesh == null:
+		return ""
+	return CUTAWAY_FILES.get(String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file(), "")
 
 
 ## The materials the material audit checks (material_audit.gd MATERIALS and UNTEXTURED).
@@ -891,6 +919,20 @@ func _controls(scene: RWHomeBase) -> void:
 	copy.mesh = moved
 	w.add_child(copy)
 	_control("listed furniture basename under an unlisted folder", w, "is not from the audited kit")
+
+	# Release review of 899a09d: the sofa gone from the world, and a roof sheet that says it is a wall.
+	w = scene.build_world()
+	var sofa := w.get_node("furn_4")
+	w.remove_child(sofa)
+	sofa.free()
+	_control("sofa removed", w, "required furniture Sofa_01/Sofa_01_1k.gltf")
+	w = scene.build_world()
+	for node in w.get_children():
+		if cutaway_kind(node) == "roof":
+			node.set_meta("kind", "wall")
+			break
+	RWHomeBase.apply_cutaway(w, "wide")
+	_cutaway_control("roof sheet labelled as a wall", w, "wide", "is shown in view wide")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

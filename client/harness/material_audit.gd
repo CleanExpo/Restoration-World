@@ -31,6 +31,17 @@ const MATERIALS := {
 	"res://assets/materials/roof.tres": "corrugated_iron",
 	"res://assets/materials/lawn.tres": "leafy_grass",
 }
+## The albedo tint multiplies the approved texture, so it is part of the look: each textured material carries the tint
+## listed here, and every one not listed is untinted white (release review of 899a09d, P1-PLASTER-COLOR-UNAUDITED: white
+## plaster turned green passed every audit).
+const TINTS := {
+	"res://assets/materials/concrete_floor_wet.tres": Color(0.55, 0.56, 0.6, 1),
+	"res://assets/materials/beige_wall_wet.tres": Color(0.7, 0.62, 0.52, 1),
+	"res://assets/materials/plaster_wall_wet.tres": Color(0.66, 0.64, 0.6, 1),
+	"res://assets/materials/tile_floor_wet.tres": Color(0.72, 0.72, 0.74, 1),
+	"res://assets/materials/carpet_wet.tres": Color(0.5, 0.5, 0.54, 1),
+	"res://assets/materials/lawn.tres": Color(0.5, 0.62, 0.36, 1),
+}
 const UNTEXTURED: Array[String] = [
 	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
 	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
@@ -116,6 +127,9 @@ func _audit(path: String, mat, asset: String) -> void:
 		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
 		return
 	var m: ORMMaterial3D = mat
+	var tint: Color = TINTS.get(path, Color(1, 1, 1, 1))
+	if not m.albedo_color.is_equal_approx(tint):
+		_fail("%s: albedo_color %s, expected the approved tint %s" % [path, m.albedo_color, tint])
 	_check_texture(path, "albedo", m.albedo_texture, asset)
 	_check_texture(path, "orm", m.orm_texture, asset)
 	if not m.normal_enabled:
@@ -264,6 +278,23 @@ func _init() -> void:
 		_control("normal_scale 0", c, a, "normal_scale")
 		c = _good(a); c.next_pass = ShaderMaterial.new()
 		_control("ShaderMaterial in next_pass", c, a, "has a next_pass")
+		# The finding as reported: plaster_wall.tres from disk, tinted green.
+		var plaster: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		plaster.albedo_color = Color(0, 1, 0, 1)
+		_control("white plaster tinted green", plaster, "white_stucco", "albedo_color")
+		var wet: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		var before_tint := fails.size()
+		wet.albedo_color = Color(1, 1, 1, 1)
+		_audit("res://assets/materials/plaster_wall_wet.tres", wet, "white_stucco")
+		var tint_hit := false
+		for i in range(before_tint, fails.size()):
+			if fails[i].contains("albedo_color"):
+				tint_hit = true
+		fails.resize(before_tint)
+		if tint_hit:
+			print("control wet plaster drawn untinted: caught")
+		else:
+			_fail("control not caught: wet plaster drawn untinted")
 		for bad_size in [[512, 512], [2048, 2048], [1024, 1200], [1000, 1024]]:
 			if size_problem(bad_size[0], bad_size[1]) == "":
 				_fail("control not caught: a %dx%d map passes the 1k size rule" % bad_size)

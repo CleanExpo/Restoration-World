@@ -35,6 +35,8 @@ static var STATES := {}
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
 var _reference := {}
+## The full res:// path of every audited file (_files): a mesh is accepted only from one of these.
+var _paths := {}
 ## A label from a fresh build to compare each zone label with: every stored Label3D property must equal it except the
 ## two that differ by zone and have their own checks below, the text and the place (round 7, Claude note N1 and Kimi
 ## note 5: a fixed list of settings let material_override, custom_aabb, shaded or alignment pass).
@@ -210,7 +212,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
 		var declared := _declared(mi)
-		if not ((src.begins_with(RWClaimSite.KIT) or src.begins_with(RWHomeBase.EQUIPMENT) or src.begins_with(RWClaimSite.PROPS_DIR)) and _reference.has(file)):
+		# The full path, not a folder prefix and a basename (release review of 899a09d, P1-L2-UNLISTED-FURNITURE-PATH).
+		if not _paths.has(src):
 			_fail("%s: mesh %s is not from the audited kit files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
 		if declared.is_empty():
@@ -405,6 +408,7 @@ func _check_own_material(mi: MeshInstance3D, s: int, file: String, where: String
 ## file name -> {hash of a surface's arrays: that surface's name in the file (an equipment surface's role)}.
 func _load_reference() -> void:
 	for path in _files():
+		_paths[path] = true
 		var file: String = path.get_file()
 		var hashes := {}
 		var piece: Node = (load(path) as PackedScene).instantiate()
@@ -439,13 +443,14 @@ func _check_mappings() -> void:
 
 ## The camera cutaway for one view (demo slice item 2b part 2): the ceiling, gable ends and roof are hidden exactly in the
 ## views outside ROOFED_VIEWS, the zone labels exactly in ROOFED_VIEWS, and nothing else is hidden. The world was built
-## by build_world and then cut away for the view.
+## by build_world and then cut away for the view. A piece is a cutaway piece by the file it draws, not by its kind
+## metadata (release review of 899a09d, P1-L1-ROOF-CUTAWAY-METADATA, the same check on Level 2).
 func check_cutaway(world: Node3D, view: String, label: String) -> void:
 	var roofed := view in RWClaimSite.ROOFED_VIEWS
 	for node in world.get_children():
 		var shown := (node as Node3D).visible
 		var want := true
-		if node.has_meta("kind") and String(node.get_meta("kind")) in RWClaimSite.CUTAWAY_KINDS:
+		if SceneAudit.cutaway_kind(node) != "":
 			want = roofed
 		elif node is Label3D:
 			want = not roofed
@@ -706,6 +711,24 @@ func _controls() -> void:
 	RWClaimSite.apply_cutaway(cut, "lounge-eye")
 	(cut.get_node("zone_lounge-carpet") as Node3D).visible = true
 	_cutaway_control("zone label drawn at eye height", cut, "lounge-eye", "zone_lounge-carpet is shown in view lounge-eye")
+
+	# Release review of 899a09d: a roof sheet that says it is a wall, and a listed sofa mesh under an unlisted folder.
+	cut = RWClaimSite.build_world()
+	for node in cut.get_children():
+		if SceneAudit.cutaway_kind(node) == "roof":
+			node.set_meta("kind", "wall")
+			break
+	RWClaimSite.apply_cutaway(cut, "claim-wide")
+	_cutaway_control("roof sheet labelled as a wall", cut, "claim-wide", "is shown in view claim-wide; the cutaway hides it")
+
+	d = _drawn(STATES["on-site"])
+	var sofa := RWHomeBase._meshes(d[0].get_node("furn_0"), [])[0] as MeshInstance3D
+	var copy := sofa.duplicate() as MeshInstance3D
+	var moved := sofa.mesh.duplicate() as Mesh
+	moved.take_over_path(RWClaimSite.PROPS_DIR + "unlisted/Sofa_01_1k.gltf::ArrayMesh_1")
+	copy.mesh = moved
+	sofa.get_parent().add_child(copy)
+	_control("listed sofa basename under an unlisted folder", d[0], d[1], "is not from the audited kit files")
 
 	d = _drawn(STATES["on-site"])
 	before = fails.size()

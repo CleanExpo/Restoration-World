@@ -145,6 +145,7 @@ func test_lost_service_link_stops_choices_and_is_shown() -> void:
 func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
 	RWServiceClient._shown_rev = -1
 	RWServiceClient._low_mark = -1
+	RWServiceClient._floor = 0
 	var poller := RWServiceClient.new()
 	var decider := RWServiceClient.new()
 	poller.ordered = true
@@ -166,11 +167,19 @@ func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
 	poller._finish(poll_seq, {"revision": 6})
 	decider._finish(decide_seq, {"revision": 7})
 	assert_array(shown).override_failure_message("the decision was dropped").is_equal([5, 6, 6, 7])
-	# A reset: a lower revision, confirmed by a request sent after the first lower reply, is shown.
+	# A reset: a lower revision, confirmed by a request sent after the first lower reply, is shown. A request sent before
+	# the reset and answered late must not bring the old state back (release review of 8e97a91); a later reply after the
+	# reset is shown.
+	var held_seq := RWServiceClient._begin()
 	poller._finish(RWServiceClient._begin(), {"revision": 0})
 	assert_array(shown).is_equal([5, 6, 6, 7])
 	poller._finish(RWServiceClient._begin(), {"revision": 0})
 	assert_array(shown).override_failure_message("a service reset never reached the screen").is_equal([5, 6, 6, 7, 0])
+	decider._finish(held_seq, {"revision": 7})
+	assert_array(shown).override_failure_message("a reply sent before the reset brought the old state back") \
+		.is_equal([5, 6, 6, 7, 0])
+	poller._finish(RWServiceClient._begin(), {"revision": 1})
+	assert_array(shown).is_equal([5, 6, 6, 7, 0, 1])
 	# A client that is not a display client shows every reply as it comes (the scripted-run executor).
 	var plain := RWServiceClient.new()
 	var plain_shown := []
@@ -179,6 +188,7 @@ func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
 	assert_array(plain_shown).is_equal([3])
 	RWServiceClient._shown_rev = -1
 	RWServiceClient._low_mark = -1
+	RWServiceClient._floor = 0
 	poller.free()
 	decider.free()
 	plain.free()

@@ -16,12 +16,16 @@ var last_ok_time := ""
 ## reply cannot undo a decision just drawn (pre-review of 743ad69, F13; release review of 756d241,
 ## P1-REQUEST-ORDER-REGRESSES-DECISION: ordering by when a request was sent was wrong both ways). A lower revision is
 ## shown only when a request sent after the first lower reply also returns lower: the service was reset or restarted.
+## Once a reset is shown, a reply to a request sent before the reset is dropped, so it cannot bring the old state back
+## (release review of 8e97a91, P1-RESET-REPLAYS-PRE-RESET-STATE).
 ## The state is shared by every display client, because the world and the claim site each have one.
 var ordered := false
 static var _issued := 0
 static var _shown_rev := -1
 ## _issued when the first lower reply arrived; -1 while none is pending.
 static var _low_mark := -1
+## Requests numbered at or below this were sent before the last reset shown; their replies are dropped.
+static var _floor := 0
 
 
 func _init(url: String = "") -> void:
@@ -83,8 +87,12 @@ func _finish(seq: int, next: Dictionary) -> void:
 	if not ordered:
 		_accept(next)
 		return
+	if seq <= _floor:
+		return
 	var rev := int(next.get("revision", 0))
 	if rev >= _shown_rev or (_low_mark >= 0 and seq > _low_mark):
+		if rev < _shown_rev:
+			_floor = _low_mark
 		_shown_rev = rev
 		_low_mark = -1
 		_accept(next)

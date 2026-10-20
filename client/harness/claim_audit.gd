@@ -450,7 +450,11 @@ func check_cutaway(world: Node3D, view: String, label: String) -> void:
 	for node in world.get_children():
 		var shown := (node as Node3D).visible
 		var want := true
-		if SceneAudit.cutaway_kind(node) != "":
+		var cut_kind := SceneAudit.cutaway_kind(node)
+		if cut_kind == SceneAudit.MIXED:
+			_fail("%s: %s mixes cutaway and other meshes; the cutaway cannot show one and hide the other" % [label, node.name])
+			continue
+		if cut_kind != "":
 			want = roofed
 		elif node is Label3D:
 			want = not roofed
@@ -720,6 +724,15 @@ func _controls() -> void:
 			break
 	RWClaimSite.apply_cutaway(cut, "claim-wide")
 	_cutaway_control("roof sheet labelled as a wall", cut, "claim-wide", "is shown in view claim-wide; the cutaway hides it")
+
+	# Release review of dad8532: a roof mesh second inside the lounge wall panel.
+	cut = RWClaimSite.build_world()
+	for node in cut.get_children():
+		if SceneAudit.cutaway_kind(node) == "roof":
+			cut.get_node("piece_13").add_child(RWHomeBase._meshes(node, [])[0].duplicate())
+			break
+	RWClaimSite.apply_cutaway(cut, "claim-wide")
+	_cutaway_control("roof mesh second inside the lounge wall panel", cut, "claim-wide", "piece_13 mixes cutaway and other meshes")
 
 	d = _drawn(STATES["on-site"])
 	var sofa := RWHomeBase._meshes(d[0].get_node("furn_0"), [])[0] as MeshInstance3D

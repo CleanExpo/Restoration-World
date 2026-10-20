@@ -149,7 +149,9 @@ func audit(world: Node, label: String) -> int:
 		if _furniture_paths.has(src):
 			total += _audit_furniture(mi, file, where)
 			continue
-		if not ((src.begins_with(RWHomeBase.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and RWHomeBase.KIND.has(file)):
+		# The full path of an audited file, not a folder prefix and a basename (release review of dad8532,
+		# P1-L1-UNLISTED-KIT-PATH: res://assets/kit/unlisted/roof_gable_2.glb passed).
+		if not (RWHomeBase.KIND.has(file) and src == (RWHomeBase.EQUIPMENT if RWHomeBase.KIND[file] == "equipment" else RWHomeBase.KIT) + file):
 			_fail("%s: mesh %s is not from the audited kit or equipment files (placeholder?)" % [where, mi.mesh.resource_path])
 			continue
 		if RWHomeBase.KIND[file] == "equipment":
@@ -402,10 +404,10 @@ func _check_required(world: Node, label: String) -> void:
 			continue
 		var src := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0)
 		var p := piece as Node3D
-		placed["%s@%d,%d,%d" % [src.get_file(), roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
+		placed["%s@%d,%d,%d" % [src, roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
 		placed["%s@%.2f,%.2f,%d" % [src, p.position.x, p.position.z, roundi(p.rotation_degrees.y)]] = true
 	for r in REQUIRED_PIECES:
-		var key := "%s@%d,%d,%d" % [r[0], r[1], r[2], r[3]]
+		var key := "%s@%d,%d,%d" % [RWHomeBase.KIT + r[0], r[1], r[2], r[3]]
 		if not placed.has(key):
 			_fail("%s: required piece %s at x %d, z %d, turned %d is missing" % [label, r[0], r[1], r[2], r[3]])
 	for f in REQUIRED_FURNITURE:
@@ -424,6 +426,9 @@ func check_cutaway(world: Node3D, view: String, label: String) -> void:
 		var shown := (node as Node3D).visible
 		var want := true
 		var cut_kind := cutaway_kind(node)
+		if cut_kind == MIXED:
+			_fail("%s: %s mixes cutaway and other meshes; the cutaway cannot show one and hide the other" % [label, node.name])
+			continue
 		if cut_kind != "":
 			want = roofed
 			seen[cut_kind] = true
@@ -437,12 +442,18 @@ func check_cutaway(world: Node3D, view: String, label: String) -> void:
 			_fail("%s: no %s piece in view %s" % [label, kind, view])
 
 
-## The cutaway kind of a piece by the kit file its first mesh comes from, or "" for a piece the cutaway leaves alone.
+## The cutaway kind of a piece by the kit file of every mesh under it, "" for a piece the cutaway leaves alone, or MIXED
+## when its meshes disagree (release review of dad8532, P1-L1-CUTAWAY-FIRST-MESH-BYPASS: a roof mesh second in a wall
+## piece stayed shown).
+const MIXED := "mixed"
 static func cutaway_kind(node: Node) -> String:
-	var meshes: Array = RWHomeBase._meshes(node, [])
-	if meshes.is_empty() or (meshes[0] as MeshInstance3D).mesh == null:
-		return ""
-	return CUTAWAY_FILES.get(String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file(), "")
+	var kinds := {}
+	for mi: MeshInstance3D in RWHomeBase._meshes(node, []):
+		var src := String(mi.mesh.resource_path).get_slice("::", 0) if mi.mesh else ""
+		kinds[CUTAWAY_FILES.get(src.get_file(), "")] = true
+	if kinds.size() > 1:
+		return MIXED
+	return kinds.keys()[0] if kinds.size() == 1 else ""
 
 
 ## The materials the material audit checks (material_audit.gd MATERIALS and UNTEXTURED).
@@ -933,6 +944,21 @@ func _controls(scene: RWHomeBase) -> void:
 			break
 	RWHomeBase.apply_cutaway(w, "wide")
 	_cutaway_control("roof sheet labelled as a wall", w, "wide", "is shown in view wide")
+
+	# Release review of dad8532: a roof mesh second inside a wall piece, and a roof mesh from an unlisted kit subfolder.
+	w = scene.build_world()
+	var wall_piece := _first(w, "wall_2.glb").get_parent()
+	wall_piece.add_child(_first(w, "roof_gable_2.glb").duplicate())
+	RWHomeBase.apply_cutaway(w, "wide")
+	_cutaway_control("roof mesh second inside a wall piece", w, "wide", "mixes cutaway and other meshes")
+	w = scene.build_world()
+	var roof_mi := _first(w, "roof_gable_2.glb")
+	var roof_copy := roof_mi.duplicate() as MeshInstance3D
+	var roof_moved := roof_mi.mesh.duplicate() as Mesh
+	roof_moved.take_over_path(RWHomeBase.KIT + "unlisted/roof_gable_2.glb::ArrayMesh_0")
+	roof_copy.mesh = roof_moved
+	roof_mi.get_parent().add_child(roof_copy)
+	_control("roof mesh from an unlisted kit subfolder", w, "is not from the audited kit")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

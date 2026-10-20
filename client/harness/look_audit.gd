@@ -2,8 +2,8 @@ extends SceneTree
 ## Look audit for the L1 home base lighting (R1, docs/REALISM-GROWTH-PLAN.md). Run:
 ##   <godot console exe> --headless --path client --script res://harness/look_audit.gd [-- --control]
 ## Checks the environment and sun that RWHomeBase.build_environment() and build_sun() give the scene:
-##   - the background is a sky drawn by a PhysicalSkyMaterial (built in; no downloaded file), or (demo slice item 1)
-##     by a PanoramaSkyMaterial whose image is a file listed in HDRI_MANIFEST (provenance: tools/check_textures.py);
+##   - the background is a sky drawn (demo slice item 1) by a PanoramaSkyMaterial whose image is a file listed in
+##     HDRI_MANIFEST (provenance: tools/check_textures.py);
 ##   - ambient and reflected light come from that sky, and the sky gives at least MIN_SKY_AMBIENT of the ambient light;
 ##   - filmic tone map; SSAO, SDFGI and glow on; fog on and light (density above 0, at most MAX_FOG);
 ##   - the sun casts shadows with a soft edge (angular distance above 0).
@@ -62,12 +62,14 @@ func _init() -> void:
 func audit(env: Environment, sun: DirectionalLight3D, label: String) -> void:
 	if env.background_mode != Environment.BG_SKY or env.sky == null:
 		_fail("%s: background is not a sky" % label)
-	elif env.sky.sky_material is PanoramaSkyMaterial:
+	elif not env.sky.sky_material is PanoramaSkyMaterial:
+		# Release review of dad8532, P1-HDRI-REGRESSION-UNDETECTED: the old PhysicalSkyMaterial passed in place of the
+		# approved HDRI.
+		_fail("%s: sky is not drawn by a PanoramaSkyMaterial with a listed HDRI (demo slice item 1)" % label)
+	else:
 		var pano: Texture2D = (env.sky.sky_material as PanoramaSkyMaterial).panorama
 		if pano == null or not pano.resource_path in listed_skies():
 			_fail("%s: panorama sky image %s is not a listed HDRI" % [label, pano.resource_path if pano else "<none>"])
-	elif not env.sky.sky_material is PhysicalSkyMaterial:
-		_fail("%s: sky is not drawn by a PhysicalSkyMaterial or a listed HDRI" % label)
 	if env.ambient_light_source != Environment.AMBIENT_SOURCE_SKY:
 		_fail("%s: ambient light does not come from the sky" % label)
 	elif env.ambient_light_sky_contribution < MIN_SKY_AMBIENT:
@@ -99,7 +101,8 @@ func _controls(base_env: Environment, base_sun: DirectionalLight3D) -> void:
 		_fail("control baseline: the unchanged environment produced findings")
 	var cases := [
 		["flat colour background", func(e: Environment, _s: DirectionalLight3D) -> void: e.background_mode = Environment.BG_COLOR, "background is not a sky"],
-		["procedural sky instead of physical", func(e: Environment, _s: DirectionalLight3D) -> void: e.sky.sky_material = ProceduralSkyMaterial.new(), "PhysicalSkyMaterial"],
+		["procedural sky instead of the HDRI", func(e: Environment, _s: DirectionalLight3D) -> void: e.sky.sky_material = ProceduralSkyMaterial.new(), "PanoramaSkyMaterial"],
+		["physical sky instead of the HDRI", func(e: Environment, _s: DirectionalLight3D) -> void: e.sky.sky_material = PhysicalSkyMaterial.new(), "PanoramaSkyMaterial"],
 		["panorama sky from an unlisted image", func(e: Environment, _s: DirectionalLight3D) -> void:
 			var m := PanoramaSkyMaterial.new()
 			m.panorama = PlaceholderTexture2D.new()

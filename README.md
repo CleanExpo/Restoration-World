@@ -13,9 +13,10 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 Two playable levels. All pictures are rendered by the game itself.
 
-The game shows whatever the service holds, and every control only sends the service's own command: a Start your
+The game shows whatever the service holds, and every play action only sends the service's own command: a Start your
 business form while there is no business, Take the job on the home base, the drying plan on the Level 2 decision
-card, and Finish the job and return to base once the plan is chosen. Next view (or V) steps the camera views. The
+card, and Finish the job and return to base once the plan is chosen. Next view (or V) only steps the camera views
+and sends nothing. The
 scripted level runs (`tools/run_level.py`, see Checks below) play the same steps for the filmed checks.
 
 ### Level 1: your business and home base
@@ -49,7 +50,8 @@ before the windows, roof and lawn were added; right, the house now.
 
 ### Playing it
 
-Each control sends one command to the service, and the screen shows what the service returns.
+Each play action sends one command to the service, and the screen shows what the service returns. Next view (V)
+moves the camera only.
 
 | Start your business | Take the job | Finish the job |
 |---|---|---|

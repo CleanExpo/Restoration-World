@@ -22,6 +22,8 @@ var _play: RWPlayControls
 var _views := {HOME: "wide", SITE: "claim-wide"}
 ## Counts play commands sent, so only the newest one's result is shown.
 var _play_seq := 0
+## The revision the play message belongs to: a message is about the screen it was shown on.
+var _play_rev := -1
 
 
 func _ready() -> void:
@@ -74,9 +76,14 @@ static func level_for(state: Dictionary) -> String:
 ## Every state the world reads shows the level it names and is drawn on that level, so ordinary polling keeps the site
 ## current without a scripted refresh (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the claim site has no poll of its
 ## own and showed an empty card after the world switched to it).
+## A new revision on screen clears the play message, which described the screen before it (gate review of 0baab55,
+## P1-POLL-LEAVES-FALSE-ACTION-FAILURE: a Finish with no answer still said it failed after a poll showed it done).
 func _on_state(state: Dictionary) -> void:
 	_show_level(level_for(state))
 	_active()._show(state)
+	if int(state.get("revision", 0)) != _play_rev:
+		_play_rev = int(state.get("revision", 0))
+		_play.show_refusal("", "")
 	_play.show_state(state, _views[shown_level()])
 
 

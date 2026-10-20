@@ -292,6 +292,18 @@ func audit_play(plant: Callable, label: String) -> bool:
 	if not (play.message.visible and play.message.text.contains("HTTP 500")):
 		_fail("%s: a Finish answered with HTTP 500 shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
 	_overlaps(world, "%s: after a Finish answered with HTTP 500" % label)
+	# A Finish with no answer, then a poll shows the claim complete: the failure message goes with the old screen.
+	rec.reply = {"status": 0, "ok": false, "body": null}
+	await _click(play.finish_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("no answer")):
+		_fail("%s: a Finish with no answer shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	rec._accept(completed_state)
+	await _settle()
+	if play.message.visible:
+		_fail("%s: after a poll showed the claim complete the message shows %s" % [label, JSON.stringify(play.message.text)])
+	rec._accept(states[3][1])
+	await _settle()
 	rec.reply = Recorder.new().reply
 	# Delayed and double sends: Finish clicked twice at revision 3, the screen moves to the completed revision 4, then
 	# both replies arrive as stale-revision refusals. The message must not describe the screen that is gone.
@@ -464,6 +476,15 @@ func _controls() -> void:
 					var b: Variant = r.get("body")
 					if typeof(b) == TYPE_DICTIONARY and b.get("ok") == false:
 						w._play.show_refusal(String(b.get("code")), String(b.get("reason")))), "<control>"))
+	# Gate review of 0baab55: a play message kept after the screen moved to a new revision.
+	await _control("play message kept across a new revision", "after a poll showed the claim complete the message shows", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "decided":
+				w._client.state_changed.disconnect(w._on_state)
+				w._client.state_changed.connect(func(st: Dictionary) -> void:
+					w._show_level(RWWorld.level_for(st))
+					w._active()._show(st)
+					w._play.show_state(st, w._views[w.shown_level()])), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

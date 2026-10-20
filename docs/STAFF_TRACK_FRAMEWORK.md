@@ -266,7 +266,7 @@ Format: ID. Title. Persona story. Acceptance checks. Depends on. Owner.
 - **SP-43. Day-2 recall (OP-09).** New handler: "Two days later I am asked what I chose and why." Checks: a recall answer is stored against the original decision id with its timestamp; a recall with no matching decision is refused. Depends: SP-29. Owners: SA1, SA8.
 - **SP-44. Seeded house layouts (OP-10).** Trainer: "No two trainees see the same house." Checks: seeds 1 to 20 give connected room graphs with no unreachable room; the same seed gives the same house twice. Depends: SP-46. Owners: SA7, SA6.
 - **SP-45. Data-driven scenario (council A1).** Dev: "W1 is data, not code." Checks: W1 loads from a validated scenario file; `ZoneId`, `OptionId` and the fee become data; old and new W1 give identical `/world` state and replay; a malformed file is refused with a reason. Depends: SP-39. Owners: SA8, SA9.
-- **SP-46. House description and generator with parity (council A2, A3).** Dev: "The house is a description file." Checks: the generator, given today's house, outputs the same 62 pieces as `PIECES`; `claim_audit.gd` passes unchanged; a control that drops one piece fails; the audits take a house and a scenario as input. Depends: none. Owners: SA7, SA9.
+- **SP-46. House description and generator with parity (council A2, A3).** Dev: "The house is a description file." Checks: the generator, given today's house, outputs the same 58 pieces as `PIECES`; `claim_audit.gd` passes unchanged; a control that drops one piece fails; the audits take a house and a scenario as input. Depends: none. Owners: SA7, SA9.
 - **SP-47. Phase-0 spikes (council A5).** SPM: "We know what T3, fibro and the ABS ranking cost before we commit." Checks: three reports, each listing what was searched or built: a filmed T3 raised-floor room; a CC0 search for fibro, weatherboard and lath and plaster with its query log; an ABS TableBuilder dwelling-structure query. Depends: none. Owners: SA10, SA7.
 - **SP-48. Commit-before-reveal triage (council B1).** TA: "I call category, class and hazards before I see the cause." Checks: the service records the prediction before the cause is shown; a reveal before the prediction is refused; the debrief names the specific miss. Depends: SP-45, SP-49. Owners: SA8, SA1.
 - **SP-49. Decision-structure matrix and practitioner panel (council B5).** SPM: "Each scenario earns its place by a decision the others lack." Checks: every slate scenario has a distinct critical decision in the matrix, or is merged and the merge reported; at least 5 practitioners rate the options with agreement published; split decisions are unscored or labelled "defensible either way". Depends: D16, D24. Owners: SA6, SA2, SPM.
@@ -428,9 +428,10 @@ Later, not top 10:
 ## 10. Scenario library (v0.2)
 
 From the scenario-library council's DEV agent (workflow `wf_6ec7c8c4-998`, 20 October 2026). It verified four code facts
-itself: `PIECES` in `claim_site.gd` is a hard-coded list of 62 pieces; `tools/build_room_kit.py` takes no room list;
-`scenario.ts` holds `ZoneId` and `OptionId` as closed unions and the fee as a constant; `claim_audit.gd` walks `PIECES`
-directly.
+itself: `PIECES` in `claim_site.gd` is a hard-coded list of pieces (58, counted 20/10/2026; the council's figure of 62
+was wrong); `tools/build_room_kit.py` takes no room list; `scenario.ts` holds `ZoneId` and `OptionId` as closed unions
+and the fee as a constant; `claim_audit.gd` walks `PIECES` directly, and since commit a0cb06c also compares the built
+house with its own independent inventory, `REQUIRED_PIECES`.
 
 **Verdict.** Build a data-driven simulator: houses are parameter sets, scenarios are data files, the service computes
 every outcome. Release one is water only on two or three house types, single-user, with every number tagged by source and

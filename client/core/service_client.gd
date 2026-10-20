@@ -12,11 +12,16 @@ var state: Dictionary = {}
 var link_ok := true
 ## System time of the last read that returned a state, "" before the first.
 var last_ok_time := ""
-## Every request in this client process, across all clients, is numbered when it starts. A reply from a request older
-## than the newest reply already shown is dropped, so a slow poll cannot undo a decision just drawn (pre-review of
-## 743ad69, F13: the world and the claim site each have a client).
+## Display clients (the world and the levels set this) never step the screen back to an older service revision: a slow
+## reply cannot undo a decision just drawn (pre-review of 743ad69, F13; release review of 756d241,
+## P1-REQUEST-ORDER-REGRESSES-DECISION: ordering by when a request was sent was wrong both ways). A lower revision is
+## shown only when a request sent after the first lower reply also returns lower: the service was reset or restarted.
+## The state is shared by every display client, because the world and the claim site each have one.
+var ordered := false
 static var _issued := 0
-static var _shown_seq := 0
+static var _shown_rev := -1
+## _issued when the first lower reply arrived; -1 while none is pending.
+static var _low_mark := -1
 
 
 func _init(url: String = "") -> void:
@@ -72,12 +77,19 @@ static func _begin() -> int:
 	return _issued
 
 
-## Shows a reply unless a reply to a newer request is already shown.
+## Shows a reply. A display client drops a revision older than the one shown, unless a request sent after the first
+## older reply confirms it.
 func _finish(seq: int, next: Dictionary) -> void:
-	if seq < _shown_seq:
+	if not ordered:
+		_accept(next)
 		return
-	_shown_seq = seq
-	_accept(next)
+	var rev := int(next.get("revision", 0))
+	if rev >= _shown_rev or (_low_mark >= 0 and seq > _low_mark):
+		_shown_rev = rev
+		_low_mark = -1
+		_accept(next)
+	elif _low_mark < 0:
+		_low_mark = _issued
 
 
 func _set_link(ok: bool, detail: String) -> void:

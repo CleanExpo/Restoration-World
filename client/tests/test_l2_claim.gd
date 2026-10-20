@@ -141,20 +141,47 @@ func test_lost_service_link_stops_choices_and_is_shown() -> void:
 
 # Pre-review of 743ad69, F13: the world and the claim site each have a service client. A reply to an older request,
 # arriving after a newer reply is shown, is dropped by every client, so a slow poll cannot undo a decision on screen.
+## Release review of 756d241: both reply orders, whichever request was sent first, and a service reset.
 func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
+	RWServiceClient._shown_rev = -1
+	RWServiceClient._low_mark = -1
 	var poller := RWServiceClient.new()
 	var decider := RWServiceClient.new()
-	var poll_seq := RWServiceClient._begin()
-	var decide_seq := RWServiceClient._begin()
-	decider._finish(decide_seq, {"revision": 6})
+	poller.ordered = true
+	decider.ordered = true
 	var shown := []
-	poller.state_changed.connect(func(s: Dictionary) -> void: shown.append(int(s.revision)))
+	for c: RWServiceClient in [poller, decider]:
+		c.state_changed.connect(func(s: Dictionary) -> void: shown.append(int(s.revision)))
+	poller._finish(RWServiceClient._begin(), {"revision": 5})
+	# The decision is sent, then a poll is sent; the poll was answered before the decision was applied.
+	var decide_seq := RWServiceClient._begin()
+	var poll_seq := RWServiceClient._begin()
+	decider._finish(decide_seq, {"revision": 6})
 	poller._finish(poll_seq, {"revision": 5})
-	assert_array(shown).override_failure_message("an older reply replaced a newer one").is_empty()
-	poller._finish(RWServiceClient._begin(), {"revision": 7})
-	assert_array(shown).is_equal([7])
+	assert_array(shown).override_failure_message("a later-sent stale poll undid the decision").is_equal([5, 6])
+	# Reverse order: decision sent, then a poll sent; the poll's older reply lands first, then the decision, which must
+	# still be shown.
+	decide_seq = RWServiceClient._begin()
+	poll_seq = RWServiceClient._begin()
+	poller._finish(poll_seq, {"revision": 6})
+	decider._finish(decide_seq, {"revision": 7})
+	assert_array(shown).override_failure_message("the decision was dropped").is_equal([5, 6, 6, 7])
+	# A reset: a lower revision, confirmed by a request sent after the first lower reply, is shown.
+	poller._finish(RWServiceClient._begin(), {"revision": 0})
+	assert_array(shown).is_equal([5, 6, 6, 7])
+	poller._finish(RWServiceClient._begin(), {"revision": 0})
+	assert_array(shown).override_failure_message("a service reset never reached the screen").is_equal([5, 6, 6, 7, 0])
+	# A client that is not a display client shows every reply as it comes (the scripted-run executor).
+	var plain := RWServiceClient.new()
+	var plain_shown := []
+	plain.state_changed.connect(func(s: Dictionary) -> void: plain_shown.append(int(s.revision)))
+	plain._finish(RWServiceClient._begin(), {"revision": 3})
+	assert_array(plain_shown).is_equal([3])
+	RWServiceClient._shown_rev = -1
+	RWServiceClient._low_mark = -1
 	poller.free()
 	decider.free()
+	plain.free()
 
 
 # Release review of a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL: the world redraws the card every poll with the same

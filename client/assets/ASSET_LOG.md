@@ -4,7 +4,7 @@ Every asset: source, licence, spend. Brief decision 13: free inference only, no 
 
 | Asset | Source | Licence | Check |
 |---|---|---|---|
-| client/assets/kit/*.glb (5 room-kit pieces) | tools/build_room_kit.py, Blender 4.5, primitives | project-owned, no third-party content | kit-manifest.json: triangles, sha256 |
+| client/assets/kit/*.glb (10 room-kit pieces, kit-manifest.json) | tools/build_room_kit.py, Blender 4.5, primitives | project-owned, no third-party content | kit-manifest.json: triangles, sha256 |
 | client/assets/equipment/air_mover.glb (R2, 12 Oct 2026) | tools/build_equipment.py, Blender 4.5: snail-shell housing, side inlets, motor hub, skids, handle; real size of the class of the B-Air VP-50H, 0.406 x 0.495 x 0.406 m (client/assets/equipment/real-dimensions.json, source listed there) | project-owned, no third-party content; no downloaded model | tools/check_kit.py: 544 triangles derived from the file, sha256, size within 10% of real on every axis, closed parts wound outward, normals outward, UVs; scene audit: metre UVs |
 | client/assets/equipment/dehumidifier.glb (R2) | tools/build_equipment.py, Blender 4.5: bevelled body, intake grille with seven louvres, top control panel, rear wheels and axle, front feet, rear handle; real size of the class of the Dri-Eaz LGR 3500i, 0.610 x 1.029 x 0.584 m | project-owned, no third-party content; no downloaded model | as above: 592 triangles |
 | client/assets/equipment/moisture_meter.glb (R2) | tools/build_equipment.py, Blender 4.5: bevelled body, display window, button, pin head, two pins, lying flat; real size of the class of the Protimeter Mini, 0.049 x 0.028 x 0.180 m | project-owned, no third-party content; no downloaded model | as above: 136 triangles |

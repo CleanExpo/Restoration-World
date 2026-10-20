@@ -131,6 +131,7 @@ func _ready() -> void:
 	_panel.option_chosen.connect(choose)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
+	_client.ordered = true
 	add_child(_client)
 	_client.state_changed.connect(_show)
 

@@ -27,6 +27,7 @@ func _ready() -> void:
 	_show_level(HOME)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
+	_client.ordered = true
 	add_child(_client)
 	_client.state_changed.connect(_on_state)
 	_client.link_changed.connect(_on_link)

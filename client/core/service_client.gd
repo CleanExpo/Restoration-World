@@ -10,6 +10,8 @@ signal link_changed(ok: bool, detail: String)
 var base_url := "http://127.0.0.1:8787"
 var state: Dictionary = {}
 var link_ok := true
+## Number of the request whose result set link_ok.
+var _link_seq := 0
 ## System time of the last read that returned a state, "" before the first.
 var last_ok_time := ""
 ## Display clients (the world and the levels set this) never step the screen back to an older service revision: a slow
@@ -37,11 +39,12 @@ func refresh() -> Dictionary:
 	var seq := _begin()
 	var r: Dictionary = await RWHttp.get_json(self, base_url + "/world")
 	if r.ok and typeof(r.body) == TYPE_DICTIONARY and RWTypes.is_world_state(r.body.get("state")):
-		last_ok_time = Time.get_time_string_from_system()
-		_set_link(true, "")
+		if seq >= _link_seq:
+			last_ok_time = Time.get_time_string_from_system()
+		_set_link(seq, true, "")
 		_finish(seq, r.body.state)
 	else:
-		_set_link(false, "no answer" if int(r.get("status", 0)) == 0 else "HTTP %d" % int(r.status))
+		_set_link(seq, false,"no answer" if int(r.get("status", 0)) == 0 else "HTTP %d" % int(r.status))
 	return r
 
 
@@ -100,6 +103,11 @@ func _finish(seq: int, next: Dictionary) -> void:
 		_low_mark = _issued
 
 
-func _set_link(ok: bool, detail: String) -> void:
+## Polls can overlap, so the link shown is the newest request's, whichever finishes last: an older failed poll cannot mark
+## a live service down (release review of 4c921d3, P1-STALE-POLL-MARKS-LIVE-SERVICE-OFFLINE).
+func _set_link(seq: int, ok: bool, detail: String) -> void:
+	if seq < _link_seq:
+		return
+	_link_seq = seq
 	link_ok = ok
 	link_changed.emit(ok, detail)

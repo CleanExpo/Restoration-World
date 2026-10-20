@@ -139,6 +139,28 @@ func test_lost_service_link_stops_choices_and_is_shown() -> void:
 	world.free()
 
 
+# Release review of 4c921d3, P1-STALE-POLL-MARKS-LIVE-SERVICE-OFFLINE: polls overlap; the link shown and whether the card
+# takes a choice follow the newest request, whichever finishes last.
+func test_older_poll_does_not_override_the_link_state_of_a_newer_one() -> void:
+	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
+	add_child(world)
+	var c := world._client
+	var older := RWServiceClient._begin()
+	var newer := RWServiceClient._begin()
+	c._set_link(newer, true, "")
+	c._set_link(older, false, "HTTP 503")
+	assert_bool(world._link_label.visible).override_failure_message("an older failed poll marked the service down") \
+		.is_false()
+	assert_bool(world._site._panel._link_ok).is_true()
+	older = RWServiceClient._begin()
+	newer = RWServiceClient._begin()
+	c._set_link(newer, false, "HTTP 503")
+	c._set_link(older, true, "")
+	assert_bool(world._link_label.visible).override_failure_message("an older good poll hid a newer failure").is_true()
+	assert_bool(world._site._panel._link_ok).is_false()
+	world.free()
+
+
 # Pre-review of 743ad69, F13: the world and the claim site each have a service client. A reply to an older request,
 # arriving after a newer reply is shown, is dropped by every client, so a slow poll cannot undo a decision on screen.
 ## Release review of 756d241: both reply orders, whichever request was sent first, and a service reset.

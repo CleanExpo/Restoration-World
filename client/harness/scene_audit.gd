@@ -51,6 +51,21 @@ var _disk := {}
 const PROPS_MANIFEST := "res://assets/props/props-manifest.json"
 ## Every file props-manifest.json lists, as a res:// path: the only textures a furniture material may sample.
 var _listed := {}
+## The full res:// path of every listed glTF home_base.gd places: a furniture mesh is accepted only from one of these
+## (release review of 9770a9f, P1-UNLISTED-GLTF-BASENAME-BYPASS: a listed basename under an unlisted folder passed).
+var _furniture_paths := {}
+## Where the item 7a pieces must stand, written here and not read from home_base.gd, so a piece deleted from its lists
+## is missed (release review of 9770a9f, P1-L1-ROOF-COMPLETENESS and P1-L1-WINDOW-COMPLETENESS). [file, x, z, rotation].
+const REQUIRED_PIECES := [
+	["wall_window_2.glb", 3, 6, 0], ["wall_window_2.glb", 7, 6, 0], ["wall_window_2.glb", 0, 1, 90], ["wall_window_2.glb", 0, 3, 90], ["wall_window_2.glb", 8, 3, 90],
+	["window_2.glb", 3, 6, 0], ["window_2.glb", 7, 6, 0], ["window_2.glb", 0, 1, 90], ["window_2.glb", 0, 3, 90], ["window_2.glb", 8, 3, 90],
+	["roof_gable_2.glb", 1, 3, 90], ["roof_gable_2.glb", 3, 3, 90], ["roof_gable_2.glb", 5, 3, 90], ["roof_gable_2.glb", 7, 3, 90],
+	["gable_end_6.glb", 0, 3, 90], ["gable_end_6.glb", 8, 3, 90],
+	["ceiling_2x2.glb", 1, 1, 0], ["ceiling_2x2.glb", 3, 1, 0], ["ceiling_2x2.glb", 5, 1, 0], ["ceiling_2x2.glb", 7, 1, 0],
+	["ceiling_2x2.glb", 1, 3, 0], ["ceiling_2x2.glb", 3, 3, 0], ["ceiling_2x2.glb", 5, 3, 0], ["ceiling_2x2.glb", 7, 3, 0],
+	["ceiling_2x2.glb", 1, 5, 0], ["ceiling_2x2.glb", 3, 5, 0], ["ceiling_2x2.glb", 5, 5, 0], ["ceiling_2x2.glb", 7, 5, 0],
+	["ground_200.glb", 9, 4, 0],
+]
 
 
 func _fail(msg: String) -> void:
@@ -118,7 +133,7 @@ func audit(world: Node, label: String) -> int:
 			_fail("%s: instance is scaled %s; kit UVs are metres only at scale 1" % [where, scale])
 		var src := String(mi.mesh.resource_path).get_slice("::", 0)
 		var file := src.get_file()
-		if src.begins_with(RWClaimSite.PROPS_DIR) and _reference.has(file):
+		if _furniture_paths.has(src):
 			total += _audit_furniture(mi, file, where)
 			continue
 		if not ((src.begins_with(RWHomeBase.KIT) or src.begins_with(RWHomeBase.EQUIPMENT)) and RWHomeBase.KIND.has(file)):
@@ -152,6 +167,7 @@ func audit(world: Node, label: String) -> int:
 			total += (idx.size() if not idx.is_empty() else verts.size()) / 3
 			_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
 	_check_yard(meshes, label)
+	_check_required(world, label)
 	for id in RWTypes.AREAID_ALL:
 		if world.find_child("area_" + id, true, false) == null:
 			_fail("%s: area %s missing" % [label, id])
@@ -357,6 +373,27 @@ func _check_manifest(manifest: Dictionary, furniture: Array, label: String) -> v
 	for f in furniture:
 		if not models.has(String(f[0])):
 			_fail("%s: furniture %s is not listed in props-manifest.json" % [label, f[0]])
+		else:
+			_furniture_paths[RWClaimSite.PROPS_DIR + String(f[0])] = true
+
+
+## Every piece in REQUIRED_PIECES stands in the built world: a direct child of the World root whose meshes come from
+## that file, at that place and turn. Counted per place, so one remaining roof sheet does not stand for four.
+func _check_required(world: Node, label: String) -> void:
+	var placed := {}
+	for piece in world.get_children():
+		if not piece is Node3D:
+			continue
+		var meshes: Array = RWHomeBase._meshes(piece, [])
+		if meshes.is_empty() or (meshes[0] as MeshInstance3D).mesh == null:
+			continue
+		var file := String((meshes[0] as MeshInstance3D).mesh.resource_path).get_slice("::", 0).get_file()
+		var p := piece as Node3D
+		placed["%s@%d,%d,%d" % [file, roundi(p.position.x), roundi(p.position.z), roundi(p.rotation_degrees.y)]] = true
+	for r in REQUIRED_PIECES:
+		var key := "%s@%d,%d,%d" % [r[0], r[1], r[2], r[3]]
+		if not placed.has(key):
+			_fail("%s: required piece %s at x %d, z %d, turned %d is missing" % [label, r[0], r[1], r[2], r[3]])
 
 
 ## The camera cutaway for one view (item 7a): the ceiling, gable ends and roof are hidden exactly in the views outside
@@ -828,6 +865,32 @@ func _controls(scene: RWHomeBase) -> void:
 			node.free()
 	RWHomeBase.apply_cutaway(w, "exterior")
 	_cutaway_control("roof removed", w, "exterior", "no roof piece")
+
+	# Release review of 9770a9f: a partly deleted roof or window set, and a listed basename under an unlisted folder.
+	w = scene.build_world()
+	var sheets := 0
+	for node in w.get_children():
+		if String(node.get_meta("kind", "")) == "roof" and sheets < 3:
+			w.remove_child(node)
+			node.free()
+			sheets += 1
+	_control("three of four roof sheets removed", w, "required piece roof_gable_2.glb")
+	w = scene.build_world()
+	var panes := 0
+	for node in w.get_children():
+		if String(node.get_meta("kind", "")) == "window" and panes < 4:
+			w.remove_child(node)
+			node.free()
+			panes += 1
+	_control("four of five windows removed", w, "required piece window_2.glb")
+	w = scene.build_world()
+	var cabinet := RWHomeBase._meshes(w.get_node("furn_0"), [])[0] as MeshInstance3D
+	var copy := MeshInstance3D.new()
+	var moved := cabinet.mesh.duplicate() as Mesh
+	moved.take_over_path(RWClaimSite.PROPS_DIR + "unlisted/modern_wooden_cabinet_1k.gltf::ArrayMesh_1")
+	copy.mesh = moved
+	w.add_child(copy)
+	_control("listed furniture basename under an unlisted folder", w, "is not from the audited kit")
 
 	# After every control: an untouched world must be clean again, so no control leaked into the next (R2 round 2, note 8).
 	w = scene.build_world()

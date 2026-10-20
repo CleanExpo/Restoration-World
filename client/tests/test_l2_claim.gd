@@ -725,17 +725,36 @@ func test_home_base_hidden_area_label_reads_as_not_shown(_timeout := 30000) -> v
 
 
 ## A state from the world's own poll switches to the claim site and draws the claim on it; no scripted refresh is called
-## (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the card stayed empty until a harness refresh).
-func test_world_poll_draws_the_claim_it_switches_to() -> void:
+## (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the card stayed empty until a harness refresh). The state arrives
+## only through the world's refresh timer calling the client (release review of 9770a9f, P0-POLL-TEST-DOES-NOT-EXERCISE-
+## POLL: the test emitted the state itself and passed with the timer disconnected).
+func test_world_poll_draws_the_claim_it_switches_to(_timeout := 10000) -> void:
 	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
 	add_child(world)
 	await await_idle_frame()
 	assert_str(world._site._panel._fields.title.text).is_not_equal("Burst hose")
-	world._client.state_changed.emit({"stage": "briefing", "revision": 3, "claim": claim("on-site"), "business": {
+	var fake := PollFake.new()
+	fake.answer = {"stage": "briefing", "revision": 3, "claim": claim("on-site"), "business": {
 		"name": "Fictional Restorers Pty Ltd", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}},
-		"person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}})
-	await await_idle_frame()
+		"person": {"stats": {"capability": 0, "industryContribution": 0, "reputation": 0}}}
+	world._client.queue_free()
+	world._client = fake
+	world.add_child(fake)
+	fake.state_changed.connect(world._on_state)
+	await get_tree().create_timer(RWWorld.REFRESH_S * 2.5).timeout
+	assert_int(fake.polls).is_greater(0)
 	assert_str(world.shown_level()).is_equal(RWWorld.SITE)
 	assert_str(world._site._panel._fields.title.text).is_equal("Burst hose")
 	assert_str(world._site._panel._fields.stage.text).is_equal("Claim stage: on-site")
 	world.free()
+
+
+## A service client whose refresh answers with a fixed state, as the service would, and counts the polls.
+class PollFake extends RWServiceClient:
+	var answer: Dictionary = {}
+	var polls := 0
+
+	func refresh() -> Dictionary:
+		polls += 1
+		_accept(answer)
+		return {"ok": true}

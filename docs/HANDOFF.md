@@ -1,6 +1,6 @@
 # HANDOFF — Restoration World
 
-Current state (20 Oct 2026): see README.md "Where the game is now". Since Session 7 the demo slice (sky, materials,
+Current state (20 Oct 2026): see README.md "Where it is now". Since Session 7 the demo slice (sky, materials,
 furniture, windows, roof, cutaway on both levels), SP-01 (clickable menus and decision options) and SP-50a (the HUD
 reads Capability and Industry Contribution from the person record) have landed. Session 7 below is the L2 record.
 

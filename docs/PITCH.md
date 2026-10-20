@@ -37,11 +37,12 @@ you there.
 
 **More than 36 scenarios over time.** The long-run library covers burst hoses and storm floods, kitchen fires and smoke
 through a whole house, water damage that has already turned to mould, long-term mould, crime scenes and biohazards. Each
-one plays differently in each house type. Release one starts with water only: four scenarios on two or three house
-types. Mould, fire, crime scene and biohazard come later (docs/STAFF_TRACK_FRAMEWORK.md, D19 to D21).
+one plays differently in each house type. The plan recommends that release one is water only: up to four scenarios that pass the
+scenario matrix, on two house types (three if the T3 spike passes), with mould, fire, crime scene and biohazard later.
+These are founder decisions D19 to D21, not yet made (docs/STAFF_TRACK_FRAMEWORK.md).
 
-**Build your own training facility.** Design rooms, plant the damage, and set the scenario. Run it yourself, or send it
-to your team.
+**Build your own training facility.** Design rooms, plant the damage, and set the scenario. Run it yourself; sharing it with
+your team is a later decision (D25).
 
 **Learn while you play.** Restoration World does not replace courses, IICRC classes or on-the-job training. It is
 another way to learn, with strategy, several ways to build your character, and the satisfaction of watching a wet house

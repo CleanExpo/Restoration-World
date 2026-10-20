@@ -52,7 +52,7 @@ before the windows, roof and lawn were added; right, the house now.
 |---|---|
 | 20/10/2026 | Level 1 home base in the Level 2 look: white walls, windows, roof, lawn, furniture, three new camera views |
 | 20/10/2026 | The HUD reads Capability and Industry Contribution from the player's own person record, not the business |
-| 20/10/2026 | GitHub runs the client checks on every push (`.github/workflows/ci.yml`) |
+| 20/10/2026 | A GitHub workflow set to run the client checks on every push (`.github/workflows/ci.yml`) |
 | 20/10/2026 | Level 2 house: windows, ceiling, galvanised roof, lawn, roof cutaway, eye-level and street views |
 | 20/10/2026 | Level 2 lounge furnished with free (CC0) Poly Haven models |
 | 20/10/2026 | Afternoon HDRI sky and sun; white plaster walls, tiles and carpet |
@@ -73,7 +73,7 @@ server is running. It is reachable only from that machine.
 
 ## Checks
 
-- **On GitHub, every push:** the scene, claim-site, material and look audits with their planted controls, the gdUnit
+- **On GitHub, set to run on every push:** the scene, claim-site, material and look audits with their planted controls, the gdUnit
   client tests, the kit check and the staff-framework check.
 - **Locally, before a release:** `tools/phase4_check.py` (service tests, types, export, scripted runs, benchmark) and
   `tools/run_level.py client/harness/runs/l1-home-base.json` and `.../l2-claim.json` (filmed level runs).

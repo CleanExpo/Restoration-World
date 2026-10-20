@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Client-side unit tests. The client owns no rules, so these test wire-shape helpers only.
+## Client-side unit tests. The client owns no rules, so these test the wire-shape helpers, the service client's state check
+## and the HUD read-back.
 
 
 func test_decide_builds_exact_wire_shape() -> void:

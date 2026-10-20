@@ -202,6 +202,16 @@ func test_reply_to_an_older_request_does_not_replace_a_newer_one() -> void:
 		.is_equal([5, 6, 6, 7, 0])
 	poller._finish(RWServiceClient._begin(), {"revision": 1})
 	assert_array(shown).is_equal([5, 6, 6, 7, 0, 1])
+	# A stale poll lands before a reset and leaves a lower reply pending; a request sent after it but before the reset must
+	# still be dropped once the reset is shown (internal pre-review of a574a8c).
+	var stale_seq := RWServiceClient._begin()
+	decider._finish(RWServiceClient._begin(), {"revision": 2})
+	poller._finish(stale_seq, {"revision": 1})
+	var pre_reset_seq := RWServiceClient._begin()
+	poller._finish(RWServiceClient._begin(), {"revision": 0})
+	poller._finish(pre_reset_seq, {"revision": 2})
+	assert_array(shown).override_failure_message("a reply sent before the reset brought the old state back") \
+		.is_equal([5, 6, 6, 7, 0, 1, 2, 0])
 	# A client that is not a display client shows every reply as it comes (the scripted-run executor).
 	var plain := RWServiceClient.new()
 	var plain_shown := []

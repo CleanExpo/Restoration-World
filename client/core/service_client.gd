@@ -26,7 +26,7 @@ static var _issued := 0
 static var _shown_rev := -1
 ## _issued when the first lower reply arrived; -1 while none is pending.
 static var _low_mark := -1
-## Requests numbered at or below this were sent before the last reset shown; their replies are dropped.
+## Requests numbered at or below this were sent before the last reset was shown; their replies are dropped.
 static var _floor := 0
 
 
@@ -94,8 +94,10 @@ func _finish(seq: int, next: Dictionary) -> void:
 		return
 	var rev := int(next.get("revision", 0))
 	if rev >= _shown_rev or (_low_mark >= 0 and seq > _low_mark):
+		# Every request still in flight is dropped, not only those before the first lower reply: that reply may have been an
+		# ordinary stale poll from before the reset (internal pre-review of a574a8c).
 		if rev < _shown_rev:
-			_floor = _low_mark
+			_floor = _issued
 		_shown_rev = rev
 		_low_mark = -1
 		_accept(next)

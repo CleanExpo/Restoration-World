@@ -274,8 +274,11 @@ func refresh() -> Dictionary:
 
 ## A person chose an option on the decision card (SP-01): the service gets a decide-claim command against the revision
 ## on screen and decides what happens; a stale revision is refused there, never merged here.
+## A choice the service does not take is said on the card (release review of 044fa91, P1-FAILED-CLAIM-DECISION-SILENT).
 func choose(option_id: String) -> Dictionary:
-	return await _client.send(decision_command(option_id, _shown_revision))
+	var r: Dictionary = await _client.send(decision_command(option_id, _shown_revision))
+	_panel.show_send_result(r)
+	return r
 
 
 ## The command a choice sends. The id names the revision and option, so a repeated click is one the service can refuse.

@@ -139,6 +139,26 @@ func test_lost_service_link_stops_choices_and_is_shown() -> void:
 	world.free()
 
 
+# Release review of 044fa91, P1-FAILED-CLAIM-DECISION-SILENT: a choice the service does not take is said on the card, a
+# lost request and a refusal read differently, the rows stay choosable for another try, and a taken choice clears it.
+func test_failed_choice_is_said_on_the_card_and_can_be_retried() -> void:
+	var site := (load("res://levels/l2_claim_site/claim_site.tscn") as PackedScene).instantiate() as RWClaimSite
+	add_child(site)
+	site._panel.show_claim(claim("on-site"))
+	site._client.base_url = "http://127.0.0.1:1"
+	await site.choose(RWTypes.OPTIONID_DRY_IN_PLACE)
+	assert_str(site._panel._notice.text).override_failure_message("a lost choice was silent") \
+		.contains("did not reach the service (no answer)")
+	assert_bool(site._panel._choosable).is_true()
+	site._panel.show_send_result({"ok": false, "status": 409, "body": {"ok": false, "code": "stale-revision"}})
+	assert_str(site._panel._notice.text).contains("refused the choice (HTTP 409, stale-revision)")
+	site._panel.show_send_result({"ok": false, "status": 503, "body": {"ok": false, "code": "internal-error"}})
+	assert_str(site._panel._notice.text).contains("did not reach the service (HTTP 503)")
+	site._panel.show_send_result({"ok": true, "status": 200, "body": {"ok": true}})
+	assert_str(site._panel._notice.text).is_empty()
+	site.free()
+
+
 # Release review of 4c921d3, P1-STALE-POLL-MARKS-LIVE-SERVICE-OFFLINE: polls overlap; the link shown and whether the card
 # takes a choice follow the newest request, whichever finishes last.
 func test_older_poll_does_not_override_the_link_state_of_a_newer_one() -> void:

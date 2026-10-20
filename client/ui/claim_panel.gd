@@ -29,6 +29,9 @@ var _link_ok := true
 var _focus_due := false
 var _options_box: VBoxContainer
 var _heading: Label
+## What became of the last choice sent; "" unless the service did not take it (release review of 044fa91,
+## P1-FAILED-CLAIM-DECISION-SILENT).
+var _notice: Label
 var _rows: Array = []
 ## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
 ## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
@@ -60,6 +63,8 @@ func _init() -> void:
 	for field in ["fee", "stage", "evidence"]:
 		_fields[field] = _cell(money)
 	_heading = _label(column)
+	_notice = _label(column)
+	_notice.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
 	_options_box = VBoxContainer.new()
 	_options_box.add_theme_constant_override("separation", 8)
 	column.add_child(_options_box)
@@ -118,6 +123,22 @@ func show_claim(claim: Dictionary) -> void:
 	var consequence: Variant = claim.get("consequence")
 	_fields.consequence.text = "Consequence: " + (String(consequence) if typeof(consequence) == TYPE_STRING else NONE)
 	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
+
+
+## Shows what became of a choice. No answer or a server error reads differently from a refusal (the service names its
+## code); the rows stay choosable, so the person can choose again.
+func show_send_result(r: Dictionary) -> void:
+	var status := int(r.get("status", 0))
+	var body: Variant = r.get("body")
+	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
+	if r.get("ok", false) and not (typeof(body) == TYPE_DICTIONARY and body.get("ok") == false):
+		_notice.text = ""
+	elif status == 0 or status >= 500:
+		_notice.text = "Your choice did not reach the service (%s). Choose again when it answers." % (
+			"no answer" if status == 0 else "HTTP %d" % status)
+	else:
+		_notice.text = "The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
+			status, (", " + code) if code != "" else ""]
 
 
 ## Whether the service answers. While it does not, the card keeps the last state and takes no choice.

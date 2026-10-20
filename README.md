@@ -76,7 +76,10 @@ server is running. It is reachable only from that machine.
 - **On GitHub, set to run on every push:** the scene, claim-site, material and look audits with their planted controls, the gdUnit
   client tests, the kit check and the staff-framework check.
 - **Locally, before a release:** `tools/phase4_check.py` (service tests, types, export, scripted runs, benchmark) and
-  `tools/run_level.py client/harness/runs/l1-home-base.json` and `.../l2-claim.json` (filmed level runs).
+  the filmed level runs, each into its own folder:
+  `tools/run_level.py client/harness/runs/l1-home-base.json --out receipts/L1` and
+  `tools/run_level.py client/harness/runs/l2-claim.json --out receipts/L2` (without `--out`, a run writes to
+  `receipts/L1`).
 
 ## Where things are
 

@@ -83,6 +83,23 @@ func test_decision_card_label_off_the_screen_reads_as_not_shown() -> void:
 	root.size = size_before
 
 
+# Release review of a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL: the world redraws the card every poll with the same
+# claim; a keyboard-focused option row must keep its outline.
+func test_option_row_keeps_its_focus_outline_when_the_card_is_redrawn() -> void:
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(claim("on-site"))
+	await await_idle_frame()
+	var row := panel.option_rows()[0].box as PanelContainer
+	row.grab_focus()
+	await await_idle_frame()
+	assert_bool(row.get_theme_stylebox("panel") is StyleBoxFlat).override_failure_message("no outline on focus").is_true()
+	panel.show_claim(claim("on-site"))
+	assert_bool(row.has_focus()).is_true()
+	assert_bool(row.get_theme_stylebox("panel") is StyleBoxFlat).override_failure_message("outline lost on redraw").is_true()
+	panel.free()
+
+
 func test_decision_card_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	var root := get_tree().root
 	var size_before := root.size

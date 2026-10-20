@@ -106,7 +106,9 @@ func show_claim(claim: Dictionary) -> void:
 	for row in _rows:
 		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
 		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
-		_outline(row.box, false)
+		# The world redraws the card every poll: keep the outline on a focused or hovered row (release review of
+		# a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL).
+		_outline(row.box, _choosable and (row.box.has_focus() or row.box.get_meta("hovered", false)))
 	var chosen := NONE
 	for option in options:
 		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
@@ -124,8 +126,12 @@ func _option_row(option: Dictionary) -> Dictionary:
 	_options_box.add_child(row_panel)
 	var id := String(option.get("id", ""))
 	row_panel.gui_input.connect(_on_row_input.bind(id))
-	row_panel.mouse_entered.connect(func() -> void: _outline(row_panel, _choosable))
-	row_panel.mouse_exited.connect(func() -> void: _outline(row_panel, row_panel.has_focus()))
+	row_panel.mouse_entered.connect(func() -> void:
+		row_panel.set_meta("hovered", true)
+		_outline(row_panel, _choosable))
+	row_panel.mouse_exited.connect(func() -> void:
+		row_panel.set_meta("hovered", false)
+		_outline(row_panel, row_panel.has_focus()))
 	row_panel.focus_entered.connect(func() -> void: _outline(row_panel, _choosable))
 	row_panel.focus_exited.connect(func() -> void: _outline(row_panel, false))
 	var box := VBoxContainer.new()

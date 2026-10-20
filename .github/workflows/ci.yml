@@ -1,4 +1,4 @@
-# Client checks that need no service: the Godot audits with their planted controls, the gdUnit client tests, the
+# Client checks that need no service: the Godot audits (the UI audit included) with their planted controls, the gdUnit client tests, the
 # kit check and the staff-framework check. The service checks, the filmed level runs and the export stay local
 # (tools/phase4_check.py, tools/run_level.py), because they need rw-service and the Windows export template.
 name: client-checks
@@ -45,6 +45,9 @@ jobs:
 
       - name: Look audit
         run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
+
+      - name: UI audit (buttons, decision card, play controls)
+        run: '"$GODOT" --headless --path client --script res://harness/ui_audit.gd -- --control'
 
       - name: gdUnit client tests
         run: |

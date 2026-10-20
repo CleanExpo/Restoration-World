@@ -17,6 +17,9 @@ var _site: RWClaimSite
 ## Shown while the service does not answer: the screen keeps the last state and says how old it is (pre-review of
 ## 743ad69, F12: an outage looked like current data).
 var _link_label: Label
+## Demo slice item 6a: the controls a person plays with, and the camera view on screen in each level.
+var _play: RWPlayControls
+var _views := {HOME: "wide", SITE: "claim-wide"}
 
 
 func _ready() -> void:
@@ -46,6 +49,15 @@ func _ready() -> void:
 	timer.autostart = true
 	timer.timeout.connect(func() -> void: _client.refresh())
 	add_child(timer)
+	_play = RWPlayControls.new()
+	add_child(_play)
+	_play.create_requested.connect(func(n: String, a: Dictionary) -> void:
+		send_play(RWTypes.create_business("ui-create-%d" % _client.revision(), _client.revision(), n, a)))
+	_play.enter_requested.connect(func() -> void:
+		send_play(RWTypes.enter_claim("ui-enter-%d" % _client.revision(), _client.revision())))
+	_play.complete_requested.connect(func() -> void:
+		send_play(RWTypes.complete_claim("ui-complete-%d" % _client.revision(), _client.revision())))
+	_play.next_view_requested.connect(next_view)
 	_client.refresh()
 
 
@@ -63,6 +75,31 @@ static func level_for(state: Dictionary) -> String:
 func _on_state(state: Dictionary) -> void:
 	_show_level(level_for(state))
 	_active()._show(state)
+	_play.show_state(state, _views[shown_level()])
+
+
+## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
+## and reason, and no answer at all says so.
+func send_play(command: Dictionary) -> Dictionary:
+	var r: Dictionary = await _client.send(command)
+	var body: Variant = r.get("body")
+	if typeof(body) == TYPE_DICTIONARY and body.get("ok") == false:
+		_play.show_refusal(String(body.get("code", "refused")), String(body.get("reason", "")))
+	elif int(r.get("status", 0)) == 0:
+		_play.show_refusal("no-answer-from-service", "")
+	else:
+		_play.show_refusal("", "")
+	return r
+
+
+## Steps the level on screen to its next camera view, in the order the level lists them.
+func next_view() -> void:
+	var level := _active()
+	var keys: Array = level.VIEWS.keys()
+	var view: String = keys[(keys.find(_views[shown_level()]) + 1) % keys.size()]
+	_views[shown_level()] = view
+	_play.show_state(_client.state, view)
+	await level.show_view(view)
 
 
 ## The service answered or did not. While it does not, the line names the last update and the card takes no choice.
@@ -112,6 +149,7 @@ func show_view(view: String) -> void:
 	# The level renders the latest state before the camera moves, so a checkpoint after the move never reads a card
 	# built in the same frame and not yet laid out (L2 round 3: the claim-wide read raced the level's own refresh).
 	await level.refresh()
+	_views[shown_level()] = view
 	await level.show_view(view)
 
 

@@ -18,12 +18,17 @@ const SCREEN := Vector2i(1920, 1080)
 var fails: Array[String] = []
 
 
-## Records the commands the claim site sends instead of sending them.
+## Records the commands the claim site or the world sends instead of sending them, answers with `reply`, and never polls
+## a real service.
 class Recorder extends RWServiceClient:
 	var sent: Array = []
+	var reply: Dictionary = {"status": 200, "ok": true, "body": {"ok": true}}
 
 	func send(command: Dictionary, _as_actor: Variant = null) -> Dictionary:
 		sent.append(command)
+		return reply
+
+	func refresh() -> Dictionary:
 		return {}
 
 
@@ -58,6 +63,8 @@ func _all(prefix: String) -> void:
 		_fail(prefix + "claim panel: the check stopped before its end (script error)")
 	if not await audit_site(Callable(), prefix + "claim site"):
 		_fail(prefix + "claim site: the check stopped before its end (script error)")
+	if not await audit_play(Callable(), prefix + "play controls"):
+		_fail(prefix + "play controls: the check stopped before its end (script error)")
 
 
 ## Every .gd under dir, outside the addons and the test suites, that does not compile.
@@ -209,6 +216,67 @@ func audit_site(plant: Callable, label: String) -> bool:
 	return true
 
 
+## Demo slice item 6a: the world with a recorder for a service, walked through the four states a person plays through.
+## In each, only the controls that state allows are shown, and a click on the one that is shows sends exactly its command
+## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason.
+## plant(world, state_name) runs after each state is shown.
+func audit_play(plant: Callable, label: String) -> bool:
+	var world: RWWorld = (load("res://levels/world/world.tscn") as PackedScene).instantiate()
+	root.add_child(world)
+	await _settle()
+	var real := world._client
+	real.state_changed.disconnect(world._on_state)
+	world.remove_child(real)
+	real.free()
+	var rec := Recorder.new()
+	world._client = rec
+	world.add_child(rec)
+	rec.state_changed.connect(world._on_state)
+	var play := world._play
+	var business := {"name": "Audit Restorers", "currency": "AUD", "stats": {"reputation": 0, "businessCredits": 0}}
+	var states := [
+		["no business", {"revision": 0, "stage": "briefing", "business": null, "claim": null}, "form", play.start_button,
+			RWTypes.create_business("ui-create-0", 0, RWPlayControls.DEFAULTS.name, {"line1": RWPlayControls.DEFAULTS.line1,
+				"suburb": RWPlayControls.DEFAULTS.suburb, "region": RWPlayControls.DEFAULTS.region,
+				"postcode": RWPlayControls.DEFAULTS.postcode, "country": "AU"})],
+		["home base", {"revision": 1, "stage": "briefing", "business": business, "claim": null}, "job", play.job_button,
+			RWTypes.enter_claim("ui-enter-1", 1)],
+		["on site", {"revision": 2, "stage": "briefing", "business": business, "claim": _claim(RWTypes.CLAIMSTAGE_ON_SITE)}, "", null, {}],
+		["decided", {"revision": 3, "stage": "briefing", "business": business, "claim": _claim(RWTypes.CLAIMSTAGE_DECIDED)}, "finish",
+			play.finish_button, RWTypes.complete_claim("ui-complete-3", 3)],
+	]
+	for s in states:
+		rec._accept(s[1])
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+		for key in shown:
+			if shown[key] != (key == s[2]):
+				_fail("%s: in state %s the %s control is %s" % [label, s[0], key, "shown" if shown[key] else "hidden"])
+		if s[3] != null:
+			rec.sent.clear()
+			await _click(s[3])
+			await _settle()
+			if rec.sent != [s[4]]:
+				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], (s[3] as Button).text, rec.sent, [s[4]]])
+	var before: String = world._views[world.shown_level()]
+	await _click(play.view_button)
+	var after: String = world._views[world.shown_level()]
+	var keys: Array = world._active().VIEWS.keys()
+	if after != keys[(keys.find(before) + 1) % keys.size()] or play.view_label.text != "View: " + after:
+		_fail("%s: Next view went from %s to %s and shows %s" % [label, before, after, JSON.stringify(play.view_label.text)])
+	rec._accept(states[0][1])
+	await _settle()
+	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
+	await _click(play.start_button)
+	await _settle()
+	if not (play.message.visible and play.message.text.contains("invalid-address (postcode-invalid)")):
+		_fail("%s: a refused create-business shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+	world.free()
+	return true
+
+
 func _control(label: String, needle: String, run: Callable) -> void:
 	var before := fails.size()
 	await run.call()
@@ -245,6 +313,26 @@ func _controls() -> void:
 	await _control("claim site that does not send the choice", "a click on option lift-and-dry sent []", func() -> void:
 		await audit_site(func(site: RWClaimSite) -> void:
 			site._panel.option_chosen.disconnect(site.choose), "<control>"))
+	# Demo slice item 6a: a play button with no handler, one shown in a state that does not allow it, a command at the
+	# wrong revision, and a refusal that is not shown.
+	await _control("Take the job without a handler", "a click on Take the job: burst washing machine hose sent []", func() -> void:
+		await audit_play(func(w: RWWorld, _s: String) -> void:
+			for c in w._play.job_button.pressed.get_connections():
+				w._play.job_button.pressed.disconnect(c.callable), "<control>"))
+	await _control("Finish shown on the home base", "in state home base the finish control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base":
+				w._play.finish_button.visible = true, "<control>"))
+	await _control("create-business at the wrong revision", "in state no business a click on Open for business sent", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "no business":
+				for c in w._play.create_requested.get_connections():
+					w._play.create_requested.disconnect(c.callable)
+				w._play.create_requested.connect(func(n: String, a: Dictionary) -> void:
+					w.send_play(RWTypes.create_business("ui-create-0", 1, n, a))), "<control>"))
+	await _control("refusal not shown", "a refused create-business shows nothing", func() -> void:
+		await audit_play(func(w: RWWorld, _s: String) -> void:
+			w._play.message.visibility_changed.connect(func() -> void: w._play.message.visible = false), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

@@ -6,7 +6,7 @@ PASS requires ALL of:
   - Debug harness export (control run): the SAME scan and probe DO detect the console. This proves the
     scan and probe can see a console when one exists, so a clean player result is meaningful.
 
-Usage: python tools/export_check.py [--out receipts/phase4]
+Usage: python tools/export_check.py [--out receipts/phase4] [--service-dir "D:\\Restoration World\\rw-service"]
 """
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIENT = os.path.join(ROOT, "client")
 # The done gate runs with a System32-only PATH: Godot is found the way run_harness.py finds it.
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from run_harness import GODOT  # noqa: E402
+from run_harness import GIT, GODOT  # noqa: E402
 
 PRESETS = {
     "player": ("Windows Player", "--export-release", os.path.join(ROOT, "build", "player", "RestorationWorld.exe")),
@@ -97,11 +97,18 @@ def probe(exe, out_dir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "receipts", "phase4"))
+    # Same default as check_types.py, so phase4_check.py (which passes only --out) is unchanged.
+    ap.add_argument("--service-dir", default=r"D:\Restoration World\rw-service")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     result = {"godot": subprocess.run([GODOT, "--version"], capture_output=True, text=True).stdout.strip()}
-    tc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_types.py")], capture_output=True, text=True)
-    result["types_check"] = {"ok": tc.returncode == 0, "output": tc.stdout.strip()}
+    tc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_types.py"), "--service-dir", a.service_dir],
+                        capture_output=True, text=True)
+    sc = subprocess.run([GIT, "-C", a.service_dir, "rev-parse", "HEAD"], capture_output=True, text=True)
+    # A launch failure in check_types.py goes to stderr only; keep it so it reads differently from stale types.
+    result["types_check"] = {"ok": tc.returncode == 0, "output": tc.stdout.strip(), "service_dir": a.service_dir,
+                             "service_commit": sc.stdout.strip() if sc.returncode == 0 else None,
+                             "exit": tc.returncode, "stderr": tc.stderr[-1000:]}
     for kind in ("player", "debug"):
         exe, pck = export(kind)
         result[kind] = {"exe_sha256": sha256(exe), "pck_sha256": sha256(pck), "scan": scan(pck), "probe": probe(exe, os.path.dirname(exe))}

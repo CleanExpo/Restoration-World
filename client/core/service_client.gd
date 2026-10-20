@@ -75,10 +75,22 @@ func revision() -> int:
 
 
 func _accept(next: Dictionary) -> void:
-	if ordered:
+	if ordered and _on_screen():
 		shown_time = Time.get_time_string_from_system()
 	state = next
 	state_changed.emit(state)
+
+
+## Whether the level that owns this client is on screen. A hidden level's client (the home base keeps polling while the
+## claim site is shown) does not move shown_time (release review of 6a95c81, P1-HIDDEN-HOME-POLL-ADVANCES-OUTAGE-TIME).
+## The world's own client always draws onto the level shown.
+func _on_screen() -> bool:
+	var owner_node := get_parent()
+	if owner_node is Node3D:
+		return (owner_node as Node3D).is_visible_in_tree()
+	if owner_node is CanvasItem:
+		return (owner_node as CanvasItem).is_visible_in_tree()
+	return true
 
 
 static func _begin() -> int:

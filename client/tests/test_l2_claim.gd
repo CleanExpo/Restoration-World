@@ -183,8 +183,17 @@ func test_outage_line_names_the_update_on_screen_not_a_dropped_one() -> void:
 	add_child(world)
 	world._on_link(false, "HTTP 503")
 	assert_str(world._link_label.text).contains("Showing the last update, from sentinel.")
+	# Release review of 6a95c81: the claim site is shown; a reply read by the hidden home base's own poll draws nothing on
+	# screen and must not move the time. The claim site's own reply does.
+	world._show_level(RWWorld.SITE)
+	world._home._client._finish(RWServiceClient._begin(), {"revision": 8})
+	assert_str(RWServiceClient.shown_time).override_failure_message("a hidden level's poll moved the last update time") \
+		.is_equal("sentinel")
+	world._site._client._finish(RWServiceClient._begin(), {"revision": 9})
+	assert_str(RWServiceClient.shown_time).is_not_equal("sentinel")
+	RWServiceClient.shown_time = "sentinel"
 	world.free()
-	shown_client._finish(RWServiceClient._begin(), {"revision": 7})
+	shown_client._finish(RWServiceClient._begin(), {"revision": 10})
 	assert_str(RWServiceClient.shown_time).is_not_equal("sentinel")
 	RWServiceClient._shown_rev = -1
 	RWServiceClient._low_mark = -1

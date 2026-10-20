@@ -6,6 +6,16 @@ extends CanvasLayer
 ## checker can compare it with the service state (L1 RUL-1).
 
 const NAV: Array[String] = ["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"]
+## What each nav item opens today (SP-01, gap G2): what the menu is for and which level of LEVEL_MANIFEST v0.5 brings it.
+## Only L1 and L2 are built.
+const NAV_INFO := {
+	"Home Base": "Your business and its home base: office, dispatch, equipment bay, drying storage and the van.\nBuilt (L1). You come back here when a claim is complete.",
+	"Missions": "Claims to attend.\nBuilt: one claim, the burst washing machine hose (L2).\nComing: claim management (L5) and twelve loss scenarios (L17).",
+	"Training": "Learning for you and your team.\nComing: team development and the trainer role (L9), NRPG onboarding modules (L18 and L19).",
+	"Business": "Running the business.\nComing: workforce and roles (L3), baseline and first resource decision (L4), growth and finances (L14).",
+	"Community": "The industry around you.\nComing: events and the Demo Day hall (L16). Community records (L24) wait on a founder decision.",
+	"Opportunities": "Work and partners beyond your own jobs.\nNot planned yet in the level manifest.",
+}
 const STATS := {"reputation": "Reputation", "businessCredits": "Business Credits", "capability": "Capability", "industryContribution": "Industry Contribution"}
 const NONE := "-"
 const THEME := preload("res://assets/theme/hud_theme.tres")
@@ -15,6 +25,10 @@ var _stat_labels := {}
 ## Value labels of the service panel, by field; displayed() reads their text, never a cache (review L1 round 1, finding 4).
 var _values := {}
 const FIELDS := {"business_name": "Business", "address": "Address", "currency": "Currency", "time_zone": "Time zone", "stage": "Stage", "revision": "Revision"}
+## The panel a nav button opens; hidden until a button is pressed.
+var _menu: PanelContainer
+var _menu_title: Label
+var _menu_text: Label
 
 
 func _init() -> void:
@@ -32,9 +46,27 @@ func _init() -> void:
 	for item in NAV:
 		var b := Button.new()
 		b.text = item
-		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(open_menu.bind(item))
 		nav.add_child(b)
 		_nav_buttons.append(b)
+	_menu = PanelContainer.new()
+	_menu.theme = THEME
+	_menu.position = Vector2(16, 104)
+	_menu.custom_minimum_size.x = 560
+	_menu.visible = false
+	add_child(_menu)
+	var menu_column := VBoxContainer.new()
+	_menu.add_child(menu_column)
+	_menu_title = Label.new()
+	menu_column.add_child(_menu_title)
+	_menu_text = Label.new()
+	_menu_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_text.custom_minimum_size.x = 528
+	menu_column.add_child(_menu_text)
+	var close := Button.new()
+	close.text = "Close"
+	close.pressed.connect(close_menu)
+	menu_column.add_child(close)
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 24)
 	column.add_child(stats)
@@ -68,6 +100,25 @@ func _init() -> void:
 	note.text = "(simulation; source: service)"
 	grid.add_child(note)
 	show_state({})
+
+
+## Opens the information panel for one nav item. Pressing the open item again closes it.
+func open_menu(item: String) -> void:
+	if _menu.visible and _menu_title.text == item:
+		close_menu()
+		return
+	_menu_title.text = item
+	_menu_text.text = NAV_INFO[item]
+	_menu.visible = true
+
+
+func close_menu() -> void:
+	_menu.visible = false
+
+
+## The nav item whose panel is open, or "" when none is.
+func open_menu_item() -> String:
+	return _menu_title.text if _menu.visible else ""
 
 
 ## Renders the state the service returned. Nothing here is computed; missing values are shown as NONE.

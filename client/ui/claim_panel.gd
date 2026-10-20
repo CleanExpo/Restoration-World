@@ -11,9 +11,17 @@ const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
 ## 36% of a 1920 px screen, wide enough for an option's four effects on one row (L2 review round 3, note 8: at 780 px the
 ## card took 40% of the screen and ran to the bottom edge).
 const WIDTH := 700
+## Hover and keyboard-focus outline round a choosable option row; drawn outside the row so the card keeps its size.
+const ROW_ACCENT := Color(0.42, 0.65, 0.88)
+
+## A person chose an option row (SP-01, gap G3). The claim site sends the service the command; this panel decides nothing.
+signal option_chosen(option_id: String)
 
 var _fields := {}
+## True while the claim the service sent is on site, so its options can be chosen.
+var _choosable := false
 var _options_box: VBoxContainer
+var _heading: Label
 var _rows: Array = []
 ## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
 ## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
@@ -44,8 +52,7 @@ func _init() -> void:
 	var money := _flow(column)
 	for field in ["fee", "stage", "evidence"]:
 		_fields[field] = _cell(money)
-	var heading := _label(column)
-	heading.text = "Decision card (simulation)"
+	_heading = _label(column)
 	_options_box = VBoxContainer.new()
 	_options_box.add_theme_constant_override("separation", 8)
 	column.add_child(_options_box)
@@ -85,6 +92,8 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
 	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
+	_choosable = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
+	_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter" if _choosable else "Decision card (simulation)"
 	if var_to_str(options) != _row_source:
 		_row_source = var_to_str(options)
 		for row in _rows:
@@ -94,6 +103,10 @@ func show_claim(claim: Dictionary) -> void:
 		for option in options:
 			if typeof(option) == TYPE_DICTIONARY:
 				_rows.append(_option_row(option))
+	for row in _rows:
+		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
+		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
+		_outline(row.box, false)
 	var chosen := NONE
 	for option in options:
 		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
@@ -104,11 +117,21 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
 
 
+## One option as a row a person can choose: click it, or give it keyboard focus and press Enter.
 func _option_row(option: Dictionary) -> Dictionary:
+	var row_panel := PanelContainer.new()
+	row_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_options_box.add_child(row_panel)
+	var id := String(option.get("id", ""))
+	row_panel.gui_input.connect(_on_row_input.bind(id))
+	row_panel.mouse_entered.connect(func() -> void: _outline(row_panel, _choosable))
+	row_panel.mouse_exited.connect(func() -> void: _outline(row_panel, row_panel.has_focus()))
+	row_panel.focus_entered.connect(func() -> void: _outline(row_panel, _choosable))
+	row_panel.focus_exited.connect(func() -> void: _outline(row_panel, false))
 	var box := VBoxContainer.new()
-	_options_box.add_child(box)
+	row_panel.add_child(box)
 	var effects: Dictionary = option.get("effects", {}) if typeof(option.get("effects")) == TYPE_DICTIONARY else {}
-	var row := {"box": box}
+	var row := {"box": row_panel, "id": id}
 	row.label = _label(box)
 	row.label.text = String(option.get("label", NONE))
 	var line := _flow(box)
@@ -128,7 +151,39 @@ func _option_row(option: Dictionary) -> Dictionary:
 	# An empty line takes no room on the card.
 	row.boundary.visible = row.boundary.text != ""
 	row.shown_consequence.visible = row.shown_consequence.text != ""
+	# The whole row takes the click, wherever on it the pointer is.
+	for c in row_panel.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
+
+
+## A left click, or Enter or Space with the row focused, chooses the row while the claim is on site.
+func _on_row_input(event: InputEvent, id: String) -> void:
+	if not _choosable:
+		return
+	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if click or event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		option_chosen.emit(id)
+
+
+## The row outline: an accent border outside the row while it is hovered or focused, nothing otherwise.
+static func _outline(row_panel: PanelContainer, on: bool) -> void:
+	if not on:
+		row_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		return
+	var s := StyleBoxFlat.new()
+	s.draw_center = false
+	s.border_color = ROW_ACCENT
+	s.set_border_width_all(2)
+	s.set_expand_margin_all(4)
+	s.set_corner_radius_all(3)
+	row_panel.add_theme_stylebox_override("panel", s)
+
+
+## The option rows on the card, in order: [{box, id}] (the UI audit presses them).
+func option_rows() -> Array:
+	return _rows.map(func(r: Dictionary) -> Dictionary: return {"box": r.box, "id": r.id})
 
 
 ## AUD with thousands separators: aud(1850) = "AUD 1,850", aud(-800) = "AUD -800".

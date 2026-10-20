@@ -111,6 +111,8 @@ var _to: Array = []
 var _t := 0.0
 var _dur := 0.0
 var _moving := false
+## The revision of the state on screen; a choice is sent against it.
+var _shown_revision := 0
 
 
 func _ready() -> void:
@@ -126,6 +128,7 @@ func _ready() -> void:
 	add_child(_hud)
 	_panel = RWClaimPanel.new()
 	add_child(_panel)
+	_panel.option_chosen.connect(choose)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
 	add_child(_client)
@@ -263,7 +266,19 @@ func refresh() -> Dictionary:
 	return await _client.refresh()
 
 
+## A person chose an option on the decision card (SP-01): the service gets a decide-claim command against the revision
+## on screen and decides what happens; a stale revision is refused there, never merged here.
+func choose(option_id: String) -> Dictionary:
+	return await _client.send(decision_command(option_id, _shown_revision))
+
+
+## The command a choice sends. The id names the revision and option, so a repeated click is one the service can refuse.
+static func decision_command(option_id: String, revision: int) -> Dictionary:
+	return RWTypes.decide_claim("ui-decide-%d-%s" % [revision, option_id], revision, option_id)
+
+
 func _show(state: Dictionary) -> void:
+	_shown_revision = int(state.get("revision", 0))
 	_hud.show_state(state)
 	var claim: Variant = state.get("claim")
 	_panel.show_claim(claim if typeof(claim) == TYPE_DICTIONARY else {})

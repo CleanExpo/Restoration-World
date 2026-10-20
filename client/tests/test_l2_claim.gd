@@ -161,6 +161,39 @@ func test_older_poll_does_not_override_the_link_state_of_a_newer_one() -> void:
 	world.free()
 
 
+# Release review of 18b1d98, P1-DISCARDED-STATE-ADVANCES-LAST-UPDATE-TIME: the outage line names the time of the update on
+# screen; a reply the screen drops, or a read by the scripted-run executor's client, does not move it.
+func test_outage_line_names_the_update_on_screen_not_a_dropped_one() -> void:
+	RWServiceClient._shown_rev = -1
+	RWServiceClient._low_mark = -1
+	RWServiceClient._floor = 0
+	var shown_client := RWServiceClient.new()
+	shown_client.ordered = true
+	shown_client._finish(RWServiceClient._begin(), {"revision": 6})
+	assert_str(RWServiceClient.shown_time).is_not_empty()
+	RWServiceClient.shown_time = "sentinel"
+	shown_client._finish(RWServiceClient._begin(), {"revision": 5})
+	assert_str(RWServiceClient.shown_time).override_failure_message("a dropped reply moved the last update time") \
+		.is_equal("sentinel")
+	var plain := RWServiceClient.new()
+	plain._finish(RWServiceClient._begin(), {"revision": 7})
+	assert_str(RWServiceClient.shown_time).override_failure_message("the executor's read moved the last update time") \
+		.is_equal("sentinel")
+	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
+	add_child(world)
+	world._on_link(false, "HTTP 503")
+	assert_str(world._link_label.text).contains("Showing the last update, from sentinel.")
+	world.free()
+	shown_client._finish(RWServiceClient._begin(), {"revision": 7})
+	assert_str(RWServiceClient.shown_time).is_not_equal("sentinel")
+	RWServiceClient._shown_rev = -1
+	RWServiceClient._low_mark = -1
+	RWServiceClient._floor = 0
+	RWServiceClient.shown_time = ""
+	shown_client.free()
+	plain.free()
+
+
 # Pre-review of 743ad69, F13: the world and the claim site each have a service client. A reply to an older request,
 # arriving after a newer reply is shown, is dropped by every client, so a slow poll cannot undo a decision on screen.
 ## Release review of 756d241: both reply orders, whichever request was sent first, and a service reset.

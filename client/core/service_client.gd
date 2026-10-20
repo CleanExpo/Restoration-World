@@ -12,8 +12,10 @@ var state: Dictionary = {}
 var link_ok := true
 ## Number of the request whose result set link_ok.
 var _link_seq := 0
-## System time of the last read that returned a state, "" before the first.
-var last_ok_time := ""
+## System time a display client last put a state on screen, "" before the first. A reply the screen drops does not move
+## it, so the outage line names the update actually shown (release review of 18b1d98,
+## P1-DISCARDED-STATE-ADVANCES-LAST-UPDATE-TIME).
+static var shown_time := ""
 ## Display clients (the world and the levels set this) never step the screen back to an older service revision: a slow
 ## reply cannot undo a decision just drawn (pre-review of 743ad69, F13; release review of 756d241,
 ## P1-REQUEST-ORDER-REGRESSES-DECISION: ordering by when a request was sent was wrong both ways). A lower revision is
@@ -39,12 +41,10 @@ func refresh() -> Dictionary:
 	var seq := _begin()
 	var r: Dictionary = await RWHttp.get_json(self, base_url + "/world")
 	if r.ok and typeof(r.body) == TYPE_DICTIONARY and RWTypes.is_world_state(r.body.get("state")):
-		if seq >= _link_seq:
-			last_ok_time = Time.get_time_string_from_system()
 		_set_link(seq, true, "")
 		_finish(seq, r.body.state)
 	else:
-		_set_link(seq, false,"no answer" if int(r.get("status", 0)) == 0 else "HTTP %d" % int(r.status))
+		_set_link(seq, false, "no answer" if int(r.get("status", 0)) == 0 else "HTTP %d" % int(r.status))
 	return r
 
 
@@ -75,6 +75,8 @@ func revision() -> int:
 
 
 func _accept(next: Dictionary) -> void:
+	if ordered:
+		shown_time = Time.get_time_string_from_system()
 	state = next
 	state_changed.emit(state)
 

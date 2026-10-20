@@ -69,7 +69,7 @@ func _on_state(state: Dictionary) -> void:
 func _on_link(ok: bool, detail: String) -> void:
 	_link_label.visible = not ok
 	_link_label.text = "" if ok else "Service unreachable (%s). Showing the last update, from %s." % [detail,
-		_client.last_ok_time if _client.last_ok_time != "" else "never"]
+		RWServiceClient.shown_time if RWServiceClient.shown_time != "" else "never"]
 	_site.set_link_ok(ok)
 
 

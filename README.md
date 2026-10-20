@@ -11,12 +11,16 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 ## Where it is now
 
-Two playable levels. All pictures are rendered by the game itself.
+Two levels, driven today by scripted level runs. All pictures are rendered by the game itself.
+
+On this branch the game shows whatever the service holds. Creating the business and taking the claim are sent to the
+service by the scripted runs (`tools/run_level.py`, see Checks below), not yet by in-game controls. The one in-game
+choice is the drying plan on the Level 2 decision card.
 
 ### Level 1: your business and home base
 
-You create a fictional business (Australian or New Zealand address only). The service sets the currency, time zone and
-the five areas of your home base: office, dispatch, equipment bay, drying storage and vehicle area.
+A fictional business is created (Australian or New Zealand address only). The service sets the currency, time zone and
+the five areas of the home base: office, dispatch, equipment bay, drying storage and vehicle area.
 
 ![Home base from the street](docs/media/l1-exterior.jpg)
 
@@ -55,7 +59,9 @@ before the windows, roof and lawn were added; right, the house now.
 
 ## Run it
 
-The game needs two parts: the world service (rules and state) and the Godot client (what you see).
+The game needs two parts: the world service (rules and state) and the Godot client (what you see). Started this way,
+the client shows the home base and follows the service, but has no control yet to create the business or take the
+claim. The filmed runs under Checks do both, each on its own test service.
 
 1. Start the service from the `rw-service` checkout (`apps/web`):
    `node_modules/.bin/tsx src/lib/restoration-world/service/serve.ts --mode live --port 8787`

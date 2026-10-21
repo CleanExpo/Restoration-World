@@ -57,7 +57,21 @@
     "roof": "Concrete tile or steel sheet",
     "storeys": "1 or 2",
     "asbestosPresumed": false,
-    "leadPaintPresumed": false
+    "leadPaintPresumed": false,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 22.5,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Slab floor, brick veneer and tile roof from the build line; pitch and footprint UNV"
+    }
    },
    {
     "id": "T2",
@@ -69,7 +83,21 @@
     "roof": "Terracotta or concrete tile",
     "storeys": "1",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 8,
+     "floorHeightM": 0.4,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 25,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Floor 0.4 m is the current NCC subfloor clearance where termite inspection is needed (S3), not a measured value for this era; pitch and footprint UNV"
+    }
    },
    {
     "id": "T3",
@@ -81,7 +109,21 @@
     "roof": "Corrugated galvanised iron",
     "storeys": "1, raised",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 10,
+     "floorHeightM": 2.1,
+     "storeys": 1,
+     "wallFinish": "weatherboard",
+     "roofForm": "hip",
+     "roofPitchDeg": 30,
+     "roofFinish": "iron",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Clearance 1.5 to 1.8 m under the bearers (S8) plus about 0.3 m of bearer, joist and board (UNV); pyramid roof and verandah (S7); pitch 25 to 35 degrees UNV; footprint UNV"
+    }
    },
    {
     "id": "T4",
@@ -93,7 +135,21 @@
     "roof": "Corrugated cement sheet or iron",
     "storeys": "1",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 8,
+     "depthM": 8,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "fibro",
+     "roofForm": "hip",
+     "roofPitchDeg": 20,
+     "roofFinish": "iron",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Fibro walls and iron roof from the build line; floor height, pitch and footprint UNV"
+    }
    },
    {
     "id": "T5",
@@ -105,7 +161,21 @@
     "roof": "Terracotta Marseilles tile or iron",
     "storeys": "1 or 2",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 35,
+     "roofFinish": "tile",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Steep roof in terracotta tile (S16), 35 degrees UNV; floor height, verandah and footprint UNV"
+    }
    },
    {
     "id": "T6",
@@ -117,7 +187,21 @@
     "roof": "Tile or sheet",
     "storeys": "2 or 3",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0,
+     "storeys": 3,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 15,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Three storeys and brick from the build line; pitch and footprint UNV"
+    }
    },
    {
     "id": "T7",
@@ -129,7 +213,21 @@
     "roof": "Slate or corrugated iron, box gutters",
     "storeys": "1 or 2",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 6,
+     "depthM": 12,
+     "floorHeightM": 0.3,
+     "storeys": 2,
+     "wallFinish": "brick",
+     "roofForm": "gable",
+     "roofPitchDeg": 25,
+     "roofFinish": "slate",
+     "verandah": true,
+     "attached": true,
+     "parapet": true,
+     "sources": "Brick party walls, slate roof and box gutters from the build line; front parapet, floor height, pitch and footprint UNV"
+    }
    },
    {
     "id": "T8",
@@ -141,7 +239,21 @@
     "roof": "Terracotta Marseilles tile or iron",
     "storeys": "1",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 12,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "gable",
+     "roofPitchDeg": 25,
+     "roofFinish": "tile",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Broad gable at about 25 degrees, red brick, Marseilles tile and porch piers (S15); floor height and footprint UNV"
+    }
    },
    {
     "id": "T9",
@@ -153,7 +265,21 @@
     "roof": "Corrugated iron or tile",
     "storeys": "1",
     "asbestosPresumed": true,
-    "leadPaintPresumed": true
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 8,
+     "depthM": 8,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "weatherboard",
+     "roofForm": "hip",
+     "roofPitchDeg": 22,
+     "roofFinish": "iron",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Weatherboard and iron roof from the build line; floor height, pitch and footprint UNV"
+    }
    },
    {
     "id": "T10",
@@ -165,7 +291,21 @@
     "roof": "Membrane roof",
     "storeys": "8 or more, sprinklered",
     "asbestosPresumed": false,
-    "leadPaintPresumed": false
+    "leadPaintPresumed": false,
+    "model": {
+     "widthM": 12,
+     "depthM": 12,
+     "floorHeightM": 0,
+     "storeys": 8,
+     "wallFinish": "concrete",
+     "roofForm": "flat",
+     "roofPitchDeg": 0,
+     "roofFinish": "membrane",
+     "verandah": false,
+     "attached": false,
+     "parapet": true,
+     "sources": "Eight storeys is the catalogue minimum; membrane roof from the build line; parapet and footprint UNV"
+    }
    }
   ],
   "scenarios": [

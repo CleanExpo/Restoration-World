@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "72e50e1ebe31fabb6753d26c3b0c51717463ce4a585b3d95cb93351b2ff6073d"
-const SCHEMA_VERSION := 4
+const SCHEMA_SHA256 := "6b64445ac8390441f71c6dfd612168451ebb9fa348b0b9dce847aefc06141b17"
+const SCHEMA_VERSION := 5
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 

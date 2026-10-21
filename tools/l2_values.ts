@@ -21,8 +21,8 @@ for (const option of claim.options) {
   after[option.id] = r.state.claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent)
   if (option.id === 'dry-in-place') decided = r.state.claim
 }
-// A1: the service's library and the library job with the most text on its card, played with every call wrong (the
-// longest verdicts): on site, after every call, and complete. client/harness/a1_library_job.json must equal it.
+// A1: the service's library and the job with a water call that has the most text on its card, played with every call
+// wrong (the longest verdicts): on site, after every call, and complete. client/harness/a1_library_job.json must equal it.
 // A3: each decision is called with a wrong option, found by asking the service, since the right one is not on the wire.
 // w1 is W1 on its first house with its decisions open after the stops and the water call, and the same job complete.
 // open (openCards) holds every scenario's job in that state, so the card can be laid out for each (A3c).
@@ -56,7 +56,7 @@ for (const x of library.scenarios) {
     return r.state.job
   })
   const size = JSON.stringify([played[2].briefing, played[2].stopsCall, played[2].waterCall, played[2].decisions, played[2].keyDecisions]).length
-  if (!a1 || size > a1.size) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
+  if (x.waterCall !== 'none' && (!a1 || size > a1.size)) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
   if (x.id === 'W1') w1 = { open: played[3], complete: played[2] }
   openCards[x.id] = played[3]
 }

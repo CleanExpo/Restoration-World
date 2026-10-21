@@ -134,7 +134,9 @@ static func read_house(house: Node3D) -> Dictionary:
 			form = "flat"
 		elif kind == "wall" and finish == "":
 			var m := RWHomeBase._meshes(c, [])[0].get_surface_override_material(0) as Material
-			finish = m.resource_name.trim_prefix("finish_") if m != null else ""
+			# A textured finish is known by its material file, a colour finish by its "finish_" name.
+			var file: Variant = RWHouseBuilder.FINISH_MATERIALS.find_key(m.resource_path) if m != null else null
+			finish = String(file) if file != null else (m.resource_name.trim_prefix("finish_") if m != null else "")
 	if first:
 		return {}
 	return {"houseType": String(house.get_meta("house_type", "")), "widthM": snappedf(plan.size.x, 0.01),

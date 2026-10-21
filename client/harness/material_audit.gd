@@ -9,7 +9,8 @@ extends SceneTree
 ## (channel_remap identity, normal_map_invert_y false, roughness/src_normal empty, size_limit 0) and import for 3D use
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
 ## normal_scale must be 1 (review A2 note 5). No material may carry a next_pass (R6 review round 1, finding 1). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
-## texture slot empty, roughness in 0..1 and triplanar off.
+## texture slot empty, roughness in 0..1 and triplanar off. PAINTED materials keep the ORM and normal rules but have an
+## empty albedo slot and the approved paint colour.
 ## Demo slice item 3a: the three wet materials of the L2 claim house (WET_BLEND) are ShaderMaterials on the one wet-blend
 ## shader instead: its path and the sha256 of its code (line endings dropped) are pinned here; the albedo, ORM and normal
 ## parameters hold the asset's canonical textures under the same texture and import rules; uv_scale = 1 / physical size;
@@ -34,6 +35,11 @@ const MATERIALS := {
 	## Demo slice item 2b part 2: the claim house roof, galvanised corrugated iron, and the lawn round the site.
 	"res://assets/materials/roof.tres": "corrugated_iron",
 	"res://assets/materials/lawn.tres": "leafy_grass",
+	## A2 house finishes: brick, painted weatherboard, terracotta tile and slate (Poly Haven CC0, founder OK 22/10/2026).
+	"res://assets/materials/brick_wall.tres": "red_brick",
+	"res://assets/materials/weatherboard_wall.tres": "weathered_plank_siding",
+	"res://assets/materials/roof_tile.tres": "roof_tiles",
+	"res://assets/materials/roof_slate.tres": "roof_slates_03",
 }
 ## The albedo tint multiplies the approved texture, so it is part of the look: each textured material carries the tint
 ## listed here, and every one not listed is untinted white (release review of 899a09d, P1-PLASTER-COLOR-UNAUDITED: white
@@ -42,6 +48,12 @@ const TINTS := {
 	"res://assets/materials/concrete_floor_wet.tres": Color(0.55, 0.56, 0.6, 1),
 	"res://assets/materials/beige_wall_wet.tres": Color(0.7, 0.62, 0.52, 1),
 	"res://assets/materials/lawn.tres": Color(0.5, 0.62, 0.36, 1),
+	"res://assets/materials/roof_tile.tres": Color(1, 0.72, 0.55, 1),
+}
+## Painted materials: the paint colour is the albedo, so the albedo slot must be empty (the bare timber must not show)
+## and albedo_color must be the approved paint; the ORM and normal maps follow the usual rules.
+const PAINTED := {
+	"res://assets/materials/weatherboard_wall.tres": Color(0.93, 0.92, 0.86, 1),
 }
 ## Demo slice item 3a: the wet-blend shader and the approved look of each material on it. source_xz is where the water
 ## came from: the washing machine (claim_site.gd PROPS) for the laundry tiles, the laundry doorway (wall_door_2 at x 1 on
@@ -196,10 +208,13 @@ func _audit(path: String, mat, asset: String) -> void:
 		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
 		return
 	var m: ORMMaterial3D = mat
-	var tint: Color = TINTS.get(path, Color(1, 1, 1, 1))
+	var tint: Color = PAINTED.get(path, TINTS.get(path, Color(1, 1, 1, 1)))
 	if not m.albedo_color.is_equal_approx(tint):
 		_fail("%s: albedo_color %s, expected the approved tint %s" % [path, m.albedo_color, tint])
-	_check_texture(path, "albedo", m.albedo_texture, asset)
+	if not PAINTED.has(path):
+		_check_texture(path, "albedo", m.albedo_texture, asset)
+	elif m.albedo_texture != null:
+		_fail("%s: painted material has an albedo texture %s; the paint colour is its albedo" % [path, m.albedo_texture.resource_path])
 	_check_texture(path, "orm", m.orm_texture, asset)
 	if not m.normal_enabled:
 		_fail("%s: normal mapping disabled" % path)
@@ -373,6 +388,11 @@ func _init() -> void:
 		var plaster: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 		plaster.albedo_color = Color(0, 1, 0, 1)
 		_control("white plaster tinted green", plaster, "white_stucco", "albedo_color")
+		# The painted weatherboard from disk with the bare-timber photo put back in its albedo slot.
+		var bare: ORMMaterial3D = ResourceLoader.load("res://assets/materials/weatherboard_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		bare.albedo_texture = load(TEXTURE_DIR + "weathered_plank_siding_diff_1k.jpg")
+		_blend_control("bare-timber albedo on the painted material", "res://assets/materials/weatherboard_wall.tres", bare,
+			"weathered_plank_siding", "painted material has an albedo texture")
 		# Demo slice item 3a: single defects in a wet-blend material loaded from disk, each audited under its own path.
 		var blend_cases := {
 			"wet plaster drawn untinted": ["plaster_wall_wet", "white_stucco", "wet_tint", Color(1, 1, 1, 1), "wet_tint"],

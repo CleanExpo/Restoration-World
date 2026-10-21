@@ -3830,7 +3830,7 @@
       },
       {
        "id": "do-not-handle",
-       "label": "Do not handle it; it can reignite: the fire service or a battery specialist removes it"
+       "label": "Do not handle it; keep people away and get fire service advice: it is stored outside, away from buildings, until a battery disposal service takes it"
       },
       {
        "id": "put-bucket-water",
@@ -3894,19 +3894,19 @@
     },
     {
      "id": "insulation",
-     "prompt": "The roof batts are blackened and smell of smoke.",
+     "prompt": "The roof batts are blackened, smell of smoke and are covered in ash.",
      "options": [
       {
-       "id": "remove-them-burnt",
-       "label": "Remove them; burnt and heavily soiled material comes out before cleaning"
+       "id": "blow-ash-off",
+       "label": "Blow the ash off with compressed air and leave them"
       },
       {
        "id": "fog-them-deodoriser",
        "label": "Fog them with deodoriser and leave them"
       },
       {
-       "id": "seal-over-them",
-       "label": "Seal over them"
+       "id": "remove-them-burnt",
+       "label": "Remove them: keep the ash damp, wear a P2 mask, and bag the batts and ash; never blow or sweep it"
       }
      ],
      "call": null
@@ -4192,7 +4192,7 @@
       },
       {
        "id": "treat-contaminant-hepa",
-       "label": "Treat it as a contaminant: HEPA vacuum the loose powder, then clean"
+       "label": "Treat it as a contaminant: take the loose powder off dry (HEPA vacuum or dry cloth), then clean"
       },
       {
        "id": "leave-owner",
@@ -5289,7 +5289,7 @@
       },
       {
        "id": "stop-work-keep",
-       "label": "Stop work, keep people out, do not sweep; a licensed assessor and removalist take over"
+       "label": "Stop work, keep people out, do not sweep; have it tested and removed safely, by a licensed removalist where the law requires"
       },
       {
        "id": "wet-keep-cutting",

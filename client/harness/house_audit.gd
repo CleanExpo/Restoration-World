@@ -12,7 +12,8 @@ extends SceneTree
 ##   - roof pitch: every pitched roof face slopes at roofPitchDeg; the ridge stands half the shorter side at the pitch
 ##     above the walls; the roof rests on the walls;
 ##   - verandah, party walls and parapet only where the model says, and a parapet stands above the roof;
-##   - wall finish: the walls carry the model's finish, weatherboard with board lines and fibro with sheet joints.
+##   - wall finish: brick and weatherboard walls carry their audited textured material, fibro its sheet joints;
+##   - roof finish: tile, slate and iron roofs (and verandah roofs) carry their audited textured material.
 ## It does not judge the look; the per-type frames carry that. `--control` plants one defect per check and fails unless
 ## each raises its own named finding. Exit 0 = pass, 1 = a check failed, 2 = could not run.
 
@@ -21,6 +22,12 @@ const TOL := 0.01
 const SLOPE_TOL_DEG := 0.5
 const MODEL_KEYS := ["widthM", "depthM", "floorHeightM", "storeys", "wallFinish", "roofForm", "roofPitchDeg", "roofFinish",
 	"verandah", "attached", "parapet"]
+## The audited material (material_audit.gd) each textured finish must be drawn in, listed here and not read from the
+## builder, so a builder that maps a finish to the wrong file or to a flat colour is caught.
+const WALL_FILES := {"brick": "res://assets/materials/brick_wall.tres",
+	"weatherboard": "res://assets/materials/weatherboard_wall.tres"}
+const ROOF_FILES := {"iron": "res://assets/materials/roof.tres", "tile": "res://assets/materials/roof_tile.tres",
+	"slate": "res://assets/materials/roof_slate.tres"}
 
 var fails: Array[String] = []
 
@@ -139,6 +146,7 @@ func audit(house: Node3D, m: Dictionary, label: String) -> void:
 				break
 	_audit_roof(house, m, label)
 	_audit_finish(house, m, label)
+	_audit_roof_finish(house, m, label)
 	var verandah := not boxes(house, "verandah_deck").is_empty()
 	if verandah != bool(m.verandah):
 		_fail("%s: verandah %s, model says %s" % [label, verandah, m.verandah])
@@ -200,24 +208,48 @@ func _audit_roof(house: Node3D, m: Dictionary, label: String) -> void:
 		_fail("%s: ridge %.2f m above the walls, expected %.2f" % [label, ridge, expected])
 
 
-## The walls are drawn in the model's finish: weatherboard with board lines varying up the wall, fibro with sheet joints
-## varying along it, the other finishes plain.
+## The walls are drawn in the model's finish: brick and weatherboard in their audited material, fibro with sheet joints
+## varying along the wall, concrete plain.
 func _audit_finish(house: Node3D, m: Dictionary, label: String) -> void:
 	var finish := String(m.wallFinish)
 	for c in house.get_children():
 		if c.get_meta("kind", "") != "wall":
 			continue
-		var mat := RWHomeBase._meshes(c, [])[0].get_surface_override_material(0) as StandardMaterial3D
+		var mat := RWHomeBase._meshes(c, [])[0].get_surface_override_material(0) as BaseMaterial3D
+		if WALL_FILES.has(finish):
+			if mat == null or mat.resource_path != WALL_FILES[finish]:
+				_fail("%s: walls drawn as %s, model says wall finish %s in %s" % [label, _named(mat), finish, WALL_FILES[finish]])
+			return
 		if mat == null or mat.resource_name != "finish_" + finish:
-			_fail("%s: walls drawn as %s, model says wall finish %s" % [label, mat.resource_name if mat else "nothing", finish])
+			_fail("%s: walls drawn as %s, model says wall finish %s" % [label, _named(mat), finish])
 			return
 		var tex := mat.albedo_texture
-		var want: String = {"weatherboard": "up", "fibro": "along"}.get(finish, "plain")
+		var want: String = "along" if finish == "fibro" else "plain"
 		var got := "plain" if tex == null else ("up" if tex.get_height() > tex.get_width() else "along")
 		if got != want or (tex != null and not mat.uv1_world_triplanar):
 			_fail("%s: %s walls patterned %s, expected %s (wall finish)" % [label, finish, got, want])
 		return
 	_fail("%s: no walls (wall finish)" % label)
+
+
+## Every roof face and verandah roof is drawn in the model's roof finish: tile, slate and iron in their audited material.
+func _audit_roof_finish(house: Node3D, m: Dictionary, label: String) -> void:
+	var finish := String(m.roofFinish)
+	for c in house.get_children():
+		if not c.get_meta("kind", "") in ["roof", "verandah_roof"]:
+			continue
+		var mat := (c as MeshInstance3D).material_override as BaseMaterial3D
+		var ok: bool = mat != null and (mat.resource_path == ROOF_FILES[finish] if ROOF_FILES.has(finish)
+			else mat.resource_name == "roof_" + finish)
+		if not ok:
+			_fail("%s: %s drawn as %s, model says roof finish %s" % [label, c.get_meta("kind"), _named(mat), finish])
+			return
+
+
+static func _named(mat: Material) -> String:
+	if mat == null:
+		return "nothing"
+	return mat.resource_path if mat.resource_path != "" else mat.resource_name
 
 
 func _controls(houses: Array) -> void:
@@ -266,11 +298,21 @@ func _controls(houses: Array) -> void:
 				if c.get_meta("kind", "") == "parapet":
 					(c as Node3D).position.y -= 2.0, "parapet does not stand above"],
 		["fibro house clad in weatherboard", "T4", {"wallFinish": "weatherboard"}, Callable(), "wall finish"],
-		["weatherboard drawn without its board lines", "T9", {}, func(h: Node3D) -> void:
+		["weatherboard drawn in a flat colour", "T9", {}, func(h: Node3D) -> void:
 			var plain := RWHouseBuilder.colour_material("finish_weatherboard", Color.WHITE)
 			for c in h.get_children():
 				if c.get_meta("kind", "") == "wall":
 					RWHomeBase._meshes(c, [])[0].set_surface_override_material(0, plain), "wall finish"],
+		["brick house drawn in the flat brick colour", "T1", {}, func(h: Node3D) -> void:
+			var flat := RWHouseBuilder.colour_material("finish_brick", Color(0.42, 0.19, 0.14))
+			for c in h.get_children():
+				if c.get_meta("kind", "") == "wall":
+					RWHomeBase._meshes(c, [])[0].set_surface_override_material(0, flat), "wall finish"],
+		["tile roof drawn untextured", "T1", {}, func(h: Node3D) -> void:
+			var flat := RWHouseBuilder.colour_material("roof_tile", Color(0.72, 0.38, 0.2))
+			for c in h.get_children():
+				if c.get_meta("kind", "") == "roof":
+					(c as MeshInstance3D).material_override = flat, "roof finish"],
 	]
 	for c in cases:
 		var truth: Dictionary = by_id[c[1]]

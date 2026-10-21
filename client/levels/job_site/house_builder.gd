@@ -25,20 +25,19 @@ const PARAPET_M := 0.5
 const RISER_MAX_M := 0.19
 const GOING_M := 0.25
 const STAIR_W := 1.2
-## Flat colours until the founder approves photo textures for these finishes (a reversible default: only the
-## materials change when textures come). Galvanised iron, lawn, plaster and carpet are the audited textured materials.
-const FINISH_COLOURS := {
-	"brick": Color(0.42, 0.19, 0.14), "weatherboard": Color(0.93, 0.92, 0.86), "fibro": Color(0.82, 0.83, 0.8),
-	"concrete": Color(0.7, 0.7, 0.68),
-}
-const ROOF_COLOURS := {"tile": Color(0.72, 0.38, 0.2), "slate": Color(0.27, 0.3, 0.34), "membrane": Color(0.32, 0.33, 0.34)}
-## Weatherboard shows the shadow line under each board and fibro the cover strip at each sheet joint, drawn here as a
-## pattern in world metres (no photo texture). Board cover and sheet width are UNV.
-const BOARD_M := 0.18
+## Brick, painted weatherboard, tile, slate and galvanised iron are audited textured materials (Poly Haven CC0, founder
+## OK 22/10/2026). Fibro, concrete and membrane stay flat colours: no CC0 texture of them was found.
+const FINISH_MATERIALS := {"brick": "res://assets/materials/brick_wall.tres",
+	"weatherboard": "res://assets/materials/weatherboard_wall.tres"}
+const ROOF_MATERIALS := {"iron": "res://assets/materials/roof.tres", "tile": "res://assets/materials/roof_tile.tres",
+	"slate": "res://assets/materials/roof_slate.tres"}
+const FINISH_COLOURS := {"fibro": Color(0.82, 0.83, 0.8), "concrete": Color(0.7, 0.7, 0.68)}
+const ROOF_COLOURS := {"membrane": Color(0.32, 0.33, 0.34)}
+## Fibro shows the cover strip at each sheet joint, drawn here as a pattern in world metres. Sheet width is UNV.
 const SHEET_M := 1.2
 const TIMBER_COLOUR := Color(0.45, 0.33, 0.22)
-const TEXTURED := {"iron": "res://assets/materials/roof.tres", "lawn": "res://assets/materials/lawn.tres",
-	"inside": "res://assets/materials/plaster_wall.tres", "floor": "res://assets/materials/carpet.tres"}
+const TEXTURED := {"lawn": "res://assets/materials/lawn.tres", "inside": "res://assets/materials/plaster_wall.tres",
+	"floor": "res://assets/materials/carpet.tres"}
 
 
 ## The house for `model`: {widthM, depthM, floorHeightM, storeys, wallFinish, roofForm, roofPitchDeg, roofFinish,
@@ -51,6 +50,7 @@ static func build(model: Dictionary) -> Node3D:
 	var base := float(model.floorHeightM)
 	var storeys := int(model.storeys)
 	var wall_mat := finish_material(String(model.wallFinish))
+	var box_mat := box_material(wall_mat)
 	var timber := colour_material("timber", TIMBER_COLOUR)
 	if base > 0.0:
 		for i in int(round(w / GRID)) + 1:
@@ -65,9 +65,9 @@ static func build(model: Dictionary) -> Node3D:
 		for side in [[Vector3(w + SLAB_M, hb, SLAB_M), Vector3(w / 2.0, y + hb / 2.0, 0)],
 				[Vector3(w + SLAB_M, hb, SLAB_M), Vector3(w / 2.0, y + hb / 2.0, d)],
 				[Vector3(SLAB_M, hb, d), Vector3(0, y + hb / 2.0, d / 2.0)], [Vector3(SLAB_M, hb, d), Vector3(w, y + hb / 2.0, d / 2.0)]]:
-			_box(house, "band", side[0], side[1], wall_mat, s)
+			_box(house, "band", side[0], side[1], box_mat, s)
 	var top := base + (storeys - 1) * STOREY_M + CEILING_TOP_M
-	_roof(house, model, w, d, top, wall_mat)
+	_roof(house, model, w, d, top, wall_mat, box_mat)
 	if bool(model.verandah):
 		_verandah(house, w, d, base, roof_material(String(model.roofFinish)), timber)
 	if base > 0.0:
@@ -75,7 +75,7 @@ static func build(model: Dictionary) -> Node3D:
 	if bool(model.attached):
 		var h := top + PARAPET_M
 		for x in [0.0, w]:
-			_box(house, "party_wall", Vector3(SLAB_M * 2, h, d), Vector3(x, h / 2.0, d / 2.0), wall_mat, -1)
+			_box(house, "party_wall", Vector3(SLAB_M * 2, h, d), Vector3(x, h / 2.0, d / 2.0), box_mat, -1)
 	var ground: Node3D = (load(KIT + "ground_200.glb") as PackedScene).instantiate()
 	ground.name = "ground"
 	ground.position = Vector3(w / 2.0, 0, d / 2.0)
@@ -102,32 +102,44 @@ static func colour_material(name: String, colour: Color) -> StandardMaterial3D:
 	return m
 
 
-## The material a wall finish is drawn in: its colour, with board lines (weatherboard, varying up the wall) or sheet
-## joints (fibro, varying along it) projected in world metres so they line up across the kit pieces.
-static func finish_material(finish: String) -> StandardMaterial3D:
+## The material a wall finish is drawn in: its audited textured material, or its colour, with sheet joints (fibro,
+## varying along the wall) projected in world metres so they line up across the kit pieces.
+static func finish_material(finish: String) -> BaseMaterial3D:
+	if FINISH_MATERIALS.has(finish):
+		return load(FINISH_MATERIALS[finish])
 	var m := colour_material("finish_" + finish, FINISH_COLOURS.get(finish, FINISH_COLOURS.concrete))
-	if finish != "weatherboard" and finish != "fibro":
+	if finish != "fibro":
 		return m
 	var n := 64
-	var up := finish == "weatherboard"
-	var img := Image.create(4 if up else n, n if up else 4, false, Image.FORMAT_RGB8)
+	var img := Image.create(n, 4, false, Image.FORMAT_RGB8)
 	for i in n:
-		# Weatherboard: a dark lap shadow at the foot of each board. Fibro: a 50 mm cover strip with shaded edges.
-		var shade := (0.62 if i >= n - 4 else 1.0) if up else (0.8 if i in [0, 3] else (0.95 if i < 3 else 1.0))
+		# A 50 mm cover strip with shaded edges.
+		var shade := 0.8 if i in [0, 3] else (0.95 if i < 3 else 1.0)
 		for k in 4:
-			img.set_pixel(k if up else i, i if up else k, Color(shade, shade, shade))
+			img.set_pixel(i, k, Color(shade, shade, shade))
 	img.generate_mipmaps()
 	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE / (BOARD_M if up else SHEET_M)
+	m.uv1_scale = Vector3.ONE / SHEET_M
 	return m
 
 
-## The material a roof finish is drawn in: the audited galvanised iron, or a flat colour.
+## The wall finish for box pieces (bands, party walls, parapets): a box's UVs run 0 to 1 per face, not in metres, so a
+## textured finish is projected in world metres instead. Colour and fibro materials are returned as they are.
+static func box_material(wall_mat: BaseMaterial3D) -> BaseMaterial3D:
+	if wall_mat.resource_path == "":
+		return wall_mat
+	var m := wall_mat.duplicate() as BaseMaterial3D
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	return m
+
+
+## The material a roof finish is drawn in: its audited textured material, or a flat colour.
 static func roof_material(finish: String) -> Material:
-	if finish == "iron":
-		return load(TEXTURED.iron)
+	if ROOF_MATERIALS.has(finish):
+		return load(ROOF_MATERIALS[finish])
 	return colour_material("roof_" + finish, ROOF_COLOURS.get(finish, ROOF_COLOURS.membrane))
 
 
@@ -197,7 +209,8 @@ static func _stairs(house: Node3D, w: float, z0: float, base: float, timber: Mat
 ## pyramid), gable (two slopes and two gable walls) or flat (a slab). An attached house has no eaves: its roof stops at
 ## the walls, into box gutters on the party walls. A parapet stands above the roof across the front, or all round a
 ## flat roof.
-static func _roof(house: Node3D, model: Dictionary, w: float, d: float, top: float, wall_mat: Material) -> void:
+static func _roof(house: Node3D, model: Dictionary, w: float, d: float, top: float, wall_mat: Material,
+		box_mat: Material) -> void:
 	var form := String(model.roofForm)
 	var mat := roof_material(String(model.roofFinish))
 	var t := tan(deg_to_rad(float(model.roofPitchDeg)))
@@ -213,7 +226,7 @@ static func _roof(house: Node3D, model: Dictionary, w: float, d: float, top: flo
 				[Vector3(SLAB_M, p, d), Vector3(0, top + p / 2.0, d / 2.0)],
 				[Vector3(SLAB_M, p, d), Vector3(w, top + p / 2.0, d / 2.0)]]
 		for side in front:
-			_box(house, "parapet", side[0], side[1], wall_mat, -1)
+			_box(house, "parapet", side[0], side[1], box_mat, -1)
 	if form == "flat":
 		_box(house, "roof", Vector3(w, SLAB_M, d), Vector3(w / 2.0, top + SLAB_M / 2.0, d / 2.0), mat, -1)
 		return

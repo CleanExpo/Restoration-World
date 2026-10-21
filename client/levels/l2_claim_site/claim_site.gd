@@ -98,6 +98,14 @@ const VIEWS := {
 	"lounge-eye": [Vector3(0.9, 1.55, 2.5), Vector3(4.2, 0.9, 7.6), 65.0],
 }
 const VIEW_MOVE_S := 1.0
+## Demo slice item 3a: the wet materials draw their wet look only inside a region this scene sizes from the service's
+## numbers (wet_extent): on a floor a disc round the material's source_xz (where the water came from), on a wall a band
+## from the floor up. The kit walls are 3 m high (tools/build_room_kit.py HEIGHT).
+const WALL_HEIGHT := 3.0
+## A floor cell is a 2 m kit square; the disc radius is found on a grid of this spacing over the zone's cells.
+const CELL := 2.0
+const RADIUS_STEP := 0.1
+static var _radius_cache := {}
 
 signal camera_arrived
 
@@ -240,7 +248,20 @@ static func apply_zones(world: Node3D, zones: Array) -> void:
 			continue
 		var zone: Variant = by_id.get(String(piece.get_meta("zone")))
 		var wet := typeof(zone) == TYPE_DICTIONARY and int(zone.get("dryingProgressPercent", 100)) < 100
-		_paint(piece, MATERIALS[String(piece.get_meta("kind"))]["wet" if wet else "dry"])
+		var path: String = MATERIALS[String(piece.get_meta("kind"))]["wet" if wet else "dry"]
+		_paint(piece, path)
+		var radius := 0.0
+		var height := 0.0
+		if wet:
+			var mat: ShaderMaterial = load(path)
+			var share := wet_extent(zone)
+			if int(mat.get_shader_parameter("region")) == 1:
+				height = share * WALL_HEIGHT
+			else:
+				radius = disc_radius(zone_cells(world, String(piece.get_meta("zone"))), mat.get_shader_parameter("source_xz"), share)
+		for mi in RWHomeBase._meshes(piece, []):
+			mi.set_instance_shader_parameter("wet_radius", radius)
+			mi.set_instance_shader_parameter("wet_height", height)
 	for id in ZONE_ANCHORS:
 		var label: Label3D = world.get_node_or_null("zone_" + id)
 		var zone: Variant = by_id.get(id)
@@ -255,6 +276,54 @@ static func apply_cutaway(world: Node3D, view: String) -> void:
 			(piece as Node3D).visible = view in ROOFED_VIEWS
 	for id in ZONE_ANCHORS:
 		(world.get_node("zone_" + id) as Node3D).visible = not view in ROOFED_VIEWS
+
+
+## The share of a zone drawn wet, 0..1: the service's wet area, shrunk as its drying progress rises. A display rule,
+## not physics: the zone label still shows the service's two numbers.
+static func wet_extent(zone: Dictionary) -> float:
+	var area := float(zone.get("wetAreaPercent", 0)) / 100.0
+	var left := (100.0 - float(zone.get("dryingProgressPercent", 100))) / 100.0
+	return clampf(area * left, 0.0, 1.0)
+
+
+## The (x, z) centre of every floor cell of a zone, from the pieces in the world.
+static func zone_cells(world: Node3D, zone_id: String) -> Array:
+	var cells := []
+	for piece in world.get_children():
+		if piece.has_meta("zone") and String(piece.get_meta("zone")) == zone_id and String(piece.get_meta("kind")) != "wall":
+			cells.append(Vector2(piece.position.x, piece.position.z))
+	return cells
+
+
+## The disc radius round source whose covered share of the cells' floor is share, by bisection on a RADIUS_STEP grid.
+static func disc_radius(cells: Array, source: Vector2, share: float) -> float:
+	if share <= 0.0 or cells.is_empty():
+		return 0.0
+	var key := "%s|%s|%.5f" % [str(cells), str(source), share]
+	if _radius_cache.has(key):
+		return _radius_cache[key]
+	var points := []
+	var n := int(CELL / RADIUS_STEP)
+	for c: Vector2 in cells:
+		for i in n:
+			for j in n:
+				points.append(source.distance_to(c + Vector2(-CELL / 2 + (i + 0.5) * RADIUS_STEP, -CELL / 2 + (j + 0.5) * RADIUS_STEP)))
+	var lo := 0.0
+	var hi := 0.0
+	for d: float in points:
+		hi = maxf(hi, d)
+	for k in 30:
+		var mid := (lo + hi) / 2.0
+		var inside := 0
+		for d: float in points:
+			if d <= mid:
+				inside += 1
+		if float(inside) / points.size() < share:
+			lo = mid
+		else:
+			hi = mid
+	_radius_cache[key] = hi
+	return hi
 
 
 static func zone_text(zone: Dictionary) -> String:

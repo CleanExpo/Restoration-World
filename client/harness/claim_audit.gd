@@ -10,6 +10,9 @@ extends SceneTree
 ##   - every surface carries the material claim_site.gd declares for the piece's kind, wet while the service says the
 ##     piece's zone is below 100% dried and dry otherwise (the audit works out wet or dry from the zones it sent, not from
 ##     the scene); that material is in the material audit's inventory, has no next_pass, and equals the file on disk;
+##   - demo slice item 3a: each wet piece's wet patch is as large as the service says (wetAreaPercent shrunk by the drying
+##     progress): a wall's damp band reaches that share of the 3 m wall, a floor's disc covers that share of the zone's
+##     floor, measured by this audit on a 5 cm grid, within 3 points;
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
@@ -290,6 +293,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			# Furniture is a scanned model with its own texture layout, so the kit's metre-UV rule does not apply.
 			if declared["kind"] != "furniture":
 				_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
+		if wet and declared["kind"] in ["tile", "carpet", "wall"]:
+			_check_wet_region(mi, declared, zone, progress, where)
 	var by_id := {}
 	for z in zones:
 		by_id[z["id"]] = z
@@ -342,6 +347,63 @@ static func _piece(mi: Node) -> Node:
 
 ## What claim_site.gd declares for the piece a mesh sits under, by the piece's name: piece_<i> is PIECES[i], yard_* is
 ## a yard slab. {} if the mesh is under no declared piece.
+## Demo slice item 3a: a wet piece draws its wet patch as large as the service says. The share is worked out here from the
+## zones sent: wetAreaPercent x (100 - dryingProgressPercent) / 100. A wall's damp band reaches that share of the 3 m kit
+## wall (tools/build_room_kit.py HEIGHT); a floor's disc round the source_xz of the audited material on disk covers that
+## share of the zone's floor cells, measured here on a SHARE_GRID_M grid, within SHARE_TOL.
+const WALL_M := 3.0
+const SHARE_GRID_M := 0.05
+const SHARE_TOL := 0.03
+var _share_cache := {}
+
+
+func _check_wet_region(mi: MeshInstance3D, declared: Dictionary, zone: String, progress: Dictionary, where: String) -> void:
+	var share := float(WET_AREA[zone]) / 100.0 * (100.0 - float(progress[zone])) / 100.0
+	var r: Variant = mi.get_instance_shader_parameter("wet_radius")
+	var h: Variant = mi.get_instance_shader_parameter("wet_height")
+	var radius := float(r) if typeof(r) in [TYPE_FLOAT, TYPE_INT] else 0.0
+	var height := float(h) if typeof(h) in [TYPE_FLOAT, TYPE_INT] else 0.0
+	if declared["kind"] == "wall":
+		if absf(height - share * WALL_M) > 0.01:
+			_fail("%s: wet band reaches %.2f m, the service's %d%% wet with %d%% dried is %.2f m of the %.0f m wall" % [where, height,
+				WET_AREA[zone], progress[zone], share * WALL_M, WALL_M])
+		if radius != 0.0:
+			_fail("%s: a wall draws a floor disc of %.2f m" % [where, radius])
+		return
+	if share > 0.0 and radius <= 0.0:
+		_fail("%s: wet piece of zone %s draws no patch; the service says %d%% of it is wet" % [where, zone, roundi(share * 100)])
+		return
+	var src: Variant = _from_disk(RWClaimSite.MATERIALS[declared["kind"]]["wet"]).get_shader_parameter("source_xz")
+	var drawn := _covered_share(zone, src, radius)
+	if absf(drawn - share) > SHARE_TOL:
+		_fail("%s: wet patch covers %d%% of zone %s, the service says %d%% (%d%% wet, %d%% dried)" % [where, roundi(drawn * 100), zone,
+			roundi(share * 100), WET_AREA[zone], progress[zone]])
+	if height != 0.0:
+		_fail("%s: a floor draws a wall band of %.2f m" % [where, height])
+
+
+## The share of a zone's floor (its 2 m kit cells in claim_site.gd PIECES) within radius of source, on the audit's own grid.
+func _covered_share(zone: String, source: Vector2, radius: float) -> float:
+	var key := "%s|%s|%.6f" % [zone, str(source), radius]
+	if _share_cache.has(key):
+		return _share_cache[key]
+	var n := int(2.0 / SHARE_GRID_M)
+	var inside := 0
+	var all := 0
+	for p: Array in RWClaimSite.PIECES:
+		if p[5] != zone or p[4] == "wall":
+			continue
+		for i in n:
+			for j in n:
+				var at := Vector2(float(p[1]) - 1.0 + (i + 0.5) * SHARE_GRID_M, float(p[2]) - 1.0 + (j + 0.5) * SHARE_GRID_M)
+				all += 1
+				if at.distance_to(source) <= radius:
+					inside += 1
+	var share := float(inside) / all if all > 0 else 0.0
+	_share_cache[key] = share
+	return share
+
+
 static func _declared(mi: Node) -> Dictionary:
 	var piece := _piece(mi)
 	if piece == null:
@@ -588,6 +650,15 @@ func _zone_piece(w: Node3D, zone: String) -> MeshInstance3D:
 	return null
 
 
+## Every mesh of a zone's pieces.
+func _zone_meshes(w: Node3D, zone: String) -> Array:
+	var out := []
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		if _declared(mi).get("zone", "") == zone:
+			out.append(mi)
+	return out
+
+
 func _controls() -> void:
 	var d := _drawn(STATES["on-site"])
 	var before := fails.size()
@@ -615,6 +686,25 @@ func _controls() -> void:
 	d = _drawn(STATES["replace-flooring"])
 	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["dry"]))
 	_control("wet zone drawn dry", d[0], d[1], "zone lounge-wall is wet")
+
+	# Demo slice item 3a: the wet patch drawn larger, higher, missing, or ignoring the drying progress.
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "lounge-carpet"):
+		mi.set_instance_shader_parameter("wet_radius", float(mi.get_instance_shader_parameter("wet_radius")) * sqrt(2.0))
+	_control("wet carpet patch twice the service's area", d[0], d[1], "wet patch covers")
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "lounge-wall"):
+		mi.set_instance_shader_parameter("wet_height", WALL_M)
+	_control("damp band up the whole wall", d[0], d[1], "wet band reaches")
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "laundry-floor"):
+		mi.set_instance_shader_parameter("wet_radius", 0.0)
+	_control("wet laundry floor with no water drawn", d[0], d[1], "draws no patch")
+	# replace-flooring leaves the wall 40% dried: a band still at its on-site height ignores the drying progress.
+	d = _drawn(STATES["replace-flooring"])
+	for mi in _zone_meshes(d[0], "lounge-wall"):
+		mi.set_instance_shader_parameter("wet_height", WALL_M * WET_AREA["lounge-wall"] / 100.0)
+	_control("damp band that ignores the drying progress", d[0], d[1], "wet band reaches")
 
 	d = _drawn(STATES["on-site"])
 	d[0].get_node("zone_lounge-carpet").free()

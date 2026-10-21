@@ -10,6 +10,10 @@ extends SceneTree
 ## (mipmaps on, VRAM compressed), so what the shader samples is what the publisher shipped.
 ## normal_scale must be 1 (review A2 note 5). No material may carry a next_pass (R6 review round 1, finding 1). UNTEXTURED materials (the R6 equipment roles: paint, van paint, trim, glass) must be ORMMaterial3D with every
 ## texture slot empty, roughness in 0..1 and triplanar off.
+## Demo slice item 3a: the three wet materials of the L2 claim house (WET_BLEND) are ShaderMaterials on the one wet-blend
+## shader instead: its path and the sha256 of its code (line endings dropped) are pinned here; the albedo, ORM and normal
+## parameters hold the asset's canonical textures under the same texture and import rules; uv_scale = 1 / physical size;
+## every other parameter equals its approved value in WET_BLEND; no next_pass.
 ## `--control` plants single defects in memory and fails unless each one produces its own named finding.
 ## Exit 0 = all pass, 1 = a check failed, 2 = could not run.
 
@@ -37,11 +41,25 @@ const MATERIALS := {
 const TINTS := {
 	"res://assets/materials/concrete_floor_wet.tres": Color(0.55, 0.56, 0.6, 1),
 	"res://assets/materials/beige_wall_wet.tres": Color(0.7, 0.62, 0.52, 1),
-	"res://assets/materials/plaster_wall_wet.tres": Color(0.66, 0.64, 0.6, 1),
-	"res://assets/materials/tile_floor_wet.tres": Color(0.72, 0.72, 0.74, 1),
-	"res://assets/materials/carpet_wet.tres": Color(0.5, 0.5, 0.54, 1),
 	"res://assets/materials/lawn.tres": Color(0.5, 0.62, 0.36, 1),
 }
+## Demo slice item 3a: the wet-blend shader and the approved look of each material on it. source_xz is where the water
+## came from: the washing machine (claim_site.gd PROPS) for the laundry tiles, the laundry doorway (wall_door_2 at x 1 on
+## the z 2 wall) for the lounge carpet. region 0 is a disc on the floor, 1 a band on the wall.
+const WET_SHADER := "res://assets/shaders/wet_blend.gdshader"
+const WET_SHADER_SHA256 := "c1db8e11370d20b0cb6856c6cd0499f6fc6624e49c1256e7ec44d43e9b131722"
+const WET_BLEND := {
+	"res://assets/materials/tile_floor_wet.tres": {"wet_tint": Color(0.52, 0.56, 0.63, 1), "wet_roughness": 0.2, "region": 0,
+		"source_xz": Vector2(4.6, 0.45), "edge_m": 0.05, "standing_water": true, "water_roughness": 0.02,
+		"tide_tint": Color(1, 1, 1, 1), "tide_m": 0.0},
+	"res://assets/materials/carpet_wet.tres": {"wet_tint": Color(0.36, 0.35, 0.38, 1), "wet_roughness": 0.7, "region": 0,
+		"source_xz": Vector2(1, 2), "edge_m": 0.05, "standing_water": false, "water_roughness": 0.04,
+		"tide_tint": Color(0.27, 0.25, 0.25, 1), "tide_m": 0.06},
+	"res://assets/materials/plaster_wall_wet.tres": {"wet_tint": Color(0.66, 0.64, 0.6, 1), "wet_roughness": 0.55, "region": 1,
+		"source_xz": Vector2(0, 0), "edge_m": 0.05, "standing_water": false, "water_roughness": 0.04,
+		"tide_tint": Color(0.72, 0.6, 0.42, 1), "tide_m": 0.05},
+}
+const BLEND_SLOTS := {"albedo": "albedo_tex", "orm": "orm_tex", "normal": "normal_tex"}
 const UNTEXTURED: Array[String] = [
 	"res://assets/materials/equipment_paint.tres", "res://assets/materials/van_paint.tres",
 	"res://assets/materials/trim.tres", "res://assets/materials/glass.tres",
@@ -131,7 +149,49 @@ func _check_import_cfg(mat_name: String, slot: String, path: String, cfg: Config
 			_fail("%s: %s import %s is %s, expected %s" % [mat_name, slot, key, str(got), str(IMPORT_PARAMS[key])])
 
 
+## The sha256 of a shader's code with line endings dropped, so a checkout's line endings do not change it.
+static func code_sha256(code: String) -> String:
+	return code.replace("\r", "").sha256_text()
+
+
+func _audit_blend(path: String, mat, asset: String, look: Dictionary) -> void:
+	if not (mat is ShaderMaterial):
+		_fail("%s: is %s, expected a ShaderMaterial on the wet-blend shader" % [path, mat.get_class()])
+		return
+	var m: ShaderMaterial = mat
+	if m.shader == null or m.shader.resource_path != WET_SHADER:
+		_fail("%s: shader is %s, expected %s" % [path, m.shader.resource_path if m.shader else "none", WET_SHADER])
+		return
+	var on_disk := code_sha256(FileAccess.get_file_as_string(WET_SHADER))
+	if on_disk != WET_SHADER_SHA256:
+		_fail("%s: shader code on disk has sha256 %s, expected the audited %s" % [path, on_disk, WET_SHADER_SHA256])
+	if code_sha256(m.shader.code) != WET_SHADER_SHA256:
+		_fail("%s: shader code in use has sha256 %s, expected the audited %s" % [path, code_sha256(m.shader.code), WET_SHADER_SHA256])
+	for slot in BLEND_SLOTS:
+		_check_texture(path, slot, m.get_shader_parameter(BLEND_SLOTS[slot]), asset)
+	var size_m := 0.0
+	for e in parsed["files"]:
+		if e["asset"] == asset:
+			size_m = float(e["physical_size_m"])
+	var scale = m.get_shader_parameter("uv_scale")
+	if size_m <= 0.0:
+		_fail("%s: no physical_size_m logged for %s" % [path, asset])
+	elif typeof(scale) != TYPE_FLOAT or absf(scale - 1.0 / size_m) > 0.001:
+		_fail("%s: uv_scale=%s, expected 1/%.2f m = %f" % [path, str(scale), size_m, 1.0 / size_m])
+	for key in look:
+		var got = m.get_shader_parameter(key)
+		var want = look[key]
+		var same: bool = typeof(got) == typeof(want) and (got.is_equal_approx(want) if typeof(want) in [TYPE_COLOR, TYPE_VECTOR2] else (is_equal_approx(got, want) if typeof(want) == TYPE_FLOAT else got == want))
+		if not same:
+			_fail("%s: %s is %s, expected the approved %s" % [path, key, str(got), str(want)])
+	_check_no_pass(path, m)
+	print("checked ", path, " (wet blend)")
+
+
 func _audit(path: String, mat, asset: String) -> void:
+	if WET_BLEND.has(path):
+		_audit_blend(path, mat, asset, WET_BLEND[path])
+		return
 	if not (mat is ORMMaterial3D):
 		_fail("%s: is %s, expected ORMMaterial3D" % [path, mat.get_class()])
 		return
@@ -199,6 +259,20 @@ func _audit_untextured(path: String, mat) -> void:
 func _control(label: String, mat: ORMMaterial3D, asset: String, needle: String) -> void:
 	var before := fails.size()
 	_audit("<control: %s>" % label, mat, asset)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _blend_control(label: String, path: String, mat: Material, asset: String, needle: String) -> void:
+	var before := fails.size()
+	_audit(path, mat, asset)
 	var found := false
 	for i in range(before, fails.size()):
 		if fails[i].contains(needle):
@@ -299,19 +373,39 @@ func _init() -> void:
 		var plaster: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 		plaster.albedo_color = Color(0, 1, 0, 1)
 		_control("white plaster tinted green", plaster, "white_stucco", "albedo_color")
-		var wet: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
-		var before_tint := fails.size()
-		wet.albedo_color = Color(1, 1, 1, 1)
-		_audit("res://assets/materials/plaster_wall_wet.tres", wet, "white_stucco")
-		var tint_hit := false
-		for i in range(before_tint, fails.size()):
-			if fails[i].contains("albedo_color"):
-				tint_hit = true
-		fails.resize(before_tint)
-		if tint_hit:
-			print("control wet plaster drawn untinted: caught")
-		else:
-			_fail("control not caught: wet plaster drawn untinted")
+		# Demo slice item 3a: single defects in a wet-blend material loaded from disk, each audited under its own path.
+		var blend_cases := {
+			"wet plaster drawn untinted": ["plaster_wall_wet", "white_stucco", "wet_tint", Color(1, 1, 1, 1), "wet_tint"],
+			"wet carpet patch from the wrong place": ["carpet_wet", "poly_wool_herringbone", "source_xz", Vector2(5, 7), "source_xz"],
+			"laundry tiles without standing water": ["tile_floor_wet", "interior_tiles", "standing_water", false, "standing_water"],
+			"wall band read as a floor disc": ["plaster_wall_wet", "white_stucco", "region", 0, "region"],
+			"wet carpet albedo from another asset": ["carpet_wet", "poly_wool_herringbone", "albedo_tex", load(TEXTURE_DIR + "white_stucco_diff_1k.jpg"), "albedo slot holds"],
+			"wet tiles at the wrong texture scale": ["tile_floor_wet", "interior_tiles", "uv_scale", 1.0, "uv_scale"],
+		}
+		for label in blend_cases:
+			var bc: Array = blend_cases[label]
+			var bm: ShaderMaterial = ResourceLoader.load("res://assets/materials/%s.tres" % bc[0], "", ResourceLoader.CACHE_MODE_IGNORE)
+			bm.set_shader_parameter(bc[2], bc[3])
+			_blend_control(label, "res://assets/materials/%s.tres" % bc[0], bm, bc[1], bc[4])
+		var other: ShaderMaterial = ResourceLoader.load("res://assets/materials/carpet_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		var forged := Shader.new()
+		forged.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"
+		other.shader = forged
+		_blend_control("wet carpet on an unaudited shader", "res://assets/materials/carpet_wet.tres", other, "poly_wool_herringbone", "shader is")
+		# The audited shader's own path, its code edited in memory to draw every pixel wet.
+		var edited: ShaderMaterial = ResourceLoader.load("res://assets/materials/tile_floor_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		var copy := Shader.new()
+		var original: Shader = edited.shader
+		copy.code = original.code.replace("smoothstep(-edge_m, edge_m, d)", "1.0")
+		copy.take_over_path(WET_SHADER)
+		edited.shader = copy
+		_blend_control("wet-blend shader code edited to draw the whole floor wet", "res://assets/materials/tile_floor_wet.tres", edited, "interior_tiles", "shader code in use")
+		original.take_over_path(WET_SHADER)
+		var passed: ShaderMaterial = ResourceLoader.load("res://assets/materials/plaster_wall_wet.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		passed.next_pass = ShaderMaterial.new()
+		_blend_control("wet plaster with a next_pass", "res://assets/materials/plaster_wall_wet.tres", passed, "white_stucco", "has a next_pass")
+		var orm_twin: ORMMaterial3D = ResourceLoader.load("res://assets/materials/plaster_wall.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+		_blend_control("wet plaster swapped back to a flat ORM material", "res://assets/materials/plaster_wall_wet.tres", orm_twin, "white_stucco", "expected a ShaderMaterial")
 		for bad_size in [[512, 512], [2048, 2048], [1024, 1200], [1000, 1024]]:
 			if size_problem(bad_size[0], bad_size[1]) == "":
 				_fail("control not caught: a %dx%d map passes the 1k size rule" % bad_size)

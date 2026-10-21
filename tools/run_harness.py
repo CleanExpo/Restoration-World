@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,15 +62,19 @@ def stop(proc):
     subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
 
 
-def fetch_evidence(url):
-    # A read-only GET, so a longer wait cannot change what is checked. Runs on 21/10/2026 saw the service stall more
-    # than 5 s mid-answer (131 KB) just after the filmed client exited; a slow fetch is logged, not hidden.
-    t0 = time.monotonic()
-    with urllib.request.urlopen(url + "/test/evidence", timeout=30) as resp:
-        body = resp.read()
-    if time.monotonic() - t0 > 5:
-        print(f"slow evidence fetch: {time.monotonic() - t0:.1f} s", file=sys.stderr)
-    return body
+def fetch_evidence(url, tries=5):
+    # A read-only GET of a log that no longer changes once the client has exited, so asking again cannot change what is
+    # checked. On 21/10/2026 the answer (131 KB) stalled on this machine's loopback: the service had sent it and closed
+    # (its socket CLOSING), yet no bytes reached the reader for 20 s or more, and a fresh request then answered in
+    # 0.00 s. Each stall is logged, not hidden; the last one is raised.
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(url + "/test/evidence", timeout=10) as resp:
+                return resp.read()
+        except (TimeoutError, urllib.error.URLError) as e:
+            print(f"evidence fetch stalled (try {attempt} of {tries}): {e}", file=sys.stderr)
+            if attempt == tries:
+                raise
 
 
 def run_client(run_file, record, service_url):

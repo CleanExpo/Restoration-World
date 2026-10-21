@@ -33,17 +33,31 @@ func test_decision_card_shows_exactly_the_service_options() -> void:
 	panel.show_claim(claim("on-site"))
 	var options: Array = panel.displayed().options
 	assert_int(options.size()).is_equal(4)
-	assert_dict(options[0]).is_equal({"label": "Dry in place", "drying_time": "Drying time: 72 h", "cost": "Cost: AUD 1,850",
+	assert_dict(options[0]).is_equal({"label": "Dry in place", "drying_time": "Est. drying: 72 h", "cost": "Cost: AUD 1,850",
 		"client_satisfaction": "Client satisfaction: +8", "reputation": "Reputation: +6", "boundary": "", "shown_consequence": ""})
-	assert_dict(options[3]).is_equal({"label": "Power on early", "drying_time": "Drying time: 96 h", "cost": "Cost: AUD 2,950",
+	assert_dict(options[3]).is_equal({"label": "Power on early", "drying_time": "Est. drying: 96 h", "cost": "Cost: AUD 2,950",
 		"client_satisfaction": "Client satisfaction: -12", "reputation": "Reputation: -15",
 		"boundary": "SIMULATION BOUNDARY: unsafe shortcut", "shown_consequence": "An electrician must clear the circuit first."})
 	assert_str(panel.displayed().chosen).is_equal("Chosen: -")
+	assert_str(panel._drying_note.text).is_equal("Drying ends on readings; hours are estimates")
+	assert_bool(panel._drying_note.visible).is_true()
 	# A second state replaces the rows; it does not add to them.
 	var three := claim("on-site")
 	three.options = OPTIONS.slice(0, 3)
 	panel.show_claim(three)
 	assert_int(panel.displayed().options.size()).is_equal(3)
+	# No options, no note.
+	panel.show_claim({})
+	assert_bool(panel._drying_note.visible).is_false()
+
+
+func test_decision_card_without_hours_shows_no_estimate() -> void:
+	var panel := auto_free(RWClaimPanel.new()) as RWClaimPanel
+	var no_hours := claim("on-site")
+	no_hours.options = [{"id": "dry-in-place", "label": "Dry in place", "simulationBoundary": false, "shownConsequence": null,
+		"effects": {"costAud": 1850, "clientSatisfaction": 8, "reputation": 6}}]
+	panel.show_claim(no_hours)
+	assert_str(panel.displayed().options[0].drying_time).is_equal("Est. drying: -")
 
 
 func test_decision_card_reads_back_the_labels_not_the_state() -> void:

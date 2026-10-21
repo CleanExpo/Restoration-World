@@ -181,6 +181,7 @@ func audit_panel(plant: Callable, label: String) -> bool:
 	await _settle()
 	if panel.option_rows().size() != OPTIONS.size():
 		_fail("%s: %d option rows for %d options" % [label, panel.option_rows().size(), OPTIONS.size()])
+	_one_line(panel, label)
 	for r in panel.option_rows():
 		for how in ["click", "keyboard"]:
 			got.clear()
@@ -197,8 +198,25 @@ func audit_panel(plant: Callable, label: String) -> bool:
 		await _enter(r.box)
 		if not got.is_empty():
 			_fail("%s: option %s can be chosen after the decision (chose %s)" % [label, r.id, got])
+	# The service's own claim has the widest numbers the card shows (96 h, AUD 4,300, -12, -15).
+	panel.show_claim(JSON.parse_string(FileAccess.get_file_as_string(REAL_CLAIM)))
+	if plant.is_valid():
+		plant.call(panel, RWTypes.CLAIMSTAGE_DECIDED)
+	await _settle()
+	_one_line(panel, label + " (service claim)")
 	panel.free()
 	return true
+
+
+## Each option's four effects sit on one line of the card (Burst Hose R2): the effect row wraps a label that does not
+## fit rather than clipping it, so a label too long for WIDTH shows as a second line.
+func _one_line(panel: RWClaimPanel, label: String) -> void:
+	for r: Dictionary in panel._rows:
+		var ys := {}
+		for key in ["drying_time", "cost", "client_satisfaction", "reputation"]:
+			ys[roundi((r[key] as Control).global_position.y)] = true
+		if ys.size() != 1:
+			_fail("%s: option %s shows its effects on %d lines" % [label, r.id, ys.size()])
 
 
 ## The claim site with a recorder for a service: a click on a row sends exactly one decide-claim command for that
@@ -429,6 +447,10 @@ func _controls() -> void:
 		await audit_panel(func(p: RWClaimPanel, stage: String) -> void:
 			if stage == RWTypes.CLAIMSTAGE_ON_SITE:
 				p.option_rows()[1].box.focus_mode = Control.FOCUS_NONE, "<control>"))
+	await _control("drying label too long for one line", "shows its effects on 2 lines", func() -> void:
+		await audit_panel(func(p: RWClaimPanel, _stage: String) -> void:
+			p._rows[0].drying_time.text = "Est. drying: 72 h, ends on readings",
+			"<control>"))
 	await _control("option row choosable after the decision", "can be chosen after the decision", func() -> void:
 		await audit_panel(func(p: RWClaimPanel, stage: String) -> void:
 			if stage == RWTypes.CLAIMSTAGE_DECIDED:

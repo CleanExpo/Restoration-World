@@ -229,7 +229,7 @@ def expected_claim(claim):
         e = o.get("effects", {})
         options.append({
             "label": str(o.get("label", NONE)),
-            "drying_time": f"Drying time: {int(e['dryingTimeHours'])} h" if "dryingTimeHours" in e else f"Drying time: {NONE}",
+            "drying_time": f"Est. drying: {int(e['dryingTimeHours'])} h" if "dryingTimeHours" in e else f"Est. drying: {NONE}",
             "cost": f"Cost: {aud(int(e['costAud']))}" if "costAud" in e else f"Cost: {NONE}",
             "client_satisfaction": f"Client satisfaction: {signed(int(e['clientSatisfaction']))}" if "clientSatisfaction" in e else f"Client satisfaction: {NONE}",
             "reputation": f"Reputation: {signed(int(e['reputation']))}" if "reputation" in e else f"Reputation: {NONE}",

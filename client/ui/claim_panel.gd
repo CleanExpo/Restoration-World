@@ -8,6 +8,10 @@ extends CanvasLayer
 const THEME := preload("res://assets/theme/hud_theme.tres")
 const NONE := "-"
 const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
+## Under the heading while the card has options: the hours on each row are the service's estimate, and drying ends when
+## the readings reach the drying goal (S500:2021; Burst Hose R2, founder D2 21/10/2026). Said once here because
+## "Est. drying: 96 h, ends on readings" on each row needs 806 px and the row has 676 px.
+const DRYING_NOTE := "Drying ends on readings; hours are estimates"
 ## 36% of a 1920 px screen, wide enough for an option's four effects on one row (L2 review round 3, note 8: at 780 px the
 ## card took 40% of the screen and ran to the bottom edge).
 const WIDTH := 700
@@ -29,6 +33,7 @@ var _link_ok := true
 var _focus_due := false
 var _options_box: VBoxContainer
 var _heading: Label
+var _drying_note: Label
 ## What became of the last choice sent; "" unless the service did not take it (release review of 044fa91,
 ## P1-FAILED-CLAIM-DECISION-SILENT).
 var _notice: Label
@@ -63,6 +68,8 @@ func _init() -> void:
 	for field in ["fee", "stage", "evidence"]:
 		_fields[field] = _cell(money)
 	_heading = _label(column)
+	_drying_note = _label(column)
+	_drying_note.text = DRYING_NOTE
 	_notice = _label(column)
 	_notice.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
 	_options_box = VBoxContainer.new()
@@ -114,6 +121,7 @@ func show_claim(claim: Dictionary) -> void:
 		for option in options:
 			if typeof(option) == TYPE_DICTIONARY:
 				_rows.append(_option_row(option))
+	_drying_note.visible = not _rows.is_empty()
 	_apply_choosable()
 	var chosen := NONE
 	for option in options:
@@ -197,7 +205,8 @@ func _option_row(option: Dictionary) -> Dictionary:
 	row.label.text = String(option.get("label", NONE))
 	var line := _flow(box)
 	row.drying_time = _cell(line)
-	row.drying_time.text = "Drying time: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
+	# An estimate: DRYING_NOTE says once that drying ends on readings.
+	row.drying_time.text = "Est. drying: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
 	row.cost = _cell(line)
 	row.cost.text = "Cost: " + (aud(int(effects.costAud)) if effects.has("costAud") else NONE)
 	row.client_satisfaction = _cell(line)

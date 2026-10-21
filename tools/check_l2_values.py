@@ -2,7 +2,8 @@
 client/harness/l2_zone_values.json; this check fails when that file and the service's own reducer disagree, so a change
 to the service's zones or outcomes cannot leave the audit passing on old values. It also fails when
 client/harness/l2_decided_claim.json (the decided claim the UI audit and the reel's checks read) is not the service's
-claim after dry-in-place, title included (Burst Hose R1).
+claim after dry-in-place, title included (Burst Hose R1), and when client/harness/a1_library_job.json (the library and
+the largest library job card the UI audit lays out, A1) is not what the service sends.
 
 tools/l2_values.ts replays ordinary commands through the service's scenario.ts with the service's tsx and prints the
 zones on arrival and each option's drying progress; the file must equal that output exactly.
@@ -10,7 +11,8 @@ zones on arrival and each option's drying progress; the file must equal that out
 Usage: python tools/check_l2_values.py [--values FILE] [--control] [--write-decided]
   --control        also checks that a copy of the values file with one changed value, and a copy of the decided claim
                    with a changed title, are each rejected.
-  --write-decided  rewrites l2_decided_claim.json from the service (the only way that file changes), then checks.
+  --write-decided  rewrites l2_decided_claim.json and a1_library_job.json from the service (the only way those files
+                   change), then checks.
 Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
 """
 import json
@@ -28,6 +30,7 @@ SCENARIO = os.path.join(SERVICE, "apps", "web", "src", "lib", "restoration-world
 TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.mjs")
 VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
 DECIDED = os.path.join(ROOT, "client", "harness", "l2_decided_claim.json")
+A1 = os.path.join(ROOT, "client", "harness", "a1_library_job.json")
 
 
 def service_values():
@@ -73,11 +76,14 @@ def main():
     values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
     want = service_values()
     decided = want.pop("decided")
+    a1 = want.pop("a1")
     if "--write-decided" in sys.argv:
-        with open(DECIDED, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(decided, indent=1, ensure_ascii=False) + "\n")
-        print("wrote", DECIDED, "from the service")
-    problems = drift(values, want) + decided_drift(DECIDED, decided)
+        for path, value in [(DECIDED, decided), (A1, a1)]:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
+            print("wrote", path, "from the service")
+    problems = drift(values, want) + decided_drift(DECIDED, decided) + [p.replace("decided claim", "A1 library job", 1)
+                                                                        for p in decided_drift(A1, a1)]
     for p in problems:
         print("DRIFT", p)
     ok = not problems

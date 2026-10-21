@@ -21,10 +21,31 @@ for (const option of claim.options) {
   after[option.id] = r.state.claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent)
   if (option.id === 'dry-in-place') decided = r.state.claim
 }
+// A1: the service's library and the library job with the most text on its card, played with every call wrong (the
+// longest verdicts): on site, after both calls, and complete. client/harness/a1_library_job.json must equal it.
+const opened = scenario.replayWorld(arrive.slice(0, 1))
+if (!opened.ok) throw new Error('replay to a business refused: ' + opened.code)
+const library = opened.state.homeBase.library
+let a1: { library: unknown; onSite: unknown; called: unknown; complete: unknown; size: number } | null = null
+for (const x of library.scenarios) {
+  const start = [...arrive.slice(0, 1), { id: 'job-1', expectedRevision: 1, type: 'start-job', scenarioId: x.id, houseType: x.houses[0] }]
+  const calls = [...start, { id: 'stops-1', expectedRevision: 2, type: 'call-stops', stops: [] }]
+  if (x.waterCall !== 'none') {
+    calls.push({ id: 'water-1', expectedRevision: 3, type: 'call-water', category: 1, waterClass: x.waterCall === 'category-and-class' ? 1 : null })
+  }
+  const played = [start, calls, [...calls, { id: 'finish-1', expectedRevision: calls.length, type: 'finish-job' }]].map(c => {
+    const r = scenario.replayWorld(c)
+    if (!r.ok) throw new Error(`${x.id} replay refused: ${r.code}`)
+    return r.state.job
+  })
+  const size = JSON.stringify([played[2].briefing, played[2].stopsCall, played[2].waterCall, played[2].keyDecisions]).length
+  if (!a1 || size > a1.size) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
+}
 // decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({
   zones: claim.zones.map((z: Record<string, unknown>) => ({ id: z.id, label: z.label, wetAreaPercent: z.wetAreaPercent })),
   onSite: claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent),
   after,
   decided,
+  a1: { library: a1!.library, onSite: a1!.onSite, called: a1!.called, complete: a1!.complete },
 }))

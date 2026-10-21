@@ -1,0 +1,95 @@
+{
+  "run_id": "a1-wm5-queenslander",
+  "purpose": "A1 library job WM5 (subfloor flooding under a raised timber house) on T3 (Queenslander, built 1880 to 1940s): the owner's business exists and the job board lists the service's library; the technician starts WM5 on T3; a water call sent before the safety stops is refused (stops-not-called); the technician calls the five stops the service requires (the scenario's structural check, PPE and licensed trade, plus asbestos and lead paint presumed for the house's age) and the service judges them right; calls Category 2, Class 2 and the service judges it right; finishes, and the card shows the debrief. Every value comes from the service.",
+  "setup": {
+    "goto": "briefing"
+  },
+  "actions": [
+    {
+      "raw": {
+        "id": "a1-create",
+        "expectedRevision": 0,
+        "type": "create-business",
+        "name": "Fictional Restorers Pty Ltd",
+        "address": {
+          "line1": "12 Fictional Road",
+          "suburb": "Fortitude Valley",
+          "region": "QLD",
+          "postcode": "4006",
+          "country": "AU"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "a1-start",
+        "expectedRevision": 1,
+        "type": "start-job",
+        "scenarioId": "WM5",
+        "houseType": "T3"
+      }
+    },
+    {
+      "raw": {
+        "id": "a1-early-water",
+        "expectedRevision": 2,
+        "type": "call-water",
+        "category": 2,
+        "waterClass": 2
+      }
+    },
+    {
+      "raw": {
+        "id": "a1-stops",
+        "expectedRevision": 2,
+        "type": "call-stops",
+        "stops": ["STRUC", "ASB", "LEAD", "PPE", "TRADE"]
+      }
+    },
+    {
+      "raw": {
+        "id": "a1-water",
+        "expectedRevision": 3,
+        "type": "call-water",
+        "category": 2,
+        "waterClass": 2
+      }
+    },
+    {
+      "raw": {
+        "id": "a1-finish",
+        "expectedRevision": 4,
+        "type": "finish-job"
+      }
+    }
+  ],
+  "assertions": [
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 1, "path": "job", "equals": null},
+    {"after_action": 2, "response": "status", "equals": 200},
+    {"after_action": 2, "path": "job.stage", "equals": "on-site"},
+    {"after_action": 2, "path": "job.scenarioId", "equals": "WM5"},
+    {"after_action": 2, "path": "job.houseType", "equals": "T3"},
+    {"after_action": 2, "path": "job.stopsCall", "equals": null},
+    {"after_action": 3, "response": "status", "equals": 409},
+    {"after_action": 3, "response": "code", "equals": "stops-not-called"},
+    {"after_action": 3, "path": "revision", "equals": 2},
+    {"after_action": 3, "path": "job.waterCall", "equals": null},
+    {"after_action": 4, "response": "status", "equals": 200},
+    {"after_action": 4, "path": "job.stopsCall.correct", "equals": true},
+    {"after_action": 4, "path": "job.stopsCall.required", "equals": ["STRUC", "ASB", "LEAD", "PPE", "TRADE"]},
+    {"after_action": 4, "path": "job.stopsCall.missed", "equals": []},
+    {"after_action": 5, "response": "status", "equals": 200},
+    {"after_action": 5, "path": "job.waterCall.correct", "equals": true},
+    {"after_action": 6, "response": "status", "equals": 200},
+    {"after_action": 6, "path": "job.stage", "equals": "complete"},
+    {"after_action": 6, "path": "revision", "equals": 5},
+    {"after_action": 6, "path": "claim", "equals": null}
+  ],
+  "checkpoints": [
+    {"name": "board-list", "after_action": 1, "camera": "wide"},
+    {"name": "card-on-site", "after_action": 2, "camera": "wide"},
+    {"name": "card-called", "after_action": 5, "camera": "wide"},
+    {"name": "card-debrief", "after_action": 6, "camera": "wide"}
+  ]
+}

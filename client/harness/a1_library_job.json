@@ -1,0 +1,1197 @@
+{
+ "library": {
+  "families": [
+   {
+    "id": "water",
+    "label": "Water"
+   },
+   {
+    "id": "water-mould",
+    "label": "Water and mould"
+   },
+   {
+    "id": "mould",
+    "label": "Mould"
+   },
+   {
+    "id": "fire",
+    "label": "Fire and smoke"
+   },
+   {
+    "id": "crime-scene",
+    "label": "Crime scene"
+   },
+   {
+    "id": "biohazard",
+    "label": "Biohazard"
+   },
+   {
+    "id": "storm",
+    "label": "Storm and flood"
+   },
+   {
+    "id": "sewage",
+    "label": "Sewage"
+   },
+   {
+    "id": "hoarding",
+    "label": "Hoarding and squalor"
+   },
+   {
+    "id": "clandestine-lab",
+    "label": "Drug lab residue"
+   },
+   {
+    "id": "asbestos",
+    "label": "Asbestos"
+   }
+  ],
+  "houses": [
+   {
+    "id": "T1",
+    "name": "Slab-on-ground brick veneer project home",
+    "era": "1990 to now",
+    "floor": "Concrete slab on ground",
+    "walls": "Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts",
+    "lining": "Plasterboard; tiled wet areas on a membrane",
+    "roof": "Concrete tile or steel sheet",
+    "storeys": "1 or 2",
+    "asbestosPresumed": false,
+    "leadPaintPresumed": false
+   },
+   {
+    "id": "T2",
+    "name": "Post-war to 1980s brick veneer cottage",
+    "era": "1945 to 1989",
+    "floor": "Timber subfloor on piers, or slab",
+    "walls": "Brick veneer: 110 mm brick, cavity, hardwood stud",
+    "lining": "Plasterboard; fibro sheet in wet areas",
+    "roof": "Terracotta or concrete tile",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T3",
+    "name": "Queenslander: raised timber house on stumps",
+    "era": "1880 to 1940s",
+    "floor": "Timber floor on stumps, high set",
+    "walls": "Weatherboard, no cavity, hardwood stud",
+    "lining": "VJ timber boards; later fibro or hardboard",
+    "roof": "Corrugated galvanised iron",
+    "storeys": "1, raised",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T4",
+    "name": "Fibro cottage",
+    "era": "1940s to 1980s",
+    "floor": "Timber subfloor on stumps (slab from the 1960s)",
+    "walls": "Flat fibro (asbestos cement) sheet with cover strips on timber stud",
+    "lining": "Flat fibro with cover strips; fibro in wet areas",
+    "roof": "Corrugated cement sheet or iron",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T5",
+    "name": "Federation or interwar double brick house",
+    "era": "1890 to 1940",
+    "floor": "Timber floor on brick piers over a ventilated subfloor",
+    "walls": "Solid double brick, plaster on brick",
+    "lining": "Lath and plaster, fibrous plaster, pressed metal ceilings",
+    "roof": "Terracotta Marseilles tile or iron",
+    "storeys": "1 or 2",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T6",
+    "name": "Low-rise strata walk-up flats",
+    "era": "1930s to 1980s",
+    "floor": "Concrete slabs between units",
+    "walls": "Cavity or double brick",
+    "lining": "Hard plaster on brick; fibro in wet areas",
+    "roof": "Tile or sheet",
+    "storeys": "2 or 3",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T7",
+    "name": "Victorian terrace",
+    "era": "1850 to 1900",
+    "floor": "Timber boards over a shallow subfloor",
+    "walls": "Brick, with brick party walls shared with the neighbours",
+    "lining": "Lime plaster on brick; lath and plaster ceilings",
+    "roof": "Slate or corrugated iron, box gutters",
+    "storeys": "1 or 2",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T8",
+    "name": "Californian bungalow",
+    "era": "1915 to 1940",
+    "floor": "Timber floor on brick piers over a ventilated subfloor",
+    "walls": "Red brick, solid or cavity, or weatherboard",
+    "lining": "Lath and plaster, fibrous plaster",
+    "roof": "Terracotta Marseilles tile or iron",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T9",
+    "name": "Post-war weatherboard cottage",
+    "era": "1945 to 1970s",
+    "floor": "Timber floor on stumps or piers",
+    "walls": "Weatherboard on timber stud",
+    "lining": "Fibro or hardboard with cover strips; plasterboard from the 1960s",
+    "roof": "Corrugated iron or tile",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true
+   },
+   {
+    "id": "T10",
+    "name": "High-rise apartment tower (post-1990)",
+    "era": "1990 to now",
+    "floor": "Suspended concrete slab",
+    "walls": "Concrete panel or glass curtain wall; steel stud plasterboard inside",
+    "lining": "Plasterboard on steel stud; fire-rated walls between units",
+    "roof": "Membrane roof",
+    "storeys": "8 or more, sprinklered",
+    "asbestosPresumed": false,
+    "leadPaintPresumed": false
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "W1",
+    "family": "water",
+    "title": "Washing machine hose burst",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W2",
+    "family": "water",
+    "title": "Hot water system or tempering valve leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W3",
+    "family": "water",
+    "title": "Flexi hose under a sink burst while the owners were away",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W4",
+    "family": "water",
+    "title": "Concealed pipe leak in a wall",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W5",
+    "family": "water",
+    "title": "Shower waterproofing failure",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W6",
+    "family": "water",
+    "title": "Roof leak after a storm or failed flashing",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W7",
+    "family": "water",
+    "title": "Overflow from the unit above",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W8",
+    "family": "water",
+    "title": "Under-slab pipe leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T6"
+    ],
+    "houseRule": "Needs a concrete slab on the ground.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W9",
+    "family": "water",
+    "title": "Dishwasher or fridge ice-maker supply leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W10",
+    "family": "water",
+    "title": "Fire sprinkler discharge",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM1",
+    "family": "water-mould",
+    "title": "Pipe leak found after weeks",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM2",
+    "family": "water-mould",
+    "title": "Weekend burst pipe, nobody there for 72 hours or more",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM3",
+    "family": "water-mould",
+    "title": "Roof leak into the ceiling, insulation soaked",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM4",
+    "family": "water-mould",
+    "title": "Waterproofing failure with hidden mould in the wall",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM5",
+    "family": "water-mould",
+    "title": "Subfloor flooding under a raised timber house",
+    "houses": [
+     "T3",
+     "T4",
+     "T9"
+    ],
+    "houseRule": "Needs a raised timber house with a subfloor.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM6",
+    "family": "water-mould",
+    "title": "Air conditioner condensate overflow",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM7",
+    "family": "water-mould",
+    "title": "Rental property, tenant complaint ignored",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM8",
+    "family": "water-mould",
+    "title": "Flooded house, mould after five days",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM9",
+    "family": "water-mould",
+    "title": "Leak from a neighbouring unit, mould found at handover",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM10",
+    "family": "water-mould",
+    "title": "Hidden slab moisture under new flooring",
+    "houses": [
+     "T1",
+     "T2",
+     "T6"
+    ],
+    "houseRule": "Needs a concrete slab on the ground.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "M1",
+    "family": "mould",
+    "title": "Chronic condensation in a poorly ventilated bedroom",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M2",
+    "family": "mould",
+    "title": "Bathroom with no extraction",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M3",
+    "family": "mould",
+    "title": "Wardrobe and stored contents in a damp house",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M4",
+    "family": "mould",
+    "title": "Roof void mould after a sarking and insulation upgrade",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "M5",
+    "family": "mould",
+    "title": "Mould in the air conditioning ducts",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F1",
+    "family": "fire",
+    "title": "Kitchen cooking fire (oil, unattended)",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F2",
+    "family": "fire",
+    "title": "Electrical fault in a wall or ceiling",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F3",
+    "family": "fire",
+    "title": "Lithium-ion battery fire (e-bike or scooter charging)",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F4",
+    "family": "fire",
+    "title": "Bushfire ember attack on the roof or subfloor",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a free-standing house.",
+    "waterCall": "none"
+   },
+   {
+    "id": "F5",
+    "family": "fire",
+    "title": "Puffback from a heater or a failed flue",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C1",
+    "family": "crime-scene",
+    "title": "Assault scene released by police",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C2",
+    "family": "crime-scene",
+    "title": "Death by suicide at home",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C3",
+    "family": "crime-scene",
+    "title": "Burglary with fingerprint powder and capsicum spray",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B1",
+    "family": "biohazard",
+    "title": "Unattended death, several days",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B2",
+    "family": "biohazard",
+    "title": "Sharps and blood in a squalid share house",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B3",
+    "family": "biohazard",
+    "title": "Gastro outbreak in a share house or care home",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "ST1",
+    "family": "storm",
+    "title": "River or flash flood in a Queensland town",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category"
+   },
+   {
+    "id": "ST2",
+    "family": "storm",
+    "title": "Cyclone takes part of the roof",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "ST3",
+    "family": "storm",
+    "title": "Hail breaks through the roof",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "ST4",
+    "family": "storm",
+    "title": "King tide or storm surge, salt water",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category"
+   },
+   {
+    "id": "SW1",
+    "family": "sewage",
+    "title": "Sewer overflow from a blocked main",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category"
+   },
+   {
+    "id": "SW2",
+    "family": "sewage",
+    "title": "Toilet or grey water backflow into a bathroom",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category"
+   },
+   {
+    "id": "SW3",
+    "family": "sewage",
+    "title": "Septic system failure on a rural block",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a free-standing house.",
+    "waterCall": "category"
+   },
+   {
+    "id": "HS1",
+    "family": "hoarding",
+    "title": "Hoarded house with water damage",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "HS2",
+    "family": "hoarding",
+    "title": "Squalor with sewage",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "CL1",
+    "family": "clandestine-lab",
+    "title": "Former methamphetamine lab, police released",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "CL2",
+    "family": "clandestine-lab",
+    "title": "Rental where occupants smoked methamphetamine",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "AS1",
+    "family": "asbestos",
+    "title": "Fibro disturbed during a water-damage strip-out",
+    "houses": [
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a house built before 1990, when asbestos products were used.",
+    "waterCall": "none"
+   },
+   {
+    "id": "AS2",
+    "family": "asbestos",
+    "title": "Vinyl floor tiles under a flooded floor",
+    "houses": [
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a house built before 1990, when asbestos products were used.",
+    "waterCall": "none"
+   }
+  ],
+  "stops": [
+   {
+    "id": "ELEC",
+    "label": "Electrical isolation"
+   },
+   {
+    "id": "STRUC",
+    "label": "Structural check"
+   },
+   {
+    "id": "ASB",
+    "label": "Asbestos presumed"
+   },
+   {
+    "id": "LEAD",
+    "label": "Lead paint presumed"
+   },
+   {
+    "id": "PPE",
+    "label": "PPE matched to the hazard"
+   },
+   {
+    "id": "HBV",
+    "label": "Blood work: hepatitis B vaccination"
+   },
+   {
+    "id": "TRADE",
+    "label": "Licensed trade first"
+   },
+   {
+    "id": "POLICE",
+    "label": "Police release"
+   },
+   {
+    "id": "WASTE",
+    "label": "Waste classified"
+   }
+  ]
+ },
+ "onSite": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "on-site",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": null,
+  "waterCall": null,
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ },
+ "called": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "on-site",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": {
+   "called": [],
+   "required": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "missed": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "extra": [],
+   "correct": false,
+   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+  },
+  "waterCall": {
+   "category": 1,
+   "waterClass": 1,
+   "acceptedCategories": [
+    2
+   ],
+   "acceptedClasses": [
+    2
+   ],
+   "correct": false,
+   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+  },
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ },
+ "complete": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "complete",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": {
+   "called": [],
+   "required": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "missed": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "extra": [],
+   "correct": false,
+   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+  },
+  "waterCall": {
+   "category": 1,
+   "waterClass": 1,
+   "acceptedCategories": [
+    2
+   ],
+   "acceptedClasses": [
+    2
+   ],
+   "correct": false,
+   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+  },
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ }
+}

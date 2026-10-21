@@ -19,6 +19,8 @@ const SCREEN := Vector2i(1920, 1080)
 const REAL_CLAIM := "res://harness/l2_decided_claim.json"
 ## B1: a level run whose assertions hold the job builder lists the live service sends (run_level.py checks them).
 const B1_RUN := "res://harness/runs/b1-drain-hose-four-warm-days.json"
+## A1: the service's library and largest job card (kept equal to the service by tools/check_l2_values.py).
+const A1_JOB := "res://harness/a1_library_job.json"
 
 var fails: Array[String] = []
 
@@ -410,6 +412,35 @@ func audit_play(plant: Callable, label: String) -> bool:
 		if s[1].claim != null and not _shown(play.debrief):
 			_fail("%s: in state %s the debrief is not shown" % [label, s[0]])
 		_overlaps(world, "%s: in state %s" % [label, s[0]])
+	# A1: the service's library and its largest job card, on site, after both calls, and complete beside a completed claim
+	# with its debrief (the most panels on screen at once). Start this job sends start-job for the first family's first
+	# scenario on its first house, at the revision on screen.
+	var a1: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(A1_JOB))
+	var home := {"areas": [], "jobBuilder": builder, "library": a1.library}
+	var board := world._board
+	for s in [["home base with the job board", 7, null, null, board.board],
+			["library job on site", 8, null, a1.onSite, board.card],
+			["library job called", 9, null, a1.called, board.card],
+			["library job complete beside a completed claim", 10, built, a1.complete, board.card]]:
+		rec._accept({"revision": s[1], "stage": "briefing", "business": business, "claim": s[2], "job": s[3], "homeBase": home})
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		if not _shown(s[4]):
+			_fail("%s: in state %s the job board %s is not shown" % [label, s[0], "card" if s[4] == board.card else "list"])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
+		if s[0] == "home base with the job board":
+			var family: String = a1.library.families[0].id
+			var first: Dictionary = {}
+			for x in a1.library.scenarios:
+				if x.family == family and first.is_empty():
+					first = x
+			rec.sent.clear()
+			await _click(board.start_button)
+			await _settle()
+			var want := RWTypes.start_job("ui-start-7", 7, String(first.id), String(first.houses[0]))
+			if rec.sent != [want]:
+				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], board.start_button.text, rec.sent, [want]])
 	rec._accept(states[0][1])
 	await _settle()
 	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
@@ -421,19 +452,21 @@ func audit_play(plant: Callable, label: String) -> bool:
 	return true
 
 
-## Fails when the play bar, the start form or the debrief, while shown, covers any other shown panel or line on screen:
-## each Control placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
+## Fails when the play bar, the start form, the debrief or the A1 job board, while shown, covers any other shown panel or
+## line on screen: each Control placed directly on a canvas layer in the world (HUD bars, claim card, outage line, and the
+## other layer's panels).
 func _overlaps(world: RWWorld, where: String) -> void:
-	var names := {world._play.bar: "bar", world._play.form: "form", world._play.debrief: "debrief"}
+	var names := {world._play.bar: "play bar", world._play.form: "play form", world._play.debrief: "play debrief",
+		world._board.panel: "job board"}
 	for mine in names:
 		if not _shown(mine):
 			continue
 		for layer in world.find_children("*", "CanvasLayer", true, false):
-			if layer == world._play:
+			if layer == (mine as Node).get_parent():
 				continue
 			for other in layer.get_children():
 				if other is Control and _shown(other) and (mine as Control).get_global_rect().intersects((other as Control).get_global_rect()):
-					_fail("%s the play %s %s overlaps %s %s" % [where, names[mine],
+					_fail("%s the %s %s overlaps %s %s" % [where, names[mine],
 						(mine as Control).get_global_rect(), layer.get_class() if layer.get_script() == null else layer.get_script().get_global_name(),
 						(other as Control).get_global_rect()])
 
@@ -532,11 +565,27 @@ func _controls() -> void:
 				w._play.debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 				w._play.debrief.grow_horizontal = Control.GROW_DIRECTION_END
 				w._play.debrief.offset_left = 16
-				w._play.debrief.offset_right = 16, "<control>"))
+				w._play.debrief.offset_right = 16
+				w._play.debrief.offset_bottom = -16, "<control>"))
 	await _control("job builder hidden", "in state home base with a job builder the job builder is not shown", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
 			if s == "home base with a job builder":
 				w._play.builder.visible = false, "<control>"))
+	# A1: the job board moved into the left column onto the play debrief, a Start with no handler, and a board not shown.
+	await _control("job board on the play debrief", "in state library job complete beside a completed claim the job board",
+			func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "library job complete beside a completed claim":
+				w._board.panel.position = Vector2(16, 450), "<control>"))
+	await _control("Start this job without a handler", "a click on Start this job sent []", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				for c in w._board.start_requested.get_connections():
+					w._board.start_requested.disconnect(c.callable), "<control>"))
+	await _control("job board hidden", "in state home base with the job board the job board list is not shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				w._board.panel.visible = false, "<control>"))
 	# Gate review of a7d9d27: the play bar back in the claim card's column, and a Finish that ignores an error status.
 	await _control("play bar in the claim card column", "after a refused Finish the play bar", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:

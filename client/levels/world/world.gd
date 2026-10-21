@@ -19,6 +19,8 @@ var _site: RWClaimSite
 var _link_label: Label
 ## Demo slice item 6a: the controls a person plays with, and the camera view on screen in each level.
 var _play: RWPlayControls
+## A1: the job board, the service's scenario library on the home base.
+var _board: RWJobBoard
 var _views := {HOME: "wide", SITE: "claim-wide"}
 ## Counts play commands sent, so only the newest one's result is shown.
 var _play_seq := 0
@@ -65,6 +67,18 @@ func _ready() -> void:
 		send_play(RWTypes.complete_claim("ui-complete-%d" % _client.revision(), _client.revision())))
 	_play.next_view_requested.connect(next_view)
 	_play.meter_requested.connect(use_meter)
+	_board = RWJobBoard.new()
+	add_child(_board)
+	_board.start_requested.connect(func(scenario_id: String, house_type: String) -> void:
+		_board.show_send_result(await send_play(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
+			scenario_id, house_type))))
+	_board.stops_called.connect(func(stops: Array) -> void:
+		_board.show_send_result(await send_play(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops))))
+	_board.water_called.connect(func(category: int, water_class: Variant) -> void:
+		_board.show_send_result(await send_play(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
+			category, water_class))))
+	_board.finish_requested.connect(func() -> void:
+		_board.show_send_result(await send_play(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision()))))
 	_client.refresh()
 
 
@@ -88,6 +102,7 @@ func _on_state(state: Dictionary) -> void:
 		_play_rev = int(state.get("revision", 0))
 		_play.show_refusal("", "")
 	_play.show_state(state, _views[shown_level()])
+	_board.show_state(state)
 
 
 ## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
@@ -190,4 +205,5 @@ func show_view(view: String) -> void:
 func displayed_state() -> Dictionary:
 	var shown: Dictionary = _active().displayed_state()
 	shown["level"] = shown_level()
+	shown["job_board"] = _board.displayed()
 	return shown

@@ -158,23 +158,24 @@ func _init() -> void:
 	view_label = Label.new()
 	views.add_child(view_label)
 
-	# Bottom right, growing up: at the top right it covered the home base's Vehicle area label (B1 run, home-after).
+	# Left column, just above the business panel and growing up, wide enough to stay short: at the top right it covered the
+	# Vehicle area label (B1 run, home-after), and the bottom right is the A1 job board's.
 	debrief = PanelContainer.new()
 	debrief.theme = THEME
-	debrief.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	debrief.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	debrief.grow_horizontal = Control.GROW_DIRECTION_END
 	debrief.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	debrief.offset_right = -16
-	debrief.offset_bottom = -16
+	debrief.offset_left = 16
+	debrief.offset_bottom = -244
 	add_child(debrief)
 	var lines := VBoxContainer.new()
-	lines.custom_minimum_size.x = 450
+	lines.custom_minimum_size.x = 690
 	lines.add_theme_constant_override("separation", 6)
 	debrief.add_child(lines)
 	for key in ["heading", "title", "call", "plan", "consequence", "learning"]:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 434
+		l.custom_minimum_size.x = 674
 		lines.add_child(l)
 		debrief_lines[key] = l
 	debrief_lines.heading.text = "Debrief: your last job (simulation)"
@@ -193,13 +194,16 @@ func show_state(state: Dictionary, view: String) -> void:
 	var claim: Variant = state.get("claim")
 	var claim_stage := String(claim.get("stage", "")) if typeof(claim) == TYPE_DICTIONARY else ""
 	form.visible = not state.is_empty() and not has_business
-	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY
+	# A1: the service refuses an L2 claim while a library job is on site, so neither way into one is offered then.
+	var job: Variant = state.get("job")
+	var on_job: bool = typeof(job) == TYPE_DICTIONARY and job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY and not on_job
 	finish_button.visible = claim_stage == RWTypes.CLAIMSTAGE_DECIDED
 	meter_button.visible = claim_stage != "" and claim_stage != RWTypes.CLAIMSTAGE_COMPLETE
 	view_label.text = "View: " + view if view != "" else ""
 	var home: Variant = state.get("homeBase")
 	_show_builder(home.get("jobBuilder") if typeof(home) == TYPE_DICTIONARY else null)
-	builder.visible = has_business and (claim_stage == "" or claim_stage == RWTypes.CLAIMSTAGE_COMPLETE)
+	builder.visible = has_business and (claim_stage == "" or claim_stage == RWTypes.CLAIMSTAGE_COMPLETE) and not on_job
 	_show_debrief(claim if claim_stage == RWTypes.CLAIMSTAGE_COMPLETE else {})
 	# Every state from the service carries schemaVersion (RWTypes.is_world_state checks the keys before a state gets here).
 	if state.has("schemaVersion") and int(state.schemaVersion) != RWTypes.SCHEMA_VERSION:

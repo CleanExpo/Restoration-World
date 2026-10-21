@@ -279,6 +279,41 @@ def missing_sources(state, table=STAT_SOURCES):
     return out
 
 
+JOB_BOARD_KEYS = ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info"]
+
+
+def expected_job_board(state):
+    """A1: the job board's texts for a service state, "" for each one not on screen. The board shows with a business and a
+    library and no L2 claim in play; the card shows while a library job exists (runs never close a finished card), the
+    list otherwise, on the first family's first scenario and that scenario's first house."""
+    out = {k: "" for k in JOB_BOARD_KEYS}
+    home = state.get("homeBase") if isinstance(state.get("homeBase"), dict) else {}
+    library = home.get("library")
+    claim = state.get("claim")
+    if state.get("business") is None or not isinstance(library, dict) or (isinstance(claim, dict) and claim.get("stage") != "complete"):
+        return out
+    job = state.get("job")
+    if isinstance(job, dict):
+        on_site = job.get("stage") == "on-site"
+        stops, water = job.get("stopsCall"), job.get("waterCall")
+        out["card_title"] = f"Job: {job['title']} ({job['scenarioId']} on {job['houseType']})"
+        out["briefing"] = "\n".join(job.get("briefing", [])) if on_site else ""
+        out["stops_verdict"] = "Safety stops: " + stops["why"] if stops else ""
+        out["water_verdict"] = "Water call: " + water["why"] if water else ""
+        if not on_site:
+            right = int(bool(stops and stops.get("correct"))) + int(bool(water and water.get("correct")))
+            out["debrief"] = (f"Debrief: {right} of {2 if job.get('needsWaterCall') else 1} calls right. "
+                              f"What the full job decides: {job.get('keyDecisions', '-')}.")
+        return out
+    family = library["families"][0]["id"]
+    scenario = next(x for x in library["scenarios"] if x["family"] == family)
+    out["house_rule"] = scenario["houseRule"] if scenario.get("houseRule") is not None else "Every house style suits this job."
+    house = next(h for h in library["houses"] if h["id"] == scenario["houses"][0])
+    out["house_info"] = (f"Built {house['era']}. Storeys: {house['storeys']}. Floor: {house['floor']}. Walls: {house['walls']}. "
+                         f"Roof: {house['roof']}.")
+    return out
+
+
 def expected_display(state, table=STAT_SOURCES):
     """What the level on screen must show for a service state: every value from the state, NONE where the state holds none.
     Home base: the HUD and the area labels. Claim site (L2): the HUD, the claim panel and the zone labels. Each stat comes
@@ -299,6 +334,7 @@ def expected_display(state, table=STAT_SOURCES):
         "time_zone": str(business["timeZone"]) if business else NONE,
         "stage": str(state.get("stage", NONE)),
         "revision": str(int(state["revision"])) if "revision" in state else NONE,
+        "job_board": expected_job_board(state),
     }
     if shown["level"] == "claim-site":
         claim = state["claim"]
@@ -396,6 +432,13 @@ def controls(spec, rec, avi, cp_dir, tmp):
     forged = copy.deepcopy(rec)
     del forged["display"][first]
     out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
+    # A1: only for runs with a library job card on screen.
+    job_cp = next((str(c["name"]) for c in spec.get("checkpoints", [])
+                   if rec["display"].get(str(c["name"]), {}).get("job_board", {}).get("card_title")), None)
+    if job_cp:
+        forged = copy.deepcopy(rec)
+        forged["display"][job_cp]["job_board"]["stops_verdict"] = "Safety stops: Right."
+        out.append(("job board shows a verdict the service never sent", any("display job_board" in p for p in check_display(spec, forged))))
     out += area_label_controls(spec, rec)
     out += claim_controls(spec, rec)
     out += stat_source_controls(spec, rec)

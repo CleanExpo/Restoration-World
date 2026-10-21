@@ -1,0 +1,349 @@
+class_name RWJobBoard
+extends CanvasLayer
+## A1 job board: the service's scenario library (homeBase.library) on the home base. The player picks a family, a
+## scenario and a house the service says suits it, and starts the job. The job card then shows the service's briefing,
+## asks for the safety stops, then the water call where the job has water, and shows each verdict and the debrief as the
+## service sends them. Nothing is judged here: the board lists what the service sent and sends ids back.
+
+signal start_requested(scenario_id: String, house_type: String)
+signal stops_called(stops: Array)
+signal water_called(category: int, water_class: Variant)
+signal finish_requested
+
+const THEME := preload("res://assets/theme/hud_theme.tres")
+const RIGHT := Color(0.55, 0.9, 0.55)
+const WRONG := Color(1.0, 0.55, 0.45)
+const INDICATIVE := "Values are indicative until checked against a named source."
+
+var panel: PanelContainer
+## The board: family, scenario and house pickers.
+var board: VBoxContainer
+var family_pick: OptionButton
+var scenario_list: ItemList
+var house_pick: OptionButton
+var house_rule: Label
+var house_info: Label
+var start_button: Button
+## The job card.
+var card: VBoxContainer
+var card_title: Label
+var briefing: Label
+var stops_prompt: Label
+var stop_boxes := {}
+var stops_button: Button
+var stops_verdict: Label
+var water_row: HBoxContainer
+var category_pick: OptionButton
+var class_pick: OptionButton
+var water_button: Button
+var water_verdict: Label
+var finish_button: Button
+var debrief: Label
+var back_button: Button
+
+var _library: Dictionary = {}
+var _job: Variant = null
+## The completed job the person has closed; the board shows again until the next job starts.
+var _closed := ""
+## One command at a time: set when a command is sent, cleared by a new state or a failed send.
+var _sent := false
+
+
+func _init() -> void:
+	layer = 11
+	panel = PanelContainer.new()
+	panel.theme = THEME
+	# Right column, under the home base's Vehicle area label: at the top left it covered the Office and Dispatch labels
+	# (A1 level run), so the play debrief moved to the left column to make room.
+	panel.position = Vector2(1920 - 16 - 640, 330)
+	panel.custom_minimum_size = Vector2(640, 0)
+	panel.size = Vector2(640, 0)
+	add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	panel.add_child(column)
+	board = VBoxContainer.new()
+	board.add_theme_constant_override("separation", 6)
+	column.add_child(board)
+	board.add_child(_label("Job board: choose a scenario and a house"))
+	family_pick = OptionButton.new()
+	family_pick.item_selected.connect(func(_i: int) -> void: _fill_scenarios())
+	board.add_child(family_pick)
+	scenario_list = ItemList.new()
+	scenario_list.custom_minimum_size = Vector2(620, 200)
+	scenario_list.item_selected.connect(func(_i: int) -> void: _fill_houses())
+	board.add_child(scenario_list)
+	house_pick = OptionButton.new()
+	house_pick.item_selected.connect(func(_i: int) -> void: _show_house())
+	board.add_child(house_pick)
+	house_rule = _label("", true)
+	board.add_child(house_rule)
+	house_info = _label("", true)
+	board.add_child(house_info)
+	start_button = Button.new()
+	start_button.text = "Start this job"
+	start_button.pressed.connect(_on_start)
+	board.add_child(start_button)
+	board.add_child(_label(INDICATIVE, true))
+	card = VBoxContainer.new()
+	card.add_theme_constant_override("separation", 6)
+	column.add_child(card)
+	card_title = _label("", true)
+	card.add_child(card_title)
+	briefing = _label("", true)
+	card.add_child(briefing)
+	stops_prompt = _label("Before you go in, tick every safety stop this job needs:", true)
+	card.add_child(stops_prompt)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.name = "stops"
+	card.add_child(grid)
+	stops_button = Button.new()
+	stops_button.text = "Call the stops"
+	stops_button.pressed.connect(_on_stops)
+	card.add_child(stops_button)
+	stops_verdict = _label("", true)
+	card.add_child(stops_verdict)
+	water_row = HBoxContainer.new()
+	card.add_child(water_row)
+	category_pick = OptionButton.new()
+	water_row.add_child(category_pick)
+	class_pick = OptionButton.new()
+	water_row.add_child(class_pick)
+	water_button = Button.new()
+	water_button.text = "Call the water"
+	water_button.pressed.connect(_on_water)
+	water_row.add_child(water_button)
+	for c in RWTypes.WATERCATEGORY_ALL:
+		category_pick.add_item("Category %d" % c)
+		category_pick.set_item_metadata(category_pick.item_count - 1, c)
+	for c in RWTypes.WATERCLASS_ALL:
+		class_pick.add_item("Class %d" % c)
+		class_pick.set_item_metadata(class_pick.item_count - 1, c)
+	water_verdict = _label("", true)
+	card.add_child(water_verdict)
+	finish_button = Button.new()
+	finish_button.text = "Finish the job"
+	finish_button.pressed.connect(_on_finish)
+	card.add_child(finish_button)
+	debrief = _label("", true)
+	card.add_child(debrief)
+	back_button = Button.new()
+	back_button.text = "Back to the job board"
+	back_button.pressed.connect(_on_back)
+	card.add_child(back_button)
+	card.add_child(_label(INDICATIVE, true))
+	panel.visible = false
+
+
+func _label(text: String, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 620
+	return l
+
+
+## Shows the board while the person has a business, the service sent a library, and no L2 claim is in play; shows the
+## job card while a library job is on site, and after it is complete until the person goes back to the board.
+func show_state(state: Dictionary) -> void:
+	var home: Variant = state.get("homeBase")
+	var library: Variant = home.get("library") if typeof(home) == TYPE_DICTIONARY else null
+	var claim: Variant = state.get("claim")
+	var claim_active: bool = typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE
+	panel.visible = state.get("business") != null and typeof(library) == TYPE_DICTIONARY and not claim_active
+	if not panel.visible:
+		return
+	if var_to_str(library) != var_to_str(_library):
+		_library = library
+		_fill_library()
+	if var_to_str(state.get("job")) != var_to_str(_job):
+		_sent = false
+	_job = state.get("job")
+	var on_site: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	if on_site:
+		_closed = ""
+	var shown: bool = typeof(_job) == TYPE_DICTIONARY and (on_site or _key(_job) != _closed)
+	board.visible = not shown
+	card.visible = shown
+	if shown:
+		_show_job(_job)
+	_apply_sent()
+
+
+## A failed send lets the person try again; a successful one waits for the new state.
+func show_send_result(r: Dictionary) -> void:
+	if not r.get("ok", false):
+		_sent = false
+		_apply_sent()
+
+
+func _key(job: Dictionary) -> String:
+	return "%s-%s" % [job.get("scenarioId"), job.get("houseType")]
+
+
+func _fill_library() -> void:
+	family_pick.clear()
+	for f in _library.get("families", []):
+		family_pick.add_item(String(f.get("label", "")))
+		family_pick.set_item_metadata(family_pick.item_count - 1, String(f.get("id", "")))
+	var grid: GridContainer = card.get_node("stops")
+	for c in grid.get_children():
+		c.free()
+	stop_boxes.clear()
+	for s in _library.get("stops", []):
+		var box := CheckBox.new()
+		box.text = String(s.get("label", ""))
+		grid.add_child(box)
+		stop_boxes[String(s.get("id", ""))] = box
+	_fill_scenarios()
+
+
+func _fill_scenarios() -> void:
+	scenario_list.clear()
+	var family := String(family_pick.get_item_metadata(family_pick.selected)) if family_pick.selected >= 0 else ""
+	for x in _library.get("scenarios", []):
+		if x.get("family") == family:
+			scenario_list.add_item("%s  %s" % [x.get("id"), x.get("title")])
+			scenario_list.set_item_metadata(scenario_list.item_count - 1, String(x.get("id")))
+	if scenario_list.item_count > 0:
+		scenario_list.select(0)
+	_fill_houses()
+
+
+func _scenario() -> Dictionary:
+	var selected := scenario_list.get_selected_items()
+	if selected.is_empty():
+		return {}
+	var id := String(scenario_list.get_item_metadata(selected[0]))
+	for x in _library.get("scenarios", []):
+		if x.get("id") == id:
+			return x
+	return {}
+
+
+func _house(id: String) -> Dictionary:
+	for h in _library.get("houses", []):
+		if h.get("id") == id:
+			return h
+	return {}
+
+
+func _fill_houses() -> void:
+	house_pick.clear()
+	var x := _scenario()
+	for id in x.get("houses", []):
+		house_pick.add_item("%s  %s" % [id, _house(String(id)).get("name", "")])
+		house_pick.set_item_metadata(house_pick.item_count - 1, String(id))
+	var rule: Variant = x.get("houseRule")
+	house_rule.text = String(rule) if rule != null else "Every house style suits this job."
+	_show_house()
+
+
+func _show_house() -> void:
+	var h := _house(String(house_pick.get_item_metadata(house_pick.selected))) if house_pick.selected >= 0 else {}
+	house_info.text = "" if h.is_empty() else "Built %s. Storeys: %s. Floor: %s. Walls: %s. Roof: %s." % [
+		h.get("era"), h.get("storeys"), h.get("floor"), h.get("walls"), h.get("roof")]
+	start_button.disabled = h.is_empty() or _sent
+
+
+func _show_job(job: Dictionary) -> void:
+	var on_site: bool = job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	var stops: Variant = job.get("stopsCall")
+	var water: Variant = job.get("waterCall")
+	var needs_water: bool = job.get("needsWaterCall", false)
+	card_title.text = "Job: %s (%s on %s)" % [job.get("title"), job.get("scenarioId"), job.get("houseType")]
+	briefing.text = "\n".join(PackedStringArray(job.get("briefing", [])))
+	# Kept short enough to sit above the business panel: the briefing goes once the job is done, and the tick boxes once
+	# the verdict names what was missed.
+	briefing.visible = on_site
+	stops_prompt.visible = stops == null
+	(card.get_node("stops") as Control).visible = stops == null
+	stops_button.visible = stops == null
+	stops_verdict.visible = stops != null
+	if stops != null:
+		for id in stop_boxes:
+			(stop_boxes[id] as CheckBox).set_pressed_no_signal(stops.get("called", []).has(id))
+		stops_verdict.text = "Safety stops: " + String(stops.get("why", ""))
+		stops_verdict.add_theme_color_override("font_color", RIGHT if stops.get("correct") else WRONG)
+	water_row.visible = on_site and stops != null and needs_water and water == null
+	class_pick.visible = job.get("callsClass", false)
+	water_verdict.visible = water != null
+	if water != null:
+		water_verdict.text = "Water call: " + String(water.get("why", ""))
+		water_verdict.add_theme_color_override("font_color", RIGHT if water.get("correct") else WRONG)
+	finish_button.visible = on_site and stops != null and (not needs_water or water != null)
+	debrief.visible = not on_site
+	back_button.visible = not on_site
+	if not on_site:
+		var right := (1 if stops != null and stops.get("correct") else 0) + (1 if water != null and water.get("correct") else 0)
+		debrief.text = "Debrief: %d of %d calls right. What the full job decides: %s." % [right, 2 if needs_water else 1,
+			job.get("keyDecisions", "-")]
+
+
+func _apply_sent() -> void:
+	var stops_open: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stopsCall") == null
+	for id in stop_boxes:
+		(stop_boxes[id] as CheckBox).disabled = _sent or not stops_open
+	stops_button.disabled = _sent
+	water_button.disabled = _sent
+	finish_button.disabled = _sent
+	start_button.disabled = _sent or house_pick.selected < 0
+
+
+func _on_start() -> void:
+	if _sent or house_pick.selected < 0:
+		return
+	var x := _scenario()
+	if x.is_empty():
+		return
+	_sent = true
+	_apply_sent()
+	start_requested.emit(String(x.get("id")), String(house_pick.get_item_metadata(house_pick.selected)))
+
+
+func _on_stops() -> void:
+	if _sent:
+		return
+	var called: Array = []
+	for id in stop_boxes:
+		if (stop_boxes[id] as CheckBox).button_pressed:
+			called.append(id)
+	_sent = true
+	_apply_sent()
+	stops_called.emit(called)
+
+
+func _on_water() -> void:
+	if _sent:
+		return
+	_sent = true
+	_apply_sent()
+	var water_class: Variant = int(class_pick.get_item_metadata(class_pick.selected)) if class_pick.visible else null
+	water_called.emit(int(category_pick.get_item_metadata(category_pick.selected)), water_class)
+
+
+func _on_finish() -> void:
+	if _sent:
+		return
+	_sent = true
+	_apply_sent()
+	finish_requested.emit()
+
+
+## Client view state only: closing a finished job's card shows the board again. Nothing is sent.
+func _on_back() -> void:
+	if typeof(_job) == TYPE_DICTIONARY:
+		_closed = _key(_job)
+	board.visible = true
+	card.visible = false
+
+
+## The texts on screen, for the tests and the level runs: "" for anything hidden.
+func displayed() -> Dictionary:
+	var out := {}
+	for key in ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info"]:
+		var l: Label = get(key)
+		out[key] = l.text if l.is_visible_in_tree() else ""
+	return out

@@ -15,6 +15,9 @@ const THEME := preload("res://assets/theme/hud_theme.tres")
 const RIGHT := Color(0.55, 0.9, 0.55)
 const WRONG := Color(1.0, 0.55, 0.45)
 const INDICATIVE := "Values are indicative until checked against a named source."
+## The panel's top edge: under the home base's Vehicle area label, or under the HUD's top bar while a job is on site.
+const TOP := 330.0
+const TOP_ON_SITE := 112.0
 
 var panel: PanelContainer
 ## The board: family, scenario and house pickers.
@@ -59,9 +62,13 @@ func _init() -> void:
 	panel.theme = THEME
 	# Right column, under the home base's Vehicle area label: at the top left it covered the Office and Dispatch labels
 	# (A1 level run), so the play debrief moved to the left column to make room.
-	panel.position = Vector2(1920 - 16 - 640, 330)
+	panel.position = Vector2(1920 - 16 - 640, TOP)
 	panel.custom_minimum_size = Vector2(640, 0)
 	panel.size = Vector2(640, 0)
+	# A3c: a panel only ever grows, so it kept the board's height and the stops grid's width under a shorter card (C1 ran
+	# from y 112 to 970 with its lower half empty). It follows its content instead, each time the minimum changes, since a
+	# wrapped label settles its height a layout pass later (a single reset left the last line outside the panel).
+	panel.minimum_size_changed.connect(func() -> void: panel.reset_size.call_deferred())
 	add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
@@ -172,6 +179,9 @@ func show_state(state: Dictionary) -> void:
 	if on_site:
 		_closed = ""
 	var shown: bool = typeof(_job) == TYPE_DICTIONARY and (on_site or _key(_job) != _closed)
+	# A3c: on site the world shows the job site, not the home base's area labels, so the card starts under the HUD's top
+	# bar like the L2 claim panel; WM5 with every call wrong ran 18 px past the screen bottom from y 330.
+	panel.position.y = TOP_ON_SITE if on_site else TOP
 	board.visible = not shown
 	card.visible = shown
 	if shown:
@@ -202,6 +212,10 @@ func _fill_library() -> void:
 	for s in _library.get("stops", []):
 		var box := CheckBox.new()
 		box.text = String(s.get("label", ""))
+		# A3c: half the row each, wrapping a long label ("Blood work: hepatitis B vaccination" made the grid 641 px wide
+		# and pushed the panel 9 px off the screen).
+		box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.custom_minimum_size.x = 308
 		grid.add_child(box)
 		stop_boxes[String(s.get("id", ""))] = box
 	_fill_scenarios()
@@ -321,6 +335,10 @@ func _show_decisions(decisions: Array, can_call: bool) -> void:
 				var ids := [String(x.get("id", "")), String(o.get("id", ""))]
 				b.pressed.connect(func() -> void: _on_decision(ids[0], ids[1]))
 				row.add_child(b)
+				# A3c: a label longer than the row (C1's carpet option is 111 characters) wraps inside a full-row button.
+				if b.get_combined_minimum_size().x > row.custom_minimum_size.x:
+					b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					b.custom_minimum_size.x = row.custom_minimum_size.x
 				decision_buttons.append(b)
 			continue
 		var verdict := _label("%s Source: %s" % [made.get("why", ""), made.get("source", "")], true)
@@ -408,4 +426,13 @@ func displayed() -> Dictionary:
 			if c is Label:
 				lines.append((c as Label).text)
 	out["decisions"] = "\n".join(lines)
+	out["holds_content"] = holds_content()
 	return out
+
+
+## A3c: the panel encloses its content and lies on the screen (a level run once showed the card's last line below it).
+func holds_content() -> bool:
+	if not panel.visible:
+		return true
+	var box := panel.get_global_rect()
+	return box.encloses((panel.get_child(0) as Control).get_global_rect()) and get_viewport().get_visible_rect().encloses(box)

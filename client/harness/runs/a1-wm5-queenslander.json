@@ -1,6 +1,6 @@
 {
   "run_id": "a1-wm5-queenslander",
-  "purpose": "A1 library job WM5 (subfloor flooding under a raised timber house) on T3 (Queenslander, built 1880 to 1940s): the owner's business exists and the job board lists the service's library; the technician starts WM5 on T3 and the job site shows T3 built from the service's model (high set on stumps, stairs, verandah, iron hip roof), filmed from the front corner and the street; a water call sent before the safety stops is refused (stops-not-called); the technician calls the five stops the service requires (the scenario's structural check, PPE and licensed trade, plus asbestos and lead paint presumed for the house's age) and the service judges them right; calls Category 2, Class 2 and the service judges it right; finishes, and the card shows the debrief. Every value comes from the service.",
+  "purpose": "A1 library job WM5 (subfloor flooding under a raised timber house) on T3 (Queenslander, built 1880 to 1940s): the owner's business exists and the job board lists the service's library; the technician starts WM5 on T3 and the job site shows T3 built from the service's model (high set on stumps, stairs, verandah, iron hip roof), filmed from the front corner and the street; a water call sent before the safety stops is refused (stops-not-called); the technician calls the five stops the service requires (the scenario's structural check, PPE and licensed trade, plus asbestos and lead paint presumed for the house's age) and the service judges them right; calls Category 2, Class 2 and the service judges it right; calls the two decisions (what to expect on entry, and what the ventilation system means for drying) right, and the card shows each verdict with its S500:2021 source; finishes, and the card shows the debrief. Every value comes from the service.",
   "setup": {
     "goto": "briefing"
   },
@@ -55,10 +55,12 @@
         "waterClass": 2
       }
     },
+    {"raw": {"id": "a1-entry", "expectedRevision": 4, "type": "call-decision", "decisionId": "entry", "optionId": "shock-risk-sharp"}},
+    {"raw": {"id": "a1-system", "expectedRevision": 5, "type": "call-decision", "decisionId": "system", "optionId": "open-ventilate-outdoor"}},
     {
       "raw": {
         "id": "a1-finish",
-        "expectedRevision": 4,
+        "expectedRevision": 6,
         "type": "finish-job"
       }
     }
@@ -82,14 +84,21 @@
     {"after_action": 5, "response": "status", "equals": 200},
     {"after_action": 5, "path": "job.waterCall.correct", "equals": true},
     {"after_action": 6, "response": "status", "equals": 200},
-    {"after_action": 6, "path": "job.stage", "equals": "complete"},
-    {"after_action": 6, "path": "revision", "equals": 5},
-    {"after_action": 6, "path": "claim", "equals": null}
+    {"after_action": 6, "path": "job.decisions.0.call.correct", "equals": true},
+    {"after_action": 6, "path": "job.decisions.0.call.source", "equals": "S500:2021 10.7.5, 12.2.4"},
+    {"after_action": 7, "response": "status", "equals": 200},
+    {"after_action": 7, "path": "job.decisions.1.call.correct", "equals": true},
+    {"after_action": 7, "path": "job.decisions.1.call.source", "equals": "S500:2021 12.5.1"},
+    {"after_action": 8, "response": "status", "equals": 200},
+    {"after_action": 8, "path": "job.stage", "equals": "complete"},
+    {"after_action": 8, "path": "revision", "equals": 7},
+    {"after_action": 8, "path": "claim", "equals": null}
   ],
   "checkpoints": [
     {"name": "board-list", "after_action": 1, "camera": "wide"},
     {"name": "card-on-site", "after_action": 2, "camera": "house-wide"},
     {"name": "card-called", "after_action": 5, "camera": "house-front"},
-    {"name": "card-debrief", "after_action": 6, "camera": "wide"}
+    {"name": "card-decided", "after_action": 7, "camera": "house-side"},
+    {"name": "card-debrief", "after_action": 8, "camera": "wide"}
   ]
 }

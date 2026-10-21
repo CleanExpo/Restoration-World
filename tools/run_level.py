@@ -301,6 +301,7 @@ def missing_sources(state, table=STAT_SOURCES):
 
 
 JOB_BOARD_KEYS = ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info", "decisions"]
+# A3c: besides the texts, the layout: the board's panel holds all its content and lies on the screen, in every state.
 
 
 def expected_job_board(state):
@@ -308,6 +309,7 @@ def expected_job_board(state):
     library and no L2 claim in play; the card shows while a library job exists (runs never close a finished card), the
     list otherwise, on the first family's first scenario and that scenario's first house."""
     out = {k: "" for k in JOB_BOARD_KEYS}
+    out["holds_content"] = True
     home = state.get("homeBase") if isinstance(state.get("homeBase"), dict) else {}
     library = home.get("library")
     claim = state.get("claim")
@@ -474,6 +476,9 @@ def controls(spec, rec, avi, cp_dir, tmp):
         forged = copy.deepcopy(rec)
         forged["display"][job_cp]["job_board"]["stops_verdict"] = "Safety stops: Right."
         out.append(("job board shows a verdict the service never sent", any("display job_board" in p for p in check_display(spec, forged))))
+        forged = copy.deepcopy(rec)
+        forged["display"][job_cp]["job_board"]["holds_content"] = False
+        out.append(("job board content outside its panel", any("display job_board" in p for p in check_display(spec, forged))))
     # A3: only for runs with a called decision on screen.
     decided_cp = next((str(c["name"]) for c in spec.get("checkpoints", [])
                        if "Source: " in rec["display"].get(str(c["name"]), {}).get("job_board", {}).get("decisions", "")), None)

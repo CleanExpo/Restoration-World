@@ -105,3 +105,40 @@ func test_the_card_fits_the_screen_with_decisions_open_and_called() -> void:
 		var bottom := b.panel.position.y + b.panel.get_combined_minimum_size().y
 		assert_float(bottom).override_failure_message("%s card ends at y %d, below the 1080 px screen" % [job.scenarioId, bottom]).is_less_equal(1080.0)
 	b.free()
+
+
+## A3c: every scenario's card with both decisions open (the service's own jobs, harness open map), so the longest
+## prompts and option labels are laid out, not one chosen job.
+func test_every_scenario_card_fits_with_its_decisions_open() -> void:
+	var b := _board()
+	assert_int((_a1.open as Dictionary).size()).is_equal((_a1.library.scenarios as Array).size())
+	# The on-site card with every stop tick box (the widest card before the decisions) lies on the screen.
+	b.show_state(_state(_a1.onSite))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(b.holds_content()).override_failure_message("on-site card %s leaves the screen" % b.panel.get_global_rect()).is_true()
+	for id in _a1.open:
+		# The board, then a card with the stops grid (656 px wide), as a level run goes: the panel must shrink to the card
+		# and still hold it, whose prompts wrap again at the narrower width (C1 ran half empty to y 970, then lost its last
+		# line below the panel).
+		b.show_state(_state(null))
+		await await_idle_frame()
+		b.show_state(_state(_a1.onSite))
+		await await_idle_frame()
+		b.show_state(_state(_a1.open[id]))
+		await await_idle_frame()
+		await await_idle_frame()
+		await await_idle_frame()
+		var rect := b.panel.get_rect()
+		var need := b.panel.get_combined_minimum_size().y
+		assert_float(rect.size.y).override_failure_message("%s card is %d px tall for %d px of content" % [id, rect.size.y, need]).is_equal_approx(need, 1.0)
+		var content := b.card.get_global_rect().end.y
+		assert_float(content).override_failure_message("%s content ends at y %d, outside the panel ending at %d" % [id, content, rect.end.y]).is_less_equal(rect.end.y)
+		assert_float(rect.end.x).override_failure_message("%s card runs to x %d, off the screen" % [id, rect.end.x]).is_less_equal(1920.0)
+		assert_int(b.decision_buttons.size()).override_failure_message("%s shows no option buttons" % id).is_greater(0)
+		var bottom := b.panel.position.y + b.panel.get_combined_minimum_size().y
+		assert_float(bottom).override_failure_message("%s card ends at y %d, below the 1080 px screen" % [id, bottom]).is_less_equal(1080.0)
+		for x in b.decision_buttons:
+			var w := x.get_combined_minimum_size().x
+			assert_float(w).override_failure_message("%s button %s is %d px wide, wider than the 620 px row" % [id, x.text, w]).is_less_equal(620.0)
+	b.free()

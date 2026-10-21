@@ -25,11 +25,13 @@ for (const option of claim.options) {
 // longest verdicts): on site, after every call, and complete. client/harness/a1_library_job.json must equal it.
 // A3: each decision is called with a wrong option, found by asking the service, since the right one is not on the wire.
 // w1 is W1 on its first house with its decisions open after the stops and the water call, and the same job complete.
+// open (openCards) holds every scenario's job in that state, so the card can be laid out for each (A3c).
 const opened = scenario.replayWorld(arrive.slice(0, 1))
 if (!opened.ok) throw new Error('replay to a business refused: ' + opened.code)
 const library = opened.state.homeBase.library
 let a1: { library: unknown; onSite: unknown; called: unknown; complete: unknown; size: number } | null = null
 let w1: { open: unknown; complete: unknown } | null = null
+const openCards: Record<string, unknown> = {}
 for (const x of library.scenarios) {
   const start = [...arrive.slice(0, 1), { id: 'job-1', expectedRevision: 1, type: 'start-job', scenarioId: x.id, houseType: x.houses[0] }]
   const calls: Array<Record<string, unknown>> = [...start, { id: 'stops-1', expectedRevision: 2, type: 'call-stops', stops: [] }]
@@ -56,6 +58,7 @@ for (const x of library.scenarios) {
   const size = JSON.stringify([played[2].briefing, played[2].stopsCall, played[2].waterCall, played[2].decisions, played[2].keyDecisions]).length
   if (!a1 || size > a1.size) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
   if (x.id === 'W1') w1 = { open: played[3], complete: played[2] }
+  openCards[x.id] = played[3]
 }
 // decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({
@@ -63,5 +66,5 @@ console.log(JSON.stringify({
   onSite: claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent),
   after,
   decided,
-  a1: { library: a1!.library, onSite: a1!.onSite, called: a1!.called, complete: a1!.complete, w1 },
+  a1: { library: a1!.library, onSite: a1!.onSite, called: a1!.called, complete: a1!.complete, w1, open: openCards },
 }))

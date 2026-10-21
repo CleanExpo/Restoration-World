@@ -14,13 +14,17 @@ const onSite = scenario.replayWorld(arrive)
 if (!onSite.ok) throw new Error('replay to on-site refused: ' + onSite.code)
 const claim = onSite.state.claim
 const after: Record<string, number[]> = {}
+let decided: unknown = null
 for (const option of claim.options) {
   const r = scenario.replayWorld([...arrive, { id: 'decide-1', expectedRevision: 2, type: 'decide-claim', optionId: option.id }])
   if (!r.ok) throw new Error(`decide-claim ${option.id} refused: ${r.code}`)
   after[option.id] = r.state.claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent)
+  if (option.id === 'dry-in-place') decided = r.state.claim
 }
+// decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({
   zones: claim.zones.map((z: Record<string, unknown>) => ({ id: z.id, label: z.label, wetAreaPercent: z.wetAreaPercent })),
   onSite: claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent),
   after,
+  decided,
 }))

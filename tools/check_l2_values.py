@@ -1,12 +1,16 @@
 """L2 value drift check (L2 review round 3, note 7): the claim audit draws the zone states listed in
 client/harness/l2_zone_values.json; this check fails when that file and the service's own reducer disagree, so a change
-to the service's zones or outcomes cannot leave the audit passing on old values.
+to the service's zones or outcomes cannot leave the audit passing on old values. It also fails when
+client/harness/l2_decided_claim.json (the decided claim the UI audit and the reel's checks read) is not the service's
+claim after dry-in-place, title included (Burst Hose R1).
 
 tools/l2_values.ts replays ordinary commands through the service's scenario.ts with the service's tsx and prints the
 zones on arrival and each option's drying progress; the file must equal that output exactly.
 
-Usage: python tools/check_l2_values.py [--values FILE] [--control]
-  --control  also checks that a copy of the file with one changed value is rejected.
+Usage: python tools/check_l2_values.py [--values FILE] [--control] [--write-decided]
+  --control        also checks that a copy of the values file with one changed value, and a copy of the decided claim
+                   with a changed title, are each rejected.
+  --write-decided  rewrites l2_decided_claim.json from the service (the only way that file changes), then checks.
 Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
 """
 import json
@@ -23,6 +27,7 @@ SERVICE = r"D:\Restoration World\rw-service"
 SCENARIO = os.path.join(SERVICE, "apps", "web", "src", "lib", "restoration-world", "scenario.ts")
 TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.mjs")
 VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
+DECIDED = os.path.join(ROOT, "client", "harness", "l2_decided_claim.json")
 
 
 def service_values():
@@ -55,10 +60,24 @@ def drift(path, want):
     return out
 
 
+def decided_drift(path, want):
+    with open(path, encoding="utf-8") as f:
+        have = json.load(f)
+    if have == want:
+        return []
+    return [f"decided claim {key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}"
+            for key in sorted(set(have) | set(want)) if have.get(key) != want.get(key)]
+
+
 def main():
     values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
     want = service_values()
-    problems = drift(values, want)
+    decided = want.pop("decided")
+    if "--write-decided" in sys.argv:
+        with open(DECIDED, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(decided, indent=1, ensure_ascii=False) + "\n")
+        print("wrote", DECIDED, "from the service")
+    problems = drift(values, want) + decided_drift(DECIDED, decided)
     for p in problems:
         print("DRIFT", p)
     ok = not problems
@@ -74,7 +93,18 @@ def main():
         finally:
             os.remove(tmp)
         print("control one changed drying value:", "caught" if caught else "NOT CAUGHT")
-        ok = ok and caught
+        with open(DECIDED, encoding="utf-8") as f:
+            forged = json.load(f)
+        forged["title"] = "Burst washing machine hose: laundry and lounge"
+        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-decided-")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(forged, f)
+        try:
+            title_caught = any(p.startswith("decided claim title:") for p in decided_drift(tmp, decided))
+        finally:
+            os.remove(tmp)
+        print("control decided claim with the old title:", "caught" if title_caught else "NOT CAUGHT")
+        ok = ok and caught and title_caught
     print("L2 VALUES:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

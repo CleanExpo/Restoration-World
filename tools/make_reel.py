@@ -33,6 +33,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_harness as rh  # noqa: E402
+from phase4_check import gate_env  # noqa: E402  (APPDATA for Godot's user:// folder under the done gate)
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 REEL_S = 60.0  # the sum of the shot lengths in client/harness/demo_reel.gd SHOTS
@@ -96,11 +97,11 @@ def log_problems(log, lapse):
     return found
 
 
-def film(cmd, log_path, timeout):
+def film(cmd, log_path, timeout, env=None):
     """Runs cmd with all its output in log_path. Returns its exit code, or None when it ran past timeout seconds; then it
     and every process it started are killed."""
     with open(log_path, "w", encoding="utf-8") as log:
-        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
         try:
             return proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -143,7 +144,7 @@ def main():
             os.remove(f)
     started = time.monotonic()
     code = film([rh.GODOT, "--path", rh.CLIENT, "--write-movie", avi, "--fixed-fps", str(FPS),
-                 "--resolution", f"{WIDTH}x{HEIGHT}", "--script", "res://harness/demo_reel.gd"], log_path, FILM_TIMEOUT_S)
+                 "--resolution", f"{WIDTH}x{HEIGHT}", "--script", "res://harness/demo_reel.gd"], log_path, FILM_TIMEOUT_S, gate_env())
     took = time.monotonic() - started
     with open(log_path, encoding="utf-8", errors="replace") as f:
         log = f.read()

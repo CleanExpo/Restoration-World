@@ -172,6 +172,7 @@ func _ready() -> void:
 	_panel = RWClaimPanel.new()
 	add_child(_panel)
 	_panel.option_chosen.connect(choose)
+	_panel.category_called.connect(call_category)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
 	_client.ordered = true
@@ -500,6 +501,13 @@ func choose(option_id: String) -> Dictionary:
 ## The command a choice sends. The id names the revision and option, so a repeated click is one the service can refuse.
 static func decision_command(option_id: String, revision: int) -> Dictionary:
 	return RWTypes.decide_claim("ui-decide-%d-%s" % [revision, option_id], revision, option_id)
+
+
+## B1: a person called the water's Category on a built job. The service judges the call; the card shows its verdict.
+func call_category(category: int) -> Dictionary:
+	var r: Dictionary = await _client.send(RWTypes.call_category("ui-call-%d-%d" % [_shown_revision, category], _shown_revision, category))
+	_panel.show_send_result(r)
+	return r
 
 
 func _show(state: Dictionary) -> void:

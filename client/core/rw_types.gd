@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "098d83d8027b3696f7552e18daa3d66ea384833878934f1f9c5daf3d93706465"
-const SCHEMA_VERSION := 2
+const SCHEMA_SHA256 := "04547120efe05aa9c832c2e480948eb55873221af6a2af9bc8a16b72def48da8"
+const SCHEMA_VERSION := 3
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -23,16 +23,19 @@ const COMMANDTYPE_REFLECT := "reflect"
 const COMMANDTYPE_COMPLETE := "complete"
 const COMMANDTYPE_CREATE_BUSINESS := "create-business"
 const COMMANDTYPE_ENTER_CLAIM := "enter-claim"
+const COMMANDTYPE_CALL_CATEGORY := "call-category"
 const COMMANDTYPE_DECIDE_CLAIM := "decide-claim"
 const COMMANDTYPE_COMPLETE_CLAIM := "complete-claim"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "decide-claim", "complete-claim"]
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
 const RESULTCODE_STALE_REVISION := "stale-revision"
 const RESULTCODE_INVALID_STAGE := "invalid-stage"
 const RESULTCODE_INVALID_ADDRESS := "invalid-address"
-const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address"]
+const RESULTCODE_CATEGORY_NOT_CALLED := "category-not-called"
+const RESULTCODE_CATEGORY_ALREADY_CALLED := "category-already-called"
+const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
 const SERVICECODE_ALL: Array[String] = ["permission-denied"]
@@ -90,6 +93,16 @@ const OPTIONID_REPLACE_FLOORING := "replace-flooring"
 const OPTIONID_POWER_ON_SHORTCUT := "power-on-shortcut"
 const OPTIONID_ALL: Array[String] = ["dry-in-place", "lift-and-dry", "replace-flooring", "power-on-shortcut"]
 
+const WATERSOURCE_SUPPLY_HOSE := "supply-hose"
+const WATERSOURCE_DRAIN_HOSE := "drain-hose"
+const WATERSOURCE_ALL: Array[String] = ["supply-hose", "drain-hose"]
+
+const TIMEBEFOREARRIVAL_SAME_DAY := "same-day"
+const TIMEBEFOREARRIVAL_FOUR_WARM_DAYS := "four-warm-days"
+const TIMEBEFOREARRIVAL_ALL: Array[String] = ["same-day", "four-warm-days"]
+
+const WATERCATEGORY_ALL: Array[int] = [1, 2, 3]
+
 const WORLD_STATE_KEYS: Array[String] = ["schemaVersion", "scenarioVersion", "source", "role", "stage", "revision", "warehouse", "consequence", "progression", "professionalEvidence", "business", "person", "homeBase", "claim", "history"]
 
 static func decide(id: String, expected_revision: int, choice: String) -> Dictionary:
@@ -108,6 +121,17 @@ static func create_business(id: String, expected_revision: int, name: String, ad
 
 static func enter_claim(id: String, expected_revision: int) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_ENTER_CLAIM}
+
+## B1: a job from the job builder. The service picks the job for this pair of choices.
+static func enter_job(id: String, expected_revision: int, water_source: String, time_before_arrival: String) -> Dictionary:
+	assert(WATERSOURCE_ALL.has(water_source) and TIMEBEFOREARRIVAL_ALL.has(time_before_arrival))
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_ENTER_CLAIM,
+		"setup": {"waterSource": water_source, "timeBeforeArrival": time_before_arrival}}
+
+## B1: the technician's Category call. The service judges it.
+static func call_category(id: String, expected_revision: int, category: int) -> Dictionary:
+	assert(WATERCATEGORY_ALL.has(category))
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_CATEGORY, "category": category}
 
 ## The command names an option only. Its effects live in the service (L2 NEG-2a).
 static func decide_claim(id: String, expected_revision: int, option_id: String) -> Dictionary:

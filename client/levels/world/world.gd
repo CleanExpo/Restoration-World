@@ -59,6 +59,8 @@ func _ready() -> void:
 		send_play(RWTypes.create_business("ui-create-%d" % _client.revision(), _client.revision(), n, a)))
 	_play.enter_requested.connect(func() -> void:
 		send_play(RWTypes.enter_claim("ui-enter-%d" % _client.revision(), _client.revision())))
+	_play.job_requested.connect(func(source: String, time: String) -> void:
+		send_play(RWTypes.enter_job("ui-job-%d" % _client.revision(), _client.revision(), source, time)))
 	_play.complete_requested.connect(func() -> void:
 		send_play(RWTypes.complete_claim("ui-complete-%d" % _client.revision(), _client.revision())))
 	_play.next_view_requested.connect(next_view)

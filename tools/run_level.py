@@ -239,6 +239,8 @@ def expected_claim(claim):
         if o.get("id") == claim.get("chosenOptionId"):
             chosen = str(o.get("label", NONE))
     consequence = claim.get("consequence")
+    notes = claim.get("siteNotes") if isinstance(claim.get("siteNotes"), list) else []
+    judged = claim.get("categoryCall")
     return {
         "title": str(claim.get("title", NONE)),
         "site": f"Site: {claim.get('site', NONE)}",
@@ -246,6 +248,11 @@ def expected_claim(claim):
         "fee": f"Claim fee: {aud(int(claim['feeAud']))}" if "feeAud" in claim else f"Claim fee: {NONE}",
         "stage": f"Claim stage: {claim.get('stage', NONE)}",
         "evidence": f"Evidence level: {claim.get('evidenceLevel', NONE)}",
+        # B1 (claim_panel.gd NOTES_PREFIX, CALL_PREFIX): the notes while the call is due, the verdict until a plan is
+        # chosen; both empty on today's claim, which has no notes and no call.
+        "notes": ("On arrival: " + " ".join(str(n) for n in notes))
+                 if notes and claim.get("stage") == "on-site" and not isinstance(judged, dict) else "",
+        "call": f"Your Category call: {judged.get('why', NONE)}" if isinstance(judged, dict) and claim.get("stage") == "on-site" else "",
         "options": options,
         "chosen": f"Chosen: {chosen}",
         "consequence": f"Consequence: {consequence if isinstance(consequence, str) else NONE}",

@@ -17,6 +17,8 @@ const SCREEN := Vector2i(1920, 1080)
 ## The decided claim as the live service returns it (fresh live service, create-business, enter-claim, decide-claim
 ## dry-in-place, then GET /world; captured 21/10/2026).
 const REAL_CLAIM := "res://harness/l2_decided_claim.json"
+## B1: a level run whose assertions hold the job builder lists the live service sends (run_level.py checks them).
+const B1_RUN := "res://harness/runs/b1-drain-hose-four-warm-days.json"
 
 var fails: Array[String] = []
 
@@ -384,6 +386,30 @@ func audit_play(plant: Callable, label: String) -> bool:
 	var keys: Array = world._active().VIEWS.keys()
 	if after != keys[(keys.find(before) + 1) % keys.size()] or play.view_label.text != "View: " + after:
 		_fail("%s: Next view went from %s to %s and shows %s" % [label, before, after, JSON.stringify(play.view_label.text)])
+	# B1: the home base with the service's job builder, then a finished built job, where the builder comes back with the
+	# debrief. The verdict is a size probe as long as the service's longest.
+	var builder: Dictionary = {}
+	for a in JSON.parse_string(FileAccess.get_file_as_string(B1_RUN)).assertions:
+		if a.get("path") == "homeBase.jobBuilder":
+			builder = a.equals
+	var built := complete.duplicate(true)
+	built.merge({"setup": {"waterSource": "drain-hose", "timeBeforeArrival": "four-warm-days"}, "siteNotes": [],
+		"categoryCall": {"called": 2, "actual": 3, "accepted": [3], "correct": false, "why": "Too low: you called Category 2. "
+			+ "A call that is too low dries contaminated material in place, which puts people at risk. Used wash water that "
+			+ "sat four warm days is Category 3."}}, true)
+	for s in [["home base with a job builder", {"revision": 5, "stage": "briefing", "business": business, "claim": null,
+			"homeBase": {"areas": [], "jobBuilder": builder}}],
+			["complete with a job builder", {"revision": 6, "stage": "briefing", "business": business, "claim": built,
+			"homeBase": {"areas": [], "jobBuilder": builder}}]]:
+		rec._accept(s[1])
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		if not (_shown(play.source_pick) and _shown(play.time_pick) and _shown(play.build_button)):
+			_fail("%s: in state %s the job builder is not shown" % [label, s[0]])
+		if s[1].claim != null and not _shown(play.debrief):
+			_fail("%s: in state %s the debrief is not shown" % [label, s[0]])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
 	rec._accept(states[0][1])
 	await _settle()
 	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
@@ -395,10 +421,11 @@ func audit_play(plant: Callable, label: String) -> bool:
 	return true
 
 
-## Fails when the play bar or the start form, while shown, covers any other shown panel or line on screen: each Control
-## placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
+## Fails when the play bar, the start form or the debrief, while shown, covers any other shown panel or line on screen:
+## each Control placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
 func _overlaps(world: RWWorld, where: String) -> void:
-	for mine in [world._play.bar, world._play.form]:
+	var names := {world._play.bar: "bar", world._play.form: "form", world._play.debrief: "debrief"}
+	for mine in names:
 		if not _shown(mine):
 			continue
 		for layer in world.find_children("*", "CanvasLayer", true, false):
@@ -406,7 +433,7 @@ func _overlaps(world: RWWorld, where: String) -> void:
 				continue
 			for other in layer.get_children():
 				if other is Control and _shown(other) and (mine as Control).get_global_rect().intersects((other as Control).get_global_rect()):
-					_fail("%s the play %s %s overlaps %s %s" % [where, "bar" if mine == world._play.bar else "form",
+					_fail("%s the play %s %s overlaps %s %s" % [where, names[mine],
 						(mine as Control).get_global_rect(), layer.get_class() if layer.get_script() == null else layer.get_script().get_global_name(),
 						(other as Control).get_global_rect()])
 
@@ -494,6 +521,22 @@ func _controls() -> void:
 	await _control("refusal not shown", "a refused create-business shows nothing", func() -> void:
 		await audit_play(func(w: RWWorld, _s: String) -> void:
 			w._play.message.visibility_changed.connect(func() -> void: w._play.message.visible = false), "<control>"))
+	# B1: a job picker as wide as the old long labels made it, a debrief moved onto the business panel, and no builder.
+	await _control("job picker too wide", "in state home base with a job builder the play bar", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with a job builder":
+				w._play.source_pick.custom_minimum_size.x = 560, "<control>"))
+	await _control("debrief on the business panel", "in state complete with a job builder the play debrief", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "complete with a job builder":
+				w._play.debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+				w._play.debrief.grow_horizontal = Control.GROW_DIRECTION_END
+				w._play.debrief.offset_left = 16
+				w._play.debrief.offset_right = 16, "<control>"))
+	await _control("job builder hidden", "in state home base with a job builder the job builder is not shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with a job builder":
+				w._play.builder.visible = false, "<control>"))
 	# Gate review of a7d9d27: the play bar back in the claim card's column, and a Finish that ignores an error status.
 	await _control("play bar in the claim card column", "after a refused Finish the play bar", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:

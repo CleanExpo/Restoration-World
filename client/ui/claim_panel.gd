@@ -18,8 +18,15 @@ const WIDTH := 700
 ## Hover and keyboard-focus outline round a choosable option row; drawn outside the row so the card keeps its size.
 const ROW_ACCENT := Color(0.42, 0.65, 0.88)
 
+## B1: on a built job the card asks for the water's Category before any plan. The service judges it.
+const CALL_PROMPT := "Call the water's Category before you choose a plan:"
+const NOTES_PREFIX := "On arrival: "
+const CALL_PREFIX := "Your Category call: "
+
 ## A person chose an option row (SP-01, gap G3). The claim site sends the service the command; this panel decides nothing.
 signal option_chosen(option_id: String)
+## B1: a person called the Category (1, 2 or 3). The claim site sends it; the service judges it.
+signal category_called(category: int)
 
 var _fields := {}
 ## True while the claim the service sent is on site and the service answers, so its options can be chosen.
@@ -38,6 +45,15 @@ var _drying_note: Label
 ## P1-FAILED-CLAIM-DECISION-SILENT).
 var _notice: Label
 var _rows: Array = []
+## B1: true while the claim is a built job whose Category is not yet called. The plan rows wait for the call.
+var _needs_call := false
+## True from a call's press until the service answers or refuses it, so one press sends one call.
+var _call_sent := false
+var _call_box: VBoxContainer
+## The three Category buttons, built once (Category 1, 2, 3 in order).
+var _call_buttons: Array[Button] = []
+## The first button takes keyboard focus once when the call becomes due.
+var _call_focus_due := false
 ## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
 ## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
 var _row_source := ""
@@ -67,6 +83,21 @@ func _init() -> void:
 	var money := _flow(column)
 	for field in ["fee", "stage", "evidence"]:
 		_fields[field] = _cell(money)
+	_fields.notes = _label(column)
+	_call_box = VBoxContainer.new()
+	column.add_child(_call_box)
+	var prompt := _label(_call_box)
+	prompt.text = CALL_PROMPT
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	_call_box.add_child(buttons)
+	for category in RWTypes.WATERCATEGORY_ALL:
+		var b := Button.new()
+		b.text = "Category %d" % category
+		b.pressed.connect(_on_call.bind(category))
+		buttons.add_child(b)
+		_call_buttons.append(b)
+	_fields.call = _label(column)
 	_heading = _label(column)
 	_drying_note = _label(column)
 	_drying_note.text = DRYING_NOTE
@@ -112,6 +143,22 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
 	_on_site = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
+	# The card has no room for the notes and the verdict beside a decided plan (B1 run: the learning outcome fell below the
+	# screen edge). So the notes show while the call is due, the verdict until a plan is chosen; the debrief repeats both.
+	var notes: Array = claim.get("siteNotes", []) if typeof(claim.get("siteNotes")) == TYPE_ARRAY else []
+	var judged: Variant = claim.get("categoryCall")
+	_fields.notes.text = NOTES_PREFIX + " ".join(PackedStringArray(notes.map(func(n: Variant) -> String: return String(n)))) \
+			if not notes.is_empty() and _on_site and typeof(judged) != TYPE_DICTIONARY else ""
+	_fields.notes.visible = _fields.notes.text != ""
+	_fields.call.text = CALL_PREFIX + String(judged.get("why", NONE)) if typeof(judged) == TYPE_DICTIONARY and _on_site else ""
+	_fields.call.visible = _fields.call.text != ""
+	if typeof(judged) == TYPE_DICTIONARY:
+		var right: bool = judged.get("correct") == true
+		_fields.call.add_theme_color_override("font_color", Color(0.55, 0.9, 0.6) if right else Color(1.0, 0.55, 0.45))
+	var needs := typeof(claim.get("setup")) == TYPE_DICTIONARY and typeof(judged) != TYPE_DICTIONARY
+	if needs != _needs_call:
+		_call_sent = false
+	_needs_call = needs
 	if var_to_str(options) != _row_source:
 		_row_source = var_to_str(options)
 		for row in _rows:
@@ -141,7 +188,11 @@ func show_send_result(r: Dictionary) -> void:
 	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
 	if r.get("ok", false) and not (typeof(body) == TYPE_DICTIONARY and body.get("ok") == false):
 		_notice.text = ""
-	elif status == 0 or status >= 500:
+		return
+	# A call that did not go through may be sent again.
+	_call_sent = false
+	_apply_choosable()
+	if status == 0 or status >= 500:
 		_notice.text = "Your choice did not reach the service (%s). Choose again when it answers." % (
 			"no answer" if status == 0 else "HTTP %d" % status)
 	else:
@@ -158,9 +209,27 @@ func set_link_ok(ok: bool) -> void:
 ## Rows are choosable while the claim is on site and the service answers; the heading says which.
 func _apply_choosable() -> void:
 	var was := _choosable
-	_choosable = _on_site and _link_ok
+	_choosable = _on_site and _link_ok and not _needs_call
+	var calling := _on_site and _needs_call
+	var was_calling := _call_box.visible
+	_call_box.visible = calling
+	for b in _call_buttons:
+		b.disabled = not _link_ok or _call_sent
+		b.focus_mode = Control.FOCUS_ALL if calling and not b.disabled else Control.FOCUS_NONE
+	# Category 1 takes keyboard focus once when the call becomes due, as the first plan row does after it.
+	if calling and not was_calling:
+		_call_focus_due = true
+	elif not calling:
+		_call_focus_due = false
+	if _call_focus_due and visible and _call_buttons[0].is_visible_in_tree() and not _call_buttons[0].disabled:
+		_call_focus_due = false
+		var focused: Control = get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if not _call_buttons.has(focused):
+			_call_buttons[0].grab_focus()
 	if _choosable:
 		_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter"
+	elif calling:
+		_heading.text = "Decision card (simulation): call the Category first"
 	elif _on_site:
 		_heading.text = "Decision card (simulation): waiting for the service"
 	else:
@@ -225,6 +294,20 @@ func _option_row(option: Dictionary) -> Dictionary:
 	for c in row_panel.find_children("*", "Control", true, false):
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
+
+
+## B1: a Category button was pressed. Sends one call while the call is due and the service answers.
+func _on_call(category: int) -> void:
+	if not (_on_site and _needs_call and _link_ok) or _call_sent:
+		return
+	_call_sent = true
+	_apply_choosable()
+	category_called.emit(category)
+
+
+## The three Category buttons, in order (the UI audit and tests press them).
+func call_buttons() -> Array[Button]:
+	return _call_buttons
 
 
 ## A left click, or Enter or Space with the row focused, chooses the row while the claim is on site.

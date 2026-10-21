@@ -158,8 +158,9 @@ func _init() -> void:
 	view_label = Label.new()
 	views.add_child(view_label)
 
-	# Left column, just above the business panel and growing up, wide enough to stay short: at the top right it covered the
-	# Vehicle area label (B1 run, home-after), and the bottom right is the A1 job board's.
+	# Above the business and build panels, growing up, as wide as the space left of the A1 job board so it stays short: at
+	# the top right it covered the Vehicle area label, and at 690 px wide the four-warm-days debrief grew tall enough to
+	# cover the Dispatch and Drying storage labels (B1 runs, home-after).
 	debrief = PanelContainer.new()
 	debrief.theme = THEME
 	debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -169,13 +170,13 @@ func _init() -> void:
 	debrief.offset_bottom = -244
 	add_child(debrief)
 	var lines := VBoxContainer.new()
-	lines.custom_minimum_size.x = 690
+	lines.custom_minimum_size.x = 1210
 	lines.add_theme_constant_override("separation", 6)
 	debrief.add_child(lines)
 	for key in ["heading", "title", "call", "plan", "consequence", "learning"]:
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 674
+		l.custom_minimum_size.x = 1194
 		lines.add_child(l)
 		debrief_lines[key] = l
 	debrief_lines.heading.text = "Debrief: your last job (simulation)"

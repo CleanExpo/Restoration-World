@@ -62,8 +62,14 @@ def stop(proc):
 
 
 def fetch_evidence(url):
-    with urllib.request.urlopen(url + "/test/evidence", timeout=5) as resp:
-        return resp.read()
+    # A read-only GET, so a longer wait cannot change what is checked. Runs on 21/10/2026 saw the service stall more
+    # than 5 s mid-answer (131 KB) just after the filmed client exited; a slow fetch is logged, not hidden.
+    t0 = time.monotonic()
+    with urllib.request.urlopen(url + "/test/evidence", timeout=30) as resp:
+        body = resp.read()
+    if time.monotonic() - t0 > 5:
+        print(f"slow evidence fetch: {time.monotonic() - t0:.1f} s", file=sys.stderr)
+    return body
 
 
 def run_client(run_file, record, service_url):

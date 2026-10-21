@@ -300,7 +300,7 @@ def missing_sources(state, table=STAT_SOURCES):
     return out
 
 
-JOB_BOARD_KEYS = ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info"]
+JOB_BOARD_KEYS = ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info", "decisions"]
 
 
 def expected_job_board(state):
@@ -317,13 +317,24 @@ def expected_job_board(state):
     if isinstance(job, dict):
         on_site = job.get("stage") == "on-site"
         stops, water = job.get("stopsCall"), job.get("waterCall")
+        decisions = job.get("decisions", [])
+        # A3: the decisions show once the stops and any water call are made, and take the briefing's place.
+        shown = bool(decisions) and stops is not None and (not job.get("needsWaterCall") or water is not None)
         out["card_title"] = f"Job: {job['title']} ({job['scenarioId']} on {job['houseType']})"
-        out["briefing"] = "\n".join(job.get("briefing", [])) if on_site else ""
+        out["briefing"] = "\n".join(job.get("briefing", [])) if on_site and not shown else ""
         out["stops_verdict"] = "Safety stops: " + stops["why"] if stops else ""
         out["water_verdict"] = "Water call: " + water["why"] if water else ""
+        if shown:
+            lines = []
+            for x in decisions:
+                lines.append(x["prompt"])
+                if x.get("call"):
+                    lines.append(f"{x['call']['why']} Source: {x['call']['source']}")
+            out["decisions"] = "\n".join(lines)
         if not on_site:
             right = int(bool(stops and stops.get("correct"))) + int(bool(water and water.get("correct")))
-            out["debrief"] = (f"Debrief: {right} of {2 if job.get('needsWaterCall') else 1} calls right. "
+            right += sum(1 for x in decisions if x.get("call") and x["call"].get("correct"))
+            out["debrief"] = (f"Debrief: {right} of {(2 if job.get('needsWaterCall') else 1) + len(decisions)} calls right. "
                               f"What the full job decides: {job.get('keyDecisions', '-')}.")
         return out
     family = library["families"][0]["id"]
@@ -463,6 +474,16 @@ def controls(spec, rec, avi, cp_dir, tmp):
         forged = copy.deepcopy(rec)
         forged["display"][job_cp]["job_board"]["stops_verdict"] = "Safety stops: Right."
         out.append(("job board shows a verdict the service never sent", any("display job_board" in p for p in check_display(spec, forged))))
+    # A3: only for runs with a called decision on screen.
+    decided_cp = next((str(c["name"]) for c in spec.get("checkpoints", [])
+                       if "Source: " in rec["display"].get(str(c["name"]), {}).get("job_board", {}).get("decisions", "")), None)
+    if decided_cp:
+        forged = copy.deepcopy(rec)
+        board = forged["display"][decided_cp]["job_board"]
+        board["decisions"] = board["decisions"].replace("Not this one.", "Right.", 1) if "Not this one." in board["decisions"] \
+            else board["decisions"].replace("Right.", "Not this one.", 1)
+        out.append(("job board shows a decision verdict the service never sent",
+                    any("display job_board" in p for p in check_display(spec, forged))))
     # A2c: only for runs with the job site on screen.
     house_cp = next((str(c["name"]) for c in spec.get("checkpoints", []) if rec["display"].get(str(c["name"]), {}).get("house")), None)
     if house_cp:

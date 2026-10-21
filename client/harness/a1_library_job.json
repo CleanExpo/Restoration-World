@@ -1218,120 +1218,430 @@
   ]
  },
  "onSite": {
-  "scenarioId": "WM5",
-  "houseType": "T3",
-  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
-  "family": "water-mould",
+  "scenarioId": "W7",
+  "houseType": "T6",
+  "title": "Overflow from the unit above: Low-rise strata walk-up flats",
+  "family": "water",
   "stage": "on-site",
   "briefing": [
-   "The job: Subfloor flooding under a raised timber house.",
-   "Affected: Subfloor, bearers, timber floor.",
-   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
-   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+   "The job: Overflow from the unit above.",
+   "Affected: Ceilings, walls, flooring; shared services.",
+   "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+   "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
   ],
   "needsWaterCall": true,
   "callsClass": true,
   "stopsCall": null,
   "waterCall": null,
-  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "decisions": [
+   {
+    "id": "authority",
+    "prompt": "Who can authorise work on the shared ceiling between the units?",
+    "options": [
+     {
+      "id": "tenant",
+      "label": "The tenant below"
+     },
+     {
+      "id": "owners-corp",
+      "label": "The owners corporation (body corporate)"
+     },
+     {
+      "id": "nobody",
+      "label": "Nobody needs to; start now"
+     }
+    ],
+    "call": null
+   },
+   {
+    "id": "records",
+    "prompt": "What records do you keep for a loss that crosses two units?",
+    "options": [
+     {
+      "id": "both-units",
+      "label": "A moisture map of both units, with readings and photos"
+     },
+     {
+      "id": "our-unit",
+      "label": "Readings in the unit we were called to"
+     }
+    ],
+    "call": null
+   }
+  ],
+  "keyDecisions": "Authority to act (body corporate), cross-unit liability, records",
   "evidenceLevel": "indicative"
  },
  "called": {
-  "scenarioId": "WM5",
-  "houseType": "T3",
-  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
-  "family": "water-mould",
+  "scenarioId": "W7",
+  "houseType": "T6",
+  "title": "Overflow from the unit above: Low-rise strata walk-up flats",
+  "family": "water",
   "stage": "on-site",
   "briefing": [
-   "The job: Subfloor flooding under a raised timber house.",
-   "Affected: Subfloor, bearers, timber floor.",
-   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
-   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+   "The job: Overflow from the unit above.",
+   "Affected: Ceilings, walls, flooring; shared services.",
+   "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+   "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
   ],
   "needsWaterCall": true,
   "callsClass": true,
   "stopsCall": {
    "called": [],
    "required": [
-    "STRUC",
+    "ELEC",
     "ASB",
     "LEAD",
-    "PPE",
     "TRADE"
    ],
    "missed": [
-    "STRUC",
+    "ELEC",
     "ASB",
     "LEAD",
-    "PPE",
     "TRADE"
    ],
    "extra": [],
    "correct": false,
-   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   "why": "Missed 4 of 4: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
   },
   "waterCall": {
    "category": 1,
    "waterClass": 1,
    "acceptedCategories": [
+    1,
     2
    ],
    "acceptedClasses": [
     2
    ],
    "correct": false,
-   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+   "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
   },
-  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "decisions": [
+   {
+    "id": "authority",
+    "prompt": "Who can authorise work on the shared ceiling between the units?",
+    "options": [
+     {
+      "id": "tenant",
+      "label": "The tenant below"
+     },
+     {
+      "id": "owners-corp",
+      "label": "The owners corporation (body corporate)"
+     },
+     {
+      "id": "nobody",
+      "label": "Nobody needs to; start now"
+     }
+    ],
+    "call": {
+     "optionId": "tenant",
+     "rightOptionId": "owners-corp",
+     "correct": false,
+     "source": "UNV (state strata law, not yet read)",
+     "why": "Not this one. The right call: The owners corporation (body corporate). Shared property belongs to the owners corporation. State strata law decides who may order work."
+    }
+   },
+   {
+    "id": "records",
+    "prompt": "What records do you keep for a loss that crosses two units?",
+    "options": [
+     {
+      "id": "both-units",
+      "label": "A moisture map of both units, with readings and photos"
+     },
+     {
+      "id": "our-unit",
+      "label": "Readings in the unit we were called to"
+     }
+    ],
+    "call": {
+     "optionId": "our-unit",
+     "rightOptionId": "both-units",
+     "correct": false,
+     "source": "S500:2021 10.6.3, 1.2.2",
+     "why": "Not this one. The right call: A moisture map of both units, with readings and photos. Follow the water from its source and record the wet and the dry areas wherever they are."
+    }
+   }
+  ],
+  "keyDecisions": "Authority to act (body corporate), cross-unit liability, records",
   "evidenceLevel": "indicative"
  },
  "complete": {
-  "scenarioId": "WM5",
-  "houseType": "T3",
-  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
-  "family": "water-mould",
+  "scenarioId": "W7",
+  "houseType": "T6",
+  "title": "Overflow from the unit above: Low-rise strata walk-up flats",
+  "family": "water",
   "stage": "complete",
   "briefing": [
-   "The job: Subfloor flooding under a raised timber house.",
-   "Affected: Subfloor, bearers, timber floor.",
-   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
-   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+   "The job: Overflow from the unit above.",
+   "Affected: Ceilings, walls, flooring; shared services.",
+   "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+   "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
   ],
   "needsWaterCall": true,
   "callsClass": true,
   "stopsCall": {
    "called": [],
    "required": [
-    "STRUC",
+    "ELEC",
     "ASB",
     "LEAD",
-    "PPE",
     "TRADE"
    ],
    "missed": [
-    "STRUC",
+    "ELEC",
     "ASB",
     "LEAD",
-    "PPE",
     "TRADE"
    ],
    "extra": [],
    "correct": false,
-   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   "why": "Missed 4 of 4: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
   },
   "waterCall": {
    "category": 1,
    "waterClass": 1,
    "acceptedCategories": [
+    1,
     2
    ],
    "acceptedClasses": [
     2
    ],
    "correct": false,
-   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+   "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
   },
-  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "decisions": [
+   {
+    "id": "authority",
+    "prompt": "Who can authorise work on the shared ceiling between the units?",
+    "options": [
+     {
+      "id": "tenant",
+      "label": "The tenant below"
+     },
+     {
+      "id": "owners-corp",
+      "label": "The owners corporation (body corporate)"
+     },
+     {
+      "id": "nobody",
+      "label": "Nobody needs to; start now"
+     }
+    ],
+    "call": {
+     "optionId": "tenant",
+     "rightOptionId": "owners-corp",
+     "correct": false,
+     "source": "UNV (state strata law, not yet read)",
+     "why": "Not this one. The right call: The owners corporation (body corporate). Shared property belongs to the owners corporation. State strata law decides who may order work."
+    }
+   },
+   {
+    "id": "records",
+    "prompt": "What records do you keep for a loss that crosses two units?",
+    "options": [
+     {
+      "id": "both-units",
+      "label": "A moisture map of both units, with readings and photos"
+     },
+     {
+      "id": "our-unit",
+      "label": "Readings in the unit we were called to"
+     }
+    ],
+    "call": {
+     "optionId": "our-unit",
+     "rightOptionId": "both-units",
+     "correct": false,
+     "source": "S500:2021 10.6.3, 1.2.2",
+     "why": "Not this one. The right call: A moisture map of both units, with readings and photos. Follow the water from its source and record the wet and the dry areas wherever they are."
+    }
+   }
+  ],
+  "keyDecisions": "Authority to act (body corporate), cross-unit liability, records",
   "evidenceLevel": "indicative"
+ },
+ "w1": {
+  "open": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative"
+  },
+  "complete": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "complete",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": {
+      "optionId": "one",
+      "rightOptionId": "three-four",
+      "correct": false,
+      "source": "S500:2021 12.5.3",
+      "why": "Not this one. The right call: 3 or 4. One for the room, plus one for each 4.5 to 6.5 m2 of wet floor, rounded up: 1 plus 2 to 3."
+     }
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative"
+  }
  }
 }

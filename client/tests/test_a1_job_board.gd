@@ -154,7 +154,8 @@ func test_debrief_then_back_to_the_board_until_the_next_job() -> void:
 	var b := _board()
 	b.show_state(_state(_a1.complete))
 	await await_idle_frame()
-	assert_str(b.displayed().debrief).contains("Debrief: 0 of 2 calls right.")
+	# The stops, the water call and the job's two decisions (A3), every one called wrong.
+	assert_str(b.displayed().debrief).contains("Debrief: 0 of 4 calls right.")
 	assert_str(b.displayed().debrief).contains(String(_a1.complete.keyDecisions))
 	assert_bool(b.finish_button.visible).is_false()
 	b.back_button.pressed.emit()

@@ -1,0 +1,66 @@
+{
+  "run_id": "a3-w1-decisions",
+  "purpose": "A3 library job decisions: W1 (burst washing machine hose, Category 1) on T1. The technician starts the job and calls the two stops the service requires (ELEC, TRADE); a decision sent before the water call is refused (water-not-called); the water call, Category 1 Class 2, is judged right; finish sent with the decisions open is refused (decisions-open); the job card shows both decisions with their options; the carpet decision is called wrong (throw out the carpet and the underlay) and the air movers right (3 or 4), and the card shows each verdict with its reason and its S500:2021 source; finish, and the debrief reads 3 of 4 calls right. Every value comes from the service.",
+  "setup": {
+    "goto": "briefing"
+  },
+  "actions": [
+    {
+      "raw": {
+        "id": "a3-create",
+        "expectedRevision": 0,
+        "type": "create-business",
+        "name": "Fictional Restorers Pty Ltd",
+        "address": {
+          "line1": "12 Fictional Road",
+          "suburb": "Fortitude Valley",
+          "region": "QLD",
+          "postcode": "4006",
+          "country": "AU"
+        }
+      }
+    },
+    {"raw": {"id": "a3-start", "expectedRevision": 1, "type": "start-job", "scenarioId": "W1", "houseType": "T1"}},
+    {"raw": {"id": "a3-stops", "expectedRevision": 2, "type": "call-stops", "stops": ["ELEC", "TRADE"]}},
+    {"raw": {"id": "a3-early-decision", "expectedRevision": 3, "type": "call-decision", "decisionId": "carpet", "optionId": "dry-in-place"}},
+    {"raw": {"id": "a3-water", "expectedRevision": 3, "type": "call-water", "category": 1, "waterClass": 2}},
+    {"raw": {"id": "a3-early-finish", "expectedRevision": 4, "type": "finish-job"}},
+    {"raw": {"id": "a3-carpet", "expectedRevision": 4, "type": "call-decision", "decisionId": "carpet", "optionId": "discard-both"}},
+    {"raw": {"id": "a3-air-movers", "expectedRevision": 5, "type": "call-decision", "decisionId": "air-movers", "optionId": "three-four"}},
+    {"raw": {"id": "a3-finish", "expectedRevision": 6, "type": "finish-job"}}
+  ],
+  "assertions": [
+    {"after_action": 1, "response": "status", "equals": 200},
+    {"after_action": 2, "response": "status", "equals": 200},
+    {"after_action": 2, "path": "job.scenarioId", "equals": "W1"},
+    {"after_action": 2, "path": "job.houseType", "equals": "T1"},
+    {"after_action": 2, "path": "job.decisions.0.call", "equals": null},
+    {"after_action": 2, "path": "job.decisions.1.call", "equals": null},
+    {"after_action": 3, "response": "status", "equals": 200},
+    {"after_action": 3, "path": "job.stopsCall.correct", "equals": true},
+    {"after_action": 4, "response": "status", "equals": 409},
+    {"after_action": 4, "response": "code", "equals": "water-not-called"},
+    {"after_action": 4, "path": "revision", "equals": 3},
+    {"after_action": 5, "response": "status", "equals": 200},
+    {"after_action": 5, "path": "job.waterCall.correct", "equals": true},
+    {"after_action": 6, "response": "status", "equals": 409},
+    {"after_action": 6, "response": "code", "equals": "decisions-open"},
+    {"after_action": 6, "path": "job.stage", "equals": "on-site"},
+    {"after_action": 7, "response": "status", "equals": 200},
+    {"after_action": 7, "path": "job.decisions.0.call.correct", "equals": false},
+    {"after_action": 7, "path": "job.decisions.0.call.rightOptionId", "equals": "dry-in-place"},
+    {"after_action": 7, "path": "job.decisions.0.call.source", "equals": "S500:2021 16.3.7; Appendix C (informative)"},
+    {"after_action": 8, "response": "status", "equals": 200},
+    {"after_action": 8, "path": "job.decisions.1.call.correct", "equals": true},
+    {"after_action": 8, "path": "job.decisions.1.call.source", "equals": "S500:2021 12.5.3"},
+    {"after_action": 9, "response": "status", "equals": 200},
+    {"after_action": 9, "path": "job.stage", "equals": "complete"},
+    {"after_action": 9, "path": "revision", "equals": 7}
+  ],
+  "checkpoints": [
+    {"name": "card-on-site", "after_action": 2, "camera": "house-wide"},
+    {"name": "card-decisions-open", "after_action": 6, "camera": "house-front"},
+    {"name": "card-one-called", "after_action": 7, "camera": "house-side"},
+    {"name": "card-debrief", "after_action": 9, "camera": "wide"}
+  ]
+}

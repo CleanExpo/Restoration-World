@@ -156,6 +156,10 @@ REQUIRED = ["run_id", "run_file_sha256", "actions_run", "assertions_run", "asser
 def _dig(state, path):
     cur = state
     for part in path.split("."):
+        # A3: a list is indexed by a whole number ("job.decisions.0.call").
+        if isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+            cur = cur[int(part)]
+            continue
         if not isinstance(cur, dict) or part not in cur:
             return None
         cur = cur[part]

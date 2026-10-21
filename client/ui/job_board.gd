@@ -2,12 +2,13 @@ class_name RWJobBoard
 extends CanvasLayer
 ## A1 job board: the service's scenario library (homeBase.library) on the home base. The player picks a family, a
 ## scenario and a house the service says suits it, and starts the job. The job card then shows the service's briefing,
-## asks for the safety stops, then the water call where the job has water, and shows each verdict and the debrief as the
-## service sends them. Nothing is judged here: the board lists what the service sent and sends ids back.
+## asks for the safety stops, then the water call where the job has water, then each of the job's decisions (A3), and
+## shows each verdict and the debrief as the service sends them. Nothing is judged here: the board lists what the service sent and sends ids back.
 
 signal start_requested(scenario_id: String, house_type: String)
 signal stops_called(stops: Array)
 signal water_called(category: int, water_class: Variant)
+signal decision_called(decision_id: String, option_id: String)
 signal finish_requested
 
 const THEME := preload("res://assets/theme/hud_theme.tres")
@@ -37,6 +38,9 @@ var category_pick: OptionButton
 var class_pick: OptionButton
 var water_button: Button
 var water_verdict: Label
+## A3: one prompt per decision, its option buttons until it is called, then the service's verdict and source.
+var decisions_box: VBoxContainer
+var decision_buttons: Array[Button] = []
 var finish_button: Button
 var debrief: Label
 var back_button: Button
@@ -122,6 +126,9 @@ func _init() -> void:
 		class_pick.set_item_metadata(class_pick.item_count - 1, c)
 	water_verdict = _label("", true)
 	card.add_child(water_verdict)
+	decisions_box = VBoxContainer.new()
+	decisions_box.add_theme_constant_override("separation", 4)
+	card.add_child(decisions_box)
 	finish_button = Button.new()
 	finish_button.text = "Finish the job"
 	finish_button.pressed.connect(_on_finish)
@@ -273,13 +280,52 @@ func _show_job(job: Dictionary) -> void:
 	if water != null:
 		water_verdict.text = "Water call: " + String(water.get("why", ""))
 		water_verdict.add_theme_color_override("font_color", RIGHT if water.get("correct") else WRONG)
-	finish_button.visible = on_site and stops != null and (not needs_water or water != null)
+	var decisions: Array = job.get("decisions", [])
+	var calls_done: bool = stops != null and (not needs_water or water != null)
+	_show_decisions(decisions, on_site and calls_done)
+	decisions_box.visible = calls_done and not decisions.is_empty()
+	# A3: the decisions take the briefing's place, so the card still ends above the bottom of the screen (W7 ran 166 px
+	# past it with the briefing kept).
+	briefing.visible = on_site and not decisions_box.visible
+	var open := decisions.filter(func(x: Variant) -> bool: return x.get("call") == null).size()
+	finish_button.visible = on_site and calls_done and open == 0
 	debrief.visible = not on_site
 	back_button.visible = not on_site
 	if not on_site:
 		var right := (1 if stops != null and stops.get("correct") else 0) + (1 if water != null and water.get("correct") else 0)
-		debrief.text = "Debrief: %d of %d calls right. What the full job decides: %s." % [right, 2 if needs_water else 1,
-			job.get("keyDecisions", "-")]
+		for x in decisions:
+			right += 1 if x.get("call") != null and x.get("call").get("correct") else 0
+		debrief.text = "Debrief: %d of %d calls right. What the full job decides: %s." % [right,
+			(2 if needs_water else 1) + decisions.size(), job.get("keyDecisions", "-")]
+
+
+## Rebuilt from the job each time: a prompt per decision, then its options as buttons while it is open and the person
+## may call it, or the service's verdict once it is called.
+func _show_decisions(decisions: Array, can_call: bool) -> void:
+	for c in decisions_box.get_children():
+		decisions_box.remove_child(c)
+		c.queue_free()
+	decision_buttons.clear()
+	for x in decisions:
+		decisions_box.add_child(_label(String(x.get("prompt", "")), true))
+		var made: Variant = x.get("call")
+		if made == null:
+			if not can_call:
+				continue
+			var row := HFlowContainer.new()
+			row.custom_minimum_size.x = 620
+			decisions_box.add_child(row)
+			for o in x.get("options", []):
+				var b := Button.new()
+				b.text = String(o.get("label", ""))
+				var ids := [String(x.get("id", "")), String(o.get("id", ""))]
+				b.pressed.connect(func() -> void: _on_decision(ids[0], ids[1]))
+				row.add_child(b)
+				decision_buttons.append(b)
+			continue
+		var verdict := _label("%s Source: %s" % [made.get("why", ""), made.get("source", "")], true)
+		verdict.add_theme_color_override("font_color", RIGHT if made.get("correct") else WRONG)
+		decisions_box.add_child(verdict)
 
 
 func _apply_sent() -> void:
@@ -288,6 +334,8 @@ func _apply_sent() -> void:
 		(stop_boxes[id] as CheckBox).disabled = _sent or not stops_open
 	stops_button.disabled = _sent
 	water_button.disabled = _sent
+	for b in decision_buttons:
+		b.disabled = _sent
 	finish_button.disabled = _sent
 	start_button.disabled = _sent or house_pick.selected < 0
 
@@ -324,6 +372,14 @@ func _on_water() -> void:
 	water_called.emit(int(category_pick.get_item_metadata(category_pick.selected)), water_class)
 
 
+func _on_decision(decision_id: String, option_id: String) -> void:
+	if _sent:
+		return
+	_sent = true
+	_apply_sent()
+	decision_called.emit(decision_id, option_id)
+
+
 func _on_finish() -> void:
 	if _sent:
 		return
@@ -346,4 +402,10 @@ func displayed() -> Dictionary:
 	for key in ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info"]:
 		var l: Label = get(key)
 		out[key] = l.text if l.is_visible_in_tree() else ""
+	var lines := PackedStringArray()
+	if decisions_box.is_visible_in_tree():
+		for c in decisions_box.get_children():
+			if c is Label:
+				lines.append((c as Label).text)
+	out["decisions"] = "\n".join(lines)
 	return out

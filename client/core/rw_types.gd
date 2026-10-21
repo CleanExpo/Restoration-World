@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "6b64445ac8390441f71c6dfd612168451ebb9fa348b0b9dce847aefc06141b17"
-const SCHEMA_VERSION := 5
+const SCHEMA_SHA256 := "9bd6986fcc377e7ce3a8ba71f93021cd4dfc88bf641ed29a47e1775b8296919d"
+const SCHEMA_VERSION := 6
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -29,8 +29,9 @@ const COMMANDTYPE_COMPLETE_CLAIM := "complete-claim"
 const COMMANDTYPE_START_JOB := "start-job"
 const COMMANDTYPE_CALL_STOPS := "call-stops"
 const COMMANDTYPE_CALL_WATER := "call-water"
+const COMMANDTYPE_CALL_DECISION := "call-decision"
 const COMMANDTYPE_FINISH_JOB := "finish-job"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "finish-job"]
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "call-decision", "finish-job"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
@@ -44,7 +45,9 @@ const RESULTCODE_STOPS_NOT_CALLED := "stops-not-called"
 const RESULTCODE_STOPS_ALREADY_CALLED := "stops-already-called"
 const RESULTCODE_WATER_NOT_CALLED := "water-not-called"
 const RESULTCODE_WATER_ALREADY_CALLED := "water-already-called"
-const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called"]
+const RESULTCODE_DECISION_ALREADY_CALLED := "decision-already-called"
+const RESULTCODE_DECISIONS_OPEN := "decisions-open"
+const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
 const SERVICECODE_ALL: Array[String] = ["permission-denied"]
@@ -262,6 +265,11 @@ static func call_stops(id: String, expected_revision: int, stops: Array) -> Dict
 static func call_water(id: String, expected_revision: int, category: int, water_class: Variant) -> Dictionary:
 	assert(WATERCATEGORY_ALL.has(category) and (water_class == null or WATERCLASS_ALL.has(int(water_class))))
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_WATER, "category": category, "waterClass": water_class}
+
+## A3: one decision on the job card. The ids come from the job the service sent; the service judges the call.
+static func call_decision(id: String, expected_revision: int, decision_id: String, option_id: String) -> Dictionary:
+	assert(decision_id != "" and option_id != "")
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_DECISION, "decisionId": decision_id, "optionId": option_id}
 
 static func finish_job(id: String, expected_revision: int) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_FINISH_JOB}

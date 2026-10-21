@@ -230,6 +230,10 @@ func _capture(name: String, view: String) -> void:
 func _dig(state: Variant, path: String) -> Variant:
 	var cur: Variant = state
 	for part in path.split("."):
+		# A3: a list is indexed by a whole number ("job.decisions.0.call"), as tools/check_completion.py does.
+		if typeof(cur) == TYPE_ARRAY and part.is_valid_int() and int(part) >= 0 and int(part) < (cur as Array).size():
+			cur = cur[int(part)]
+			continue
 		if typeof(cur) != TYPE_DICTIONARY or not (cur as Dictionary).has(part):
 			return null
 		cur = cur[part]

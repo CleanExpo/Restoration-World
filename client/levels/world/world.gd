@@ -81,6 +81,9 @@ func _ready() -> void:
 	_board.water_called.connect(func(category: int, water_class: Variant) -> void:
 		_board.show_send_result(await send_play(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
 			category, water_class))))
+	_board.decision_called.connect(func(decision_id: String, option_id: String) -> void:
+		_board.show_send_result(await send_play(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
+			decision_id, option_id))))
 	_board.finish_requested.connect(func() -> void:
 		_board.show_send_result(await send_play(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision()))))
 	_client.refresh()

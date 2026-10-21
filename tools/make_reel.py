@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -37,6 +38,10 @@ WIDTH, HEIGHT, FPS = 1920, 1080, 30
 REEL_S = 60.0  # the sum of the shot lengths in client/harness/demo_reel.gd SHOTS
 SHOT_COUNT = 11  # the number of shots in client/harness/demo_reel.gd SHOTS
 FILM_TIMEOUT_S = 270  # about 3 x the first clean film (87 s, 21/10/2026)
+# The done gate's System32-only PATH finds neither; fall back to WinGet's links, as run_harness.py does for Godot.
+WINGET_LINKS = os.path.join(os.environ.get("USERPROFILE", ""), "AppData", "Local", "Microsoft", "WinGet", "Links")
+FFMPEG = shutil.which("ffmpeg") or os.path.join(WINGET_LINKS, "ffmpeg.exe")
+FFPROBE = shutil.which("ffprobe") or os.path.join(WINGET_LINKS, "ffprobe.exe")
 CLAIM_SITE = os.path.join(rh.CLIENT, "levels", "l2_claim_site", "claim_site.gd")
 ERROR_LINE = re.compile(r"^(SCRIPT ERROR|ERROR:)|Parse Error")
 RECORDED = re.compile(r"^(\d+) frames at (\d+) FPS")
@@ -46,7 +51,7 @@ HARMLESS = []
 
 def problems(mp4):
     """Every way the MP4 differs from the reel: size, length and frame count. [] when it is the reel."""
-    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
+    probe = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
                             "stream=width,height,nb_read_frames:format=duration", "-of", "json", mp4],
                            capture_output=True, text=True)
     if probe.returncode != 0:
@@ -109,7 +114,7 @@ def controls(mp4, log, lapse, out):
     caught = {}
     if os.path.exists(mp4):
         short = os.path.join(out, "control-short.mp4")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-t", str(REEL_S - 2), "-c", "copy", short], check=True)
+        subprocess.run([FFMPEG, "-y", "-v", "error", "-i", mp4, "-t", str(REEL_S - 2), "-c", "copy", short], check=True)
         caught["reel two seconds short"] = any(p.startswith("length") for p in problems(short))
         os.remove(short)
     else:
@@ -152,7 +157,7 @@ def main():
     if not os.path.exists(avi):
         found.append("no recording")
     else:
-        conv = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", avi, "-c:v", "libx264", "-preset", "slow", "-crf",
+        conv = subprocess.run([FFMPEG, "-y", "-v", "error", "-i", avi, "-c:v", "libx264", "-preset", "slow", "-crf",
                                "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", part], capture_output=True, text=True)
         if conv.returncode != 0:
             found.append(f"ffmpeg exit {conv.returncode}: {conv.stderr.strip()[-500:]}")

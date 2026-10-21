@@ -50,10 +50,11 @@ static var STATES := {}
 ## Demo slice item 4: the zones that look dry until the meter finds them, written here and not read from claim_site.gd.
 const HIDDEN := ["lounge-wall"]
 ## Demo slice item 5, written here and not read from claim_site.gd: the caption and the meter readings (founder
-## 21/10/2026: drying is judged against a dry standard read on unaffected material, not by hours).
-const LAPSE_CAPTION := "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
-const ABOVE_DRY := "Reading: above dry standard"
-const AT_DRY := "Reading: at dry standard"
+## 21/10/2026: drying is judged against a dry standard read on unaffected material, not by hours; the goal is within 10%
+## of it, S500:2021 10.6.6).
+const LAPSE_CAPTION := "Time-lapse: drying until the damaged wall\nreads within 10% of the dry standard"
+const ABOVE_DRY := "Reading: over 10% above dry standard"
+const AT_DRY := "Reading: within 10% of dry standard"
 const DRY_STANDARD := "Dry standard: unaffected wall"
 ## The damaged wall panels [x, z, turn]: the lounge wall behind the laundry. A dry standard read on them is no standard.
 const DAMAGED_WALLS := [[3, 2, 0], [5, 2, 0]]
@@ -396,6 +397,8 @@ func check_lapse(option: String, revealed: Array, label: String, plant := "") ->
 	var read := live.get_node_or_null("lapse_read") as Label3D
 	if read and plant == "caption":
 		read.text = "Time-lapse: 72 h of drying"
+	if read and plant == "no-goal":
+		read.text = "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
 	var shown: String = read.text if read else "<nothing>"
 	if shown != LAPSE_CAPTION or RegEx.create_from_string("\\d+\\s*(h|hours?|days?)\\b").search(shown) != null:
 		_fail("%s: caption reads %s; it must read %s and name no hours" % [label, JSON.stringify(shown), JSON.stringify(LAPSE_CAPTION)])
@@ -933,6 +936,7 @@ func _controls() -> void:
 	_lapse_control("piece that skips the time-lapse", "dry-in-place", "skip", "the time-lapse keeps the material")
 	_lapse_control("time-lapse that does not shrink half way", "replace-flooring", "stuck", "half way, not between")
 	_lapse_control("caption that names hours", "lift-and-dry", "caption", "caption reads")
+	_lapse_control("caption without the 10% drying goal", "lift-and-dry", "no-goal", "caption reads")
 	_lapse_control("time-lapse played for the power-on shortcut", "power-on-shortcut", "shortcut", "time-lapse due is true")
 	d = _drawn(STATES["on-site"])
 	RWClaimSite.place_lapse_read(d[0], "Time-lapse")

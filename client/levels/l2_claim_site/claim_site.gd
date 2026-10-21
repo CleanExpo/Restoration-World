@@ -100,12 +100,12 @@ const DRY_STANDARD_TEXT := "Dry standard: unaffected wall"
 const METER_REVEAL_S := 1.5
 ## Demo slice item 5: the drying time-lapse. When the service sends a state in which a zone's drying progress is higher
 ## than on screen (lapse_due), the pieces that were wet keep their wet material while the patch and band shrink to what
-## the new numbers give (apply_lapse), under LAPSE_TEXT: drying is done when the damaged wall reads the same as the dry
-## standard, not after a number of hours. Display only: the labels show the service's new numbers at once, and at the end
-## every piece draws what apply_zones draws.
+## the new numbers give (apply_lapse), under LAPSE_TEXT: drying is done when the damaged wall reads within 10% of the dry
+## standard (the S500:2021 10.6.6 drying goal), not after a number of hours. Display only: the labels show the service's
+## new numbers at once, and at the end every piece draws what apply_zones draws.
 const DRY_LAPSE_S := 4.0
 const LAPSE_READ := Vector3(4.6, 3.6, 3.6)
-const LAPSE_TEXT := "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
+const LAPSE_TEXT := "Time-lapse: drying until the damaged wall\nreads within 10% of the dry standard"
 ## Camera poses: [position, look-at target, fov]. The claim panel covers the right 36% of the screen, so each target
 ## sits right of the house and the house is drawn on the left. The wide views look down steeply enough to see the
 ## washing machine over the laundry wall.
@@ -351,10 +351,10 @@ static func _place_meter(world: Node3D, zone: Variant) -> void:
 		read.text = meter_text(zone) if m[0] == "meter" else DRY_STANDARD_TEXT
 
 
-## What the meter on the damaged wall shows for a zone the service sent: above or at the dry standard, no number (the
-## service sends no reading).
+## What the meter on the damaged wall shows for a zone the service sent: over or within the 10% drying goal (S500:2021
+## 10.6.6), no number (the service sends no reading).
 static func meter_text(zone: Dictionary) -> String:
-	return "Reading: above dry standard" if int(zone.get("dryingProgressPercent", 100)) < 100 else "Reading: at dry standard"
+	return "Reading: over 10% above dry standard" if int(zone.get("dryingProgressPercent", 100)) < 100 else "Reading: within 10% of dry standard"
 
 
 ## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the zone labels

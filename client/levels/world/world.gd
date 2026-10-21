@@ -1,7 +1,7 @@
 class_name RWWorld
 extends Node
-## L2 main scene. Holds both levels and shows the one the service state names: the claim site while a claim is open
-## (present and not complete), the home base otherwise. The level follows the service; the client never moves the
+## L2 main scene. Holds the levels and shows the one the service state names: the claim site while a claim is open
+## (present and not complete), the job site while a library job is on site (A2c), the home base otherwise. The level follows the service; the client never moves the
 ## technician on its own. Scripted runs call camera_ready, show_view, refresh and displayed_state on this scene, and it
 ## passes each to the level on screen.
 
@@ -9,11 +9,13 @@ const HOME_BASE := preload("res://levels/l1_home_base/home_base.tscn")
 const CLAIM_SITE := preload("res://levels/l2_claim_site/claim_site.tscn")
 const HOME := "home-base"
 const SITE := "claim-site"
+const JOB := "job-site"
 const REFRESH_S := 1.0
 
 var _client: RWServiceClient
 var _home: RWHomeBase
 var _site: RWClaimSite
+var _job: RWJobSite
 ## Shown while the service does not answer: the screen keeps the last state and says how old it is (pre-review of
 ## 743ad69, F12: an outage looked like current data).
 var _link_label: Label
@@ -21,7 +23,7 @@ var _link_label: Label
 var _play: RWPlayControls
 ## A1: the job board, the service's scenario library on the home base.
 var _board: RWJobBoard
-var _views := {HOME: "wide", SITE: "claim-wide"}
+var _views := {HOME: "wide", SITE: "claim-wide", JOB: "house-wide"}
 ## Counts play commands sent, so only the newest one's result is shown.
 var _play_seq := 0
 ## The revision the play message belongs to: a message is about the screen it was shown on.
@@ -33,6 +35,8 @@ func _ready() -> void:
 	add_child(_home)
 	_site = CLAIM_SITE.instantiate()
 	add_child(_site)
+	_job = RWJobSite.new()
+	add_child(_job)
 	_show_level(HOME)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
@@ -82,11 +86,14 @@ func _ready() -> void:
 	_client.refresh()
 
 
-## The level a service state names. A claim that is present and not complete means the technician is on site.
+## The level a service state names. A claim that is present and not complete means the technician is on site; so does a
+## library job on site whose house the library holds a model for.
 static func level_for(state: Dictionary) -> String:
 	var claim: Variant = state.get("claim")
 	if typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE:
 		return SITE
+	if not RWJobSite.job_house(state).is_empty():
+		return JOB
 	return HOME
 
 
@@ -161,20 +168,28 @@ func _on_link(ok: bool, detail: String) -> void:
 
 func _show_level(level: String) -> void:
 	_site.set_active(level == SITE)
+	_job.set_active(level == JOB)
 	_home.set_active(level == HOME)
 
 
 ## The level on screen, read from which level is visible (not from the state it was given).
 func shown_level() -> String:
-	if _site.visible and not _home.visible:
-		return SITE
-	if _home.visible and not _site.visible:
-		return HOME
-	return "none"
+	var shown := "none"
+	for level: Array in [[SITE, _site.visible], [JOB, _job.visible], [HOME, _home.visible]]:
+		if level[1]:
+			if shown != "none":
+				return "none"
+			shown = level[0]
+	return shown
 
 
 func _active() -> Node:
-	return (_site as Node) if shown_level() == SITE else (_home as Node)
+	match shown_level():
+		SITE:
+			return _site
+		JOB:
+			return _job
+	return _home
 
 
 func camera_ready() -> void:

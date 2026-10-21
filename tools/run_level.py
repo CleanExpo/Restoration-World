@@ -208,9 +208,30 @@ def png_check(path):
 
 
 def level_for(state):
-    """L2: the level the service state names. A claim that is present and not complete means the claim site."""
+    """L2: the level the service state names. A claim that is present and not complete means the claim site; a library
+    job on site whose house the library holds a model for means the job site (A2c, levels/job_site/job_site.gd)."""
     claim = state.get("claim")
-    return "claim-site" if isinstance(claim, dict) and claim.get("stage") != "complete" else "home-base"
+    if isinstance(claim, dict) and claim.get("stage") != "complete":
+        return "claim-site"
+    return "job-site" if job_house(state) else "home-base"
+
+
+def job_house(state):
+    """The library house the on-site job names, or None (RWJobSite.job_house)."""
+    job, home = state.get("job"), state.get("homeBase")
+    if not (isinstance(job, dict) and job.get("stage") == "on-site" and isinstance(home, dict)
+            and isinstance(home.get("library"), dict)):
+        return None
+    return next((h for h in home["library"].get("houses", [])
+                 if isinstance(h, dict) and h.get("id") == job.get("houseType") and isinstance(h.get("model"), dict)), None)
+
+
+def expected_house(state):
+    """A2c: the house the job site must show, as it reads it back from the built pieces (RWJobSite.read_house)."""
+    h = job_house(state)
+    m = h["model"]
+    return {"houseType": h["id"], "widthM": m["widthM"], "depthM": m["depthM"], "floorHeightM": m["floorHeightM"],
+            "storeys": m["storeys"], "roofForm": m["roofForm"], "wallFinish": m["wallFinish"]}
 
 
 def aud(n):
@@ -343,6 +364,9 @@ def expected_display(state, table=STAT_SOURCES):
         shown["zone_labels"] = {zid: (f"{zones[zid]['label']}\nwet area {int(zones[zid]['wetAreaPercent'])}% | dried {int(zones[zid]['dryingProgressPercent'])}%"
                                       if zid in zones else "") for zid in ZONES}
         return shown
+    if shown["level"] == "job-site":
+        shown["house"] = expected_house(state)
+        return shown
     labels = {}
     areas = state.get("homeBase", {}).get("areas", []) if isinstance(state.get("homeBase"), dict) else []
     for area_id in AREAS:
@@ -439,6 +463,12 @@ def controls(spec, rec, avi, cp_dir, tmp):
         forged = copy.deepcopy(rec)
         forged["display"][job_cp]["job_board"]["stops_verdict"] = "Safety stops: Right."
         out.append(("job board shows a verdict the service never sent", any("display job_board" in p for p in check_display(spec, forged))))
+    # A2c: only for runs with the job site on screen.
+    house_cp = next((str(c["name"]) for c in spec.get("checkpoints", []) if rec["display"].get(str(c["name"]), {}).get("house")), None)
+    if house_cp:
+        forged = copy.deepcopy(rec)
+        forged["display"][house_cp]["house"]["storeys"] += 1
+        out.append(("job site shows a house the service's model does not describe", any("display house" in p for p in check_display(spec, forged))))
     out += area_label_controls(spec, rec)
     out += claim_controls(spec, rec)
     out += stat_source_controls(spec, rec)

@@ -6,9 +6,13 @@ printed while filming it:
   - the MP4 is 1920 x 1080, REEL_S seconds and REEL_S x FPS frames (ffprobe);
   - Godot printed no error line (a line starting SCRIPT ERROR or ERROR:, or containing Parse Error);
   - demo_reel.gd printed SHOT 1 to SHOT 11, in order;
-  - the caption on screen in the middle of the time-lapse (LAPSE_READ) is LAPSE_TEXT as claim_site.gd's source spells it.
-Four controls must each be rejected: the reel cut two seconds short, the log without its LAPSE_READ line, the log with a
-SCRIPT ERROR line added, and a film that runs past its timeout (killed with every process it started).
+  - the caption on screen in the middle of the time-lapse (LAPSE_READ) is LAPSE_TEXT as claim_site.gd's source spells it;
+  - Godot itself says it recorded REEL_S x FPS frames. Godot draws nothing while its window cannot draw (minimised or
+    covered), and the AVI is then padded to full length with the last image: on 21/10/2026 a film whose last 11 s were
+    one frozen image passed every other check, and Godot's log said "1470 frames".
+Five controls must each be rejected: the reel cut two seconds short, the log without its LAPSE_READ line, the log with a
+SCRIPT ERROR line added, the log of a film Godot recorded short, and a film that runs past its timeout (killed with
+every process it started).
 
 Usage: python tools/make_reel.py --out <dir>
   <dir>/reel.avi         Movie Maker recording
@@ -35,6 +39,7 @@ SHOT_COUNT = 11  # the number of shots in client/harness/demo_reel.gd SHOTS
 FILM_TIMEOUT_S = 270  # about 3 x the first clean film (87 s, 21/10/2026)
 CLAIM_SITE = os.path.join(rh.CLIENT, "levels", "l2_claim_site", "claim_site.gd")
 ERROR_LINE = re.compile(r"^(SCRIPT ERROR|ERROR:)|Parse Error")
+RECORDED = re.compile(r"^(\d+) frames at (\d+) FPS")
 # Exact Godot lines that start with ERROR: but are known to be harmless, each with the reason. Never widen ERROR_LINE.
 HARMLESS = []
 
@@ -80,6 +85,9 @@ def log_problems(log, lapse):
         found.append(f"time-lapse caption: no LAPSE_TEXT literal in {CLAIM_SITE}")
     elif reads != [lapse]:
         found.append(f"time-lapse caption {reads}, claim_site.gd LAPSE_TEXT is {lapse!r}")
+    recorded = [m.groups() for m in map(RECORDED.match, lines) if m]
+    if recorded != [(str(round(REEL_S * FPS)), str(FPS))]:
+        found.append(f"Godot recorded {recorded} (frames, FPS), the reel is {round(REEL_S * FPS)} frames at {FPS} FPS")
     return found
 
 
@@ -110,6 +118,8 @@ def controls(mp4, log, lapse, out):
     caught["log without LAPSE_READ"] = any(p.startswith("time-lapse caption") for p in log_problems(no_read, lapse))
     with_error = log + "\nSCRIPT ERROR: control line added by make_reel.py\n"
     caught["log with a SCRIPT ERROR"] = any(p.startswith("Godot error line") for p in log_problems(with_error, lapse))
+    short_film = re.sub(r"(?m)^\d+ frames at", "1470 frames at", log)
+    caught["log of a film Godot recorded short"] = any(p.startswith("Godot recorded") for p in log_problems(short_film, lapse))
     hang = film([sys.executable, "-c", "import time; time.sleep(120)"], os.path.join(out, "control-hang.log"), 2)
     os.remove(os.path.join(out, "control-hang.log"))
     caught["film past its timeout"] = hang is None

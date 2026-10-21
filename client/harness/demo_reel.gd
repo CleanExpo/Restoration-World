@@ -3,7 +3,8 @@ extends SceneTree
 ## apply_zones, apply_cutaway, wet_looks, apply_lapse, place_lapse_read) with the service's numbers from
 ## l2_zone_values.json and the claim site's own time-lapse caption (RWClaimSite.LAPSE_TEXT), under a scripted camera.
 ## Run by tools/make_reel.py under Movie Maker at a fixed frame rate, so every frame moves the reel on by 1 / FPS s. No
-## hose spray and no technician: neither is built yet.
+## hose spray and no technician: neither is built yet. For make_reel.py to check, it prints "SHOT <n> <name>" as each
+## shot starts and "LAPSE_READ <caption>" once, and after each shot it stops (quit 1) if a node that shot needs is gone.
 const FPS := 30
 const VALUES := "res://harness/l2_zone_values.json"
 const OPTION := "dry-in-place"
@@ -29,6 +30,15 @@ const SHOTS := [
 ## The time-lapse shot holds still this long before and after the time-lapse itself.
 const LAPSE_HOLD_S := 1.0
 const RISE_START_S := 1.0
+## When the reel prints the caption on screen: the middle of the time-lapse itself. c_escape() puts LAPSE_TEXT's newline on
+## one line, as the string literal in claim_site.gd spells it; make_reel.py compares the two.
+const LAPSE_READ_AT_S := LAPSE_HOLD_S + RWClaimSite.DRY_LAPSE_S / 2.0
+## The nodes a look must leave in the world at the end of its shot.
+const MUST_HAVE := {
+	"meter": ["meter", "meter_read", "dry_meter", "dry_read"],
+	"lapse": ["meter", "meter_read", "dry_meter", "dry_read"],
+	"dried": ["meter", "meter_read", "dry_meter", "dry_read"],
+}
 
 var _world: Node3D
 var _cam: Camera3D
@@ -53,8 +63,15 @@ func _run() -> void:
 	_cam.make_current()
 	_card = _build_card()
 	root.add_child(_card)
-	for shot: Array in SHOTS:
+	for i in SHOTS.size():
+		var shot: Array = SHOTS[i]
+		print("SHOT %d %s" % [i + 1, shot[0]])
 		await _film(shot)
+		var missing := _missing(shot[4])
+		if not missing.is_empty():
+			printerr("REEL STOPPED after shot %d %s: missing %s" % [i + 1, shot[0], ", ".join(missing)])
+			quit(1)
+			return
 	quit(0)
 
 
@@ -93,7 +110,22 @@ func _film(shot: Array) -> void:
 			_rise(looks, clampf((t - RISE_START_S) / RWClaimSite.METER_REVEAL_S, 0.0, 1.0))
 		elif look == "lapse":
 			_lapse(looks, (t - LAPSE_HOLD_S) / RWClaimSite.DRY_LAPSE_S)
+			if f == roundi(LAPSE_READ_AT_S * FPS):
+				var read := _world.get_node_or_null("lapse_read") as Label3D
+				print("LAPSE_READ " + (read.text.c_escape() if read else "<no caption>"))
 		await process_frame
+
+
+## What a look's shot was meant to leave and did not: MUST_HAVE nodes missing from the world, and the card if a card
+## shot ended with it hidden.
+func _missing(look: String) -> Array:
+	var missing := []
+	for node_name: String in MUST_HAVE.get(look, []):
+		if _world.get_node_or_null(node_name) == null:
+			missing.append(node_name)
+	if look == "card" and not _card.visible:
+		missing.append("card")
+	return missing
 
 
 ## The damp band rising after the meter goes on, as the claim site draws it (_rise there).

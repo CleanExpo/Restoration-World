@@ -1,19 +1,29 @@
 """Demo slice item 8: film the 60 s Burst Hose reel and check it.
 
 Runs client/harness/demo_reel.gd under Godot's Movie Maker at a fixed frame rate (so the reel's timing does not depend on
-how fast the machine renders), converts the recording to H.264 MP4 with ffmpeg, and checks the MP4 with ffprobe: 1920 x
-1080, REEL_S seconds and REEL_S x FPS frames. A control cuts the last two seconds off a copy and must be rejected.
+how fast the machine renders), converts the recording to H.264 MP4 with ffmpeg, and checks both the film and what Godot
+printed while filming it:
+  - the MP4 is 1920 x 1080, REEL_S seconds and REEL_S x FPS frames (ffprobe);
+  - Godot printed no error line (a line starting SCRIPT ERROR or ERROR:, or containing Parse Error);
+  - demo_reel.gd printed SHOT 1 to SHOT 11, in order;
+  - the caption on screen in the middle of the time-lapse (LAPSE_READ) is LAPSE_TEXT as claim_site.gd's source spells it.
+Four controls must each be rejected: the reel cut two seconds short, the log without its LAPSE_READ line, the log with a
+SCRIPT ERROR line added, and a film that runs past its timeout (killed with every process it started).
 
 Usage: python tools/make_reel.py --out <dir>
-  <dir>/reel.avi   Movie Maker recording
-  <dir>/reel.mp4   the reel
-exit 0 = the reel was made and passed its checks and the control was rejected, 1 = otherwise
+  <dir>/reel.avi         Movie Maker recording
+  <dir>/reel-godot.log   everything Godot printed while filming
+  <dir>/reel.mp4         the reel, written only when every check passes and every control is rejected
+  <dir>/reel.FAILED.mp4  the converted film when anything fails; it is not the reel
+exit 0 = reel.mp4 was written, 1 = otherwise
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -21,7 +31,12 @@ import run_harness as rh  # noqa: E402
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 REEL_S = 60.0  # the sum of the shot lengths in client/harness/demo_reel.gd SHOTS
-FILM_TIMEOUT_S = 900
+SHOT_COUNT = 11  # the number of shots in client/harness/demo_reel.gd SHOTS
+FILM_TIMEOUT_S = 270  # about 3 x the first clean film (87 s, 21/10/2026)
+CLAIM_SITE = os.path.join(rh.CLIENT, "levels", "l2_claim_site", "claim_site.gd")
+ERROR_LINE = re.compile(r"^(SCRIPT ERROR|ERROR:)|Parse Error")
+# Exact Godot lines that start with ERROR: but are known to be harmless, each with the reason. Never widen ERROR_LINE.
+HARMLESS = []
 
 
 def problems(mp4):
@@ -45,38 +60,105 @@ def problems(mp4):
     return found
 
 
+def lapse_literal():
+    """LAPSE_TEXT as the string literal in claim_site.gd spells it (its newline written \\n), or None if it is not there.
+    The reel prints the caption with c_escape(), which spells it the same way."""
+    with open(CLAIM_SITE, encoding="utf-8") as f:
+        m = re.search(r'^const LAPSE_TEXT := "((?:[^"\\]|\\.)*)"$', f.read(), re.M)
+    return m.group(1) if m else None
+
+
+def log_problems(log, lapse):
+    """Every way Godot's output while filming differs from a clean reel. [] when it is clean."""
+    lines = log.splitlines()
+    found = [f"Godot error line: {line}" for line in lines if ERROR_LINE.search(line) and line not in HARMLESS]
+    shots = [line for line in lines if line.startswith("SHOT ")]
+    if len(shots) != SHOT_COUNT or any(not s.startswith(f"SHOT {i} ") for i, s in enumerate(shots, 1)):
+        found.append(f"shot markers {shots}, the reel prints SHOT 1 to SHOT {SHOT_COUNT} in order")
+    reads = [line[len("LAPSE_READ "):] for line in lines if line.startswith("LAPSE_READ ")]
+    if lapse is None:
+        found.append(f"time-lapse caption: no LAPSE_TEXT literal in {CLAIM_SITE}")
+    elif reads != [lapse]:
+        found.append(f"time-lapse caption {reads}, claim_site.gd LAPSE_TEXT is {lapse!r}")
+    return found
+
+
+def film(cmd, log_path, timeout):
+    """Runs cmd with all its output in log_path. Returns its exit code, or None when it ran past timeout seconds; then it
+    and every process it started are killed."""
+    with open(log_path, "w", encoding="utf-8") as log:
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            return proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+            proc.wait()
+            return None
+
+
+def controls(mp4, log, lapse, out):
+    """Each control by name: True when the check rejects it."""
+    caught = {}
+    if os.path.exists(mp4):
+        short = os.path.join(out, "control-short.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-t", str(REEL_S - 2), "-c", "copy", short], check=True)
+        caught["reel two seconds short"] = any(p.startswith("length") for p in problems(short))
+        os.remove(short)
+    else:
+        caught["reel two seconds short"] = False
+    no_read = "\n".join(line for line in log.splitlines() if not line.startswith("LAPSE_READ "))
+    caught["log without LAPSE_READ"] = any(p.startswith("time-lapse caption") for p in log_problems(no_read, lapse))
+    with_error = log + "\nSCRIPT ERROR: control line added by make_reel.py\n"
+    caught["log with a SCRIPT ERROR"] = any(p.startswith("Godot error line") for p in log_problems(with_error, lapse))
+    hang = film([sys.executable, "-c", "import time; time.sleep(120)"], os.path.join(out, "control-hang.log"), 2)
+    os.remove(os.path.join(out, "control-hang.log"))
+    caught["film past its timeout"] = hang is None
+    return caught
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     out = os.path.abspath(ap.parse_args().out)
     os.makedirs(out, exist_ok=True)
-    avi, mp4 = os.path.join(out, "reel.avi"), os.path.join(out, "reel.mp4")
-    for f in (avi, mp4):
+    avi, log_path = os.path.join(out, "reel.avi"), os.path.join(out, "reel-godot.log")
+    part, mp4, failed = (os.path.join(out, n) for n in ("reel.partial.mp4", "reel.mp4", "reel.FAILED.mp4"))
+    for f in (avi, log_path, part, mp4, failed):
         if os.path.exists(f):
             os.remove(f)
-    film = subprocess.run([rh.GODOT, "--path", rh.CLIENT, "--write-movie", avi, "--fixed-fps", str(FPS),
-                           "--resolution", f"{WIDTH}x{HEIGHT}", "--script", "res://harness/demo_reel.gd"],
-                          capture_output=True, text=True, timeout=FILM_TIMEOUT_S)
-    if film.returncode != 0 or not os.path.exists(avi):
-        print(film.stdout[-2000:], film.stderr[-2000:])
-        print(f"REEL: FAIL (Godot exit {film.returncode}, recording {'made' if os.path.exists(avi) else 'missing'})")
-        return 1
-    conv = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", avi, "-c:v", "libx264", "-preset", "slow", "-crf", "18",
-                           "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4], capture_output=True, text=True)
-    if conv.returncode != 0:
-        print(conv.stderr[-2000:])
-        print(f"REEL: FAIL (ffmpeg exit {conv.returncode})")
-        return 1
-    found = problems(mp4)
+    started = time.monotonic()
+    code = film([rh.GODOT, "--path", rh.CLIENT, "--write-movie", avi, "--fixed-fps", str(FPS),
+                 "--resolution", f"{WIDTH}x{HEIGHT}", "--script", "res://harness/demo_reel.gd"], log_path, FILM_TIMEOUT_S)
+    took = time.monotonic() - started
+    with open(log_path, encoding="utf-8", errors="replace") as f:
+        log = f.read()
+    found = []
+    if code is None:
+        found.append(f"Godot ran past {FILM_TIMEOUT_S} s and was killed")
+    elif code != 0:
+        found.append(f"Godot exit {code}")
+    lapse = lapse_literal()
+    found += log_problems(log, lapse)
+    if not os.path.exists(avi):
+        found.append("no recording")
+    else:
+        conv = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", avi, "-c:v", "libx264", "-preset", "slow", "-crf",
+                               "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", part], capture_output=True, text=True)
+        if conv.returncode != 0:
+            found.append(f"ffmpeg exit {conv.returncode}: {conv.stderr.strip()[-500:]}")
+        else:
+            found += problems(part)
     for p in found:
         print("FAIL:", p)
-    short = os.path.join(out, "control-short.mp4")
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", mp4, "-t", str(REEL_S - 2), "-c", "copy", short], check=True)
-    caught = any("length" in p for p in problems(short))
-    os.remove(short)
-    print(f"control reel two seconds short: {'caught' if caught else 'NOT CAUGHT'}")
-    if found or not caught:
-        print("REEL: FAIL")
+    caught = controls(part, log, lapse, out)
+    for name, ok in caught.items():
+        print(f"control {name}: {'caught' if ok else 'NOT CAUGHT'}")
+    passed = not found and all(caught.values())
+    if os.path.exists(part):
+        os.replace(part, mp4 if passed else failed)
+    print(f"film took {took:.0f} s (timeout {FILM_TIMEOUT_S} s); Godot's output is in {log_path}")
+    if not passed:
+        print(f"REEL: FAIL{f' (the film is {failed}, not the reel)' if os.path.exists(failed) else ''}")
         return 1
     print(f"REEL: PASS ({mp4}, {REEL_S:.0f} s, {WIDTH} x {HEIGHT}, {round(REEL_S * FPS)} frames)")
     return 0

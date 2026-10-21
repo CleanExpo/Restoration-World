@@ -17,6 +17,11 @@ extends SceneTree
 ##     drawn dry until the meter is used and wet as the service says after; the meter stands where claim_site.gd METER
 ##     puts it only after it is used, and its screen reads WET while the service says the zone is below 100% dried and
 ##     DRY once it is; the zone labels show the service's numbers either way;
+##   - demo slice item 5: from the on-site state to each option's state, before and after the meter, a time-lapse is due
+##     exactly when some zone's drying progress rose. Run through claim_site.gd's own wet_looks and apply_lapse, its start
+##     draws each piece as the on-site state drew it, half way each changed patch and band lies strictly between its start
+##     and end size while a wet piece keeps its wet material, and its end reaches the size the option's state draws; the
+##     caption reads the drying time of the option l2_decided_claim.json says was chosen, and no caption is drawn at rest;
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
@@ -40,6 +45,9 @@ static var LABELS := {}
 static var STATES := {}
 ## Demo slice item 4: the zones that look dry until the meter finds them, written here and not read from claim_site.gd.
 const HIDDEN := ["lounge-wall"]
+## Demo slice item 5: a decided claim as the service sends it, for the options' drying times.
+const DECIDED := "res://harness/l2_decided_claim.json"
+const LAPSE_TOL := 0.0001
 
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
@@ -141,6 +149,13 @@ func _init() -> void:
 	audit(bare, [], "claim site, no claim")
 	bare.free()
 	print("CLAIM AUDIT: %d zone states, %d triangles on screen (budget %d)" % [STATES.size() + 1, triangles, BUDGET])
+	var lapses := 0
+	for option in STATES:
+		if option != "on-site":
+			for revealed in [[], HIDDEN]:
+				check_lapse(option, revealed, "time-lapse to %s, %s the meter" % [option, "after" if revealed else "before"])
+				lapses += 1
+	print("CLAIM AUDIT: %d drying time-lapses checked" % lapses)
 	for view in RWClaimSite.ROOFED_VIEWS:
 		if not RWClaimSite.VIEWS.has(view):
 			_fail("claim_site.gd: roofed view %s is not a camera view" % view)
@@ -332,9 +347,106 @@ func audit(world: Node3D, zones: Array, label: String, revealed: Array = HIDDEN)
 		if lbl.text != text:
 			_fail("%s: label for zone %s shows %s, the service sent %s" % [label, id, JSON.stringify(lbl.text), JSON.stringify(text)])
 	_check_meter(world, progress, label, revealed)
+	if world.get_node_or_null("lapse_read") != null:
+		_fail("%s: the time-lapse caption is drawn while no time-lapse runs" % label)
 	if total >= BUDGET:
 		_fail("%s: %d triangles on screen, budget %d" % [label, total, BUDGET])
 	return total
+
+
+## Item 5: the drying time-lapse from the on-site state to one option's state. Its start is the world apply_zones draws
+## for the on-site state and its end the world it draws for the option's state, each audited above; the time-lapse runs
+## through claim_site.gd's own lapse_due, wet_looks, apply_lapse and lapse_text. plant names a defect (--control).
+func check_lapse(option: String, revealed: Array, label: String, plant := "") -> void:
+	var from := zones_for(STATES["on-site"])
+	var to := zones_for(STATES[option])
+	var due := false
+	for i in RWTypes.ZONEID_ALL.size():
+		due = due or int(STATES[option][i]) > int(STATES["on-site"][i])
+	var said := RWClaimSite.lapse_due(from, to) or plant == "shortcut"
+	if said != due:
+		_fail("%s: time-lapse due is %s, but the service's drying progress %s rise" % [label, said, "did" if due else "did not"])
+	if RWClaimSite.lapse_due(to, to):
+		_fail("%s: time-lapse due on a repeated state" % label)
+	if not due:
+		return
+	var start := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(start, from, revealed)
+	var end := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(end, to, revealed)
+	var live := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(live, from, revealed)
+	var looks := RWClaimSite.wet_looks(live)
+	RWClaimSite.apply_zones(live, to, revealed)
+	for k in [0.0, 0.5, 1.0]:
+		RWClaimSite.apply_lapse(live, looks, k)
+		_plant_lapse(plant, k, live, start)
+		_compare_lapse(live, start, end, k, label)
+	var claim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DECIDED))
+	claim["chosenOptionId"] = option
+	var want := "<no drying time for %s in %s>" % [option, DECIDED]
+	for o in claim.options:
+		if o.id == option:
+			want = "Time-lapse: %d h of drying" % int(o.effects.dryingTimeHours)
+	RWClaimSite.place_lapse_read(live, RWClaimSite.lapse_text(claim))
+	var read := live.get_node_or_null("lapse_read") as Label3D
+	if read and plant == "caption":
+		read.text = "Time-lapse: 24 h of drying"
+	if read == null or read.text != want:
+		_fail("%s: caption reads %s, the service says %s was chosen: %s" % [label, JSON.stringify(read.text if read else null), option, want])
+	RWClaimSite.place_lapse_read(live, "")
+	if live.get_node_or_null("lapse_read") != null:
+		_fail("%s: the caption stays after the time-lapse" % label)
+	for w in [start, end, live]:
+		w.free()
+
+
+## Each zone piece of live at part k of the time-lapse against start and end: a piece wet at the start keeps that wet
+## material; patch radius and band height equal the start at 0, lie strictly between start and end half way, equal the end at 1.
+func _compare_lapse(live: Node3D, start: Node3D, end: Node3D, k: float, label: String) -> void:
+	for mi: MeshInstance3D in RWHomeBase._meshes(live, []):
+		var d := _declared(mi)
+		if not d.get("kind", "") in ["tile", "carpet", "wall"]:
+			continue
+		var a := start.get_node(live.get_path_to(mi)) as MeshInstance3D
+		var b := end.get_node(live.get_path_to(mi)) as MeshInstance3D
+		var where := "%s: %s at %d%%" % [label, _piece(mi).name, roundi(k * 100)]
+		var was := a.get_surface_override_material(0).resource_path
+		var want: String = was if was == RWClaimSite.MATERIALS[d["kind"]]["wet"] else b.get_surface_override_material(0).resource_path
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if m == null or m.resource_path != want:
+				_fail("%s: surface %d draws %s, the time-lapse keeps the material %s" % [where, s, m.resource_path if m else "<none>", want])
+		for pname in ["wet_radius", "wet_height"]:
+			var x := _param(mi, pname)
+			var x0 := _param(a, pname)
+			var x1 := _param(b, pname)
+			if k == 0.0 and absf(x - x0) > LAPSE_TOL:
+				_fail("%s: %s is %.3f; the time-lapse starts at the %.3f on screen before" % [where, pname, x, x0])
+			elif k == 1.0 and absf(x - x1) > LAPSE_TOL:
+				_fail("%s: %s is %.3f; the time-lapse ends at the new state's %.3f" % [where, pname, x, x1])
+			elif k == 0.5 and (x <= minf(x0, x1) + LAPSE_TOL or x >= maxf(x0, x1) - LAPSE_TOL) and absf(x0 - x1) > LAPSE_TOL:
+				_fail("%s: %s is %.3f half way, not between %.3f and %.3f" % [where, pname, x, x0, x1])
+			elif k == 0.5 and absf(x0 - x1) <= LAPSE_TOL and absf(x - x0) > LAPSE_TOL:
+				_fail("%s: %s is %.3f half way; it does not change, so it stays %.3f" % [where, pname, x, x0])
+
+
+static func _param(mi: MeshInstance3D, pname: String) -> float:
+	var v: Variant = mi.get_instance_shader_parameter(pname)
+	return float(v) if typeof(v) in [TYPE_FLOAT, TYPE_INT] else 0.0
+
+
+## The --control defects of a time-lapse, planted after apply_lapse at part k.
+func _plant_lapse(plant: String, k: float, live: Node3D, start: Node3D) -> void:
+	if plant == "new-size" and k == 0.0:
+		for mi in _zone_meshes(live, "lounge-carpet"):
+			mi.set_instance_shader_parameter("wet_radius", 0.0)
+	elif plant == "skip" and k == 0.0:
+		_zone_piece(live, "laundry-floor").set_surface_override_material(0, load(RWClaimSite.MATERIALS["tile"]["dry"]))
+	elif plant == "stuck" and k == 0.5:
+		for mi in _zone_meshes(live, "lounge-carpet"):
+			var a := start.get_node(live.get_path_to(mi)) as MeshInstance3D
+			mi.set_instance_shader_parameter("wet_radius", _param(a, "wet_radius"))
 
 
 ## Item 4: the meter is on the wall only after it is used on a zone the service sent, and reads what the service says.
@@ -657,6 +769,20 @@ func _control(label: String, world: Node3D, zones: Array, needle: String, reveal
 		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
 
 
+func _lapse_control(label: String, option: String, plant: String, needle: String) -> void:
+	var before := fails.size()
+	check_lapse(option, HIDDEN, "<control: %s>" % label, plant)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
 func _manifest_control(label: String, manifest: Dictionary, needle: String) -> void:
 	var before := fails.size()
 	_check_manifest(manifest, RWClaimSite.FURNITURE, "<control: %s>" % label)
@@ -762,6 +888,17 @@ func _controls() -> void:
 	d = _drawn(STATES["on-site"], [])
 	(d[0].get_node("zone_lounge-wall") as Label3D).text = ""
 	_control("wall label held back until the meter", d[0], d[1], "label for zone lounge-wall shows", [])
+
+	# Demo slice item 5: a time-lapse that starts at the new size, a piece that skips it, one that does not shrink half
+	# way, a caption with hours the service did not send, one played for the power-on shortcut, and a caption at rest.
+	_lapse_control("time-lapse that starts at the new size", "dry-in-place", "new-size", "the time-lapse starts at")
+	_lapse_control("piece that skips the time-lapse", "dry-in-place", "skip", "the time-lapse keeps the material")
+	_lapse_control("time-lapse that does not shrink half way", "replace-flooring", "stuck", "half way, not between")
+	_lapse_control("caption with hours the service did not send", "lift-and-dry", "caption", "caption reads")
+	_lapse_control("time-lapse played for the power-on shortcut", "power-on-shortcut", "shortcut", "time-lapse due is true")
+	d = _drawn(STATES["on-site"])
+	RWClaimSite.place_lapse_read(d[0], "Time-lapse")
+	_control("caption drawn with no time-lapse", d[0], d[1], "while no time-lapse runs")
 
 	d = _drawn(STATES["on-site"])
 	d[0].get_node("zone_lounge-carpet").free()

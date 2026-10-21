@@ -910,6 +910,45 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	root.size = size_before
 
 
+# Demo slice item 5: a state whose drying progress rose plays the time-lapse on the level itself: the laundry floor keeps
+# its wet material while its patch shrinks, under the chosen option's drying time, and then draws the new state. A
+# repeated state and the power-on shortcut play none.
+func test_drying_progress_rise_plays_the_time_lapse_then_draws_the_new_state() -> void:
+	var site := (load("res://levels/l2_claim_site/claim_site.tscn") as PackedScene).instantiate() as RWClaimSite
+	add_child(site)
+	var zones := func(progress: int) -> Array:
+		return [{"id": "laundry-floor", "label": "Laundry floor tiles", "wetAreaPercent": 100, "dryingProgressPercent": progress},
+			{"id": "lounge-carpet", "label": "Lounge carpet by the doorway", "wetAreaPercent": 45, "dryingProgressPercent": progress},
+			{"id": "lounge-wall", "label": "Lounge wall behind the laundry", "wetAreaPercent": 30, "dryingProgressPercent": progress}]
+	var on_site := claim("on-site")
+	on_site["zones"] = zones.call(0)
+	var decided := claim("decided")
+	decided["zones"] = zones.call(100)
+	decided["chosenOptionId"] = "dry-in-place"
+	var floor := RWHomeBase._meshes(site._world.get_node("piece_0"), [])[0] as MeshInstance3D
+	site._show({"revision": 1, "claim": on_site})
+	var start := float(floor.get_instance_shader_parameter("wet_radius"))
+	site._show({"revision": 2, "claim": decided})
+	assert_str((site._world.get_node("lapse_read") as Label3D).text).is_equal("Time-lapse: 72 h of drying")
+	assert_str(floor.get_surface_override_material(0).resource_path).is_equal(RWClaimSite.MATERIALS["tile"]["wet"])
+	site._show({"revision": 2, "claim": decided})
+	assert_float(float(floor.get_instance_shader_parameter("wet_radius"))).is_equal_approx(start, 0.05)
+	site._process(RWClaimSite.DRY_LAPSE_S / 2.0)
+	assert_float(float(floor.get_instance_shader_parameter("wet_radius"))).is_between(0.01, start - 0.01)
+	site._process(RWClaimSite.DRY_LAPSE_S)
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	assert_str(floor.get_surface_override_material(0).resource_path).is_equal(RWClaimSite.MATERIALS["tile"]["dry"])
+	site._show({"revision": 3, "claim": decided})
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	site._show({"revision": 4, "claim": on_site})
+	var shortcut := claim("decided")
+	shortcut["zones"] = zones.call(0)
+	shortcut["chosenOptionId"] = "power-on-shortcut"
+	site._show({"revision": 5, "claim": shortcut})
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	site.free()
+
+
 func test_world_shows_the_level_the_state_names() -> void:
 	assert_str(RWWorld.level_for({"claim": null})).is_equal(RWWorld.HOME)
 	assert_str(RWWorld.level_for({})).is_equal(RWWorld.HOME)

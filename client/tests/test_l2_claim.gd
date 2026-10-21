@@ -170,6 +170,9 @@ func test_failed_choice_is_said_on_the_card_and_can_be_retried() -> void:
 	assert_str(site._panel._notice.text).contains("did not reach the service (HTTP 503)")
 	site._panel.show_send_result({"ok": true, "status": 200, "body": {"ok": true}})
 	assert_str(site._panel._notice.text).is_empty()
+	# The awaited choose() resumed inside its HTTPRequest's request_completed signal; freeing the site there frees that
+	# request mid-emission and crashed Godot with signal 11 (Done verify of 594dd14, C5). Free it after the emission ends.
+	await await_idle_frame()
 	site.free()
 
 

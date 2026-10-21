@@ -86,18 +86,26 @@ const ZONE_ANCHORS := {
 }
 ## Demo slice item 4: hidden damage. These zones look dry until the player uses the moisture meter (use_meter): the pin
 ## meter goes on the plaster (METER: file, position, turn; pins against the 0.15 m wall's lounge face at z 2.075) and the
-## zone then draws its wet look as item 3a sizes it. The meter's screen reads WET while the service says the zone is below
-## 100% dried and DRY once it is; the service sends no reading, so it shows no number. The zone labels show the service's
-## numbers either way. The reveal is display state, like the camera view: the service does not record it.
+## zone then draws its wet look as item 3a sizes it. The zone labels show the service's numbers either way. The reveal is
+## display state, like the camera view: the service does not record it.
+## Item 5 version 2 (founder 21/10/2026: drying is judged by relative readings against a known dry area, not by days): a
+## second meter goes on unaffected plaster of the same kind, the east lounge wall away from the water (DRY_METER; pins
+## against that wall's lounge face at x 5.925, above the TV cabinet), and sets the dry standard. The meter on the damaged
+## wall reads above the dry standard while the service says the zone is below 100% dried and at it once it is. The
+## service sends no reading, so neither meter shows a number.
 const HIDDEN_ZONES := ["lounge-wall"]
 const METER := ["moisture_meter.glb", Vector3(4.4, 0.6, 2.165), 180]
+const DRY_METER := ["moisture_meter.glb", Vector3(5.835, 1.2, 5.0), 90]
+const DRY_STANDARD_TEXT := "Dry standard: unaffected wall"
 const METER_REVEAL_S := 1.5
 ## Demo slice item 5: the drying time-lapse. When the service sends a state in which a zone's drying progress is higher
 ## than on screen (lapse_due), the pieces that were wet keep their wet material while the patch and band shrink to what
-## the new numbers give (apply_lapse), under a caption with the chosen option's drying time (lapse_text). Display only:
-## the labels show the service's new numbers at once, and at the end every piece draws what apply_zones draws.
+## the new numbers give (apply_lapse), under LAPSE_TEXT: drying is done when the damaged wall reads the same as the dry
+## standard, not after a number of hours. Display only: the labels show the service's new numbers at once, and at the end
+## every piece draws what apply_zones draws.
 const DRY_LAPSE_S := 4.0
 const LAPSE_READ := Vector3(4.6, 3.6, 3.6)
+const LAPSE_TEXT := "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
 ## Camera poses: [position, look-at target, fov]. The claim panel covers the right 36% of the screen, so each target
 ## sits right of the house and the house is drawn on the left. The wide views look down steeply enough to see the
 ## washing machine over the laundry wall.
@@ -111,7 +119,8 @@ const VIEWS := {
 	"exterior": [Vector3(14.0, 2.4, 16.5), Vector3(5.5, 2.0, 5.0), 45.0],
 	"lounge-eye": [Vector3(0.9, 1.55, 2.5), Vector3(4.2, 0.9, 7.6), 65.0],
 	## Demo slice item 4: the lounge wall behind the laundry at standing height, where the meter goes on the plaster.
-	"meter": [Vector3(5.6, 1.5, 4.6), Vector3(4.6, 0.8, 2.1), 55.0],
+	## Item 5 version 2: wide enough for both meters, the damaged wall ahead and the dry standard on the east wall.
+	"meter": [Vector3(1.0, 2.2, 7.6), Vector3(5.0, 0.9, 3.6), 62.0],
 }
 const VIEW_MOVE_S := 1.0
 ## Demo slice item 3a: the wet materials draw their wet look only inside a region this scene sizes from the service's
@@ -145,7 +154,6 @@ var _reveal_t := -1.0
 ## Seconds into the drying time-lapse, or -1 when none is running; the wet looks it starts from and its caption (item 5).
 var _lapse_t := -1.0
 var _lapse_from := {}
-var _lapse_text := ""
 ## The camera view on screen, for the cutaway of anything drawn after the camera moved.
 var _view := "claim-wide"
 
@@ -306,44 +314,47 @@ static func apply_zones(world: Node3D, zones: Array, revealed: Array = []) -> vo
 	_place_meter(world, found)
 
 
-## Puts the meter and its screen reading on the hidden zone the meter found, or takes them away (null).
+## Puts the meter and its screen reading on the hidden zone the meter found, and the dry standard meter on the unaffected
+## wall, or takes them all away (null).
 static func _place_meter(world: Node3D, zone: Variant) -> void:
-	var meter := world.get_node_or_null("meter") as Node3D
-	var read := world.get_node_or_null("meter_read") as Label3D
-	if typeof(zone) != TYPE_DICTIONARY:
-		if meter:
-			meter.free()
-		if read:
-			read.free()
-		return
-	if meter == null:
-		meter = (load(RWHomeBase.EQUIPMENT + METER[0]) as PackedScene).instantiate()
-		meter.name = "meter"
-		meter.position = METER[1]
-		meter.rotation_degrees = Vector3(0, METER[2], 0)
-		meter.set_meta("kind", "equipment")
-		meter.set_meta("zone", "")
-		meter.set_meta("file", METER[0])
-		for mi in RWHomeBase._meshes(meter, []):
-			for s in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
-		world.add_child(meter)
-	if read == null:
-		read = Label3D.new()
-		read.name = "meter_read"
-		read.font_size = 48
-		read.pixel_size = 0.0025
-		read.outline_size = 12
-		read.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		read.no_depth_test = true
-		read.position = METER[1] + Vector3(0, 0.12, 0)
-		world.add_child(read)
-	read.text = meter_text(zone)
+	for m: Array in [["meter", "meter_read", METER], ["dry_meter", "dry_read", DRY_METER]]:
+		var meter := world.get_node_or_null(m[0]) as Node3D
+		var read := world.get_node_or_null(m[1]) as Label3D
+		if typeof(zone) != TYPE_DICTIONARY:
+			if meter:
+				meter.free()
+			if read:
+				read.free()
+			continue
+		if meter == null:
+			meter = (load(RWHomeBase.EQUIPMENT + m[2][0]) as PackedScene).instantiate()
+			meter.name = m[0]
+			meter.position = m[2][1]
+			meter.rotation_degrees = Vector3(0, m[2][2], 0)
+			meter.set_meta("kind", "equipment")
+			meter.set_meta("zone", "")
+			meter.set_meta("file", m[2][0])
+			for mi in RWHomeBase._meshes(meter, []):
+				for s in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
+			world.add_child(meter)
+		if read == null:
+			read = Label3D.new()
+			read.name = m[1]
+			read.font_size = 48
+			read.pixel_size = 0.0035
+			read.outline_size = 12
+			read.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			read.no_depth_test = true
+			read.position = m[2][1] + Vector3(0, 0.15, 0)
+			world.add_child(read)
+		read.text = meter_text(zone) if m[0] == "meter" else DRY_STANDARD_TEXT
 
 
-## What the meter's screen shows for a zone the service sent: wet or dry, no number (the service sends no reading).
+## What the meter on the damaged wall shows for a zone the service sent: above or at the dry standard, no number (the
+## service sends no reading).
 static func meter_text(zone: Dictionary) -> String:
-	return "Meter: WET" if int(zone.get("dryingProgressPercent", 100)) < 100 else "Meter: DRY"
+	return "Reading: above dry standard" if int(zone.get("dryingProgressPercent", 100)) < 100 else "Reading: at dry standard"
 
 
 ## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the zone labels
@@ -354,7 +365,7 @@ static func apply_cutaway(world: Node3D, view: String) -> void:
 			(piece as Node3D).visible = view in ROOFED_VIEWS
 	for id in ZONE_ANCHORS:
 		(world.get_node("zone_" + id) as Node3D).visible = not view in ROOFED_VIEWS
-	for read_name in ["meter_read", "lapse_read"]:
+	for read_name in ["meter_read", "dry_read", "lapse_read"]:
 		var read := world.get_node_or_null(read_name) as Node3D
 		if read:
 			read.visible = not view in ROOFED_VIEWS
@@ -394,15 +405,6 @@ static func apply_lapse(world: Node3D, from: Dictionary, k: float) -> void:
 			mi.set_instance_shader_parameter("wet_height", lerpf(was[2], float(piece.get_meta("wet_height", 0.0)), k))
 
 
-## The caption while the time-lapse runs: the drying time of the option the service says was chosen.
-static func lapse_text(claim: Dictionary) -> String:
-	for option in claim.get("options", []):
-		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId") \
-				and typeof(option.get("effects")) == TYPE_DICTIONARY and option.effects.has("dryingTimeHours"):
-			return "Time-lapse: %d h of drying" % int(option.effects.dryingTimeHours)
-	return "Time-lapse"
-
-
 ## Puts the time-lapse caption over the house, or takes it away ("").
 static func place_lapse_read(world: Node3D, text: String) -> void:
 	var read := world.get_node_or_null("lapse_read") as Label3D
@@ -413,8 +415,8 @@ static func place_lapse_read(world: Node3D, text: String) -> void:
 	if read == null:
 		read = Label3D.new()
 		read.name = "lapse_read"
-		read.font_size = 64
-		read.pixel_size = 0.006
+		read.font_size = 48
+		read.pixel_size = 0.005
 		read.outline_size = 16
 		read.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		read.no_depth_test = true
@@ -512,7 +514,6 @@ func _show(state: Dictionary) -> void:
 	_zones = claim.get("zones", []) if typeof(claim) == TYPE_DICTIONARY else []
 	if lapse_due(old, _zones) and not before.is_empty():
 		_lapse_from = before
-		_lapse_text = lapse_text(claim)
 		_lapse_t = 0.0
 	_redraw()
 
@@ -539,7 +540,7 @@ func _lapse() -> void:
 		place_lapse_read(_world, "")
 		return
 	apply_lapse(_world, _lapse_from, smoothstep(0.0, 1.0, _lapse_t / DRY_LAPSE_S))
-	place_lapse_read(_world, _lapse_text)
+	place_lapse_read(_world, LAPSE_TEXT)
 
 
 ## While the damp band rises, each hidden zone piece draws that part of its full height.

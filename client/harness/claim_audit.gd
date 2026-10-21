@@ -21,7 +21,11 @@ extends SceneTree
 ##     exactly when some zone's drying progress rose. Run through claim_site.gd's own wet_looks and apply_lapse, its start
 ##     draws each piece as the on-site state drew it, half way each changed patch and band lies strictly between its start
 ##     and end size while a wet piece keeps its wet material, and its end reaches the size the option's state draws; the
-##     caption reads the drying time of the option l2_decided_claim.json says was chosen, and no caption is drawn at rest;
+##     caption says drying ends when the damaged wall reads the same as the dry standard and names no hours, and no
+##     caption is drawn at rest;
+##   - item 5 version 2: after the meter is used a dry standard meter stands on an unaffected wall (one of this audit's
+##     REQUIRED_PIECES walls that is not a damaged panel) and reads DRY_STANDARD; the damaged wall's meter reads above or
+##     at the dry standard as the service says; neither is drawn before the meter is used;
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
@@ -45,8 +49,14 @@ static var LABELS := {}
 static var STATES := {}
 ## Demo slice item 4: the zones that look dry until the meter finds them, written here and not read from claim_site.gd.
 const HIDDEN := ["lounge-wall"]
-## Demo slice item 5: a decided claim as the service sends it, for the options' drying times.
-const DECIDED := "res://harness/l2_decided_claim.json"
+## Demo slice item 5, written here and not read from claim_site.gd: the caption and the meter readings (founder
+## 21/10/2026: drying is judged against a dry standard read on unaffected material, not by hours).
+const LAPSE_CAPTION := "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
+const ABOVE_DRY := "Reading: above dry standard"
+const AT_DRY := "Reading: at dry standard"
+const DRY_STANDARD := "Dry standard: unaffected wall"
+## The damaged wall panels [x, z, turn]: the lounge wall behind the laundry. A dry standard read on them is no standard.
+const DAMAGED_WALLS := [[3, 2, 0], [5, 2, 0]]
 const LAPSE_TOL := 0.0001
 
 var fails: Array[String] = []
@@ -382,18 +392,13 @@ func check_lapse(option: String, revealed: Array, label: String, plant := "") ->
 		RWClaimSite.apply_lapse(live, looks, k)
 		_plant_lapse(plant, k, live, start)
 		_compare_lapse(live, start, end, k, label)
-	var claim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DECIDED))
-	claim["chosenOptionId"] = option
-	var want := "<no drying time for %s in %s>" % [option, DECIDED]
-	for o in claim.options:
-		if o.id == option:
-			want = "Time-lapse: %d h of drying" % int(o.effects.dryingTimeHours)
-	RWClaimSite.place_lapse_read(live, RWClaimSite.lapse_text(claim))
+	RWClaimSite.place_lapse_read(live, RWClaimSite.LAPSE_TEXT)
 	var read := live.get_node_or_null("lapse_read") as Label3D
 	if read and plant == "caption":
-		read.text = "Time-lapse: 24 h of drying"
-	if read == null or read.text != want:
-		_fail("%s: caption reads %s, the service says %s was chosen: %s" % [label, JSON.stringify(read.text if read else null), option, want])
+		read.text = "Time-lapse: 72 h of drying"
+	var shown: String = read.text if read else "<nothing>"
+	if shown != LAPSE_CAPTION or RegEx.create_from_string("\\d+\\s*(h|hours?|days?)\\b").search(shown) != null:
+		_fail("%s: caption reads %s; it must read %s and name no hours" % [label, JSON.stringify(shown), JSON.stringify(LAPSE_CAPTION)])
 	RWClaimSite.place_lapse_read(live, "")
 	if live.get_node_or_null("lapse_read") != null:
 		_fail("%s: the caption stays after the time-lapse" % label)
@@ -450,6 +455,7 @@ func _plant_lapse(plant: String, k: float, live: Node3D, start: Node3D) -> void:
 
 
 ## Item 4: the meter is on the wall only after it is used on a zone the service sent, and reads what the service says.
+## Item 5 version 2: with it, the dry standard meter on an unaffected wall reads DRY_STANDARD.
 func _check_meter(world: Node3D, progress: Dictionary, label: String, revealed: Array) -> void:
 	var found := ""
 	for id in HIDDEN:
@@ -457,16 +463,40 @@ func _check_meter(world: Node3D, progress: Dictionary, label: String, revealed: 
 			found = id
 	var meter := world.get_node_or_null("meter")
 	var read := world.get_node_or_null("meter_read") as Label3D
+	var dry := world.get_node_or_null("dry_meter") as Node3D
+	var dry_read := world.get_node_or_null("dry_read") as Label3D
 	if found == "":
-		if meter != null or read != null:
+		if meter != null or read != null or dry != null or dry_read != null:
 			_fail("%s: the meter is drawn before it is used" % label)
 		return
 	if meter == null:
 		_fail("%s: the meter is used on zone %s but not drawn on the wall" % [label, found])
-	var want := "Meter: WET" if progress[found] < 100 else "Meter: DRY"
+	var want := ABOVE_DRY if progress[found] < 100 else AT_DRY
 	if read == null or read.text != want:
 		_fail("%s: meter reads %s, the service says zone %s is %d%% dried so it must read %s" % [label,
 			JSON.stringify(read.text if read else "<nothing>"), found, progress[found], JSON.stringify(want)])
+	if dry == null or dry_read == null or dry_read.text != DRY_STANDARD:
+		_fail("%s: the dry standard meter is missing or reads %s, it must read %s" % [label,
+			JSON.stringify(dry_read.text if dry_read else "<nothing>"), JSON.stringify(DRY_STANDARD)])
+		return
+	var on := _wall_under(dry.position)
+	if on.is_empty():
+		_fail("%s: the dry standard meter at %s stands on no wall" % [label, dry.position])
+	elif on in DAMAGED_WALLS:
+		_fail("%s: the dry standard meter stands on the damaged wall panel at x %d, z %d" % [label, on[0], on[1]])
+
+
+## The REQUIRED_PIECES wall_2 panel [x, z, turn] whose face the point pins against (within 0.2 m of its centre line and
+## inside its 2 m length), or [] if none.
+static func _wall_under(at: Vector3) -> Array:
+	for r: Array in REQUIRED_PIECES:
+		if r[0] != "wall_2.glb":
+			continue
+		var across := absf(at.z - r[2]) if r[3] == 0 else absf(at.x - r[1])
+		var along := absf(at.x - r[1]) if r[3] == 0 else absf(at.z - r[2])
+		if across <= 0.2 and along <= 1.0:
+			return [r[1], r[2], r[3]]
+	return []
 
 
 ## A mesh's path and transform inside its piece: [path relative to the piece, transform from piece to mesh].
@@ -566,6 +596,8 @@ static func _declared(mi: Node) -> Dictionary:
 		return {}
 	if pname == "meter":
 		return {"file": RWClaimSite.METER[0], "kind": "equipment", "zone": "", "at": RWClaimSite.METER[1], "turn": RWClaimSite.METER[2]}
+	if pname == "dry_meter":
+		return {"file": RWClaimSite.DRY_METER[0], "kind": "equipment", "zone": "", "at": RWClaimSite.DRY_METER[1], "turn": RWClaimSite.DRY_METER[2]}
 	if pname.begins_with("furn_") and pname.trim_prefix("furn_").is_valid_int():
 		var k := pname.trim_prefix("furn_").to_int()
 		if k >= 0 and k < RWClaimSite.FURNITURE.size():
@@ -883,8 +915,14 @@ func _controls() -> void:
 	d[0].get_node("meter").free()
 	_control("meter used but not drawn", d[0], d[1], "not drawn on the wall")
 	d = _drawn(STATES["dry-in-place"])
-	(d[0].get_node("meter_read") as Label3D).text = "Meter: WET"
-	_control("meter reading WET on a dried wall", d[0], d[1], "meter reads")
+	(d[0].get_node("meter_read") as Label3D).text = ABOVE_DRY
+	_control("meter reading above dry standard on a dried wall", d[0], d[1], "meter reads")
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("dry_meter").free()
+	_control("dry standard meter missing after the meter is used", d[0], d[1], "dry standard meter is missing")
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("dry_meter") as Node3D).position = Vector3(3.0, 0.6, 2.165)
+	_control("dry standard meter on the damaged wall", d[0], d[1], "stands on the damaged wall panel")
 	d = _drawn(STATES["on-site"], [])
 	(d[0].get_node("zone_lounge-wall") as Label3D).text = ""
 	_control("wall label held back until the meter", d[0], d[1], "label for zone lounge-wall shows", [])
@@ -894,7 +932,7 @@ func _controls() -> void:
 	_lapse_control("time-lapse that starts at the new size", "dry-in-place", "new-size", "the time-lapse starts at")
 	_lapse_control("piece that skips the time-lapse", "dry-in-place", "skip", "the time-lapse keeps the material")
 	_lapse_control("time-lapse that does not shrink half way", "replace-flooring", "stuck", "half way, not between")
-	_lapse_control("caption with hours the service did not send", "lift-and-dry", "caption", "caption reads")
+	_lapse_control("caption that names hours", "lift-and-dry", "caption", "caption reads")
 	_lapse_control("time-lapse played for the power-on shortcut", "power-on-shortcut", "shortcut", "time-lapse due is true")
 	d = _drawn(STATES["on-site"])
 	RWClaimSite.place_lapse_read(d[0], "Time-lapse")

@@ -911,7 +911,7 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 
 
 # Demo slice item 5: a state whose drying progress rose plays the time-lapse on the level itself: the laundry floor keeps
-# its wet material while its patch shrinks, under the chosen option's drying time, and then draws the new state. A
+# its wet material while its patch shrinks, under the dry standard caption, and then draws the new state. A
 # repeated state and the power-on shortcut play none.
 func test_drying_progress_rise_plays_the_time_lapse_then_draws_the_new_state() -> void:
 	var site := (load("res://levels/l2_claim_site/claim_site.tscn") as PackedScene).instantiate() as RWClaimSite
@@ -929,7 +929,7 @@ func test_drying_progress_rise_plays_the_time_lapse_then_draws_the_new_state() -
 	site._show({"revision": 1, "claim": on_site})
 	var start := float(floor.get_instance_shader_parameter("wet_radius"))
 	site._show({"revision": 2, "claim": decided})
-	assert_str((site._world.get_node("lapse_read") as Label3D).text).is_equal("Time-lapse: 72 h of drying")
+	assert_str((site._world.get_node("lapse_read") as Label3D).text).is_equal(RWClaimSite.LAPSE_TEXT)
 	assert_str(floor.get_surface_override_material(0).resource_path).is_equal(RWClaimSite.MATERIALS["tile"]["wet"])
 	site._show({"revision": 2, "claim": decided})
 	assert_float(float(floor.get_instance_shader_parameter("wet_radius"))).is_equal_approx(start, 0.05)

@@ -84,6 +84,14 @@ const ZONE_ANCHORS := {
 	"lounge-carpet": Vector3(2.0, 0.8, 4.6),
 	"lounge-wall": Vector3(4.3, 1.7, 2.3),
 }
+## Demo slice item 4: hidden damage. These zones look dry until the player uses the moisture meter (use_meter): the pin
+## meter goes on the plaster (METER: file, position, turn; pins against the 0.15 m wall's lounge face at z 2.075) and the
+## zone then draws its wet look as item 3a sizes it. The meter's screen reads WET while the service says the zone is below
+## 100% dried and DRY once it is; the service sends no reading, so it shows no number. The zone labels show the service's
+## numbers either way. The reveal is display state, like the camera view: the service does not record it.
+const HIDDEN_ZONES := ["lounge-wall"]
+const METER := ["moisture_meter.glb", Vector3(4.4, 0.6, 2.165), 180]
+const METER_REVEAL_S := 1.5
 ## Camera poses: [position, look-at target, fov]. The claim panel covers the right 36% of the screen, so each target
 ## sits right of the house and the house is drawn on the left. The wide views look down steeply enough to see the
 ## washing machine over the laundry wall.
@@ -96,6 +104,8 @@ const VIEWS := {
 	## height looking at the sunlit windows.
 	"exterior": [Vector3(14.0, 2.4, 16.5), Vector3(5.5, 2.0, 5.0), 45.0],
 	"lounge-eye": [Vector3(0.9, 1.55, 2.5), Vector3(4.2, 0.9, 7.6), 65.0],
+	## Demo slice item 4: the lounge wall behind the laundry at standing height, where the meter goes on the plaster.
+	"meter": [Vector3(5.6, 1.5, 4.6), Vector3(4.6, 0.8, 2.1), 55.0],
 }
 const VIEW_MOVE_S := 1.0
 ## Demo slice item 3a: the wet materials draw their wet look only inside a region this scene sizes from the service's
@@ -121,6 +131,13 @@ var _dur := 0.0
 var _moving := false
 ## The revision of the state on screen; a choice is sent against it.
 var _shown_revision := 0
+## The zones on screen and the hidden zones the meter has found (item 4); the reveal resets when the claim leaves.
+var _zones: Array = []
+var _revealed: Array = []
+## Seconds into the damp band's rise after the meter goes on, or -1 when no rise is running.
+var _reveal_t := -1.0
+## The camera view on screen, for the cutaway of anything drawn after the camera moved.
+var _view := "claim-wide"
 
 
 func _ready() -> void:
@@ -237,8 +254,9 @@ static func yard_cells() -> Array:
 
 
 ## Draws each zone the service sent: its label shows the service's values, and its pieces are wet while the zone's drying
-## progress is below 100. A zone the service did not send keeps an empty label and dry pieces.
-static func apply_zones(world: Node3D, zones: Array) -> void:
+## progress is below 100. A zone the service did not send keeps an empty label and dry pieces. A HIDDEN_ZONES zone is
+## drawn wet only once the meter has found it (in revealed), and the meter stands on it while it is (item 4).
+static func apply_zones(world: Node3D, zones: Array, revealed: Array = []) -> void:
 	var by_id := {}
 	for z in zones:
 		if typeof(z) == TYPE_DICTIONARY:
@@ -246,8 +264,10 @@ static func apply_zones(world: Node3D, zones: Array) -> void:
 	for piece in world.get_children():
 		if not piece.has_meta("zone") or String(piece.get_meta("zone")) == "":
 			continue
-		var zone: Variant = by_id.get(String(piece.get_meta("zone")))
-		var wet := typeof(zone) == TYPE_DICTIONARY and int(zone.get("dryingProgressPercent", 100)) < 100
+		var id := String(piece.get_meta("zone"))
+		var zone: Variant = by_id.get(id)
+		var wet := typeof(zone) == TYPE_DICTIONARY and int(zone.get("dryingProgressPercent", 100)) < 100 \
+			and (not id in HIDDEN_ZONES or id in revealed)
 		var path: String = MATERIALS[String(piece.get_meta("kind"))]["wet" if wet else "dry"]
 		_paint(piece, path)
 		var radius := 0.0
@@ -259,6 +279,7 @@ static func apply_zones(world: Node3D, zones: Array) -> void:
 				height = share * WALL_HEIGHT
 			else:
 				radius = disc_radius(zone_cells(world, String(piece.get_meta("zone"))), mat.get_shader_parameter("source_xz"), share)
+		piece.set_meta("wet_height", height)
 		for mi in RWHomeBase._meshes(piece, []):
 			mi.set_instance_shader_parameter("wet_radius", radius)
 			mi.set_instance_shader_parameter("wet_height", height)
@@ -266,6 +287,51 @@ static func apply_zones(world: Node3D, zones: Array) -> void:
 		var label: Label3D = world.get_node_or_null("zone_" + id)
 		var zone: Variant = by_id.get(id)
 		label.text = zone_text(zone) if typeof(zone) == TYPE_DICTIONARY else ""
+	var found: Variant = null
+	for id in HIDDEN_ZONES:
+		if id in revealed and by_id.has(id):
+			found = by_id[id]
+	_place_meter(world, found)
+
+
+## Puts the meter and its screen reading on the hidden zone the meter found, or takes them away (null).
+static func _place_meter(world: Node3D, zone: Variant) -> void:
+	var meter := world.get_node_or_null("meter") as Node3D
+	var read := world.get_node_or_null("meter_read") as Label3D
+	if typeof(zone) != TYPE_DICTIONARY:
+		if meter:
+			meter.free()
+		if read:
+			read.free()
+		return
+	if meter == null:
+		meter = (load(RWHomeBase.EQUIPMENT + METER[0]) as PackedScene).instantiate()
+		meter.name = "meter"
+		meter.position = METER[1]
+		meter.rotation_degrees = Vector3(0, METER[2], 0)
+		meter.set_meta("kind", "equipment")
+		meter.set_meta("zone", "")
+		meter.set_meta("file", METER[0])
+		for mi in RWHomeBase._meshes(meter, []):
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, load(RWHomeBase.ROLE_MATERIALS[mi.mesh.surface_get_name(s)]))
+		world.add_child(meter)
+	if read == null:
+		read = Label3D.new()
+		read.name = "meter_read"
+		read.font_size = 48
+		read.pixel_size = 0.0025
+		read.outline_size = 12
+		read.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		read.no_depth_test = true
+		read.position = METER[1] + Vector3(0, 0.12, 0)
+		world.add_child(read)
+	read.text = meter_text(zone)
+
+
+## What the meter's screen shows for a zone the service sent: wet or dry, no number (the service sends no reading).
+static func meter_text(zone: Dictionary) -> String:
+	return "Meter: WET" if int(zone.get("dryingProgressPercent", 100)) < 100 else "Meter: DRY"
 
 
 ## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the zone labels
@@ -276,6 +342,9 @@ static func apply_cutaway(world: Node3D, view: String) -> void:
 			(piece as Node3D).visible = view in ROOFED_VIEWS
 	for id in ZONE_ANCHORS:
 		(world.get_node("zone_" + id) as Node3D).visible = not view in ROOFED_VIEWS
+	var read := world.get_node_or_null("meter_read") as Node3D
+	if read:
+		read.visible = not view in ROOFED_VIEWS
 
 
 ## The share of a zone drawn wet, 0..1: the service's wet area, shrunk as its drying progress rises. A display rule,
@@ -360,7 +429,36 @@ func _show(state: Dictionary) -> void:
 	_hud.show_state(state)
 	var claim: Variant = state.get("claim")
 	_panel.show_claim(claim if typeof(claim) == TYPE_DICTIONARY else {})
-	apply_zones(_world, claim.get("zones", []) if typeof(claim) == TYPE_DICTIONARY else [])
+	if typeof(claim) != TYPE_DICTIONARY or claim.get("stage") == RWTypes.CLAIMSTAGE_COMPLETE:
+		_revealed = []
+	_zones = claim.get("zones", []) if typeof(claim) == TYPE_DICTIONARY else []
+	_redraw()
+
+
+## The player puts the moisture meter on the hidden damage (demo slice item 4): the camera moves to the wall, the meter
+## goes on the plaster and the damp band rises to the height the service's numbers give. Sends nothing to the service.
+func use_meter() -> void:
+	_revealed = HIDDEN_ZONES.duplicate()
+	_reveal_t = 0.0
+	_redraw()
+	await show_view("meter")
+
+
+func _redraw() -> void:
+	apply_zones(_world, _zones, _revealed)
+	apply_cutaway(_world, _view)
+	_rise()
+
+
+## While the damp band rises, each hidden zone piece draws that part of its full height.
+func _rise() -> void:
+	if _reveal_t < 0.0:
+		return
+	var k := smoothstep(0.0, 1.0, _reveal_t / METER_REVEAL_S)
+	for piece in _world.get_children():
+		if piece.has_meta("zone") and String(piece.get_meta("zone")) in HIDDEN_ZONES:
+			for mi in RWHomeBase._meshes(piece, []):
+				mi.set_instance_shader_parameter("wet_height", float(piece.get_meta("wet_height", 0.0)) * k)
 
 
 ## Exactly what is on screen: HUD values, the claim panel and the zone labels, read back from the controls and labels.
@@ -385,6 +483,7 @@ func show_view(view: String, seconds: float = VIEW_MOVE_S) -> void:
 		return
 	_from = [_cam.position, get_meta("look_target", Vector3.ZERO), _cam.fov]
 	_to = VIEWS[view]
+	_view = view
 	apply_cutaway(_world, view)
 	_t = 0.0
 	_dur = maxf(seconds, 0.001)
@@ -398,6 +497,11 @@ func camera_ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _reveal_t >= 0.0:
+		_reveal_t = minf(_reveal_t + delta, METER_REVEAL_S)
+		_rise()
+		if _reveal_t >= METER_REVEAL_S:
+			_reveal_t = -1.0
 	if not _moving:
 		return
 	_t = minf(_t + delta, _dur)

@@ -55,10 +55,16 @@ lounge carpet, and a damp band with a tide line on the lounge wall. As the zones
 |---|---|
 | ![Standing water on the laundry tiles](docs/media/l2-wet-laundry.jpg) | ![Damp carpet and wall tide line in the lounge](docs/media/l2-wet-lounge.jpg) |
 
+The wall behind the laundry is hidden damage: it looks dry until you use the moisture meter (M). The meter goes on the
+plaster, the damp band rises, and the meter reads WET until the service says the wall is dry. The meter shows no number,
+because the service sends no reading.
+
+![The moisture meter on the lounge wall](docs/media/l2-meter.jpg)
+
 ### Playing it
 
 Each play action sends one command to the service, and the screen shows what the service returns. Next view (V)
-moves the camera only.
+and Use the meter (M) move the camera only and send nothing.
 
 | Start your business | Take the job | Finish the job |
 |---|---|---|
@@ -68,6 +74,7 @@ moves the camera only.
 
 | Date | Change |
 |---|---|
+| 21/10/2026 | Moisture meter: Use the meter (M) finds the hidden damp in the lounge wall; the meter reads WET or DRY from the service |
 | 21/10/2026 | Wet look: standing water, carpet patch and wall tide line, sized from the service's wet area and drying numbers |
 | 21/10/2026 | Play controls: Start your business, Take the job, Finish the job and return to base, Next view (V) |
 | 20/10/2026 | Level 1 home base in the Level 2 look: white walls, windows, roof, lawn, furniture, three new camera views |

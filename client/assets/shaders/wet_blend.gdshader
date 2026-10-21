@@ -33,8 +33,12 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+// No sin(): a sin hash of a large argument differs between two calls for the same cell on the GPU, which drew a step in
+// the tide line at a noise cell edge (item 4 frames, x 5.125 m on the lounge wall).
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 // Value noise in 0..1, so the edge of the wet region wanders by up to edge_m either way and keeps its area.

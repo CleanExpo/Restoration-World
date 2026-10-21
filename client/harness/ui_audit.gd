@@ -228,7 +228,9 @@ func audit_site(plant: Callable, label: String) -> bool:
 ## In each, only the controls that state allows are shown, and a click on the one that is shows sends exactly its command
 ## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason, and a
 ## command answered with an error status says so. In every state, and after each failed Finish, the play bar and the
-## start form cover no other panel on screen (gate review of a7d9d27).
+## start form cover no other panel on screen (gate review of a7d9d27). Demo slice item 4: Use the meter is shown while the
+## claim site is on screen (on site and decided) and nowhere else; a click on it sends no command, moves the claim site to
+## its meter view and puts the meter on the hidden wall.
 ## plant(world, state_name) runs after each state is shown.
 func audit_play(plant: Callable, label: String) -> bool:
 	var world: RWWorld = (load("res://levels/world/world.tscn") as PackedScene).instantiate()
@@ -268,9 +270,10 @@ func audit_play(plant: Callable, label: String) -> bool:
 		if plant.is_valid():
 			plant.call(world, s[0])
 		await _settle()
-		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible,
+			"meter": play.meter_button.visible}
 		for key in shown:
-			if shown[key] != (key == s[2]):
+			if shown[key] != (key == s[2] or (key == "meter" and s[0] in ["on site", "decided"])):
 				_fail("%s: in state %s the %s control is %s" % [label, s[0], key, "shown" if shown[key] else "hidden"])
 		_overlaps(world, "%s: in state %s" % [label, s[0]])
 		if s[3] != null:
@@ -279,6 +282,17 @@ func audit_play(plant: Callable, label: String) -> bool:
 			await _settle()
 			if rec.sent != [s[4]]:
 				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], (s[3] as Button).text, rec.sent, [s[4]]])
+		if s[0] == "on site":
+			rec.sent.clear()
+			await _click(play.meter_button)
+			await _settle()
+			if not rec.sent.is_empty():
+				_fail("%s: in state on site a click on %s sent %s, expected nothing" % [label, play.meter_button.text, rec.sent])
+			if world._views[RWWorld.SITE] != "meter" or play.view_label.text != "View: meter":
+				_fail("%s: Use the meter left the claim site in view %s and shows %s" % [label, world._views[RWWorld.SITE],
+					JSON.stringify(play.view_label.text)])
+			if world._site._world.get_node_or_null("meter") == null:
+				_fail("%s: Use the meter put no meter on the hidden wall" % label)
 	# Still decided: a refused Finish (stale revision) and a Finish answered with HTTP 500 and no body.
 	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-3"}}
 	await _click(play.finish_button)
@@ -324,7 +338,8 @@ func audit_play(plant: Callable, label: String) -> bool:
 		_fail("%s: a Finish refused after the screen moved on shows %s" % [label, JSON.stringify(play.message.text)])
 	# The completed home base: the service keeps the completed claim and refuses enter-claim while any claim exists, so
 	# only Next view is offered.
-	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible,
+		"meter": play.meter_button.visible}
 	for key in done:
 		if done[key]:
 			_fail("%s: in state complete the %s control is shown" % [label, key])
@@ -433,6 +448,20 @@ func _controls() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
 			if s == "home base":
 				w._play.finish_button.visible = true, "<control>"))
+	# Demo slice item 4: the meter offered off the claim site, a meter that sends a command, and one that does nothing.
+	await _control("Use the meter on the home base", "in state home base the meter control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base":
+				w._play.meter_button.visible = true, "<control>"))
+	await _control("Use the meter that sends a command", "a click on Use the meter (M) sent", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "on site":
+				w._play.meter_requested.connect(func() -> void: w.send_play(RWTypes.enter_claim("ui-enter-2", 2))), "<control>"))
+	await _control("Use the meter with no handler", "Use the meter left the claim site in view", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "on site":
+				for c in w._play.meter_requested.get_connections():
+					w._play.meter_requested.disconnect(c.callable), "<control>"))
 	await _control("create-business at the wrong revision", "in state no business a click on Open for business sent", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
 			if s == "no business":

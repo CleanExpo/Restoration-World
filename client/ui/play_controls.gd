@@ -6,7 +6,9 @@ extends CanvasLayer
 ##   - "Take the job" on the home base while the service holds no claim: enter-claim (the service keeps a completed
 ##     claim and refuses a second one, so after Finish no job is offered: gate review of 9b16d8c);
 ##   - "Finish the job and return to base" while the claim is decided: complete-claim;
-##   - "Next view" (or the V key) steps the level on screen through its camera views.
+##   - "Next view" (or the V key) steps the level on screen through its camera views;
+##   - "Use the meter" (or the M key) while the claim site is on screen puts the moisture meter on the hidden damage
+##     (demo slice item 4). Like Next view it moves the camera and sends no command.
 ## A refused command shows the service's code and reason (show_refusal); one that got no answer or an error status says
 ## so (show_failure). The bar sits at the bottom centre, between the HUD and the claim card, so the message can grow
 ## without covering either (gate review of a7d9d27, P1-REFUSAL-COVERS-DECISION-OUTCOME).
@@ -15,6 +17,7 @@ signal create_requested(business_name: String, address: Dictionary)
 signal enter_requested
 signal complete_requested
 signal next_view_requested
+signal meter_requested
 
 const THEME := preload("res://assets/theme/hud_theme.tres")
 ## The fictional business the form starts with, as the level runs use; a person may change any field.
@@ -31,6 +34,7 @@ var start_button: Button
 var job_button: Button
 var finish_button: Button
 var view_button: Button
+var meter_button: Button
 var view_label: Label
 var message: Label
 
@@ -106,6 +110,12 @@ func _init() -> void:
 	view_button.text = "Next view (V)"
 	view_button.pressed.connect(func() -> void: next_view_requested.emit())
 	views.add_child(view_button)
+	# On its own line like the job buttons: beside Next view the bar grew over the HUD (ui audit, item 4).
+	meter_button = Button.new()
+	meter_button.text = "Use the meter (M)"
+	meter_button.pressed.connect(func() -> void: meter_requested.emit())
+	row.add_child(meter_button)
+	row.move_child(meter_button, views.get_index())
 	view_label = Label.new()
 	views.add_child(view_label)
 	show_state({}, "")
@@ -125,6 +135,7 @@ func show_state(state: Dictionary, view: String) -> void:
 	form.visible = not state.is_empty() and not has_business
 	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY
 	finish_button.visible = claim_stage == RWTypes.CLAIMSTAGE_DECIDED
+	meter_button.visible = claim_stage != "" and claim_stage != RWTypes.CLAIMSTAGE_COMPLETE
 	view_label.text = "View: " + view if view != "" else ""
 
 
@@ -143,3 +154,6 @@ func show_failure(detail: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_V:
 		next_view_requested.emit()
+	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_M \
+			and meter_button.visible:
+		meter_requested.emit()

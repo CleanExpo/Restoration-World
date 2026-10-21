@@ -47,7 +47,7 @@ const TINTS := {
 ## came from: the washing machine (claim_site.gd PROPS) for the laundry tiles, the laundry doorway (wall_door_2 at x 1 on
 ## the z 2 wall) for the lounge carpet. region 0 is a disc on the floor, 1 a band on the wall.
 const WET_SHADER := "res://assets/shaders/wet_blend.gdshader"
-const WET_SHADER_SHA256 := "c1db8e11370d20b0cb6856c6cd0499f6fc6624e49c1256e7ec44d43e9b131722"
+const WET_SHADER_SHA256 := "3177d480b1cc5cc5ba1699d44cdb2f6147b2bf63bc7c73cfc8ecbb37d5b111d6"
 const WET_BLEND := {
 	"res://assets/materials/tile_floor_wet.tres": {"wet_tint": Color(0.52, 0.56, 0.63, 1), "wet_roughness": 0.2, "region": 0,
 		"source_xz": Vector2(4.6, 0.45), "edge_m": 0.05, "standing_water": true, "water_roughness": 0.02,

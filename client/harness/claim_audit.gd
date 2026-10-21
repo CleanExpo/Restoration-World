@@ -13,6 +13,10 @@ extends SceneTree
 ##   - demo slice item 3a: each wet piece's wet patch is as large as the service says (wetAreaPercent shrunk by the drying
 ##     progress): a wall's damp band reaches that share of the 3 m wall, a floor's disc covers that share of the zone's
 ##     floor, measured by this audit on a 5 cm grid, within 3 points;
+##   - demo slice item 4: each zone state is drawn twice, before and after the moisture meter is used. A HIDDEN zone is
+##     drawn dry until the meter is used and wet as the service says after; the meter stands where claim_site.gd METER
+##     puts it only after it is used, and its screen reads WET while the service says the zone is below 100% dried and
+##     DRY once it is; the zone labels show the service's numbers either way;
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
@@ -34,6 +38,8 @@ const VALUES := "res://harness/l2_zone_values.json"
 static var WET_AREA := {}
 static var LABELS := {}
 static var STATES := {}
+## Demo slice item 4: the zones that look dry until the meter finds them, written here and not read from claim_site.gd.
+const HIDDEN := ["lounge-wall"]
 
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
@@ -125,10 +131,11 @@ func _init() -> void:
 	var triangles := 0
 	for state in STATES:
 		var zones := zones_for(STATES[state])
-		var world := RWClaimSite.build_world()
-		RWClaimSite.apply_zones(world, zones)
-		triangles = audit(world, zones, "claim site, " + state)
-		world.free()
+		for revealed in [[], HIDDEN]:
+			var world := RWClaimSite.build_world()
+			RWClaimSite.apply_zones(world, zones, revealed)
+			triangles = audit(world, zones, "claim site, %s, %s the meter" % [state, "after" if revealed else "before"], revealed)
+			world.free()
 	var bare := RWClaimSite.build_world()
 	RWClaimSite.apply_zones(bare, [])
 	audit(bare, [], "claim site, no claim")
@@ -177,7 +184,8 @@ static func zones_for(progress: Array) -> Array:
 
 
 ## Audits one drawn world against the zones it was sent. Returns the on-screen triangle total.
-func audit(world: Node3D, zones: Array, label: String) -> int:
+## revealed: the HIDDEN zones the player has used the meter on (item 4).
+func audit(world: Node3D, zones: Array, label: String, revealed: Array = HIDDEN) -> int:
 	var progress := {}
 	for z in zones:
 		progress[z["id"]] = int(z["dryingProgressPercent"])
@@ -257,7 +265,9 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			_fail("%s: placed at %s turned %s, claim_site.gd declares %s turned %d" % [where, placed.origin,
 				placed.basis.get_euler() * 180.0 / PI, declared["at"], declared["turn"]])
 		var zone: String = declared["zone"]
-		var wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
+		var service_wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
+		var wet: bool = service_wet and (not zone in HIDDEN or zone in revealed)
+		var state := "wet" if wet else ("not yet found by the meter" if service_wet else "dry")
 		var want: String = "" if declared["kind"] in ["equipment", "furniture", "window"] else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
@@ -279,7 +289,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 				elif mat.resource_path != want and declared["kind"] in ["equipment", "window"]:
 					_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
 				elif mat.resource_path != want:
-					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
+					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, state, want])
 				elif mat.next_pass != null:
 					_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
 				elif not SceneAudit._same_material(mat, _from_disk(mat.resource_path)):
@@ -321,9 +331,30 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			text = "%s\nwet area %d%% | dried %d%%" % [z["label"], z["wetAreaPercent"], z["dryingProgressPercent"]]
 		if lbl.text != text:
 			_fail("%s: label for zone %s shows %s, the service sent %s" % [label, id, JSON.stringify(lbl.text), JSON.stringify(text)])
+	_check_meter(world, progress, label, revealed)
 	if total >= BUDGET:
 		_fail("%s: %d triangles on screen, budget %d" % [label, total, BUDGET])
 	return total
+
+
+## Item 4: the meter is on the wall only after it is used on a zone the service sent, and reads what the service says.
+func _check_meter(world: Node3D, progress: Dictionary, label: String, revealed: Array) -> void:
+	var found := ""
+	for id in HIDDEN:
+		if id in revealed and progress.has(id):
+			found = id
+	var meter := world.get_node_or_null("meter")
+	var read := world.get_node_or_null("meter_read") as Label3D
+	if found == "":
+		if meter != null or read != null:
+			_fail("%s: the meter is drawn before it is used" % label)
+		return
+	if meter == null:
+		_fail("%s: the meter is used on zone %s but not drawn on the wall" % [label, found])
+	var want := "Meter: WET" if progress[found] < 100 else "Meter: DRY"
+	if read == null or read.text != want:
+		_fail("%s: meter reads %s, the service says zone %s is %d%% dried so it must read %s" % [label,
+			JSON.stringify(read.text if read else "<nothing>"), found, progress[found], JSON.stringify(want)])
 
 
 ## A mesh's path and transform inside its piece: [path relative to the piece, transform from piece to mesh].
@@ -421,6 +452,8 @@ static func _declared(mi: Node) -> Dictionary:
 			var q: Array = RWClaimSite.PROPS[j]
 			return {"file": q[0], "kind": "equipment", "zone": "", "at": Vector3(q[1], 0, q[2]), "turn": q[3]}
 		return {}
+	if pname == "meter":
+		return {"file": RWClaimSite.METER[0], "kind": "equipment", "zone": "", "at": RWClaimSite.METER[1], "turn": RWClaimSite.METER[2]}
 	if pname.begins_with("furn_") and pname.trim_prefix("furn_").is_valid_int():
 		var k := pname.trim_prefix("furn_").to_int()
 		if k >= 0 and k < RWClaimSite.FURNITURE.size():
@@ -447,6 +480,8 @@ static func _files() -> Array:
 	for f in RWClaimSite.FURNITURE:
 		if not out.has(RWClaimSite.PROPS_DIR + f[0]):
 			out.append(RWClaimSite.PROPS_DIR + f[0])
+	if not out.has(RWHomeBase.EQUIPMENT + RWClaimSite.METER[0]):
+		out.append(RWHomeBase.EQUIPMENT + RWClaimSite.METER[0])
 	return out
 
 
@@ -607,9 +642,9 @@ func _check_uv(arrays: Array, where: String) -> void:
 				return
 
 
-func _control(label: String, world: Node3D, zones: Array, needle: String) -> void:
+func _control(label: String, world: Node3D, zones: Array, needle: String, revealed: Array = HIDDEN) -> void:
 	var before := fails.size()
-	audit(world, zones, "<control: %s>" % label)
+	audit(world, zones, "<control: %s>" % label, revealed)
 	var found := false
 	for i in range(before, fails.size()):
 		if fails[i].contains(needle):
@@ -636,10 +671,11 @@ func _manifest_control(label: String, manifest: Dictionary, needle: String) -> v
 		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
 
 
-func _drawn(progress: Array) -> Array:
+## A world drawn for one drying-progress row; by default after the meter, so every zone draws what the service says.
+func _drawn(progress: Array, revealed: Array = HIDDEN) -> Array:
 	var zones := zones_for(progress)
 	var w := RWClaimSite.build_world()
-	RWClaimSite.apply_zones(w, zones)
+	RWClaimSite.apply_zones(w, zones, revealed)
 	return [w, zones]
 
 
@@ -705,6 +741,27 @@ func _controls() -> void:
 	for mi in _zone_meshes(d[0], "lounge-wall"):
 		mi.set_instance_shader_parameter("wet_height", WALL_M * WET_AREA["lounge-wall"] / 100.0)
 	_control("damp band that ignores the drying progress", d[0], d[1], "wet band reaches")
+
+	# Demo slice item 4: the hidden wall drawn wet before the meter, left dry after it, a meter on the wall before it is
+	# used or missing after, a meter screen that disagrees with the service, and a label held back until the meter.
+	d = _drawn(STATES["on-site"], [])
+	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["wet"]))
+	_control("hidden wall drawn wet before the meter", d[0], d[1], "not yet found by the meter", [])
+	d = _drawn(STATES["on-site"])
+	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["dry"]))
+	_control("hidden wall left dry after the meter", d[0], d[1], "zone lounge-wall is wet")
+	d = _drawn(STATES["on-site"], [])
+	RWClaimSite._place_meter(d[0], d[1][RWTypes.ZONEID_ALL.find("lounge-wall")])
+	_control("meter on the wall before it is used", d[0], d[1], "drawn before it is used", [])
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("meter").free()
+	_control("meter used but not drawn", d[0], d[1], "not drawn on the wall")
+	d = _drawn(STATES["dry-in-place"])
+	(d[0].get_node("meter_read") as Label3D).text = "Meter: WET"
+	_control("meter reading WET on a dried wall", d[0], d[1], "meter reads")
+	d = _drawn(STATES["on-site"], [])
+	(d[0].get_node("zone_lounge-wall") as Label3D).text = ""
+	_control("wall label held back until the meter", d[0], d[1], "label for zone lounge-wall shows", [])
 
 	d = _drawn(STATES["on-site"])
 	d[0].get_node("zone_lounge-carpet").free()

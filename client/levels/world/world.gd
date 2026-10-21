@@ -62,6 +62,7 @@ func _ready() -> void:
 	_play.complete_requested.connect(func() -> void:
 		send_play(RWTypes.complete_claim("ui-complete-%d" % _client.revision(), _client.revision())))
 	_play.next_view_requested.connect(next_view)
+	_play.meter_requested.connect(use_meter)
 	_client.refresh()
 
 
@@ -122,6 +123,15 @@ func next_view() -> void:
 	_views[shown_level()] = view
 	_play.show_state(_client.state, view)
 	await level.show_view(view)
+
+
+## Puts the moisture meter on the claim site's hidden damage (demo slice item 4). Moves the camera; sends nothing.
+func use_meter() -> void:
+	if shown_level() != SITE:
+		return
+	_views[SITE] = "meter"
+	_play.show_state(_client.state, "meter")
+	await _site.use_meter()
 
 
 ## The service answered or did not. While it does not, the line names the last update and the card takes no choice.

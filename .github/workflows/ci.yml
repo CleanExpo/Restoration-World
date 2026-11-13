@@ -46,12 +46,17 @@ jobs:
       - name: Look audit
         run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
 
-      # The home base's own _ready under each renderer, compared exactly with its render profile (docs/PLAN.md).
+      # The home base's own _ready under each renderer, compared exactly with its render profile and its committed
+      # render manifest (docs/PLAN.md); --control plants faults that must each fail.
       - name: Render profile on the live home base (Forward+)
-        run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop'
+        run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control'
 
       - name: Render profile on the live home base (Mobile renderer)
-        run: '"$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile'
+        run: '"$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control'
+
+      # The live check must refuse a renderer that is not the profile's own: Compatibility must not pass as mobile.
+      - name: Render profile live check refuses the Compatibility renderer as mobile
+        run: 'set +e; "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile; test $? -eq 1'
 
       - name: UI audit (buttons, decision card, play controls)
         run: '"$GODOT" --headless --path client --script res://harness/ui_audit.gd -- --control'

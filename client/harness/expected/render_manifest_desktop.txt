@@ -1,0 +1,5 @@
+renderer forward_plus
+viewport msaa_3d=0 screen_space_aa=0 use_taa=false
+Camera Camera3D environment=- attributes=- compositor=-
+Environment WorldEnvironment environment=res://assets/environment/training_room_env.tres camera_attributes=- compositor=- ssao=1 ssil=0 sdfgi=1 ssr=0 volumetric_fog=0 glow=1 fog=1
+Sun DirectionalLight3D transform=[(0.819,0.000,-0.574) (-0.369,0.766,-0.527) (0.439,0.643,0.628) (0.000,0.000,0.000)] energy=1.500 color=ffe6c7ff shadow=true bake_mode=2

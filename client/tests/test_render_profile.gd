@@ -37,3 +37,42 @@ func test_live_setup_reads_only_what_a_node_holds() -> void:
 	assert_int((full["probes"] as Array).size()).is_equal(4)
 	assert_array(RWRenderProfile.live_findings(full, RWRenderProfile.PROFILES[RWRenderProfile.MOBILE],
 		RWHomeBase.roofed_rooms(), "mobile")).is_empty()
+
+
+## The one walker reads the whole tree: a node several levels down, and an internal child, are both found; inert classes
+## are skipped by exact class name.
+func test_render_nodes_reads_the_whole_tree() -> void:
+	var root := auto_free(Node3D.new()) as Node3D
+	var mid := Node3D.new()
+	var leaf := MeshInstance3D.new()
+	root.add_child(mid)
+	mid.add_child(leaf)
+	var nested := WorldEnvironment.new()
+	leaf.add_child(nested)
+	var hidden := OmniLight3D.new()
+	mid.add_child(hidden, false, Node.INTERNAL_MODE_BACK)
+	var found := RWRenderProfile.render_nodes(root)
+	assert_array(found).contains_exactly_in_any_order([nested, hidden])
+	var vp := auto_free(SubViewport.new()) as SubViewport
+	assert_int((RWRenderProfile.live_setup(root, vp)["environments"] as Array).size()).is_equal(1)
+
+
+## A node of a class the manifest has no property list for is still written down, by path and class.
+func test_manifest_writes_down_an_unknown_class() -> void:
+	var root := auto_free(Node3D.new()) as Node3D
+	var vp := auto_free(SubViewport.new()) as SubViewport
+	var bare := RWRenderProfile.manifest(root, vp, "mobile")
+	assert_str(bare).is_equal("renderer mobile\nviewport msaa_3d=0 screen_space_aa=0 use_taa=false\n")
+	var p := GPUParticles3D.new()
+	p.name = "Sparks"
+	var holder := Node3D.new()
+	holder.name = "Holder"
+	root.add_child(holder)
+	holder.add_child(p)
+	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nHolder/Sparks GPUParticles3D\n")
+
+
+## Rounding writes -0 as 0, so a value that crosses zero by a rounding error does not change the manifest.
+func test_manifest_numbers_do_not_print_negative_zero() -> void:
+	assert_str(RWRenderProfile._f(-0.0001)).is_equal("0.000")
+	assert_str(RWRenderProfile._f(1.23456)).is_equal("1.235")

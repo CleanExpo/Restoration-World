@@ -111,13 +111,17 @@ func test_an_older_failed_reply_does_not_unlock_a_newer_call_on_the_claim_card()
 	var calls := []
 	panel.category_called.connect(func(c: int) -> void: calls.append(c))
 	panel.call_buttons()[1].pressed.emit()
-	var older := panel.begin_send()
-	var newer := panel.begin_send()
+	var older := panel.sent_token()
+	# A newer state is drawn and the person calls again before the first answer arrives.
+	panel.state_moved()
+	panel.call_buttons()[2].pressed.emit()
+	var newer := panel.sent_token()
+	assert_array(calls).is_equal([2, 3])
 	panel.show_send_result(older, NO_ANSWER)
 	assert_bool(panel.call_buttons()[0].disabled).override_failure_message("an older failed reply unlocked the call").is_true()
 	assert_str(panel._notice.text).override_failure_message("an older reply wrote the notice").is_empty()
-	panel.call_buttons()[2].pressed.emit()
-	assert_array(calls).is_equal([2])
+	panel.call_buttons()[0].pressed.emit()
+	assert_int(calls.size()).override_failure_message("a third call went out while the second was out").is_equal(2)
 	# The newer request's own failure unlocks the call and says so.
 	panel.show_send_result(newer, NO_ANSWER)
 	assert_bool(panel.call_buttons()[0].disabled).is_false()
@@ -130,11 +134,64 @@ func test_a_reply_after_the_screen_moved_on_is_not_shown_on_the_claim_card() -> 
 	add_child(panel)
 	panel.show_claim(B1.built())
 	panel.call_buttons()[1].pressed.emit()
-	var token := panel.begin_send()
+	var token := panel.sent_token()
 	assert_bool(panel.call_buttons()[0].disabled).is_true()
 	# A newer revision is on screen before the answer arrives: the answer describes a screen no longer shown.
 	panel.state_moved()
 	assert_bool(panel.call_buttons()[0].disabled).override_failure_message("the call stayed locked after the screen moved on").is_false()
 	panel.show_send_result(token, NO_ANSWER)
 	assert_str(panel._notice.text).override_failure_message("a reply for an older screen was shown").is_empty()
+	panel.free()
+
+
+func test_a_refusal_notice_does_not_survive_a_newer_claim_state() -> void:
+	# Codex review of b211bc0: an HTTP 503 notice stayed on the card beside a newer, decided claim.
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(B1.built(B1.VERDICT))
+	panel.show_send_result(panel.request_token(), {"ok": false, "status": 503})
+	assert_str(panel._notice.text).contains("did not reach the service (HTTP 503)")
+	# The same state drawn again by a poll keeps the notice: it still describes this screen.
+	panel.show_claim(B1.built(B1.VERDICT))
+	assert_str(panel._notice.text).contains("did not reach the service (HTTP 503)")
+	# A newer state does not.
+	panel.show_claim(B1.built(B1.VERDICT, "decided"))
+	assert_str(panel._notice.text).override_failure_message("a notice for an older state stayed on the card").is_empty()
+	# Nor does a newer revision that leaves the claim as it was.
+	panel.show_claim(B1.built(B1.VERDICT))
+	panel.show_send_result(panel.request_token(), {"ok": false, "status": 503})
+	panel.state_moved()
+	assert_str(panel._notice.text).override_failure_message("a notice survived a newer revision").is_empty()
+	# And a new request clears the notice of the one before it.
+	panel.show_send_result(panel.request_token(), {"ok": false, "status": 503})
+	panel.begin_send()
+	assert_str(panel._notice.text).override_failure_message("a new request kept the old notice").is_empty()
+	panel.free()
+
+
+func test_a_second_plan_cannot_be_chosen_while_the_first_is_out() -> void:
+	# Codex review of b211bc0: two different plans could both reach the service before either answer.
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.show_claim(B1.built(B1.VERDICT))
+	await await_idle_frame()
+	var chosen := []
+	panel.option_chosen.connect(func(id: String) -> void: chosen.append(id))
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var rows := panel.option_rows()
+	assert_bool(panel.takes_choice()).override_failure_message("the plans are not choosable to begin with").is_true()
+	panel._on_row_input(click, rows[0].id)
+	panel._on_row_input(click, rows[1].id)
+	assert_array(chosen).override_failure_message("a second plan was sent while the first was out").is_equal([rows[0].id])
+	assert_bool(panel.takes_choice()).is_false()
+	# The same state drawn again by a poll does not reopen the card.
+	panel.show_claim(B1.built(B1.VERDICT))
+	assert_bool(panel.takes_choice()).override_failure_message("a repeat of the same state reopened the card").is_false()
+	# The service did not take the first: the person may choose again.
+	panel.show_send_result(panel.sent_token(), NO_ANSWER)
+	assert_bool(panel.takes_choice()).is_true()
+	panel._on_row_input(click, rows[1].id)
+	assert_array(chosen).is_equal([rows[0].id, rows[1].id])
 	panel.free()

@@ -192,6 +192,11 @@ func audit_panel(plant: Callable, label: String) -> bool:
 			await _press(r.box, how)
 			if got != [r.id]:
 				_fail("%s: %s on option %s chose %s" % [label, how, r.id, got])
+			# One press is one request; a newer state ends it, as the service's answer does in play. The card redraws its
+			# rows then, so the planted defect is planted again, as after show_claim.
+			panel.state_moved()
+			if plant.is_valid():
+				plant.call(panel, RWTypes.CLAIMSTAGE_ON_SITE)
 	panel.show_claim(_claim(RWTypes.CLAIMSTAGE_DECIDED))
 	if plant.is_valid():
 		plant.call(panel, RWTypes.CLAIMSTAGE_DECIDED)

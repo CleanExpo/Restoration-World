@@ -72,7 +72,7 @@ func test_a_call_is_sent_once_and_again_only_after_it_fails() -> void:
 	assert_array(calls).is_equal([2])
 	assert_bool(panel.call_buttons()[0].disabled).is_true()
 	# The service did not answer: the person may call again.
-	panel.show_send_result(panel.begin_send(), {"ok": false, "status": 0})
+	panel.show_send_result(panel.sent_token(), {"ok": false, "status": 0})
 	assert_bool(panel.call_buttons()[0].disabled).is_false()
 	panel.call_buttons()[2].pressed.emit()
 	assert_array(calls).is_equal([2, 3])

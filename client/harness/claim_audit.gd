@@ -10,6 +10,22 @@ extends SceneTree
 ##   - every surface carries the material claim_site.gd declares for the piece's kind, wet while the service says the
 ##     piece's zone is below 100% dried and dry otherwise (the audit works out wet or dry from the zones it sent, not from
 ##     the scene); that material is in the material audit's inventory, has no next_pass, and equals the file on disk;
+##   - demo slice item 3a: each wet piece's wet patch is as large as the service says (wetAreaPercent shrunk by the drying
+##     progress): a wall's damp band reaches that share of the 3 m wall, a floor's disc covers that share of the zone's
+##     floor, measured by this audit on a 5 cm grid, within 3 points;
+##   - demo slice item 4: each zone state is drawn twice, before and after the moisture meter is used. A HIDDEN zone is
+##     drawn dry until the meter is used and wet as the service says after; the meter stands where claim_site.gd METER
+##     puts it only after it is used, and its screen reads WET while the service says the zone is below 100% dried and
+##     DRY once it is; the zone labels show the service's numbers either way;
+##   - demo slice item 5: from the on-site state to each option's state, before and after the meter, a time-lapse is due
+##     exactly when some zone's drying progress rose. Run through claim_site.gd's own wet_looks and apply_lapse, its start
+##     draws each piece as the on-site state drew it, half way each changed patch and band lies strictly between its start
+##     and end size while a wet piece keeps its wet material, and its end reaches the size the option's state draws; the
+##     caption says drying ends when the damaged wall reads the same as the dry standard and names no hours, and no
+##     caption is drawn at rest;
+##   - item 5 version 2: after the meter is used a dry standard meter stands on an unaffected wall (one of this audit's
+##     REQUIRED_PIECES walls that is not a damaged panel) and reads DRY_STANDARD; the damaged wall's meter reads above or
+##     at the dry standard as the service says; neither is drawn before the meter is used;
 ##   - one zone label per service zone id (RWTypes.ZONEID_ALL), showing exactly the values of the zone it was sent;
 ##   - furniture (demo slice item 2b) is a listed prop: its glTF is in props-manifest.json, every listed file's sha256
 ##     equals the file on disk, the licence is CC0, its geometry equals the file, it stands where claim_site.gd declares,
@@ -31,6 +47,18 @@ const VALUES := "res://harness/l2_zone_values.json"
 static var WET_AREA := {}
 static var LABELS := {}
 static var STATES := {}
+## Demo slice item 4: the zones that look dry until the meter finds them, written here and not read from claim_site.gd.
+const HIDDEN := ["lounge-wall"]
+## Demo slice item 5, written here and not read from claim_site.gd: the caption and the meter readings (founder
+## 21/10/2026: drying is judged against a dry standard read on unaffected material, not by hours; the goal is within 10%
+## of it, S500:2021 10.6.6).
+const LAPSE_CAPTION := "Time-lapse: drying until the damaged wall\nreads within 10% of the dry standard"
+const ABOVE_DRY := "Reading: over 10% above dry standard"
+const AT_DRY := "Reading: within 10% of dry standard"
+const DRY_STANDARD := "Dry standard: unaffected wall"
+## The damaged wall panels [x, z, turn]: the lounge wall behind the laundry. A dry standard read on them is no standard.
+const DAMAGED_WALLS := [[3, 2, 0], [5, 2, 0]]
+const LAPSE_TOL := 0.0001
 
 var fails: Array[String] = []
 ## file name -> {sha256 of a surface's arrays: true}, from the audited .glb files on disk.
@@ -122,15 +150,23 @@ func _init() -> void:
 	var triangles := 0
 	for state in STATES:
 		var zones := zones_for(STATES[state])
-		var world := RWClaimSite.build_world()
-		RWClaimSite.apply_zones(world, zones)
-		triangles = audit(world, zones, "claim site, " + state)
-		world.free()
+		for revealed in [[], HIDDEN]:
+			var world := RWClaimSite.build_world()
+			RWClaimSite.apply_zones(world, zones, revealed)
+			triangles = audit(world, zones, "claim site, %s, %s the meter" % [state, "after" if revealed else "before"], revealed)
+			world.free()
 	var bare := RWClaimSite.build_world()
 	RWClaimSite.apply_zones(bare, [])
 	audit(bare, [], "claim site, no claim")
 	bare.free()
 	print("CLAIM AUDIT: %d zone states, %d triangles on screen (budget %d)" % [STATES.size() + 1, triangles, BUDGET])
+	var lapses := 0
+	for option in STATES:
+		if option != "on-site":
+			for revealed in [[], HIDDEN]:
+				check_lapse(option, revealed, "time-lapse to %s, %s the meter" % [option, "after" if revealed else "before"])
+				lapses += 1
+	print("CLAIM AUDIT: %d drying time-lapses checked" % lapses)
 	for view in RWClaimSite.ROOFED_VIEWS:
 		if not RWClaimSite.VIEWS.has(view):
 			_fail("claim_site.gd: roofed view %s is not a camera view" % view)
@@ -174,7 +210,8 @@ static func zones_for(progress: Array) -> Array:
 
 
 ## Audits one drawn world against the zones it was sent. Returns the on-screen triangle total.
-func audit(world: Node3D, zones: Array, label: String) -> int:
+## revealed: the HIDDEN zones the player has used the meter on (item 4).
+func audit(world: Node3D, zones: Array, label: String, revealed: Array = HIDDEN) -> int:
 	var progress := {}
 	for z in zones:
 		progress[z["id"]] = int(z["dryingProgressPercent"])
@@ -254,7 +291,9 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			_fail("%s: placed at %s turned %s, claim_site.gd declares %s turned %d" % [where, placed.origin,
 				placed.basis.get_euler() * 180.0 / PI, declared["at"], declared["turn"]])
 		var zone: String = declared["zone"]
-		var wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
+		var service_wet: bool = zone != "" and progress.has(zone) and progress[zone] < 100
+		var wet: bool = service_wet and (not zone in HIDDEN or zone in revealed)
+		var state := "wet" if wet else ("not yet found by the meter" if service_wet else "dry")
 		var want: String = "" if declared["kind"] in ["equipment", "furniture", "window"] else RWClaimSite.MATERIALS[declared["kind"]]["wet" if wet else "dry"]
 		if mi.mesh.get_surface_count() == 0:
 			_fail("%s: %s has no geometry" % [where, file])
@@ -276,7 +315,7 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 				elif mat.resource_path != want and declared["kind"] in ["equipment", "window"]:
 					_fail("%s: %s surface %d has %s, its role takes %s" % [where, file, s, mat.resource_path, want])
 				elif mat.resource_path != want:
-					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, "wet" if wet else "dry", want])
+					_fail("%s: %s surface %d has %s, zone %s is %s so it must be %s" % [where, file, s, mat.resource_path, zone, state, want])
 				elif mat.next_pass != null:
 					_fail("%s: %s surface %d material has a next_pass; extra render passes are not audited" % [where, file, s])
 				elif not SceneAudit._same_material(mat, _from_disk(mat.resource_path)):
@@ -290,6 +329,8 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			# Furniture is a scanned model with its own texture layout, so the kit's metre-UV rule does not apply.
 			if declared["kind"] != "furniture":
 				_check_uv(arrays, "%s: %s surface %d" % [where, file, s])
+		if wet and declared["kind"] in ["tile", "carpet", "wall"]:
+			_check_wet_region(mi, declared, zone, progress, where)
 	var by_id := {}
 	for z in zones:
 		by_id[z["id"]] = z
@@ -316,9 +357,149 @@ func audit(world: Node3D, zones: Array, label: String) -> int:
 			text = "%s\nwet area %d%% | dried %d%%" % [z["label"], z["wetAreaPercent"], z["dryingProgressPercent"]]
 		if lbl.text != text:
 			_fail("%s: label for zone %s shows %s, the service sent %s" % [label, id, JSON.stringify(lbl.text), JSON.stringify(text)])
+	_check_meter(world, progress, label, revealed)
+	if world.get_node_or_null("lapse_read") != null:
+		_fail("%s: the time-lapse caption is drawn while no time-lapse runs" % label)
 	if total >= BUDGET:
 		_fail("%s: %d triangles on screen, budget %d" % [label, total, BUDGET])
 	return total
+
+
+## Item 5: the drying time-lapse from the on-site state to one option's state. Its start is the world apply_zones draws
+## for the on-site state and its end the world it draws for the option's state, each audited above; the time-lapse runs
+## through claim_site.gd's own lapse_due, wet_looks, apply_lapse and lapse_text. plant names a defect (--control).
+func check_lapse(option: String, revealed: Array, label: String, plant := "") -> void:
+	var from := zones_for(STATES["on-site"])
+	var to := zones_for(STATES[option])
+	var due := false
+	for i in RWTypes.ZONEID_ALL.size():
+		due = due or int(STATES[option][i]) > int(STATES["on-site"][i])
+	var said := RWClaimSite.lapse_due(from, to) or plant == "shortcut"
+	if said != due:
+		_fail("%s: time-lapse due is %s, but the service's drying progress %s rise" % [label, said, "did" if due else "did not"])
+	if RWClaimSite.lapse_due(to, to):
+		_fail("%s: time-lapse due on a repeated state" % label)
+	if not due:
+		return
+	var start := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(start, from, revealed)
+	var end := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(end, to, revealed)
+	var live := RWClaimSite.build_world()
+	RWClaimSite.apply_zones(live, from, revealed)
+	var looks := RWClaimSite.wet_looks(live)
+	RWClaimSite.apply_zones(live, to, revealed)
+	for k in [0.0, 0.5, 1.0]:
+		RWClaimSite.apply_lapse(live, looks, k)
+		_plant_lapse(plant, k, live, start)
+		_compare_lapse(live, start, end, k, label)
+	RWClaimSite.place_lapse_read(live, RWClaimSite.LAPSE_TEXT)
+	var read := live.get_node_or_null("lapse_read") as Label3D
+	if read and plant == "caption":
+		read.text = "Time-lapse: 72 h of drying"
+	if read and plant == "no-goal":
+		read.text = "Time-lapse: drying until the damaged wall\nreads the same as the dry standard"
+	var shown: String = read.text if read else "<nothing>"
+	if shown != LAPSE_CAPTION or RegEx.create_from_string("\\d+\\s*(h|hours?|days?)\\b").search(shown) != null:
+		_fail("%s: caption reads %s; it must read %s and name no hours" % [label, JSON.stringify(shown), JSON.stringify(LAPSE_CAPTION)])
+	RWClaimSite.place_lapse_read(live, "")
+	if live.get_node_or_null("lapse_read") != null:
+		_fail("%s: the caption stays after the time-lapse" % label)
+	for w in [start, end, live]:
+		w.free()
+
+
+## Each zone piece of live at part k of the time-lapse against start and end: a piece wet at the start keeps that wet
+## material; patch radius and band height equal the start at 0, lie strictly between start and end half way, equal the end at 1.
+func _compare_lapse(live: Node3D, start: Node3D, end: Node3D, k: float, label: String) -> void:
+	for mi: MeshInstance3D in RWHomeBase._meshes(live, []):
+		var d := _declared(mi)
+		if not d.get("kind", "") in ["tile", "carpet", "wall"]:
+			continue
+		var a := start.get_node(live.get_path_to(mi)) as MeshInstance3D
+		var b := end.get_node(live.get_path_to(mi)) as MeshInstance3D
+		var where := "%s: %s at %d%%" % [label, _piece(mi).name, roundi(k * 100)]
+		var was := a.get_surface_override_material(0).resource_path
+		var want: String = was if was == RWClaimSite.MATERIALS[d["kind"]]["wet"] else b.get_surface_override_material(0).resource_path
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if m == null or m.resource_path != want:
+				_fail("%s: surface %d draws %s, the time-lapse keeps the material %s" % [where, s, m.resource_path if m else "<none>", want])
+		for pname in ["wet_radius", "wet_height"]:
+			var x := _param(mi, pname)
+			var x0 := _param(a, pname)
+			var x1 := _param(b, pname)
+			if k == 0.0 and absf(x - x0) > LAPSE_TOL:
+				_fail("%s: %s is %.3f; the time-lapse starts at the %.3f on screen before" % [where, pname, x, x0])
+			elif k == 1.0 and absf(x - x1) > LAPSE_TOL:
+				_fail("%s: %s is %.3f; the time-lapse ends at the new state's %.3f" % [where, pname, x, x1])
+			elif k == 0.5 and (x <= minf(x0, x1) + LAPSE_TOL or x >= maxf(x0, x1) - LAPSE_TOL) and absf(x0 - x1) > LAPSE_TOL:
+				_fail("%s: %s is %.3f half way, not between %.3f and %.3f" % [where, pname, x, x0, x1])
+			elif k == 0.5 and absf(x0 - x1) <= LAPSE_TOL and absf(x - x0) > LAPSE_TOL:
+				_fail("%s: %s is %.3f half way; it does not change, so it stays %.3f" % [where, pname, x, x0])
+
+
+static func _param(mi: MeshInstance3D, pname: String) -> float:
+	var v: Variant = mi.get_instance_shader_parameter(pname)
+	return float(v) if typeof(v) in [TYPE_FLOAT, TYPE_INT] else 0.0
+
+
+## The --control defects of a time-lapse, planted after apply_lapse at part k.
+func _plant_lapse(plant: String, k: float, live: Node3D, start: Node3D) -> void:
+	if plant == "new-size" and k == 0.0:
+		for mi in _zone_meshes(live, "lounge-carpet"):
+			mi.set_instance_shader_parameter("wet_radius", 0.0)
+	elif plant == "skip" and k == 0.0:
+		_zone_piece(live, "laundry-floor").set_surface_override_material(0, load(RWClaimSite.MATERIALS["tile"]["dry"]))
+	elif plant == "stuck" and k == 0.5:
+		for mi in _zone_meshes(live, "lounge-carpet"):
+			var a := start.get_node(live.get_path_to(mi)) as MeshInstance3D
+			mi.set_instance_shader_parameter("wet_radius", _param(a, "wet_radius"))
+
+
+## Item 4: the meter is on the wall only after it is used on a zone the service sent, and reads what the service says.
+## Item 5 version 2: with it, the dry standard meter on an unaffected wall reads DRY_STANDARD.
+func _check_meter(world: Node3D, progress: Dictionary, label: String, revealed: Array) -> void:
+	var found := ""
+	for id in HIDDEN:
+		if id in revealed and progress.has(id):
+			found = id
+	var meter := world.get_node_or_null("meter")
+	var read := world.get_node_or_null("meter_read") as Label3D
+	var dry := world.get_node_or_null("dry_meter") as Node3D
+	var dry_read := world.get_node_or_null("dry_read") as Label3D
+	if found == "":
+		if meter != null or read != null or dry != null or dry_read != null:
+			_fail("%s: the meter is drawn before it is used" % label)
+		return
+	if meter == null:
+		_fail("%s: the meter is used on zone %s but not drawn on the wall" % [label, found])
+	var want := ABOVE_DRY if progress[found] < 100 else AT_DRY
+	if read == null or read.text != want:
+		_fail("%s: meter reads %s, the service says zone %s is %d%% dried so it must read %s" % [label,
+			JSON.stringify(read.text if read else "<nothing>"), found, progress[found], JSON.stringify(want)])
+	if dry == null or dry_read == null or dry_read.text != DRY_STANDARD:
+		_fail("%s: the dry standard meter is missing or reads %s, it must read %s" % [label,
+			JSON.stringify(dry_read.text if dry_read else "<nothing>"), JSON.stringify(DRY_STANDARD)])
+		return
+	var on := _wall_under(dry.position)
+	if on.is_empty():
+		_fail("%s: the dry standard meter at %s stands on no wall" % [label, dry.position])
+	elif on in DAMAGED_WALLS:
+		_fail("%s: the dry standard meter stands on the damaged wall panel at x %d, z %d" % [label, on[0], on[1]])
+
+
+## The REQUIRED_PIECES wall_2 panel [x, z, turn] whose face the point pins against (within 0.2 m of its centre line and
+## inside its 2 m length), or [] if none.
+static func _wall_under(at: Vector3) -> Array:
+	for r: Array in REQUIRED_PIECES:
+		if r[0] != "wall_2.glb":
+			continue
+		var across := absf(at.z - r[2]) if r[3] == 0 else absf(at.x - r[1])
+		var along := absf(at.x - r[1]) if r[3] == 0 else absf(at.z - r[2])
+		if across <= 0.2 and along <= 1.0:
+			return [r[1], r[2], r[3]]
+	return []
 
 
 ## A mesh's path and transform inside its piece: [path relative to the piece, transform from piece to mesh].
@@ -342,6 +523,63 @@ static func _piece(mi: Node) -> Node:
 
 ## What claim_site.gd declares for the piece a mesh sits under, by the piece's name: piece_<i> is PIECES[i], yard_* is
 ## a yard slab. {} if the mesh is under no declared piece.
+## Demo slice item 3a: a wet piece draws its wet patch as large as the service says. The share is worked out here from the
+## zones sent: wetAreaPercent x (100 - dryingProgressPercent) / 100. A wall's damp band reaches that share of the 3 m kit
+## wall (tools/build_room_kit.py HEIGHT); a floor's disc round the source_xz of the audited material on disk covers that
+## share of the zone's floor cells, measured here on a SHARE_GRID_M grid, within SHARE_TOL.
+const WALL_M := 3.0
+const SHARE_GRID_M := 0.05
+const SHARE_TOL := 0.03
+var _share_cache := {}
+
+
+func _check_wet_region(mi: MeshInstance3D, declared: Dictionary, zone: String, progress: Dictionary, where: String) -> void:
+	var share := float(WET_AREA[zone]) / 100.0 * (100.0 - float(progress[zone])) / 100.0
+	var r: Variant = mi.get_instance_shader_parameter("wet_radius")
+	var h: Variant = mi.get_instance_shader_parameter("wet_height")
+	var radius := float(r) if typeof(r) in [TYPE_FLOAT, TYPE_INT] else 0.0
+	var height := float(h) if typeof(h) in [TYPE_FLOAT, TYPE_INT] else 0.0
+	if declared["kind"] == "wall":
+		if absf(height - share * WALL_M) > 0.01:
+			_fail("%s: wet band reaches %.2f m, the service's %d%% wet with %d%% dried is %.2f m of the %.0f m wall" % [where, height,
+				WET_AREA[zone], progress[zone], share * WALL_M, WALL_M])
+		if radius != 0.0:
+			_fail("%s: a wall draws a floor disc of %.2f m" % [where, radius])
+		return
+	if share > 0.0 and radius <= 0.0:
+		_fail("%s: wet piece of zone %s draws no patch; the service says %d%% of it is wet" % [where, zone, roundi(share * 100)])
+		return
+	var src: Variant = _from_disk(RWClaimSite.MATERIALS[declared["kind"]]["wet"]).get_shader_parameter("source_xz")
+	var drawn := _covered_share(zone, src, radius)
+	if absf(drawn - share) > SHARE_TOL:
+		_fail("%s: wet patch covers %d%% of zone %s, the service says %d%% (%d%% wet, %d%% dried)" % [where, roundi(drawn * 100), zone,
+			roundi(share * 100), WET_AREA[zone], progress[zone]])
+	if height != 0.0:
+		_fail("%s: a floor draws a wall band of %.2f m" % [where, height])
+
+
+## The share of a zone's floor (its 2 m kit cells in claim_site.gd PIECES) within radius of source, on the audit's own grid.
+func _covered_share(zone: String, source: Vector2, radius: float) -> float:
+	var key := "%s|%s|%.6f" % [zone, str(source), radius]
+	if _share_cache.has(key):
+		return _share_cache[key]
+	var n := int(2.0 / SHARE_GRID_M)
+	var inside := 0
+	var all := 0
+	for p: Array in RWClaimSite.PIECES:
+		if p[5] != zone or p[4] == "wall":
+			continue
+		for i in n:
+			for j in n:
+				var at := Vector2(float(p[1]) - 1.0 + (i + 0.5) * SHARE_GRID_M, float(p[2]) - 1.0 + (j + 0.5) * SHARE_GRID_M)
+				all += 1
+				if at.distance_to(source) <= radius:
+					inside += 1
+	var share := float(inside) / all if all > 0 else 0.0
+	_share_cache[key] = share
+	return share
+
+
 static func _declared(mi: Node) -> Dictionary:
 	var piece := _piece(mi)
 	if piece == null:
@@ -359,6 +597,10 @@ static func _declared(mi: Node) -> Dictionary:
 			var q: Array = RWClaimSite.PROPS[j]
 			return {"file": q[0], "kind": "equipment", "zone": "", "at": Vector3(q[1], 0, q[2]), "turn": q[3]}
 		return {}
+	if pname == "meter":
+		return {"file": RWClaimSite.METER[0], "kind": "equipment", "zone": "", "at": RWClaimSite.METER[1], "turn": RWClaimSite.METER[2]}
+	if pname == "dry_meter":
+		return {"file": RWClaimSite.DRY_METER[0], "kind": "equipment", "zone": "", "at": RWClaimSite.DRY_METER[1], "turn": RWClaimSite.DRY_METER[2]}
 	if pname.begins_with("furn_") and pname.trim_prefix("furn_").is_valid_int():
 		var k := pname.trim_prefix("furn_").to_int()
 		if k >= 0 and k < RWClaimSite.FURNITURE.size():
@@ -385,6 +627,8 @@ static func _files() -> Array:
 	for f in RWClaimSite.FURNITURE:
 		if not out.has(RWClaimSite.PROPS_DIR + f[0]):
 			out.append(RWClaimSite.PROPS_DIR + f[0])
+	if not out.has(RWHomeBase.EQUIPMENT + RWClaimSite.METER[0]):
+		out.append(RWHomeBase.EQUIPMENT + RWClaimSite.METER[0])
 	return out
 
 
@@ -545,15 +789,29 @@ func _check_uv(arrays: Array, where: String) -> void:
 				return
 
 
-func _control(label: String, world: Node3D, zones: Array, needle: String) -> void:
+func _control(label: String, world: Node3D, zones: Array, needle: String, revealed: Array = HIDDEN) -> void:
 	var before := fails.size()
-	audit(world, zones, "<control: %s>" % label)
+	audit(world, zones, "<control: %s>" % label, revealed)
 	var found := false
 	for i in range(before, fails.size()):
 		if fails[i].contains(needle):
 			found = true
 	fails.resize(before)
 	world.free()
+	if found:
+		print("control %s: caught" % label)
+	else:
+		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
+
+
+func _lapse_control(label: String, option: String, plant: String, needle: String) -> void:
+	var before := fails.size()
+	check_lapse(option, HIDDEN, "<control: %s>" % label, plant)
+	var found := false
+	for i in range(before, fails.size()):
+		if fails[i].contains(needle):
+			found = true
+	fails.resize(before)
 	if found:
 		print("control %s: caught" % label)
 	else:
@@ -574,10 +832,11 @@ func _manifest_control(label: String, manifest: Dictionary, needle: String) -> v
 		_fail("control not caught: %s (no finding containing '%s')" % [label, needle])
 
 
-func _drawn(progress: Array) -> Array:
+## A world drawn for one drying-progress row; by default after the meter, so every zone draws what the service says.
+func _drawn(progress: Array, revealed: Array = HIDDEN) -> Array:
 	var zones := zones_for(progress)
 	var w := RWClaimSite.build_world()
-	RWClaimSite.apply_zones(w, zones)
+	RWClaimSite.apply_zones(w, zones, revealed)
 	return [w, zones]
 
 
@@ -586,6 +845,15 @@ func _zone_piece(w: Node3D, zone: String) -> MeshInstance3D:
 		if _declared(mi).get("zone", "") == zone:
 			return mi
 	return null
+
+
+## Every mesh of a zone's pieces.
+func _zone_meshes(w: Node3D, zone: String) -> Array:
+	var out := []
+	for mi: MeshInstance3D in RWHomeBase._meshes(w, []):
+		if _declared(mi).get("zone", "") == zone:
+			out.append(mi)
+	return out
 
 
 func _controls() -> void:
@@ -615,6 +883,64 @@ func _controls() -> void:
 	d = _drawn(STATES["replace-flooring"])
 	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["dry"]))
 	_control("wet zone drawn dry", d[0], d[1], "zone lounge-wall is wet")
+
+	# Demo slice item 3a: the wet patch drawn larger, higher, missing, or ignoring the drying progress.
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "lounge-carpet"):
+		mi.set_instance_shader_parameter("wet_radius", float(mi.get_instance_shader_parameter("wet_radius")) * sqrt(2.0))
+	_control("wet carpet patch twice the service's area", d[0], d[1], "wet patch covers")
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "lounge-wall"):
+		mi.set_instance_shader_parameter("wet_height", WALL_M)
+	_control("damp band up the whole wall", d[0], d[1], "wet band reaches")
+	d = _drawn(STATES["on-site"])
+	for mi in _zone_meshes(d[0], "laundry-floor"):
+		mi.set_instance_shader_parameter("wet_radius", 0.0)
+	_control("wet laundry floor with no water drawn", d[0], d[1], "draws no patch")
+	# replace-flooring leaves the wall 40% dried: a band still at its on-site height ignores the drying progress.
+	d = _drawn(STATES["replace-flooring"])
+	for mi in _zone_meshes(d[0], "lounge-wall"):
+		mi.set_instance_shader_parameter("wet_height", WALL_M * WET_AREA["lounge-wall"] / 100.0)
+	_control("damp band that ignores the drying progress", d[0], d[1], "wet band reaches")
+
+	# Demo slice item 4: the hidden wall drawn wet before the meter, left dry after it, a meter on the wall before it is
+	# used or missing after, a meter screen that disagrees with the service, and a label held back until the meter.
+	d = _drawn(STATES["on-site"], [])
+	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["wet"]))
+	_control("hidden wall drawn wet before the meter", d[0], d[1], "not yet found by the meter", [])
+	d = _drawn(STATES["on-site"])
+	_zone_piece(d[0], "lounge-wall").set_surface_override_material(0, load(RWClaimSite.MATERIALS["wall"]["dry"]))
+	_control("hidden wall left dry after the meter", d[0], d[1], "zone lounge-wall is wet")
+	d = _drawn(STATES["on-site"], [])
+	RWClaimSite._place_meter(d[0], d[1][RWTypes.ZONEID_ALL.find("lounge-wall")])
+	_control("meter on the wall before it is used", d[0], d[1], "drawn before it is used", [])
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("meter").free()
+	_control("meter used but not drawn", d[0], d[1], "not drawn on the wall")
+	d = _drawn(STATES["dry-in-place"])
+	(d[0].get_node("meter_read") as Label3D).text = ABOVE_DRY
+	_control("meter reading above dry standard on a dried wall", d[0], d[1], "meter reads")
+	d = _drawn(STATES["on-site"])
+	d[0].get_node("dry_meter").free()
+	_control("dry standard meter missing after the meter is used", d[0], d[1], "dry standard meter is missing")
+	d = _drawn(STATES["on-site"])
+	(d[0].get_node("dry_meter") as Node3D).position = Vector3(3.0, 0.6, 2.165)
+	_control("dry standard meter on the damaged wall", d[0], d[1], "stands on the damaged wall panel")
+	d = _drawn(STATES["on-site"], [])
+	(d[0].get_node("zone_lounge-wall") as Label3D).text = ""
+	_control("wall label held back until the meter", d[0], d[1], "label for zone lounge-wall shows", [])
+
+	# Demo slice item 5: a time-lapse that starts at the new size, a piece that skips it, one that does not shrink half
+	# way, a caption with hours the service did not send, one played for the power-on shortcut, and a caption at rest.
+	_lapse_control("time-lapse that starts at the new size", "dry-in-place", "new-size", "the time-lapse starts at")
+	_lapse_control("piece that skips the time-lapse", "dry-in-place", "skip", "the time-lapse keeps the material")
+	_lapse_control("time-lapse that does not shrink half way", "replace-flooring", "stuck", "half way, not between")
+	_lapse_control("caption that names hours", "lift-and-dry", "caption", "caption reads")
+	_lapse_control("caption without the 10% drying goal", "lift-and-dry", "no-goal", "caption reads")
+	_lapse_control("time-lapse played for the power-on shortcut", "power-on-shortcut", "shortcut", "time-lapse due is true")
+	d = _drawn(STATES["on-site"])
+	RWClaimSite.place_lapse_read(d[0], "Time-lapse")
+	_control("caption drawn with no time-lapse", d[0], d[1], "while no time-lapse runs")
 
 	d = _drawn(STATES["on-site"])
 	d[0].get_node("zone_lounge-carpet").free()

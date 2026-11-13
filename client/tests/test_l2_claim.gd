@@ -33,17 +33,31 @@ func test_decision_card_shows_exactly_the_service_options() -> void:
 	panel.show_claim(claim("on-site"))
 	var options: Array = panel.displayed().options
 	assert_int(options.size()).is_equal(4)
-	assert_dict(options[0]).is_equal({"label": "Dry in place", "drying_time": "Drying time: 72 h", "cost": "Cost: AUD 1,850",
+	assert_dict(options[0]).is_equal({"label": "Dry in place", "drying_time": "Est. drying: 72 h", "cost": "Cost: AUD 1,850",
 		"client_satisfaction": "Client satisfaction: +8", "reputation": "Reputation: +6", "boundary": "", "shown_consequence": ""})
-	assert_dict(options[3]).is_equal({"label": "Power on early", "drying_time": "Drying time: 96 h", "cost": "Cost: AUD 2,950",
+	assert_dict(options[3]).is_equal({"label": "Power on early", "drying_time": "Est. drying: 96 h", "cost": "Cost: AUD 2,950",
 		"client_satisfaction": "Client satisfaction: -12", "reputation": "Reputation: -15",
 		"boundary": "SIMULATION BOUNDARY: unsafe shortcut", "shown_consequence": "An electrician must clear the circuit first."})
 	assert_str(panel.displayed().chosen).is_equal("Chosen: -")
+	assert_str(panel._drying_note.text).is_equal("Drying ends on readings; hours are estimates")
+	assert_bool(panel._drying_note.visible).is_true()
 	# A second state replaces the rows; it does not add to them.
 	var three := claim("on-site")
 	three.options = OPTIONS.slice(0, 3)
 	panel.show_claim(three)
 	assert_int(panel.displayed().options.size()).is_equal(3)
+	# No options, no note.
+	panel.show_claim({})
+	assert_bool(panel._drying_note.visible).is_false()
+
+
+func test_decision_card_without_hours_shows_no_estimate() -> void:
+	var panel := auto_free(RWClaimPanel.new()) as RWClaimPanel
+	var no_hours := claim("on-site")
+	no_hours.options = [{"id": "dry-in-place", "label": "Dry in place", "simulationBoundary": false, "shownConsequence": null,
+		"effects": {"costAud": 1850, "clientSatisfaction": 8, "reputation": 6}}]
+	panel.show_claim(no_hours)
+	assert_str(panel.displayed().options[0].drying_time).is_equal("Est. drying: -")
 
 
 func test_decision_card_reads_back_the_labels_not_the_state() -> void:
@@ -150,12 +164,15 @@ func test_failed_choice_is_said_on_the_card_and_can_be_retried() -> void:
 	assert_str(site._panel._notice.text).override_failure_message("a lost choice was silent") \
 		.contains("did not reach the service (no answer)")
 	assert_bool(site._panel._choosable).is_true()
-	site._panel.show_send_result({"ok": false, "status": 409, "body": {"ok": false, "code": "stale-revision"}})
+	site._panel.show_send_result(site._panel.begin_send(), {"ok": false, "status": 409, "body": {"ok": false, "code": "stale-revision"}})
 	assert_str(site._panel._notice.text).contains("refused the choice (HTTP 409, stale-revision)")
-	site._panel.show_send_result({"ok": false, "status": 503, "body": {"ok": false, "code": "internal-error"}})
+	site._panel.show_send_result(site._panel.begin_send(), {"ok": false, "status": 503, "body": {"ok": false, "code": "internal-error"}})
 	assert_str(site._panel._notice.text).contains("did not reach the service (HTTP 503)")
-	site._panel.show_send_result({"ok": true, "status": 200, "body": {"ok": true}})
+	site._panel.show_send_result(site._panel.begin_send(), {"ok": true, "status": 200, "body": {"ok": true}})
 	assert_str(site._panel._notice.text).is_empty()
+	# The awaited choose() resumed inside its HTTPRequest's request_completed signal; freeing the site there frees that
+	# request mid-emission and crashed Godot with signal 11 (Done verify of 594dd14, C5). Free it after the emission ends.
+	await await_idle_frame()
 	site.free()
 
 
@@ -908,6 +925,45 @@ func test_zone_label_faded_tiny_or_covered_reads_as_not_shown() -> void:
 	assert_str(site.displayed_state().zone_labels["lounge-carpet"]).is_equal(shown)
 	site.free()
 	root.size = size_before
+
+
+# Demo slice item 5: a state whose drying progress rose plays the time-lapse on the level itself: the laundry floor keeps
+# its wet material while its patch shrinks, under the dry standard caption, and then draws the new state. A
+# repeated state and the power-on shortcut play none.
+func test_drying_progress_rise_plays_the_time_lapse_then_draws_the_new_state() -> void:
+	var site := (load("res://levels/l2_claim_site/claim_site.tscn") as PackedScene).instantiate() as RWClaimSite
+	add_child(site)
+	var zones := func(progress: int) -> Array:
+		return [{"id": "laundry-floor", "label": "Laundry floor tiles", "wetAreaPercent": 100, "dryingProgressPercent": progress},
+			{"id": "lounge-carpet", "label": "Lounge carpet by the doorway", "wetAreaPercent": 45, "dryingProgressPercent": progress},
+			{"id": "lounge-wall", "label": "Lounge wall behind the laundry", "wetAreaPercent": 30, "dryingProgressPercent": progress}]
+	var on_site := claim("on-site")
+	on_site["zones"] = zones.call(0)
+	var decided := claim("decided")
+	decided["zones"] = zones.call(100)
+	decided["chosenOptionId"] = "dry-in-place"
+	var floor := RWHomeBase._meshes(site._world.get_node("piece_0"), [])[0] as MeshInstance3D
+	site._show({"revision": 1, "claim": on_site})
+	var start := float(floor.get_instance_shader_parameter("wet_radius"))
+	site._show({"revision": 2, "claim": decided})
+	assert_str((site._world.get_node("lapse_read") as Label3D).text).is_equal(RWClaimSite.LAPSE_TEXT)
+	assert_str(floor.get_surface_override_material(0).resource_path).is_equal(RWClaimSite.MATERIALS["tile"]["wet"])
+	site._show({"revision": 2, "claim": decided})
+	assert_float(float(floor.get_instance_shader_parameter("wet_radius"))).is_equal_approx(start, 0.05)
+	site._process(RWClaimSite.DRY_LAPSE_S / 2.0)
+	assert_float(float(floor.get_instance_shader_parameter("wet_radius"))).is_between(0.01, start - 0.01)
+	site._process(RWClaimSite.DRY_LAPSE_S)
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	assert_str(floor.get_surface_override_material(0).resource_path).is_equal(RWClaimSite.MATERIALS["tile"]["dry"])
+	site._show({"revision": 3, "claim": decided})
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	site._show({"revision": 4, "claim": on_site})
+	var shortcut := claim("decided")
+	shortcut["zones"] = zones.call(0)
+	shortcut["chosenOptionId"] = "power-on-shortcut"
+	site._show({"revision": 5, "claim": shortcut})
+	assert_object(site._world.get_node_or_null("lapse_read")).is_null()
+	site.free()
 
 
 func test_world_shows_the_level_the_state_names() -> void:

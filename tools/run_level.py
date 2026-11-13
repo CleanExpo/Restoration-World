@@ -208,9 +208,30 @@ def png_check(path):
 
 
 def level_for(state):
-    """L2: the level the service state names. A claim that is present and not complete means the claim site."""
+    """L2: the level the service state names. A claim that is present and not complete means the claim site; a library
+    job on site whose house the library holds a model for means the job site (A2c, levels/job_site/job_site.gd)."""
     claim = state.get("claim")
-    return "claim-site" if isinstance(claim, dict) and claim.get("stage") != "complete" else "home-base"
+    if isinstance(claim, dict) and claim.get("stage") != "complete":
+        return "claim-site"
+    return "job-site" if job_house(state) else "home-base"
+
+
+def job_house(state):
+    """The library house the on-site job names, or None (RWJobSite.job_house)."""
+    job, home = state.get("job"), state.get("homeBase")
+    if not (isinstance(job, dict) and job.get("stage") == "on-site" and isinstance(home, dict)
+            and isinstance(home.get("library"), dict)):
+        return None
+    return next((h for h in home["library"].get("houses", [])
+                 if isinstance(h, dict) and h.get("id") == job.get("houseType") and isinstance(h.get("model"), dict)), None)
+
+
+def expected_house(state):
+    """A2c: the house the job site must show, as it reads it back from the built pieces (RWJobSite.read_house)."""
+    h = job_house(state)
+    m = h["model"]
+    return {"houseType": h["id"], "widthM": m["widthM"], "depthM": m["depthM"], "floorHeightM": m["floorHeightM"],
+            "storeys": m["storeys"], "roofForm": m["roofForm"], "wallFinish": m["wallFinish"]}
 
 
 def aud(n):
@@ -229,7 +250,7 @@ def expected_claim(claim):
         e = o.get("effects", {})
         options.append({
             "label": str(o.get("label", NONE)),
-            "drying_time": f"Drying time: {int(e['dryingTimeHours'])} h" if "dryingTimeHours" in e else f"Drying time: {NONE}",
+            "drying_time": f"Est. drying: {int(e['dryingTimeHours'])} h" if "dryingTimeHours" in e else f"Est. drying: {NONE}",
             "cost": f"Cost: {aud(int(e['costAud']))}" if "costAud" in e else f"Cost: {NONE}",
             "client_satisfaction": f"Client satisfaction: {signed(int(e['clientSatisfaction']))}" if "clientSatisfaction" in e else f"Client satisfaction: {NONE}",
             "reputation": f"Reputation: {signed(int(e['reputation']))}" if "reputation" in e else f"Reputation: {NONE}",
@@ -239,6 +260,8 @@ def expected_claim(claim):
         if o.get("id") == claim.get("chosenOptionId"):
             chosen = str(o.get("label", NONE))
     consequence = claim.get("consequence")
+    notes = claim.get("siteNotes") if isinstance(claim.get("siteNotes"), list) else []
+    judged = claim.get("categoryCall")
     return {
         "title": str(claim.get("title", NONE)),
         "site": f"Site: {claim.get('site', NONE)}",
@@ -246,6 +269,11 @@ def expected_claim(claim):
         "fee": f"Claim fee: {aud(int(claim['feeAud']))}" if "feeAud" in claim else f"Claim fee: {NONE}",
         "stage": f"Claim stage: {claim.get('stage', NONE)}",
         "evidence": f"Evidence level: {claim.get('evidenceLevel', NONE)}",
+        # B1 (claim_panel.gd NOTES_PREFIX, CALL_PREFIX): the notes while the call is due, the verdict until a plan is
+        # chosen; both empty on today's claim, which has no notes and no call.
+        "notes": ("On arrival: " + " ".join(str(n) for n in notes))
+                 if notes and claim.get("stage") == "on-site" and not isinstance(judged, dict) else "",
+        "call": f"Your Category call: {judged.get('why', NONE)}" if isinstance(judged, dict) and claim.get("stage") == "on-site" else "",
         "options": options,
         "chosen": f"Chosen: {chosen}",
         "consequence": f"Consequence: {consequence if isinstance(consequence, str) else NONE}",
@@ -272,6 +300,54 @@ def missing_sources(state, table=STAT_SOURCES):
     return out
 
 
+JOB_BOARD_KEYS = ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info", "decisions"]
+# A3c: besides the texts, the layout: the board's panel holds all its content and lies on the screen, in every state.
+
+
+def expected_job_board(state):
+    """A1: the job board's texts for a service state, "" for each one not on screen. The board shows with a business and a
+    library and no L2 claim in play; the card shows while a library job exists (runs never close a finished card), the
+    list otherwise, on the first family's first scenario and that scenario's first house."""
+    out = {k: "" for k in JOB_BOARD_KEYS}
+    out["holds_content"] = True
+    home = state.get("homeBase") if isinstance(state.get("homeBase"), dict) else {}
+    library = home.get("library")
+    claim = state.get("claim")
+    if state.get("business") is None or not isinstance(library, dict) or (isinstance(claim, dict) and claim.get("stage") != "complete"):
+        return out
+    job = state.get("job")
+    if isinstance(job, dict):
+        on_site = job.get("stage") == "on-site"
+        stops, water = job.get("stopsCall"), job.get("waterCall")
+        decisions = job.get("decisions", [])
+        # A3: the decisions show once the stops and any water call are made, and take the briefing's place.
+        shown = bool(decisions) and stops is not None and (not job.get("needsWaterCall") or water is not None)
+        out["card_title"] = f"Job: {job['title']} ({job['scenarioId']} on {job['houseType']})"
+        out["briefing"] = "\n".join(job.get("briefing", [])) if on_site and not shown else ""
+        out["stops_verdict"] = "Safety stops: " + stops["why"] if stops else ""
+        out["water_verdict"] = "Water call: " + water["why"] if water else ""
+        if shown:
+            lines = []
+            for x in decisions:
+                lines.append(x["prompt"])
+                if x.get("call"):
+                    lines.append(f"{x['call']['why']} Source: {x['call']['source']}")
+            out["decisions"] = "\n".join(lines)
+        if not on_site:
+            right = int(bool(stops and stops.get("correct"))) + int(bool(water and water.get("correct")))
+            right += sum(1 for x in decisions if x.get("call") and x["call"].get("correct"))
+            out["debrief"] = (f"Debrief: {right} of {(2 if job.get('needsWaterCall') else 1) + len(decisions)} calls right. "
+                              f"What the full job decides: {job.get('keyDecisions', '-')}.")
+        return out
+    family = library["families"][0]["id"]
+    scenario = next(x for x in library["scenarios"] if x["family"] == family)
+    out["house_rule"] = scenario["houseRule"] if scenario.get("houseRule") is not None else "Every house style suits this job."
+    house = next(h for h in library["houses"] if h["id"] == scenario["houses"][0])
+    out["house_info"] = (f"Built {house['era']}. Storeys: {house['storeys']}. Floor: {house['floor']}. Walls: {house['walls']}. "
+                         f"Roof: {house['roof']}.")
+    return out
+
+
 def expected_display(state, table=STAT_SOURCES):
     """What the level on screen must show for a service state: every value from the state, NONE where the state holds none.
     Home base: the HUD and the area labels. Claim site (L2): the HUD, the claim panel and the zone labels. Each stat comes
@@ -292,6 +368,7 @@ def expected_display(state, table=STAT_SOURCES):
         "time_zone": str(business["timeZone"]) if business else NONE,
         "stage": str(state.get("stage", NONE)),
         "revision": str(int(state["revision"])) if "revision" in state else NONE,
+        "job_board": expected_job_board(state),
     }
     if shown["level"] == "claim-site":
         claim = state["claim"]
@@ -299,6 +376,9 @@ def expected_display(state, table=STAT_SOURCES):
         shown["claim"] = expected_claim(claim)
         shown["zone_labels"] = {zid: (f"{zones[zid]['label']}\nwet area {int(zones[zid]['wetAreaPercent'])}% | dried {int(zones[zid]['dryingProgressPercent'])}%"
                                       if zid in zones else "") for zid in ZONES}
+        return shown
+    if shown["level"] == "job-site":
+        shown["house"] = expected_house(state)
         return shown
     labels = {}
     areas = state.get("homeBase", {}).get("areas", []) if isinstance(state.get("homeBase"), dict) else []
@@ -389,6 +469,32 @@ def controls(spec, rec, avi, cp_dir, tmp):
     forged = copy.deepcopy(rec)
     del forged["display"][first]
     out.append(("checkpoint without a display snapshot", any("no display snapshot" in p for p in check_display(spec, forged))))
+    # A1: only for runs with a library job card on screen.
+    job_cp = next((str(c["name"]) for c in spec.get("checkpoints", [])
+                   if rec["display"].get(str(c["name"]), {}).get("job_board", {}).get("card_title")), None)
+    if job_cp:
+        forged = copy.deepcopy(rec)
+        forged["display"][job_cp]["job_board"]["stops_verdict"] = "Safety stops: Right."
+        out.append(("job board shows a verdict the service never sent", any("display job_board" in p for p in check_display(spec, forged))))
+        forged = copy.deepcopy(rec)
+        forged["display"][job_cp]["job_board"]["holds_content"] = False
+        out.append(("job board content outside its panel", any("display job_board" in p for p in check_display(spec, forged))))
+    # A3: only for runs with a called decision on screen.
+    decided_cp = next((str(c["name"]) for c in spec.get("checkpoints", [])
+                       if "Source: " in rec["display"].get(str(c["name"]), {}).get("job_board", {}).get("decisions", "")), None)
+    if decided_cp:
+        forged = copy.deepcopy(rec)
+        board = forged["display"][decided_cp]["job_board"]
+        board["decisions"] = board["decisions"].replace("Not this one.", "Right.", 1) if "Not this one." in board["decisions"] \
+            else board["decisions"].replace("Right.", "Not this one.", 1)
+        out.append(("job board shows a decision verdict the service never sent",
+                    any("display job_board" in p for p in check_display(spec, forged))))
+    # A2c: only for runs with the job site on screen.
+    house_cp = next((str(c["name"]) for c in spec.get("checkpoints", []) if rec["display"].get(str(c["name"]), {}).get("house")), None)
+    if house_cp:
+        forged = copy.deepcopy(rec)
+        forged["display"][house_cp]["house"]["storeys"] += 1
+        out.append(("job site shows a house the service's model does not describe", any("display house" in p for p in check_display(spec, forged))))
     out += area_label_controls(spec, rec)
     out += claim_controls(spec, rec)
     out += stat_source_controls(spec, rec)

@@ -1,7 +1,7 @@
 class_name RWWorld
 extends Node
-## L2 main scene. Holds both levels and shows the one the service state names: the claim site while a claim is open
-## (present and not complete), the home base otherwise. The level follows the service; the client never moves the
+## L2 main scene. Holds the levels and shows the one the service state names: the claim site while a claim is open
+## (present and not complete), the job site while a library job is on site (A2c), the home base otherwise. The level follows the service; the client never moves the
 ## technician on its own. Scripted runs call camera_ready, show_view, refresh and displayed_state on this scene, and it
 ## passes each to the level on screen.
 
@@ -9,17 +9,21 @@ const HOME_BASE := preload("res://levels/l1_home_base/home_base.tscn")
 const CLAIM_SITE := preload("res://levels/l2_claim_site/claim_site.tscn")
 const HOME := "home-base"
 const SITE := "claim-site"
+const JOB := "job-site"
 const REFRESH_S := 1.0
 
 var _client: RWServiceClient
 var _home: RWHomeBase
 var _site: RWClaimSite
+var _job: RWJobSite
 ## Shown while the service does not answer: the screen keeps the last state and says how old it is (pre-review of
 ## 743ad69, F12: an outage looked like current data).
 var _link_label: Label
 ## Demo slice item 6a: the controls a person plays with, and the camera view on screen in each level.
 var _play: RWPlayControls
-var _views := {HOME: "wide", SITE: "claim-wide"}
+## A1: the job board, the service's scenario library on the home base.
+var _board: RWJobBoard
+var _views := {HOME: "wide", SITE: "claim-wide", JOB: "house-wide"}
 ## Counts play commands sent, so only the newest one's result is shown.
 var _play_seq := 0
 ## The revision the play message belongs to: a message is about the screen it was shown on.
@@ -31,6 +35,8 @@ func _ready() -> void:
 	add_child(_home)
 	_site = CLAIM_SITE.instantiate()
 	add_child(_site)
+	_job = RWJobSite.new()
+	add_child(_job)
 	_show_level(HOME)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
@@ -59,17 +65,38 @@ func _ready() -> void:
 		send_play(RWTypes.create_business("ui-create-%d" % _client.revision(), _client.revision(), n, a)))
 	_play.enter_requested.connect(func() -> void:
 		send_play(RWTypes.enter_claim("ui-enter-%d" % _client.revision(), _client.revision())))
+	_play.job_requested.connect(func(source: String, time: String) -> void:
+		send_play(RWTypes.enter_job("ui-job-%d" % _client.revision(), _client.revision(), source, time)))
 	_play.complete_requested.connect(func() -> void:
 		send_play(RWTypes.complete_claim("ui-complete-%d" % _client.revision(), _client.revision())))
 	_play.next_view_requested.connect(next_view)
+	_play.meter_requested.connect(use_meter)
+	_board = RWJobBoard.new()
+	add_child(_board)
+	_board.start_requested.connect(func(scenario_id: String, house_type: String) -> void:
+		_send_board(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
+			scenario_id, house_type)))
+	_board.stops_called.connect(func(stops: Array) -> void:
+		_send_board(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops)))
+	_board.water_called.connect(func(category: int, water_class: Variant) -> void:
+		_send_board(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
+			category, water_class)))
+	_board.decision_called.connect(func(decision_id: String, option_id: String) -> void:
+		_send_board(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
+			decision_id, option_id)))
+	_board.finish_requested.connect(func() -> void:
+		_send_board(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision())))
 	_client.refresh()
 
 
-## The level a service state names. A claim that is present and not complete means the technician is on site.
+## The level a service state names. A claim that is present and not complete means the technician is on site; so does a
+## library job on site whose house the library holds a model for.
 static func level_for(state: Dictionary) -> String:
 	var claim: Variant = state.get("claim")
 	if typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE:
 		return SITE
+	if not RWJobSite.job_house(state).is_empty():
+		return JOB
 	return HOME
 
 
@@ -85,6 +112,14 @@ func _on_state(state: Dictionary) -> void:
 		_play_rev = int(state.get("revision", 0))
 		_play.show_refusal("", "")
 	_play.show_state(state, _views[shown_level()])
+	_board.show_state(state)
+
+
+## Sends one job-board command and hands the answer back to the board with the token of the request that asked for
+## it, so an answer that arrives out of order cannot unlock a newer request (review of 83e2f21).
+func _send_board(command: Dictionary) -> void:
+	var token := _board.sent_token()
+	_board.show_send_result(token, await send_play(command))
 
 
 ## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
@@ -124,6 +159,15 @@ func next_view() -> void:
 	await level.show_view(view)
 
 
+## Puts the moisture meter on the claim site's hidden damage (demo slice item 4). Moves the camera; sends nothing.
+func use_meter() -> void:
+	if shown_level() != SITE:
+		return
+	_views[SITE] = "meter"
+	_play.show_state(_client.state, "meter")
+	await _site.use_meter()
+
+
 ## The service answered or did not. While it does not, the line names the last update and the card takes no choice.
 func _on_link(ok: bool, detail: String) -> void:
 	_link_label.visible = not ok
@@ -134,20 +178,28 @@ func _on_link(ok: bool, detail: String) -> void:
 
 func _show_level(level: String) -> void:
 	_site.set_active(level == SITE)
+	_job.set_active(level == JOB)
 	_home.set_active(level == HOME)
 
 
 ## The level on screen, read from which level is visible (not from the state it was given).
 func shown_level() -> String:
-	if _site.visible and not _home.visible:
-		return SITE
-	if _home.visible and not _site.visible:
-		return HOME
-	return "none"
+	var shown := "none"
+	for level: Array in [[SITE, _site.visible], [JOB, _job.visible], [HOME, _home.visible]]:
+		if level[1]:
+			if shown != "none":
+				return "none"
+			shown = level[0]
+	return shown
 
 
 func _active() -> Node:
-	return (_site as Node) if shown_level() == SITE else (_home as Node)
+	match shown_level():
+		SITE:
+			return _site
+		JOB:
+			return _job
+	return _home
 
 
 func camera_ready() -> void:
@@ -178,4 +230,5 @@ func show_view(view: String) -> void:
 func displayed_state() -> Dictionary:
 	var shown: Dictionary = _active().displayed_state()
 	shown["level"] = shown_level()
+	shown["job_board"] = _board.displayed()
 	return shown

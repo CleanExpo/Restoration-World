@@ -8,14 +8,25 @@ extends CanvasLayer
 const THEME := preload("res://assets/theme/hud_theme.tres")
 const NONE := "-"
 const BOUNDARY := "SIMULATION BOUNDARY: unsafe shortcut"
+## Under the heading while the card has options: the hours on each row are the service's estimate, and drying ends when
+## the readings reach the drying goal (S500:2021; Burst Hose R2, founder D2 21/10/2026). Said once here because
+## "Est. drying: 96 h, ends on readings" on each row needs 806 px and the row has 676 px.
+const DRYING_NOTE := "Drying ends on readings; hours are estimates"
 ## 36% of a 1920 px screen, wide enough for an option's four effects on one row (L2 review round 3, note 8: at 780 px the
 ## card took 40% of the screen and ran to the bottom edge).
 const WIDTH := 700
 ## Hover and keyboard-focus outline round a choosable option row; drawn outside the row so the card keeps its size.
 const ROW_ACCENT := Color(0.42, 0.65, 0.88)
 
+## B1: on a built job the card asks for the water's Category before any plan. The service judges it.
+const CALL_PROMPT := "Call the water's Category before you choose a plan:"
+const NOTES_PREFIX := "On arrival: "
+const CALL_PREFIX := "Your Category call: "
+
 ## A person chose an option row (SP-01, gap G3). The claim site sends the service the command; this panel decides nothing.
 signal option_chosen(option_id: String)
+## B1: a person called the Category (1, 2 or 3). The claim site sends it; the service judges it.
+signal category_called(category: int)
 
 var _fields := {}
 ## True while the claim the service sent is on site and the service answers, so its options can be chosen.
@@ -29,10 +40,24 @@ var _link_ok := true
 var _focus_due := false
 var _options_box: VBoxContainer
 var _heading: Label
+var _drying_note: Label
 ## What became of the last choice sent; "" unless the service did not take it (release review of 044fa91,
 ## P1-FAILED-CLAIM-DECISION-SILENT).
 var _notice: Label
 var _rows: Array = []
+## B1: true while the claim is a built job whose Category is not yet called. The plan rows wait for the call.
+var _needs_call := false
+## The one request this card has out, a choice or the Category call. While it is out the card takes no other choice
+## or call; an answer applies only to it; a newer state on screen ends it and clears its notice (Codex reviews of
+## 83e2f21 and b211bc0).
+var _gate := RWSendGate.new()
+## The claim the card last drew, to tell a newer state from a repeat of the same one.
+var _claim_shown := ""
+var _call_box: VBoxContainer
+## The three Category buttons, built once (Category 1, 2, 3 in order).
+var _call_buttons: Array[Button] = []
+## The first button takes keyboard focus once when the call becomes due.
+var _call_focus_due := false
 ## The options the rows were built from. The service is read every second; rebuilding unchanged rows each time left
 ## them unplaced (stacked at the card's corner) whenever a checkpoint read the card right after a refresh.
 var _row_source := ""
@@ -62,7 +87,24 @@ func _init() -> void:
 	var money := _flow(column)
 	for field in ["fee", "stage", "evidence"]:
 		_fields[field] = _cell(money)
+	_fields.notes = _label(column)
+	_call_box = VBoxContainer.new()
+	column.add_child(_call_box)
+	var prompt := _label(_call_box)
+	prompt.text = CALL_PROMPT
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	_call_box.add_child(buttons)
+	for category in RWTypes.WATERCATEGORY_ALL:
+		var b := Button.new()
+		b.text = "Category %d" % category
+		b.pressed.connect(_on_call.bind(category))
+		buttons.add_child(b)
+		_call_buttons.append(b)
+	_fields.call = _label(column)
 	_heading = _label(column)
+	_drying_note = _label(column)
+	_drying_note.text = DRYING_NOTE
 	_notice = _label(column)
 	_notice.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
 	_options_box = VBoxContainer.new()
@@ -97,6 +139,10 @@ static func _cell(parent: Node) -> Label:
 
 ## Renders the claim the service returned. An empty dictionary (no claim) shows NONE everywhere and no options.
 func show_claim(claim: Dictionary) -> void:
+	var drawn := var_to_str(claim)
+	if drawn != _claim_shown:
+		_claim_shown = drawn
+		_end_request("")
 	_fields.title.text = String(claim.get("title", NONE))
 	_fields.site.text = "Site: " + String(claim.get("site", NONE))
 	_fields.technician.text = "Technician: " + String(claim.get("technician", NONE))
@@ -105,6 +151,20 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
 	_on_site = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
+	# The card has no room for the notes and the verdict beside a decided plan (B1 run: the learning outcome fell below the
+	# screen edge). So the notes show while the call is due, the verdict until a plan is chosen; the debrief repeats both.
+	var notes: Array = claim.get("siteNotes", []) if typeof(claim.get("siteNotes")) == TYPE_ARRAY else []
+	var judged: Variant = claim.get("categoryCall")
+	_fields.notes.text = NOTES_PREFIX + " ".join(PackedStringArray(notes.map(func(n: Variant) -> String: return String(n)))) \
+			if not notes.is_empty() and _on_site and typeof(judged) != TYPE_DICTIONARY else ""
+	_fields.notes.visible = _fields.notes.text != ""
+	_fields.call.text = CALL_PREFIX + String(judged.get("why", NONE)) if typeof(judged) == TYPE_DICTIONARY and _on_site else ""
+	_fields.call.visible = _fields.call.text != ""
+	if typeof(judged) == TYPE_DICTIONARY:
+		var right: bool = judged.get("correct") == true
+		_fields.call.add_theme_color_override("font_color", Color(0.55, 0.9, 0.6) if right else Color(1.0, 0.55, 0.45))
+	var needs := typeof(claim.get("setup")) == TYPE_DICTIONARY and typeof(judged) != TYPE_DICTIONARY
+	_needs_call = needs
 	if var_to_str(options) != _row_source:
 		_row_source = var_to_str(options)
 		for row in _rows:
@@ -114,6 +174,7 @@ func show_claim(claim: Dictionary) -> void:
 		for option in options:
 			if typeof(option) == TYPE_DICTIONARY:
 				_rows.append(_option_row(option))
+	_drying_note.visible = not _rows.is_empty()
 	_apply_choosable()
 	var chosen := NONE
 	for option in options:
@@ -125,20 +186,68 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
 
 
-## Shows what became of a choice. No answer or a server error reads differently from a refusal (the service names its
-## code); the rows stay choosable, so the person can choose again.
-func show_send_result(r: Dictionary) -> void:
+## Shows what became of the card's request. No answer or a server error reads differently from a refusal (the service
+## names its code). `token` names the request the answer belongs to: an answer to an older request, or one that arrives
+## after a newer state was drawn, changes nothing. A request the service did not take is over and may be made again; one
+## it took stays out until the state the service made of it is on screen.
+func show_send_result(token: int, r: Dictionary) -> void:
+	if not _gate.is_current(token):
+		return
 	var status := int(r.get("status", 0))
 	var body: Variant = r.get("body")
 	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
 	if r.get("ok", false) and not (typeof(body) == TYPE_DICTIONARY and body.get("ok") == false):
 		_notice.text = ""
-	elif status == 0 or status >= 500:
-		_notice.text = "Your choice did not reach the service (%s). Choose again when it answers." % (
-			"no answer" if status == 0 else "HTTP %d" % status)
+		return
+	if status == 0 or status >= 500:
+		_request_over("Your choice did not reach the service (%s). Choose again when it answers." % (
+			"no answer" if status == 0 else "HTTP %d" % status))
 	else:
-		_notice.text = "The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
-			status, (", " + code) if code != "" else ""]
+		_request_over("The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
+			status, (", " + code) if code != "" else ""])
+
+
+## Starts the card's one request and returns its token; the sender passes it back with the answer. The rows and the
+## Category buttons are unavailable until it is over, and an earlier notice is cleared.
+func begin_send() -> int:
+	var token := _gate.begin()
+	_notice.text = ""
+	_apply_choosable()
+	return token
+
+
+## Whether a plan can be chosen now: the decision is open and the card has no request out. The plans keep their
+## keyboard focus while a request is out, so the focus is where the person left it when the answer comes.
+func takes_choice() -> bool:
+	return _choosable and not _gate.is_out()
+
+
+## The token of the request that is out, or of a new one when none is (a sender called directly, not from a press).
+func request_token() -> int:
+	return _gate.active() if _gate.is_out() else begin_send()
+
+
+## The token of the request this card has out, or 0.
+func sent_token() -> int:
+	return _gate.active()
+
+
+## The screen shows a newer state: an answer to a request made before it no longer applies, its notice no longer
+## describes the screen, and the card takes choices and calls again.
+func state_moved() -> void:
+	_request_over("")
+
+
+## Ends the card's request, if any, and says what became of it ("" for nothing to say).
+func _request_over(notice: String) -> void:
+	_end_request(notice)
+	_apply_choosable()
+
+
+## The one place the card's request ends: the gate is cleared and the notice is the one given.
+func _end_request(notice: String) -> void:
+	_gate.clear()
+	_notice.text = notice
 
 
 ## Whether the service answers. While it does not, the card keeps the last state and takes no choice.
@@ -150,19 +259,37 @@ func set_link_ok(ok: bool) -> void:
 ## Rows are choosable while the claim is on site and the service answers; the heading says which.
 func _apply_choosable() -> void:
 	var was := _choosable
-	_choosable = _on_site and _link_ok
-	if _choosable:
+	_choosable = _on_site and _link_ok and not _needs_call
+	var calling := _on_site and _needs_call
+	var was_calling := _call_box.visible
+	_call_box.visible = calling
+	for b in _call_buttons:
+		b.disabled = not _link_ok or _gate.is_out()
+		b.focus_mode = Control.FOCUS_ALL if calling and not b.disabled else Control.FOCUS_NONE
+	# Category 1 takes keyboard focus once when the call becomes due, as the first plan row does after it.
+	if calling and not was_calling:
+		_call_focus_due = true
+	elif not calling:
+		_call_focus_due = false
+	if _call_focus_due and visible and _call_buttons[0].is_visible_in_tree() and not _call_buttons[0].disabled:
+		_call_focus_due = false
+		var focused: Control = get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if not _call_buttons.has(focused):
+			_call_buttons[0].grab_focus()
+	if takes_choice():
 		_heading.text = "Decision card (simulation): click a plan, or Tab to it and press Enter"
+	elif calling and not _gate.is_out():
+		_heading.text = "Decision card (simulation): call the Category first"
 	elif _on_site:
 		_heading.text = "Decision card (simulation): waiting for the service"
 	else:
 		_heading.text = "Decision card (simulation)"
 	for row in _rows:
 		row.box.focus_mode = Control.FOCUS_ALL if _choosable else Control.FOCUS_NONE
-		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _choosable else Control.CURSOR_ARROW
+		row.box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if takes_choice() else Control.CURSOR_ARROW
 		# The world redraws the card every poll: keep the outline on a focused or hovered row (release review of
 		# a54612c, P1-CLAIM-FOCUS-INDICATOR-LOST-ON-POLL).
-		_outline(row.box, _choosable and (row.box.has_focus() or row.box.get_meta("hovered", false)))
+		_outline(row.box, takes_choice() and (row.box.has_focus() or row.box.get_meta("hovered", false)))
 	if _choosable and not was:
 		_focus_due = true
 	elif not _choosable:
@@ -197,7 +324,8 @@ func _option_row(option: Dictionary) -> Dictionary:
 	row.label.text = String(option.get("label", NONE))
 	var line := _flow(box)
 	row.drying_time = _cell(line)
-	row.drying_time.text = "Drying time: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
+	# An estimate: DRYING_NOTE says once that drying ends on readings.
+	row.drying_time.text = "Est. drying: " + ("%d h" % int(effects.dryingTimeHours) if effects.has("dryingTimeHours") else NONE)
 	row.cost = _cell(line)
 	row.cost.text = "Cost: " + (aud(int(effects.costAud)) if effects.has("costAud") else NONE)
 	row.client_satisfaction = _cell(line)
@@ -218,13 +346,27 @@ func _option_row(option: Dictionary) -> Dictionary:
 	return row
 
 
+## B1: a Category button was pressed. Sends one call while the call is due and the service answers.
+func _on_call(category: int) -> void:
+	if not (_on_site and _needs_call and _link_ok) or _gate.is_out():
+		return
+	begin_send()
+	category_called.emit(category)
+
+
+## The three Category buttons, in order (the UI audit and tests press them).
+func call_buttons() -> Array[Button]:
+	return _call_buttons
+
+
 ## A left click, or Enter or Space with the row focused, chooses the row while the claim is on site.
 func _on_row_input(event: InputEvent, id: String) -> void:
-	if not _choosable:
+	if not takes_choice():
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 	if click or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
+		begin_send()
 		option_chosen.emit(id)
 
 

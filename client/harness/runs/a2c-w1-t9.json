@@ -1,0 +1,77 @@
+{
+  "run_id": "a2c-w1-t9",
+  "purpose": "A2c: the technician starts library job W1 on T9 (Post-war weatherboard cottage) and the job site shows T9 built from the service's model, filmed from the front corner and the side. Every value comes from the service.",
+  "setup": {
+    "goto": "briefing"
+  },
+  "actions": [
+    {
+      "raw": {
+        "id": "a2c-create",
+        "expectedRevision": 0,
+        "type": "create-business",
+        "name": "Fictional Restorers Pty Ltd",
+        "address": {
+          "line1": "12 Fictional Road",
+          "suburb": "Fortitude Valley",
+          "region": "QLD",
+          "postcode": "4006",
+          "country": "AU"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "a2c-start",
+        "expectedRevision": 1,
+        "type": "start-job",
+        "scenarioId": "W1",
+        "houseType": "T9"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "after_action": 1,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 2,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 2,
+      "path": "job.stage",
+      "equals": "on-site"
+    },
+    {
+      "after_action": 2,
+      "path": "job.scenarioId",
+      "equals": "W1"
+    },
+    {
+      "after_action": 2,
+      "path": "job.houseType",
+      "equals": "T9"
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "board-list",
+      "after_action": 1,
+      "camera": "wide"
+    },
+    {
+      "name": "house-wide",
+      "after_action": 2,
+      "camera": "house-wide"
+    },
+    {
+      "name": "house-side",
+      "after_action": 2,
+      "camera": "house-side"
+    }
+  ]
+}

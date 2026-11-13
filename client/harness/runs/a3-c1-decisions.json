@@ -1,0 +1,265 @@
+{
+  "run_id": "a3-c1-decisions",
+  "purpose": "A3 wave 2 decisions on a job with no water: C1 (crime scene) on T1. The technician starts the job; a decision sent before the safety stops is refused (stops-not-called); the four stops the service requires (PPE, HBV, POLICE, WASTE) are judged right; a water call is refused (invalid-stage), since the job has none; finish sent with the decisions open is refused (decisions-open); the job card shows both decisions with their options, the carpet's 111-character option wrapping inside the card; the release and carpet decisions are called right, and the card shows each verdict with its reason and its S540 source; finish, and the debrief reads 3 of 3 calls right. Every value comes from the service.",
+  "setup": {
+    "goto": "briefing"
+  },
+  "actions": [
+    {
+      "raw": {
+        "id": "c1-create",
+        "expectedRevision": 0,
+        "type": "create-business",
+        "name": "Fictional Restorers Pty Ltd",
+        "address": {
+          "line1": "12 Fictional Road",
+          "suburb": "Fortitude Valley",
+          "region": "QLD",
+          "postcode": "4006",
+          "country": "AU"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-start",
+        "expectedRevision": 1,
+        "type": "start-job",
+        "scenarioId": "C1",
+        "houseType": "T1"
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-early-decision",
+        "expectedRevision": 2,
+        "type": "call-decision",
+        "decisionId": "release",
+        "optionId": "wait-police-release"
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-stops",
+        "expectedRevision": 2,
+        "type": "call-stops",
+        "stops": [
+          "PPE",
+          "HBV",
+          "POLICE",
+          "WASTE"
+        ]
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-water",
+        "expectedRevision": 3,
+        "type": "call-water",
+        "category": 3,
+        "waterClass": null
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-early-finish",
+        "expectedRevision": 3,
+        "type": "finish-job"
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-release",
+        "expectedRevision": 3,
+        "type": "call-decision",
+        "decisionId": "release",
+        "optionId": "wait-police-release"
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-carpet",
+        "expectedRevision": 4,
+        "type": "call-decision",
+        "decisionId": "carpet",
+        "optionId": "clean-disinfect-surface"
+      }
+    },
+    {
+      "raw": {
+        "id": "c1-finish",
+        "expectedRevision": 5,
+        "type": "finish-job"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "after_action": 1,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 2,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 2,
+      "path": "job.scenarioId",
+      "equals": "C1"
+    },
+    {
+      "after_action": 2,
+      "path": "job.houseType",
+      "equals": "T1"
+    },
+    {
+      "after_action": 2,
+      "path": "job.needsWaterCall",
+      "equals": false
+    },
+    {
+      "after_action": 2,
+      "path": "job.decisions.0.call",
+      "equals": null
+    },
+    {
+      "after_action": 2,
+      "path": "job.decisions.1.call",
+      "equals": null
+    },
+    {
+      "after_action": 3,
+      "response": "status",
+      "equals": 409
+    },
+    {
+      "after_action": 3,
+      "response": "code",
+      "equals": "stops-not-called"
+    },
+    {
+      "after_action": 3,
+      "path": "revision",
+      "equals": 2
+    },
+    {
+      "after_action": 4,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 4,
+      "path": "job.stopsCall.correct",
+      "equals": true
+    },
+    {
+      "after_action": 4,
+      "path": "job.stopsCall.required",
+      "equals": [
+        "PPE",
+        "HBV",
+        "POLICE",
+        "WASTE"
+      ]
+    },
+    {
+      "after_action": 5,
+      "response": "status",
+      "equals": 409
+    },
+    {
+      "after_action": 5,
+      "response": "code",
+      "equals": "invalid-stage"
+    },
+    {
+      "after_action": 5,
+      "path": "revision",
+      "equals": 3
+    },
+    {
+      "after_action": 6,
+      "response": "status",
+      "equals": 409
+    },
+    {
+      "after_action": 6,
+      "response": "code",
+      "equals": "decisions-open"
+    },
+    {
+      "after_action": 6,
+      "path": "job.stage",
+      "equals": "on-site"
+    },
+    {
+      "after_action": 7,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 7,
+      "path": "job.decisions.0.call.correct",
+      "equals": true
+    },
+    {
+      "after_action": 7,
+      "path": "job.decisions.0.call.source",
+      "equals": "S540 A.1, 7.4"
+    },
+    {
+      "after_action": 8,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 8,
+      "path": "job.decisions.1.call.correct",
+      "equals": true
+    },
+    {
+      "after_action": 8,
+      "path": "job.decisions.1.call.source",
+      "equals": "S540 8.1, 8.10.1, 8.10.3"
+    },
+    {
+      "after_action": 9,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 9,
+      "path": "job.stage",
+      "equals": "complete"
+    },
+    {
+      "after_action": 9,
+      "path": "revision",
+      "equals": 6
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "card-on-site",
+      "after_action": 2,
+      "camera": "house-wide"
+    },
+    {
+      "name": "card-decisions-open",
+      "after_action": 6,
+      "camera": "house-front"
+    },
+    {
+      "name": "card-one-called",
+      "after_action": 7,
+      "camera": "house-side"
+    },
+    {
+      "name": "card-debrief",
+      "after_action": 9,
+      "camera": "wide"
+    }
+  ]
+}

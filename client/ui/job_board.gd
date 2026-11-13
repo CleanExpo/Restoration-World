@@ -1,0 +1,447 @@
+class_name RWJobBoard
+extends CanvasLayer
+## A1 job board: the service's scenario library (homeBase.library) on the home base. The player picks a family, a
+## scenario and a house the service says suits it, and starts the job. The job card then shows the service's briefing,
+## asks for the safety stops, then the water call where the job has water, then each of the job's decisions (A3), and
+## shows each verdict and the debrief as the service sends them. Nothing is judged here: the board lists what the service sent and sends ids back.
+
+signal start_requested(scenario_id: String, house_type: String)
+signal stops_called(stops: Array)
+signal water_called(category: int, water_class: Variant)
+signal decision_called(decision_id: String, option_id: String)
+signal finish_requested
+
+const THEME := preload("res://assets/theme/hud_theme.tres")
+const RIGHT := Color(0.55, 0.9, 0.55)
+const WRONG := Color(1.0, 0.55, 0.45)
+const INDICATIVE := "Values are indicative until checked against a named source."
+## The panel's top edge: under the home base's Vehicle area label, or under the HUD's top bar while a job is on site.
+const TOP := 330.0
+const TOP_ON_SITE := 112.0
+
+var panel: PanelContainer
+## The board: family, scenario and house pickers.
+var board: VBoxContainer
+var family_pick: OptionButton
+var scenario_list: ItemList
+var house_pick: OptionButton
+var house_rule: Label
+var house_info: Label
+var start_button: Button
+## The job card.
+var card: VBoxContainer
+var card_title: Label
+var briefing: Label
+var stops_prompt: Label
+var stop_boxes := {}
+var stops_button: Button
+var stops_verdict: Label
+var water_row: HBoxContainer
+var category_pick: OptionButton
+var class_pick: OptionButton
+var water_button: Button
+var water_verdict: Label
+## A3: one prompt per decision, its option buttons until it is called, then the service's verdict and source.
+var decisions_box: VBoxContainer
+var decision_buttons: Array[Button] = []
+var finish_button: Button
+var debrief: Label
+var back_button: Button
+
+var _library: Dictionary = {}
+var _job: Variant = null
+## The completed job the person has closed; the board shows again until the next job starts.
+var _closed := ""
+## One command at a time: set when a command is sent, cleared by a new state or a failed send.
+var _gate := RWSendGate.new()
+
+
+func _init() -> void:
+	layer = 11
+	panel = PanelContainer.new()
+	panel.theme = THEME
+	# Right column, under the home base's Vehicle area label: at the top left it covered the Office and Dispatch labels
+	# (A1 level run), so the play debrief moved to the left column to make room.
+	panel.position = Vector2(1920 - 16 - 640, TOP)
+	panel.custom_minimum_size = Vector2(640, 0)
+	panel.size = Vector2(640, 0)
+	# A3c: a panel only ever grows, so it kept the board's height and the stops grid's width under a shorter card (C1 ran
+	# from y 112 to 970 with its lower half empty). It follows its content instead, each time the minimum changes, since a
+	# wrapped label settles its height a layout pass later (a single reset left the last line outside the panel).
+	panel.minimum_size_changed.connect(func() -> void: panel.reset_size.call_deferred())
+	add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	panel.add_child(column)
+	board = VBoxContainer.new()
+	board.add_theme_constant_override("separation", 6)
+	column.add_child(board)
+	board.add_child(_label("Job board: choose a scenario and a house"))
+	family_pick = OptionButton.new()
+	family_pick.item_selected.connect(func(_i: int) -> void: _fill_scenarios())
+	board.add_child(family_pick)
+	scenario_list = ItemList.new()
+	scenario_list.custom_minimum_size = Vector2(620, 200)
+	scenario_list.item_selected.connect(func(_i: int) -> void: _fill_houses())
+	board.add_child(scenario_list)
+	house_pick = OptionButton.new()
+	house_pick.item_selected.connect(func(_i: int) -> void: _show_house())
+	board.add_child(house_pick)
+	house_rule = _label("", true)
+	board.add_child(house_rule)
+	house_info = _label("", true)
+	board.add_child(house_info)
+	start_button = Button.new()
+	start_button.text = "Start this job"
+	start_button.pressed.connect(_on_start)
+	board.add_child(start_button)
+	board.add_child(_label(INDICATIVE, true))
+	card = VBoxContainer.new()
+	card.add_theme_constant_override("separation", 6)
+	column.add_child(card)
+	card_title = _label("", true)
+	card.add_child(card_title)
+	briefing = _label("", true)
+	card.add_child(briefing)
+	stops_prompt = _label("Before you go in, tick every safety stop this job needs:", true)
+	card.add_child(stops_prompt)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.name = "stops"
+	card.add_child(grid)
+	stops_button = Button.new()
+	stops_button.text = "Call the stops"
+	stops_button.pressed.connect(_on_stops)
+	card.add_child(stops_button)
+	stops_verdict = _label("", true)
+	card.add_child(stops_verdict)
+	water_row = HBoxContainer.new()
+	card.add_child(water_row)
+	category_pick = OptionButton.new()
+	water_row.add_child(category_pick)
+	class_pick = OptionButton.new()
+	water_row.add_child(class_pick)
+	water_button = Button.new()
+	water_button.text = "Call the water"
+	water_button.pressed.connect(_on_water)
+	water_row.add_child(water_button)
+	for c in RWTypes.WATERCATEGORY_ALL:
+		category_pick.add_item("Category %d" % c)
+		category_pick.set_item_metadata(category_pick.item_count - 1, c)
+	for c in RWTypes.WATERCLASS_ALL:
+		class_pick.add_item("Class %d" % c)
+		class_pick.set_item_metadata(class_pick.item_count - 1, c)
+	water_verdict = _label("", true)
+	card.add_child(water_verdict)
+	decisions_box = VBoxContainer.new()
+	decisions_box.add_theme_constant_override("separation", 4)
+	card.add_child(decisions_box)
+	finish_button = Button.new()
+	finish_button.text = "Finish the job"
+	finish_button.pressed.connect(_on_finish)
+	card.add_child(finish_button)
+	debrief = _label("", true)
+	card.add_child(debrief)
+	back_button = Button.new()
+	back_button.text = "Back to the job board"
+	back_button.pressed.connect(_on_back)
+	card.add_child(back_button)
+	card.add_child(_label(INDICATIVE, true))
+	panel.visible = false
+
+
+func _label(text: String, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 620
+	return l
+
+
+## Shows the board while the person has a business, the service sent a library, and no L2 claim is in play; shows the
+## job card while a library job is on site, and after it is complete until the person goes back to the board.
+func show_state(state: Dictionary) -> void:
+	var home: Variant = state.get("homeBase")
+	var library: Variant = home.get("library") if typeof(home) == TYPE_DICTIONARY else null
+	var claim: Variant = state.get("claim")
+	var claim_active: bool = typeof(claim) == TYPE_DICTIONARY and claim.get("stage") != RWTypes.CLAIMSTAGE_COMPLETE
+	panel.visible = state.get("business") != null and typeof(library) == TYPE_DICTIONARY and not claim_active
+	if not panel.visible:
+		return
+	if var_to_str(library) != var_to_str(_library):
+		_library = library
+		_fill_library()
+	if var_to_str(state.get("job")) != var_to_str(_job):
+		_gate.clear()
+	_job = state.get("job")
+	var on_site: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	if on_site:
+		_closed = ""
+	var shown: bool = typeof(_job) == TYPE_DICTIONARY and (on_site or _key(_job) != _closed)
+	# A3c: on site the world shows the job site, not the home base's area labels, so the card starts under the HUD's top
+	# bar like the L2 claim panel; WM5 with every call wrong ran 18 px past the screen bottom from y 330.
+	panel.position.y = TOP_ON_SITE if on_site else TOP
+	board.visible = not shown
+	card.visible = shown
+	if shown:
+		_show_job(_job)
+	_apply_sent()
+
+
+## A failed send lets the person try again; a successful one waits for the new state. `token` names the request the
+## answer belongs to (sent_token() when it was made): an answer to an older request, or one that arrives after a new
+## job state cleared the gate, changes nothing (review of 83e2f21: an older failed reply unlocked a newer request).
+func show_send_result(token: int, r: Dictionary) -> void:
+	if not _gate.is_current(token):
+		return
+	if not r.get("ok", false):
+		_gate.clear()
+		_apply_sent()
+
+
+## The token of the request this board has out, or 0. The sender reads it when the request is made.
+func sent_token() -> int:
+	return _gate.active()
+
+
+func _key(job: Dictionary) -> String:
+	return "%s-%s" % [job.get("scenarioId"), job.get("houseType")]
+
+
+func _fill_library() -> void:
+	family_pick.clear()
+	for f in _library.get("families", []):
+		family_pick.add_item(String(f.get("label", "")))
+		family_pick.set_item_metadata(family_pick.item_count - 1, String(f.get("id", "")))
+	var grid: GridContainer = card.get_node("stops")
+	for c in grid.get_children():
+		c.free()
+	stop_boxes.clear()
+	for s in _library.get("stops", []):
+		var box := CheckBox.new()
+		box.text = String(s.get("label", ""))
+		# A3c: half the row each, wrapping a long label ("Blood work: hepatitis B vaccination" made the grid 641 px wide
+		# and pushed the panel 9 px off the screen).
+		box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.custom_minimum_size.x = 308
+		grid.add_child(box)
+		stop_boxes[String(s.get("id", ""))] = box
+	_fill_scenarios()
+
+
+func _fill_scenarios() -> void:
+	scenario_list.clear()
+	var family := String(family_pick.get_item_metadata(family_pick.selected)) if family_pick.selected >= 0 else ""
+	for x in _library.get("scenarios", []):
+		if x.get("family") == family:
+			scenario_list.add_item("%s  %s" % [x.get("id"), x.get("title")])
+			scenario_list.set_item_metadata(scenario_list.item_count - 1, String(x.get("id")))
+	if scenario_list.item_count > 0:
+		scenario_list.select(0)
+	_fill_houses()
+
+
+func _scenario() -> Dictionary:
+	var selected := scenario_list.get_selected_items()
+	if selected.is_empty():
+		return {}
+	var id := String(scenario_list.get_item_metadata(selected[0]))
+	for x in _library.get("scenarios", []):
+		if x.get("id") == id:
+			return x
+	return {}
+
+
+func _house(id: String) -> Dictionary:
+	for h in _library.get("houses", []):
+		if h.get("id") == id:
+			return h
+	return {}
+
+
+func _fill_houses() -> void:
+	house_pick.clear()
+	var x := _scenario()
+	for id in x.get("houses", []):
+		house_pick.add_item("%s  %s" % [id, _house(String(id)).get("name", "")])
+		house_pick.set_item_metadata(house_pick.item_count - 1, String(id))
+	var rule: Variant = x.get("houseRule")
+	house_rule.text = String(rule) if rule != null else "Every house style suits this job."
+	_show_house()
+
+
+func _show_house() -> void:
+	var h := _house(String(house_pick.get_item_metadata(house_pick.selected))) if house_pick.selected >= 0 else {}
+	house_info.text = "" if h.is_empty() else "Built %s. Storeys: %s. Floor: %s. Walls: %s. Roof: %s." % [
+		h.get("era"), h.get("storeys"), h.get("floor"), h.get("walls"), h.get("roof")]
+	start_button.disabled = h.is_empty() or _gate.is_out()
+
+
+func _show_job(job: Dictionary) -> void:
+	var on_site: bool = job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	var stops: Variant = job.get("stopsCall")
+	var water: Variant = job.get("waterCall")
+	var needs_water: bool = job.get("needsWaterCall", false)
+	card_title.text = "Job: %s (%s on %s)" % [job.get("title"), job.get("scenarioId"), job.get("houseType")]
+	briefing.text = "\n".join(PackedStringArray(job.get("briefing", [])))
+	# Kept short enough to sit above the business panel: the briefing goes once the job is done, and the tick boxes once
+	# the verdict names what was missed.
+	briefing.visible = on_site
+	stops_prompt.visible = stops == null
+	(card.get_node("stops") as Control).visible = stops == null
+	stops_button.visible = stops == null
+	stops_verdict.visible = stops != null
+	if stops != null:
+		for id in stop_boxes:
+			(stop_boxes[id] as CheckBox).set_pressed_no_signal(stops.get("called", []).has(id))
+		stops_verdict.text = "Safety stops: " + String(stops.get("why", ""))
+		stops_verdict.add_theme_color_override("font_color", RIGHT if stops.get("correct") else WRONG)
+	water_row.visible = on_site and stops != null and needs_water and water == null
+	class_pick.visible = job.get("callsClass", false)
+	water_verdict.visible = water != null
+	if water != null:
+		water_verdict.text = "Water call: " + String(water.get("why", ""))
+		water_verdict.add_theme_color_override("font_color", RIGHT if water.get("correct") else WRONG)
+	var decisions: Array = job.get("decisions", [])
+	var calls_done: bool = stops != null and (not needs_water or water != null)
+	_show_decisions(decisions, on_site and calls_done)
+	decisions_box.visible = calls_done and not decisions.is_empty()
+	# A3: the decisions take the briefing's place, so the card still ends above the bottom of the screen (W7 ran 166 px
+	# past it with the briefing kept).
+	briefing.visible = on_site and not decisions_box.visible
+	var open := decisions.filter(func(x: Variant) -> bool: return x.get("call") == null).size()
+	finish_button.visible = on_site and calls_done and open == 0
+	debrief.visible = not on_site
+	back_button.visible = not on_site
+	if not on_site:
+		var right := (1 if stops != null and stops.get("correct") else 0) + (1 if water != null and water.get("correct") else 0)
+		for x in decisions:
+			right += 1 if x.get("call") != null and x.get("call").get("correct") else 0
+		debrief.text = "Debrief: %d of %d calls right. What the full job decides: %s." % [right,
+			(2 if needs_water else 1) + decisions.size(), job.get("keyDecisions", "-")]
+
+
+## Rebuilt from the job each time: a prompt per decision, then its options as buttons while it is open and the person
+## may call it, or the service's verdict once it is called.
+func _show_decisions(decisions: Array, can_call: bool) -> void:
+	for c in decisions_box.get_children():
+		decisions_box.remove_child(c)
+		c.queue_free()
+	decision_buttons.clear()
+	for x in decisions:
+		decisions_box.add_child(_label(String(x.get("prompt", "")), true))
+		var made: Variant = x.get("call")
+		if made == null:
+			if not can_call:
+				continue
+			var row := HFlowContainer.new()
+			row.custom_minimum_size.x = 620
+			decisions_box.add_child(row)
+			for o in x.get("options", []):
+				var b := Button.new()
+				b.text = String(o.get("label", ""))
+				var ids := [String(x.get("id", "")), String(o.get("id", ""))]
+				b.pressed.connect(func() -> void: _on_decision(ids[0], ids[1]))
+				row.add_child(b)
+				# A3c: a label longer than the row (C1's carpet option is 111 characters) wraps inside a full-row button.
+				if b.get_combined_minimum_size().x > row.custom_minimum_size.x:
+					b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+					b.custom_minimum_size.x = row.custom_minimum_size.x
+				decision_buttons.append(b)
+			continue
+		var verdict := _label("%s Source: %s" % [made.get("why", ""), made.get("source", "")], true)
+		verdict.add_theme_color_override("font_color", RIGHT if made.get("correct") else WRONG)
+		decisions_box.add_child(verdict)
+
+
+func _apply_sent() -> void:
+	var stops_open: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stopsCall") == null
+	for id in stop_boxes:
+		(stop_boxes[id] as CheckBox).disabled = _gate.is_out() or not stops_open
+	stops_button.disabled = _gate.is_out()
+	water_button.disabled = _gate.is_out()
+	for b in decision_buttons:
+		b.disabled = _gate.is_out()
+	finish_button.disabled = _gate.is_out()
+	start_button.disabled = _gate.is_out() or house_pick.selected < 0
+
+
+func _on_start() -> void:
+	if _gate.is_out() or house_pick.selected < 0:
+		return
+	var x := _scenario()
+	if x.is_empty():
+		return
+	_gate.begin()
+	_apply_sent()
+	start_requested.emit(String(x.get("id")), String(house_pick.get_item_metadata(house_pick.selected)))
+
+
+func _on_stops() -> void:
+	if _gate.is_out():
+		return
+	var called: Array = []
+	for id in stop_boxes:
+		if (stop_boxes[id] as CheckBox).button_pressed:
+			called.append(id)
+	_gate.begin()
+	_apply_sent()
+	stops_called.emit(called)
+
+
+func _on_water() -> void:
+	if _gate.is_out():
+		return
+	_gate.begin()
+	_apply_sent()
+	var water_class: Variant = int(class_pick.get_item_metadata(class_pick.selected)) if class_pick.visible else null
+	water_called.emit(int(category_pick.get_item_metadata(category_pick.selected)), water_class)
+
+
+func _on_decision(decision_id: String, option_id: String) -> void:
+	if _gate.is_out():
+		return
+	_gate.begin()
+	_apply_sent()
+	decision_called.emit(decision_id, option_id)
+
+
+func _on_finish() -> void:
+	if _gate.is_out():
+		return
+	_gate.begin()
+	_apply_sent()
+	finish_requested.emit()
+
+
+## Client view state only: closing a finished job's card shows the board again. Nothing is sent.
+func _on_back() -> void:
+	if typeof(_job) == TYPE_DICTIONARY:
+		_closed = _key(_job)
+	board.visible = true
+	card.visible = false
+
+
+## The texts on screen, for the tests and the level runs: "" for anything hidden.
+func displayed() -> Dictionary:
+	var out := {}
+	for key in ["card_title", "briefing", "stops_verdict", "water_verdict", "debrief", "house_rule", "house_info"]:
+		var l: Label = get(key)
+		out[key] = l.text if l.is_visible_in_tree() else ""
+	var lines := PackedStringArray()
+	if decisions_box.is_visible_in_tree():
+		for c in decisions_box.get_children():
+			if c is Label:
+				lines.append((c as Label).text)
+	out["decisions"] = "\n".join(lines)
+	out["holds_content"] = holds_content()
+	return out
+
+
+## A3c: the panel encloses its content and lies on the screen (a level run once showed the card's last line below it).
+func holds_content() -> bool:
+	if not panel.visible:
+		return true
+	var box := panel.get_global_rect()
+	return box.encloses((panel.get_child(0) as Control).get_global_rect()) and get_viewport().get_visible_rect().encloses(box)

@@ -17,6 +17,10 @@ const SCREEN := Vector2i(1920, 1080)
 ## The decided claim as the live service returns it (fresh live service, create-business, enter-claim, decide-claim
 ## dry-in-place, then GET /world; captured 21/10/2026).
 const REAL_CLAIM := "res://harness/l2_decided_claim.json"
+## B1: a level run whose assertions hold the job builder lists the live service sends (run_level.py checks them).
+const B1_RUN := "res://harness/runs/b1-drain-hose-four-warm-days.json"
+## A1: the service's library and largest job card (kept equal to the service by tools/check_l2_values.py).
+const A1_JOB := "res://harness/a1_library_job.json"
 
 var fails: Array[String] = []
 
@@ -181,12 +185,18 @@ func audit_panel(plant: Callable, label: String) -> bool:
 	await _settle()
 	if panel.option_rows().size() != OPTIONS.size():
 		_fail("%s: %d option rows for %d options" % [label, panel.option_rows().size(), OPTIONS.size()])
+	_one_line(panel, label)
 	for r in panel.option_rows():
 		for how in ["click", "keyboard"]:
 			got.clear()
 			await _press(r.box, how)
 			if got != [r.id]:
 				_fail("%s: %s on option %s chose %s" % [label, how, r.id, got])
+			# One press is one request; a newer state ends it, as the service's answer does in play. The card redraws its
+			# rows then, so the planted defect is planted again, as after show_claim.
+			panel.state_moved()
+			if plant.is_valid():
+				plant.call(panel, RWTypes.CLAIMSTAGE_ON_SITE)
 	panel.show_claim(_claim(RWTypes.CLAIMSTAGE_DECIDED))
 	if plant.is_valid():
 		plant.call(panel, RWTypes.CLAIMSTAGE_DECIDED)
@@ -197,8 +207,25 @@ func audit_panel(plant: Callable, label: String) -> bool:
 		await _enter(r.box)
 		if not got.is_empty():
 			_fail("%s: option %s can be chosen after the decision (chose %s)" % [label, r.id, got])
+	# The service's own claim has the widest numbers the card shows (96 h, AUD 4,300, -12, -15).
+	panel.show_claim(JSON.parse_string(FileAccess.get_file_as_string(REAL_CLAIM)))
+	if plant.is_valid():
+		plant.call(panel, RWTypes.CLAIMSTAGE_DECIDED)
+	await _settle()
+	_one_line(panel, label + " (service claim)")
 	panel.free()
 	return true
+
+
+## Each option's four effects sit on one line of the card (Burst Hose R2): the effect row wraps a label that does not
+## fit rather than clipping it, so a label too long for WIDTH shows as a second line.
+func _one_line(panel: RWClaimPanel, label: String) -> void:
+	for r: Dictionary in panel._rows:
+		var ys := {}
+		for key in ["drying_time", "cost", "client_satisfaction", "reputation"]:
+			ys[roundi((r[key] as Control).global_position.y)] = true
+		if ys.size() != 1:
+			_fail("%s: option %s shows its effects on %d lines" % [label, r.id, ys.size()])
 
 
 ## The claim site with a recorder for a service: a click on a row sends exactly one decide-claim command for that
@@ -228,7 +255,9 @@ func audit_site(plant: Callable, label: String) -> bool:
 ## In each, only the controls that state allows are shown, and a click on the one that is shows sends exactly its command
 ## at the revision on screen. Next view steps the camera; a refused command shows the service's code and reason, and a
 ## command answered with an error status says so. In every state, and after each failed Finish, the play bar and the
-## start form cover no other panel on screen (gate review of a7d9d27).
+## start form cover no other panel on screen (gate review of a7d9d27). Demo slice item 4: Use the meter is shown while the
+## claim site is on screen (on site and decided) and nowhere else; a click on it sends no command, moves the claim site to
+## its meter view and puts the meter on the hidden wall.
 ## plant(world, state_name) runs after each state is shown.
 func audit_play(plant: Callable, label: String) -> bool:
 	var world: RWWorld = (load("res://levels/world/world.tscn") as PackedScene).instantiate()
@@ -268,9 +297,10 @@ func audit_play(plant: Callable, label: String) -> bool:
 		if plant.is_valid():
 			plant.call(world, s[0])
 		await _settle()
-		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+		var shown := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible,
+			"meter": play.meter_button.visible}
 		for key in shown:
-			if shown[key] != (key == s[2]):
+			if shown[key] != (key == s[2] or (key == "meter" and s[0] in ["on site", "decided"])):
 				_fail("%s: in state %s the %s control is %s" % [label, s[0], key, "shown" if shown[key] else "hidden"])
 		_overlaps(world, "%s: in state %s" % [label, s[0]])
 		if s[3] != null:
@@ -279,6 +309,17 @@ func audit_play(plant: Callable, label: String) -> bool:
 			await _settle()
 			if rec.sent != [s[4]]:
 				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], (s[3] as Button).text, rec.sent, [s[4]]])
+		if s[0] == "on site":
+			rec.sent.clear()
+			await _click(play.meter_button)
+			await _settle()
+			if not rec.sent.is_empty():
+				_fail("%s: in state on site a click on %s sent %s, expected nothing" % [label, play.meter_button.text, rec.sent])
+			if world._views[RWWorld.SITE] != "meter" or play.view_label.text != "View: meter":
+				_fail("%s: Use the meter left the claim site in view %s and shows %s" % [label, world._views[RWWorld.SITE],
+					JSON.stringify(play.view_label.text)])
+			if world._site._world.get_node_or_null("meter") == null:
+				_fail("%s: Use the meter put no meter on the hidden wall" % label)
 	# Still decided: a refused Finish (stale revision) and a Finish answered with HTTP 500 and no body.
 	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-3"}}
 	await _click(play.finish_button)
@@ -324,7 +365,8 @@ func audit_play(plant: Callable, label: String) -> bool:
 		_fail("%s: a Finish refused after the screen moved on shows %s" % [label, JSON.stringify(play.message.text)])
 	# The completed home base: the service keeps the completed claim and refuses enter-claim while any claim exists, so
 	# only Next view is offered.
-	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible}
+	var done := {"form": play.form.visible, "job": play.job_button.visible, "finish": play.finish_button.visible,
+		"meter": play.meter_button.visible}
 	for key in done:
 		if done[key]:
 			_fail("%s: in state complete the %s control is shown" % [label, key])
@@ -351,6 +393,59 @@ func audit_play(plant: Callable, label: String) -> bool:
 	var keys: Array = world._active().VIEWS.keys()
 	if after != keys[(keys.find(before) + 1) % keys.size()] or play.view_label.text != "View: " + after:
 		_fail("%s: Next view went from %s to %s and shows %s" % [label, before, after, JSON.stringify(play.view_label.text)])
+	# B1: the home base with the service's job builder, then a finished built job, where the builder comes back with the
+	# debrief. The verdict is a size probe as long as the service's longest.
+	var builder: Dictionary = {}
+	for a in JSON.parse_string(FileAccess.get_file_as_string(B1_RUN)).assertions:
+		if a.get("path") == "homeBase.jobBuilder":
+			builder = a.equals
+	var built := complete.duplicate(true)
+	built.merge({"setup": {"waterSource": "drain-hose", "timeBeforeArrival": "four-warm-days"}, "siteNotes": [],
+		"categoryCall": {"called": 2, "actual": 3, "accepted": [3], "correct": false, "why": "Too low: you called Category 2. "
+			+ "A call that is too low dries contaminated material in place, which puts people at risk. Used wash water that "
+			+ "sat four warm days is Category 3."}}, true)
+	for s in [["home base with a job builder", {"revision": 5, "stage": "briefing", "business": business, "claim": null,
+			"homeBase": {"areas": [], "jobBuilder": builder}}],
+			["complete with a job builder", {"revision": 6, "stage": "briefing", "business": business, "claim": built,
+			"homeBase": {"areas": [], "jobBuilder": builder}}]]:
+		rec._accept(s[1])
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		if not (_shown(play.source_pick) and _shown(play.time_pick) and _shown(play.build_button)):
+			_fail("%s: in state %s the job builder is not shown" % [label, s[0]])
+		if s[1].claim != null and not _shown(play.debrief):
+			_fail("%s: in state %s the debrief is not shown" % [label, s[0]])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
+	# A1: the service's library and its largest job card, on site, after both calls, and complete beside a completed claim
+	# with its debrief (the most panels on screen at once). Start this job sends start-job for the first family's first
+	# scenario on its first house, at the revision on screen.
+	var a1: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(A1_JOB))
+	var home := {"areas": [], "jobBuilder": builder, "library": a1.library}
+	var board := world._board
+	for s in [["home base with the job board", 7, null, null, board.board],
+			["library job on site", 8, null, a1.onSite, board.card],
+			["library job called", 9, null, a1.called, board.card],
+			["library job complete beside a completed claim", 10, built, a1.complete, board.card]]:
+		rec._accept({"revision": s[1], "stage": "briefing", "business": business, "claim": s[2], "job": s[3], "homeBase": home})
+		if plant.is_valid():
+			plant.call(world, s[0])
+		await _settle()
+		if not _shown(s[4]):
+			_fail("%s: in state %s the job board %s is not shown" % [label, s[0], "card" if s[4] == board.card else "list"])
+		_overlaps(world, "%s: in state %s" % [label, s[0]])
+		if s[0] == "home base with the job board":
+			var family: String = a1.library.families[0].id
+			var first: Dictionary = {}
+			for x in a1.library.scenarios:
+				if x.family == family and first.is_empty():
+					first = x
+			rec.sent.clear()
+			await _click(board.start_button)
+			await _settle()
+			var want := RWTypes.start_job("ui-start-7", 7, String(first.id), String(first.houses[0]))
+			if rec.sent != [want]:
+				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], board.start_button.text, rec.sent, [want]])
 	rec._accept(states[0][1])
 	await _settle()
 	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
@@ -362,18 +457,21 @@ func audit_play(plant: Callable, label: String) -> bool:
 	return true
 
 
-## Fails when the play bar or the start form, while shown, covers any other shown panel or line on screen: each Control
-## placed directly on a canvas layer in the world (HUD bars, claim card, outage line).
+## Fails when the play bar, the start form, the debrief or the A1 job board, while shown, covers any other shown panel or
+## line on screen: each Control placed directly on a canvas layer in the world (HUD bars, claim card, outage line, and the
+## other layer's panels).
 func _overlaps(world: RWWorld, where: String) -> void:
-	for mine in [world._play.bar, world._play.form]:
+	var names := {world._play.bar: "play bar", world._play.form: "play form", world._play.debrief: "play debrief",
+		world._board.panel: "job board"}
+	for mine in names:
 		if not _shown(mine):
 			continue
 		for layer in world.find_children("*", "CanvasLayer", true, false):
-			if layer == world._play:
+			if layer == (mine as Node).get_parent():
 				continue
 			for other in layer.get_children():
 				if other is Control and _shown(other) and (mine as Control).get_global_rect().intersects((other as Control).get_global_rect()):
-					_fail("%s the play %s %s overlaps %s %s" % [where, "bar" if mine == world._play.bar else "form",
+					_fail("%s the %s %s overlaps %s %s" % [where, names[mine],
 						(mine as Control).get_global_rect(), layer.get_class() if layer.get_script() == null else layer.get_script().get_global_name(),
 						(other as Control).get_global_rect()])
 
@@ -414,6 +512,10 @@ func _controls() -> void:
 		await audit_panel(func(p: RWClaimPanel, stage: String) -> void:
 			if stage == RWTypes.CLAIMSTAGE_ON_SITE:
 				p.option_rows()[1].box.focus_mode = Control.FOCUS_NONE, "<control>"))
+	await _control("drying label too long for one line", "shows its effects on 2 lines", func() -> void:
+		await audit_panel(func(p: RWClaimPanel, _stage: String) -> void:
+			p._rows[0].drying_time.text = "Est. drying: 72 h, ends on readings",
+			"<control>"))
 	await _control("option row choosable after the decision", "can be chosen after the decision", func() -> void:
 		await audit_panel(func(p: RWClaimPanel, stage: String) -> void:
 			if stage == RWTypes.CLAIMSTAGE_DECIDED:
@@ -433,6 +535,20 @@ func _controls() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
 			if s == "home base":
 				w._play.finish_button.visible = true, "<control>"))
+	# Demo slice item 4: the meter offered off the claim site, a meter that sends a command, and one that does nothing.
+	await _control("Use the meter on the home base", "in state home base the meter control is shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base":
+				w._play.meter_button.visible = true, "<control>"))
+	await _control("Use the meter that sends a command", "a click on Use the meter (M) sent", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "on site":
+				w._play.meter_requested.connect(func() -> void: w.send_play(RWTypes.enter_claim("ui-enter-2", 2))), "<control>"))
+	await _control("Use the meter with no handler", "Use the meter left the claim site in view", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "on site":
+				for c in w._play.meter_requested.get_connections():
+					w._play.meter_requested.disconnect(c.callable), "<control>"))
 	await _control("create-business at the wrong revision", "in state no business a click on Open for business sent", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
 			if s == "no business":
@@ -443,6 +559,38 @@ func _controls() -> void:
 	await _control("refusal not shown", "a refused create-business shows nothing", func() -> void:
 		await audit_play(func(w: RWWorld, _s: String) -> void:
 			w._play.message.visibility_changed.connect(func() -> void: w._play.message.visible = false), "<control>"))
+	# B1: a job picker as wide as the old long labels made it, a debrief moved onto the business panel, and no builder.
+	await _control("job picker too wide", "in state home base with a job builder the play bar", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with a job builder":
+				w._play.source_pick.custom_minimum_size.x = 560, "<control>"))
+	await _control("debrief on the business panel", "in state complete with a job builder the play debrief", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "complete with a job builder":
+				w._play.debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+				w._play.debrief.grow_horizontal = Control.GROW_DIRECTION_END
+				w._play.debrief.offset_left = 16
+				w._play.debrief.offset_right = 16
+				w._play.debrief.offset_bottom = -16, "<control>"))
+	await _control("job builder hidden", "in state home base with a job builder the job builder is not shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with a job builder":
+				w._play.builder.visible = false, "<control>"))
+	# A1: the job board moved into the left column onto the play debrief, a Start with no handler, and a board not shown.
+	await _control("job board on the play debrief", "in state library job complete beside a completed claim the job board",
+			func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "library job complete beside a completed claim":
+				w._board.panel.position = Vector2(16, 450), "<control>"))
+	await _control("Start this job without a handler", "a click on Start this job sent []", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				for c in w._board.start_requested.get_connections():
+					w._board.start_requested.disconnect(c.callable), "<control>"))
+	await _control("job board hidden", "in state home base with the job board the job board list is not shown", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				w._board.panel.visible = false, "<control>"))
 	# Gate review of a7d9d27: the play bar back in the claim card's column, and a Finish that ignores an error status.
 	await _control("play bar in the claim card column", "after a refused Finish the play bar", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:

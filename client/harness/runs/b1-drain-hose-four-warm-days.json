@@ -1,0 +1,246 @@
+{
+  "run_id": "b1-drain-hose-four-warm-days",
+  "purpose": "B1 built job drain-hose / four-warm-days: the owner's business exists, the technician builds this job on the home base, a plan sent before the Category call is refused (category-not-called), the technician calls Category 2 and the service judges it wrong, then chooses replace-flooring, completes the job and is back at home base with the job's own stat change. Every value comes from the service.",
+  "setup": {
+    "goto": "briefing"
+  },
+  "actions": [
+    {
+      "raw": {
+        "id": "b1-create",
+        "expectedRevision": 0,
+        "type": "create-business",
+        "name": "Fictional Restorers Pty Ltd",
+        "address": {
+          "line1": "12 Fictional Road",
+          "suburb": "Fortitude Valley",
+          "region": "QLD",
+          "postcode": "4006",
+          "country": "AU"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "b1-job",
+        "expectedRevision": 1,
+        "type": "enter-claim",
+        "setup": {
+          "waterSource": "drain-hose",
+          "timeBeforeArrival": "four-warm-days"
+        }
+      }
+    },
+    {
+      "raw": {
+        "id": "b1-early",
+        "expectedRevision": 2,
+        "type": "decide-claim",
+        "optionId": "replace-flooring"
+      }
+    },
+    {
+      "raw": {
+        "id": "b1-call",
+        "expectedRevision": 2,
+        "type": "call-category",
+        "category": 2
+      }
+    },
+    {
+      "raw": {
+        "id": "b1-plan",
+        "expectedRevision": 3,
+        "type": "decide-claim",
+        "optionId": "replace-flooring"
+      }
+    },
+    {
+      "raw": {
+        "id": "b1-done",
+        "expectedRevision": 4,
+        "type": "complete-claim"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "after_action": 1,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 1,
+      "path": "homeBase.jobBuilder",
+      "equals": {
+        "waterSources": [
+          {
+            "id": "supply-hose",
+            "label": "Supply hose: clean water coming in"
+          },
+          {
+            "id": "drain-hose",
+            "label": "Drain hose: used wash water going out"
+          }
+        ],
+        "timesBeforeArrival": [
+          {
+            "id": "same-day",
+            "label": "Found the same day"
+          },
+          {
+            "id": "four-warm-days",
+            "label": "Found after four warm days"
+          }
+        ]
+      }
+    },
+    {
+      "after_action": 2,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 2,
+      "path": "claim.stage",
+      "equals": "on-site"
+    },
+    {
+      "after_action": 2,
+      "path": "claim.setup",
+      "equals": {
+        "waterSource": "drain-hose",
+        "timeBeforeArrival": "four-warm-days"
+      }
+    },
+    {
+      "after_action": 2,
+      "path": "claim.categoryCall",
+      "equals": null
+    },
+    {
+      "after_action": 3,
+      "response": "status",
+      "equals": 409
+    },
+    {
+      "after_action": 3,
+      "response": "code",
+      "equals": "category-not-called"
+    },
+    {
+      "after_action": 3,
+      "path": "revision",
+      "equals": 2
+    },
+    {
+      "after_action": 3,
+      "path": "claim.chosenOptionId",
+      "equals": null
+    },
+    {
+      "after_action": 4,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 4,
+      "path": "claim.categoryCall.called",
+      "equals": 2
+    },
+    {
+      "after_action": 4,
+      "path": "claim.categoryCall.actual",
+      "equals": 3
+    },
+    {
+      "after_action": 4,
+      "path": "claim.categoryCall.accepted",
+      "equals": [
+        3
+      ]
+    },
+    {
+      "after_action": 4,
+      "path": "claim.categoryCall.correct",
+      "equals": false
+    },
+    {
+      "after_action": 5,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 5,
+      "path": "claim.stage",
+      "equals": "decided"
+    },
+    {
+      "after_action": 5,
+      "path": "claim.chosenOptionId",
+      "equals": "replace-flooring"
+    },
+    {
+      "after_action": 6,
+      "response": "status",
+      "equals": 200
+    },
+    {
+      "after_action": 6,
+      "path": "claim.stage",
+      "equals": "complete"
+    },
+    {
+      "after_action": 6,
+      "path": "business.stats.reputation",
+      "equals": 6
+    },
+    {
+      "after_action": 6,
+      "path": "person.stats.reputation",
+      "equals": 6
+    },
+    {
+      "after_action": 6,
+      "path": "business.stats.businessCredits",
+      "equals": -1100
+    },
+    {
+      "after_action": 6,
+      "path": "revision",
+      "equals": 5
+    },
+    {
+      "after_action": 6,
+      "path": "professionalEvidence",
+      "equals": "not-assessed"
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "home-before",
+      "after_action": 1,
+      "camera": "wide"
+    },
+    {
+      "name": "claim-call",
+      "after_action": 2,
+      "camera": "claim-wide"
+    },
+    {
+      "name": "decision-card",
+      "after_action": 4,
+      "camera": "decision-card"
+    },
+    {
+      "name": "consequence",
+      "after_action": 5,
+      "camera": "consequence"
+    },
+    {
+      "name": "home-after",
+      "after_action": 6,
+      "camera": "wide"
+    }
+  ]
+}

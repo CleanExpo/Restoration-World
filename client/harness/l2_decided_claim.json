@@ -1,6 +1,6 @@
 {
  "id": "l2-water-loss",
- "title": "Burst washing machine hose: laundry and lounge",
+ "title": "Burst washing machine supply hose: laundry and lounge",
  "site": "Single-storey house (fictional)",
  "lossType": "water",
  "tier": "beginner",
@@ -83,5 +83,8 @@
  "chosenOptionId": "dry-in-place",
  "consequence": "The fictional site reaches its drying goal on day three. Daily readings show every zone dry, the carpet stays in place and the client keeps the room in use.",
  "learningOutcome": "Make the site safe for people first, then choose a drying plan and confirm each zone dry with readings.",
- "evidenceLevel": "simulated"
+ "evidenceLevel": "simulated",
+ "setup": null,
+ "siteNotes": [],
+ "categoryCall": null
 }

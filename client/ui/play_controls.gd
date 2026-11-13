@@ -6,7 +6,13 @@ extends CanvasLayer
 ##   - "Take the job" on the home base while the service holds no claim: enter-claim (the service keeps a completed
 ##     claim and refuses a second one, so after Finish no job is offered: gate review of 9b16d8c);
 ##   - "Finish the job and return to base" while the claim is decided: complete-claim;
-##   - "Next view" (or the V key) steps the level on screen through its camera views.
+##   - "Next view" (or the V key) steps the level on screen through its camera views;
+##   - "Use the meter" (or the M key) while the claim site is on screen puts the moisture meter on the hidden damage
+##     (demo slice item 4). Like Next view it moves the camera and sends no command.
+##   - B1 "Build a job" while the service holds no claim or a completed one: the two choices the service offers
+##     (homeBase.jobBuilder) and "Take this job", which sends enter-claim with that setup;
+##   - B1 a debrief of the last job on the home base once it is complete: the service's title, Category verdict, plan,
+##     consequence and learning outcome, as sent.
 ## A refused command shows the service's code and reason (show_refusal); one that got no answer or an error status says
 ## so (show_failure). The bar sits at the bottom centre, between the HUD and the claim card, so the message can grow
 ## without covering either (gate review of a7d9d27, P1-REFUSAL-COVERS-DECISION-OUTCOME).
@@ -15,6 +21,8 @@ signal create_requested(business_name: String, address: Dictionary)
 signal enter_requested
 signal complete_requested
 signal next_view_requested
+signal meter_requested
+signal job_requested(water_source: String, time_before_arrival: String)
 
 const THEME := preload("res://assets/theme/hud_theme.tres")
 ## The fictional business the form starts with, as the level runs use; a person may change any field.
@@ -22,6 +30,7 @@ const DEFAULTS := {"name": "Fictional Restorers Pty Ltd", "line1": "12 Fictional
 	"region": "QLD", "postcode": "4006"}
 const JOB_TEXT := "Take the job: burst washing machine hose"
 const FINISH_TEXT := "Finish the job and return to base"
+const MISMATCH := "Version mismatch: the service sends schema version %s and this game reads version %d. Update the game."
 
 var form: PanelContainer
 var bar: PanelContainer
@@ -31,8 +40,21 @@ var start_button: Button
 var job_button: Button
 var finish_button: Button
 var view_button: Button
+var meter_button: Button
 var view_label: Label
 var message: Label
+## B1 entry panel: one picker per job-builder choice, filled from the service's lists.
+var builder: VBoxContainer
+var source_pick: OptionButton
+var time_pick: OptionButton
+var build_button: Button
+## Said instead of the pickers when the service sent no usable job builder.
+var builder_note: Label
+## The builder lists the pickers were filled from; refilled only when the service sends different lists.
+var _builder_source := ""
+## B1 debrief of the last completed job.
+var debrief: PanelContainer
+var debrief_lines := {}
 
 
 func _init() -> void:
@@ -91,6 +113,27 @@ func _init() -> void:
 	message.custom_minimum_size.x = 420
 	message.visible = false
 	row.add_child(message)
+	builder = VBoxContainer.new()
+	row.add_child(builder)
+	var heading := Label.new()
+	heading.text = "Build a job:"
+	builder.add_child(heading)
+	# Stacked, not side by side: the bar must stay narrow enough to clear the business panel (ui audit).
+	source_pick = OptionButton.new()
+	time_pick = OptionButton.new()
+	builder.add_child(source_pick)
+	builder.add_child(time_pick)
+	build_button = Button.new()
+	build_button.text = "Take this job"
+	build_button.pressed.connect(func() -> void:
+		job_requested.emit(String(source_pick.get_item_metadata(source_pick.selected)),
+			String(time_pick.get_item_metadata(time_pick.selected))))
+	builder.add_child(build_button)
+	builder_note = Label.new()
+	builder_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	builder_note.custom_minimum_size.x = 420
+	builder_note.text = "The service sent no job builder, so no job can be built."
+	builder.add_child(builder_note)
 	job_button = Button.new()
 	job_button.text = JOB_TEXT
 	job_button.pressed.connect(func() -> void: enter_requested.emit())
@@ -106,8 +149,37 @@ func _init() -> void:
 	view_button.text = "Next view (V)"
 	view_button.pressed.connect(func() -> void: next_view_requested.emit())
 	views.add_child(view_button)
+	# On its own line like the job buttons: beside Next view the bar grew over the HUD (ui audit, item 4).
+	meter_button = Button.new()
+	meter_button.text = "Use the meter (M)"
+	meter_button.pressed.connect(func() -> void: meter_requested.emit())
+	row.add_child(meter_button)
+	row.move_child(meter_button, views.get_index())
 	view_label = Label.new()
 	views.add_child(view_label)
+
+	# Above the business and build panels, growing up, as wide as the space left of the A1 job board so it stays short: at
+	# the top right it covered the Vehicle area label, and at 690 px wide the four-warm-days debrief grew tall enough to
+	# cover the Dispatch and Drying storage labels (B1 runs, home-after).
+	debrief = PanelContainer.new()
+	debrief.theme = THEME
+	debrief.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	debrief.grow_horizontal = Control.GROW_DIRECTION_END
+	debrief.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	debrief.offset_left = 16
+	debrief.offset_bottom = -244
+	add_child(debrief)
+	var lines := VBoxContainer.new()
+	lines.custom_minimum_size.x = 1210
+	lines.add_theme_constant_override("separation", 6)
+	debrief.add_child(lines)
+	for key in ["heading", "title", "call", "plan", "consequence", "learning"]:
+		var l := Label.new()
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 1194
+		lines.add_child(l)
+		debrief_lines[key] = l
+	debrief_lines.heading.text = "Debrief: your last job (simulation)"
 	show_state({}, "")
 
 
@@ -123,9 +195,61 @@ func show_state(state: Dictionary, view: String) -> void:
 	var claim: Variant = state.get("claim")
 	var claim_stage := String(claim.get("stage", "")) if typeof(claim) == TYPE_DICTIONARY else ""
 	form.visible = not state.is_empty() and not has_business
-	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY
+	# A1: the service refuses an L2 claim while a library job is on site, so neither way into one is offered then.
+	var job: Variant = state.get("job")
+	var on_job: bool = typeof(job) == TYPE_DICTIONARY and job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
+	job_button.visible = has_business and typeof(claim) != TYPE_DICTIONARY and not on_job
 	finish_button.visible = claim_stage == RWTypes.CLAIMSTAGE_DECIDED
+	meter_button.visible = claim_stage != "" and claim_stage != RWTypes.CLAIMSTAGE_COMPLETE
 	view_label.text = "View: " + view if view != "" else ""
+	var home: Variant = state.get("homeBase")
+	_show_builder(home.get("jobBuilder") if typeof(home) == TYPE_DICTIONARY else null)
+	builder.visible = has_business and (claim_stage == "" or claim_stage == RWTypes.CLAIMSTAGE_COMPLETE) and not on_job
+	_show_debrief(claim if claim_stage == RWTypes.CLAIMSTAGE_COMPLETE else {})
+	# Every state from the service carries schemaVersion (RWTypes.is_world_state checks the keys before a state gets here).
+	if state.has("schemaVersion") and int(state.schemaVersion) != RWTypes.SCHEMA_VERSION:
+		message.text = MISMATCH % [str(state.get("schemaVersion")), RWTypes.SCHEMA_VERSION]
+		message.visible = true
+	elif message.text.begins_with(MISMATCH.get_slice(":", 0)):
+		show_refusal("", "")
+
+
+## Fills the pickers from the service's job builder. Missing or empty lists hide the pickers and say so.
+func _show_builder(job_builder: Variant) -> void:
+	var sources: Array = job_builder.get("waterSources", []) if typeof(job_builder) == TYPE_DICTIONARY else []
+	var times: Array = job_builder.get("timesBeforeArrival", []) if typeof(job_builder) == TYPE_DICTIONARY else []
+	var usable := not sources.is_empty() and not times.is_empty()
+	for c in [source_pick, time_pick, build_button]:
+		(c as Control).visible = usable
+	builder_note.visible = not usable
+	if var_to_str([sources, times]) == _builder_source:
+		return
+	_builder_source = var_to_str([sources, times])
+	for pair in [[source_pick, sources], [time_pick, times]]:
+		var pick: OptionButton = pair[0]
+		pick.clear()
+		for item in pair[1]:
+			if typeof(item) == TYPE_DICTIONARY:
+				pick.add_item(String(item.get("label", "")))
+				pick.set_item_metadata(pick.item_count - 1, String(item.get("id", "")))
+
+
+## The debrief of a completed claim, every line as the service sent it. An empty dictionary hides it.
+func _show_debrief(claim: Variant) -> void:
+	debrief.visible = typeof(claim) == TYPE_DICTIONARY and not (claim as Dictionary).is_empty()
+	if not debrief.visible:
+		return
+	var chosen := "-"
+	for option in claim.get("options", []):
+		if typeof(option) == TYPE_DICTIONARY and option.get("id") == claim.get("chosenOptionId"):
+			chosen = String(option.get("label", "-"))
+	var judged: Variant = claim.get("categoryCall")
+	debrief_lines.title.text = "Job: " + String(claim.get("title", "-"))
+	debrief_lines.call.text = "Your Category call: " + String(judged.get("why", "-")) if typeof(judged) == TYPE_DICTIONARY else ""
+	debrief_lines.call.visible = debrief_lines.call.text != ""
+	debrief_lines.plan.text = "Your plan: " + chosen
+	debrief_lines.consequence.text = "What happened: " + String(claim.get("consequence", "-"))
+	debrief_lines.learning.text = "Learning outcome: " + String(claim.get("learningOutcome", "-"))
 
 
 ## Shows why the service refused the last command, or clears the message ("" code).
@@ -143,3 +267,6 @@ func show_failure(detail: String) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_V:
 		next_view_requested.emit()
+	elif event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_M \
+			and meter_button.visible:
+		meter_requested.emit()

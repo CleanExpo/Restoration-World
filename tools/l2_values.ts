@@ -14,13 +14,57 @@ const onSite = scenario.replayWorld(arrive)
 if (!onSite.ok) throw new Error('replay to on-site refused: ' + onSite.code)
 const claim = onSite.state.claim
 const after: Record<string, number[]> = {}
+let decided: unknown = null
 for (const option of claim.options) {
   const r = scenario.replayWorld([...arrive, { id: 'decide-1', expectedRevision: 2, type: 'decide-claim', optionId: option.id }])
   if (!r.ok) throw new Error(`decide-claim ${option.id} refused: ${r.code}`)
   after[option.id] = r.state.claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent)
+  if (option.id === 'dry-in-place') decided = r.state.claim
 }
+// A1: the service's library and the job with a water call that has the most text on its card, played with every call
+// wrong (the longest verdicts): on site, after every call, and complete. client/harness/a1_library_job.json must equal it.
+// A3: each decision is called with a wrong option, found by asking the service, since the right one is not on the wire.
+// w1 is W1 on its first house with its decisions open after the stops and the water call, and the same job complete.
+// open (openCards) holds every scenario's job in that state, so the card can be laid out for each (A3c).
+const opened = scenario.replayWorld(arrive.slice(0, 1))
+if (!opened.ok) throw new Error('replay to a business refused: ' + opened.code)
+const library = opened.state.homeBase.library
+let a1: { library: unknown; onSite: unknown; called: unknown; complete: unknown; size: number } | null = null
+let w1: { open: unknown; complete: unknown } | null = null
+const openCards: Record<string, unknown> = {}
+for (const x of library.scenarios) {
+  const start = [...arrive.slice(0, 1), { id: 'job-1', expectedRevision: 1, type: 'start-job', scenarioId: x.id, houseType: x.houses[0] }]
+  const calls: Array<Record<string, unknown>> = [...start, { id: 'stops-1', expectedRevision: 2, type: 'call-stops', stops: [] }]
+  if (x.waterCall !== 'none') {
+    calls.push({ id: 'water-1', expectedRevision: 3, type: 'call-water', category: 1, waterClass: x.waterCall === 'category-and-class' ? 1 : null })
+  }
+  const open = calls.slice()
+  const ready = scenario.replayWorld(calls)
+  if (!ready.ok) throw new Error(`${x.id} replay refused: ${ready.code}`)
+  for (const d of ready.state.job.decisions) {
+    const wrong = d.options.map((o: { id: string }) => {
+      const r = scenario.replayWorld([...calls, { id: `decision-${d.id}`, expectedRevision: calls.length, type: 'call-decision', decisionId: d.id, optionId: o.id }])
+      if (!r.ok) throw new Error(`${x.id} ${d.id} ${o.id} refused: ${r.code}`)
+      return { id: o.id, call: r.state.job.decisions.find((y: { id: string }) => y.id === d.id).call }
+    }).filter((o: { call: { correct: boolean } }) => !o.call.correct)
+      .sort((a: { call: { why: string } }, b: { call: { why: string } }) => b.call.why.length - a.call.why.length)[0]
+    calls.push({ id: `decision-${d.id}`, expectedRevision: calls.length, type: 'call-decision', decisionId: d.id, optionId: wrong.id })
+  }
+  const played = [start, calls, [...calls, { id: 'finish-1', expectedRevision: calls.length, type: 'finish-job' }], open].map(c => {
+    const r = scenario.replayWorld(c)
+    if (!r.ok) throw new Error(`${x.id} replay refused: ${r.code}`)
+    return r.state.job
+  })
+  const size = JSON.stringify([played[2].briefing, played[2].stopsCall, played[2].waterCall, played[2].decisions, played[2].keyDecisions]).length
+  if (x.waterCall !== 'none' && (!a1 || size > a1.size)) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
+  if (x.id === 'W1') w1 = { open: played[3], complete: played[2] }
+  openCards[x.id] = played[3]
+}
+// decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({
   zones: claim.zones.map((z: Record<string, unknown>) => ({ id: z.id, label: z.label, wetAreaPercent: z.wetAreaPercent })),
   onSite: claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent),
   after,
+  decided,
+  a1: { library: a1!.library, onSite: a1!.onSite, called: a1!.called, complete: a1!.complete, w1, open: openCards },
 }))

@@ -1,0 +1,5397 @@
+{
+ "library": {
+  "families": [
+   {
+    "id": "water",
+    "label": "Water"
+   },
+   {
+    "id": "water-mould",
+    "label": "Water and mould"
+   },
+   {
+    "id": "mould",
+    "label": "Mould"
+   },
+   {
+    "id": "fire",
+    "label": "Fire and smoke"
+   },
+   {
+    "id": "crime-scene",
+    "label": "Crime scene"
+   },
+   {
+    "id": "biohazard",
+    "label": "Biohazard"
+   },
+   {
+    "id": "storm",
+    "label": "Storm and flood"
+   },
+   {
+    "id": "sewage",
+    "label": "Sewage"
+   },
+   {
+    "id": "hoarding",
+    "label": "Hoarding and squalor"
+   },
+   {
+    "id": "clandestine-lab",
+    "label": "Drug lab residue"
+   },
+   {
+    "id": "asbestos",
+    "label": "Asbestos"
+   }
+  ],
+  "houses": [
+   {
+    "id": "T1",
+    "name": "Slab-on-ground brick veneer project home",
+    "era": "1990 to now",
+    "floor": "Concrete slab on ground",
+    "walls": "Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts",
+    "lining": "Plasterboard; tiled wet areas on a membrane",
+    "roof": "Concrete tile or steel sheet",
+    "storeys": "1 or 2",
+    "asbestosPresumed": false,
+    "leadPaintPresumed": false,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 22.5,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Slab floor, brick veneer and tile roof from the build line; pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T2",
+    "name": "Post-war to 1980s brick veneer cottage",
+    "era": "1945 to 1989",
+    "floor": "Timber subfloor on piers, or slab",
+    "walls": "Brick veneer: 110 mm brick, cavity, hardwood stud",
+    "lining": "Plasterboard; fibro sheet in wet areas",
+    "roof": "Terracotta or concrete tile",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 8,
+     "floorHeightM": 0.4,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 25,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Floor 0.4 m is the current NCC subfloor clearance where termite inspection is needed (S3), not a measured value for this era; pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T3",
+    "name": "Queenslander: raised timber house on stumps",
+    "era": "1880 to 1940s",
+    "floor": "Timber floor on stumps, high set",
+    "walls": "Weatherboard, no cavity, hardwood stud",
+    "lining": "VJ timber boards; later fibro or hardboard",
+    "roof": "Corrugated galvanised iron",
+    "storeys": "1, raised",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 10,
+     "floorHeightM": 2.1,
+     "storeys": 1,
+     "wallFinish": "weatherboard",
+     "roofForm": "hip",
+     "roofPitchDeg": 30,
+     "roofFinish": "iron",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Clearance 1.5 to 1.8 m under the bearers (S8) plus about 0.3 m of bearer, joist and board (UNV); pyramid roof and verandah (S7); pitch 25 to 35 degrees UNV; footprint UNV"
+    }
+   },
+   {
+    "id": "T4",
+    "name": "Fibro cottage",
+    "era": "1940s to 1980s",
+    "floor": "Timber subfloor on stumps (slab from the 1960s)",
+    "walls": "Flat fibro (asbestos cement) sheet with cover strips on timber stud",
+    "lining": "Flat fibro with cover strips; fibro in wet areas",
+    "roof": "Corrugated cement sheet or iron",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 8,
+     "depthM": 8,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "fibro",
+     "roofForm": "hip",
+     "roofPitchDeg": 20,
+     "roofFinish": "iron",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Fibro walls and iron roof from the build line; floor height, pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T5",
+    "name": "Federation or interwar double brick house",
+    "era": "1890 to 1940",
+    "floor": "Timber floor on brick piers over a ventilated subfloor",
+    "walls": "Solid double brick, plaster on brick",
+    "lining": "Lath and plaster, fibrous plaster, pressed metal ceilings",
+    "roof": "Terracotta Marseilles tile or iron",
+    "storeys": "1 or 2",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 35,
+     "roofFinish": "tile",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Steep roof in terracotta tile (S16), 35 degrees UNV; floor height, verandah and footprint UNV"
+    }
+   },
+   {
+    "id": "T6",
+    "name": "Low-rise strata walk-up flats",
+    "era": "1930s to 1980s",
+    "floor": "Concrete slabs between units",
+    "walls": "Cavity or double brick",
+    "lining": "Hard plaster on brick; fibro in wet areas",
+    "roof": "Tile or sheet",
+    "storeys": "2 or 3",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 12,
+     "depthM": 10,
+     "floorHeightM": 0,
+     "storeys": 3,
+     "wallFinish": "brick",
+     "roofForm": "hip",
+     "roofPitchDeg": 15,
+     "roofFinish": "tile",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Three storeys and brick from the build line; pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T7",
+    "name": "Victorian terrace",
+    "era": "1850 to 1900",
+    "floor": "Timber boards over a shallow subfloor",
+    "walls": "Brick, with brick party walls shared with the neighbours",
+    "lining": "Lime plaster on brick; lath and plaster ceilings",
+    "roof": "Slate or corrugated iron, box gutters",
+    "storeys": "1 or 2",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 6,
+     "depthM": 12,
+     "floorHeightM": 0.3,
+     "storeys": 2,
+     "wallFinish": "brick",
+     "roofForm": "gable",
+     "roofPitchDeg": 25,
+     "roofFinish": "slate",
+     "verandah": true,
+     "attached": true,
+     "parapet": true,
+     "sources": "Brick party walls, slate roof and box gutters from the build line; front parapet, floor height, pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T8",
+    "name": "Californian bungalow",
+    "era": "1915 to 1940",
+    "floor": "Timber floor on brick piers over a ventilated subfloor",
+    "walls": "Red brick, solid or cavity, or weatherboard",
+    "lining": "Lath and plaster, fibrous plaster",
+    "roof": "Terracotta Marseilles tile or iron",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 10,
+     "depthM": 12,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "brick",
+     "roofForm": "gable",
+     "roofPitchDeg": 25,
+     "roofFinish": "tile",
+     "verandah": true,
+     "attached": false,
+     "parapet": false,
+     "sources": "Broad gable at about 25 degrees, red brick, Marseilles tile and porch piers (S15); floor height and footprint UNV"
+    }
+   },
+   {
+    "id": "T9",
+    "name": "Post-war weatherboard cottage",
+    "era": "1945 to 1970s",
+    "floor": "Timber floor on stumps or piers",
+    "walls": "Weatherboard on timber stud",
+    "lining": "Fibro or hardboard with cover strips; plasterboard from the 1960s",
+    "roof": "Corrugated iron or tile",
+    "storeys": "1",
+    "asbestosPresumed": true,
+    "leadPaintPresumed": true,
+    "model": {
+     "widthM": 8,
+     "depthM": 8,
+     "floorHeightM": 0.45,
+     "storeys": 1,
+     "wallFinish": "weatherboard",
+     "roofForm": "hip",
+     "roofPitchDeg": 22,
+     "roofFinish": "iron",
+     "verandah": false,
+     "attached": false,
+     "parapet": false,
+     "sources": "Weatherboard and iron roof from the build line; floor height, pitch and footprint UNV"
+    }
+   },
+   {
+    "id": "T10",
+    "name": "High-rise apartment tower (post-1990)",
+    "era": "1990 to now",
+    "floor": "Suspended concrete slab",
+    "walls": "Concrete panel or glass curtain wall; steel stud plasterboard inside",
+    "lining": "Plasterboard on steel stud; fire-rated walls between units",
+    "roof": "Membrane roof",
+    "storeys": "8 or more, sprinklered",
+    "asbestosPresumed": false,
+    "leadPaintPresumed": false,
+    "model": {
+     "widthM": 12,
+     "depthM": 12,
+     "floorHeightM": 0,
+     "storeys": 8,
+     "wallFinish": "concrete",
+     "roofForm": "flat",
+     "roofPitchDeg": 0,
+     "roofFinish": "membrane",
+     "verandah": false,
+     "attached": false,
+     "parapet": true,
+     "sources": "Eight storeys is the catalogue minimum; membrane roof from the build line; parapet and footprint UNV"
+    }
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "W1",
+    "family": "water",
+    "title": "Washing machine hose burst",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W2",
+    "family": "water",
+    "title": "Hot water system or tempering valve leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W3",
+    "family": "water",
+    "title": "Flexi hose under a sink burst while the owners were away",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W4",
+    "family": "water",
+    "title": "Concealed pipe leak in a wall",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W5",
+    "family": "water",
+    "title": "Shower waterproofing failure",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W6",
+    "family": "water",
+    "title": "Roof leak after a storm or failed flashing",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W7",
+    "family": "water",
+    "title": "Overflow from the unit above",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W8",
+    "family": "water",
+    "title": "Under-slab pipe leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T6"
+    ],
+    "houseRule": "Needs a concrete slab on the ground.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W9",
+    "family": "water",
+    "title": "Dishwasher or fridge ice-maker supply leak",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "W10",
+    "family": "water",
+    "title": "Fire sprinkler discharge",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM1",
+    "family": "water-mould",
+    "title": "Pipe leak found after weeks",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM2",
+    "family": "water-mould",
+    "title": "Weekend burst pipe, nobody there for 72 hours or more",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM3",
+    "family": "water-mould",
+    "title": "Roof leak into the ceiling, insulation soaked",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM4",
+    "family": "water-mould",
+    "title": "Waterproofing failure with hidden mould in the wall",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM5",
+    "family": "water-mould",
+    "title": "Subfloor flooding under a raised timber house",
+    "houses": [
+     "T3",
+     "T4",
+     "T9"
+    ],
+    "houseRule": "Needs a raised timber house with a subfloor.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM6",
+    "family": "water-mould",
+    "title": "Air conditioner condensate overflow",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM7",
+    "family": "water-mould",
+    "title": "Rental property, tenant complaint ignored",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM8",
+    "family": "water-mould",
+    "title": "Flooded house, mould after five days",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM9",
+    "family": "water-mould",
+    "title": "Leak from a neighbouring unit, mould found at handover",
+    "houses": [
+     "T6",
+     "T10"
+    ],
+    "houseRule": "Needs units above or beside each other: the walk-up flats or the tower.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "WM10",
+    "family": "water-mould",
+    "title": "Hidden slab moisture under new flooring",
+    "houses": [
+     "T1",
+     "T2",
+     "T6"
+    ],
+    "houseRule": "Needs a concrete slab on the ground.",
+    "waterCall": "category-and-class"
+   },
+   {
+    "id": "M1",
+    "family": "mould",
+    "title": "Chronic condensation in a poorly ventilated bedroom",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M2",
+    "family": "mould",
+    "title": "Bathroom with no extraction",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M3",
+    "family": "mould",
+    "title": "Wardrobe and stored contents in a damp house",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "M4",
+    "family": "mould",
+    "title": "Roof void mould after a sarking and insulation upgrade",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "M5",
+    "family": "mould",
+    "title": "Mould in the air conditioning ducts",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F1",
+    "family": "fire",
+    "title": "Kitchen cooking fire (oil, unattended)",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F2",
+    "family": "fire",
+    "title": "Electrical fault in a wall or ceiling",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F3",
+    "family": "fire",
+    "title": "Lithium-ion battery fire (e-bike or scooter charging)",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "F4",
+    "family": "fire",
+    "title": "Bushfire ember attack on the roof or subfloor",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a free-standing house.",
+    "waterCall": "none"
+   },
+   {
+    "id": "F5",
+    "family": "fire",
+    "title": "Puffback from a heater or a failed flue",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C1",
+    "family": "crime-scene",
+    "title": "Assault scene released by police",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C2",
+    "family": "crime-scene",
+    "title": "Death by suicide at home",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "C3",
+    "family": "crime-scene",
+    "title": "Burglary with fingerprint powder and capsicum spray",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B1",
+    "family": "biohazard",
+    "title": "Unattended death, several days",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B2",
+    "family": "biohazard",
+    "title": "Sharps and blood in a squalid share house",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "B3",
+    "family": "biohazard",
+    "title": "Gastro outbreak in a share house or care home",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "ST1",
+    "family": "storm",
+    "title": "River or flash flood in a Queensland town",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category"
+   },
+   {
+    "id": "ST2",
+    "family": "storm",
+    "title": "Cyclone takes part of the roof",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "ST3",
+    "family": "storm",
+    "title": "Hail breaks through the roof",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "none"
+   },
+   {
+    "id": "ST4",
+    "family": "storm",
+    "title": "King tide or storm surge, salt water",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a pitched roof or ground-level rooms, which the high-rise tower does not have.",
+    "waterCall": "category"
+   },
+   {
+    "id": "SW1",
+    "family": "sewage",
+    "title": "Sewer overflow from a blocked main",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category"
+   },
+   {
+    "id": "SW2",
+    "family": "sewage",
+    "title": "Toilet or grey water backflow into a bathroom",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "category"
+   },
+   {
+    "id": "SW3",
+    "family": "sewage",
+    "title": "Septic system failure on a rural block",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a free-standing house.",
+    "waterCall": "category"
+   },
+   {
+    "id": "HS1",
+    "family": "hoarding",
+    "title": "Hoarded house with water damage",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "HS2",
+    "family": "hoarding",
+    "title": "Squalor with sewage",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "CL1",
+    "family": "clandestine-lab",
+    "title": "Former methamphetamine lab, police released",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "CL2",
+    "family": "clandestine-lab",
+    "title": "Rental where occupants smoked methamphetamine",
+    "houses": [
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9",
+     "T10"
+    ],
+    "houseRule": null,
+    "waterCall": "none"
+   },
+   {
+    "id": "AS1",
+    "family": "asbestos",
+    "title": "Fibro disturbed during a water-damage strip-out",
+    "houses": [
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a house built before 1990, when asbestos products were used.",
+    "waterCall": "none"
+   },
+   {
+    "id": "AS2",
+    "family": "asbestos",
+    "title": "Vinyl floor tiles under a flooded floor",
+    "houses": [
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "T7",
+     "T8",
+     "T9"
+    ],
+    "houseRule": "Needs a house built before 1990, when asbestos products were used.",
+    "waterCall": "none"
+   }
+  ],
+  "stops": [
+   {
+    "id": "ELEC",
+    "label": "Electrical isolation"
+   },
+   {
+    "id": "STRUC",
+    "label": "Structural check"
+   },
+   {
+    "id": "ASB",
+    "label": "Asbestos presumed"
+   },
+   {
+    "id": "LEAD",
+    "label": "Lead paint presumed"
+   },
+   {
+    "id": "PPE",
+    "label": "PPE matched to the hazard"
+   },
+   {
+    "id": "HBV",
+    "label": "Blood work: hepatitis B vaccination"
+   },
+   {
+    "id": "TRADE",
+    "label": "Licensed trade first"
+   },
+   {
+    "id": "POLICE",
+    "label": "Police release"
+   },
+   {
+    "id": "WASTE",
+    "label": "Waste classified"
+   }
+  ]
+ },
+ "onSite": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "on-site",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": null,
+  "waterCall": null,
+  "decisions": [
+   {
+    "id": "entry",
+    "prompt": "Before you go under the house, what do you check?",
+    "options": [
+     {
+      "id": "shock-risk-sharp",
+      "label": "Shock risk, sharp objects, animals and air; treat it as a confined space"
+     },
+     {
+      "id": "nothing-go-straight",
+      "label": "Nothing, go straight in"
+     },
+     {
+      "id": "just-take-torch",
+      "label": "Just take a torch"
+     }
+    ],
+    "call": null
+   },
+   {
+    "id": "system",
+    "prompt": "Outdoor air is clearly drier than the air under the house. Which drying system?",
+    "options": [
+     {
+      "id": "closed-seal-dehumidify",
+      "label": "Closed: seal and dehumidify"
+     },
+     {
+      "id": "none-let-dry",
+      "label": "None, let it dry"
+     },
+     {
+      "id": "open-ventilate-outdoor",
+      "label": "Open: ventilate with outdoor air"
+     }
+    ],
+    "call": null
+   }
+  ],
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ },
+ "called": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "on-site",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": {
+   "called": [],
+   "required": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "missed": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "extra": [],
+   "correct": false,
+   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+  },
+  "waterCall": {
+   "category": 1,
+   "waterClass": 1,
+   "acceptedCategories": [
+    2
+   ],
+   "acceptedClasses": [
+    2
+   ],
+   "correct": false,
+   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+  },
+  "decisions": [
+   {
+    "id": "entry",
+    "prompt": "Before you go under the house, what do you check?",
+    "options": [
+     {
+      "id": "shock-risk-sharp",
+      "label": "Shock risk, sharp objects, animals and air; treat it as a confined space"
+     },
+     {
+      "id": "nothing-go-straight",
+      "label": "Nothing, go straight in"
+     },
+     {
+      "id": "just-take-torch",
+      "label": "Just take a torch"
+     }
+    ],
+    "call": {
+     "optionId": "nothing-go-straight",
+     "rightOptionId": "shock-risk-sharp",
+     "correct": false,
+     "source": "S500:2021 10.7.5, 12.2.4",
+     "why": "Not this one. The right call: Shock risk, sharp objects, animals and air; treat it as a confined space. Under-floor spaces carry shock, sharps, bites and bad air; many are confined spaces."
+    }
+   },
+   {
+    "id": "system",
+    "prompt": "Outdoor air is clearly drier than the air under the house. Which drying system?",
+    "options": [
+     {
+      "id": "closed-seal-dehumidify",
+      "label": "Closed: seal and dehumidify"
+     },
+     {
+      "id": "none-let-dry",
+      "label": "None, let it dry"
+     },
+     {
+      "id": "open-ventilate-outdoor",
+      "label": "Open: ventilate with outdoor air"
+     }
+    ],
+    "call": {
+     "optionId": "closed-seal-dehumidify",
+     "rightOptionId": "open-ventilate-outdoor",
+     "correct": false,
+     "source": "S500:2021 12.5.1",
+     "why": "Not this one. The right call: Open: ventilate with outdoor air. An open system works when outdoor air is clearly drier."
+    }
+   }
+  ],
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ },
+ "complete": {
+  "scenarioId": "WM5",
+  "houseType": "T3",
+  "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+  "family": "water-mould",
+  "stage": "complete",
+  "briefing": [
+   "The job: Subfloor flooding under a raised timber house.",
+   "Affected: Subfloor, bearers, timber floor.",
+   "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+   "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+  ],
+  "needsWaterCall": true,
+  "callsClass": true,
+  "stopsCall": {
+   "called": [],
+   "required": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "missed": [
+    "STRUC",
+    "ASB",
+    "LEAD",
+    "PPE",
+    "TRADE"
+   ],
+   "extra": [],
+   "correct": false,
+   "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+  },
+  "waterCall": {
+   "category": 1,
+   "waterClass": 1,
+   "acceptedCategories": [
+    2
+   ],
+   "acceptedClasses": [
+    2
+   ],
+   "correct": false,
+   "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+  },
+  "decisions": [
+   {
+    "id": "entry",
+    "prompt": "Before you go under the house, what do you check?",
+    "options": [
+     {
+      "id": "shock-risk-sharp",
+      "label": "Shock risk, sharp objects, animals and air; treat it as a confined space"
+     },
+     {
+      "id": "nothing-go-straight",
+      "label": "Nothing, go straight in"
+     },
+     {
+      "id": "just-take-torch",
+      "label": "Just take a torch"
+     }
+    ],
+    "call": {
+     "optionId": "nothing-go-straight",
+     "rightOptionId": "shock-risk-sharp",
+     "correct": false,
+     "source": "S500:2021 10.7.5, 12.2.4",
+     "why": "Not this one. The right call: Shock risk, sharp objects, animals and air; treat it as a confined space. Under-floor spaces carry shock, sharps, bites and bad air; many are confined spaces."
+    }
+   },
+   {
+    "id": "system",
+    "prompt": "Outdoor air is clearly drier than the air under the house. Which drying system?",
+    "options": [
+     {
+      "id": "closed-seal-dehumidify",
+      "label": "Closed: seal and dehumidify"
+     },
+     {
+      "id": "none-let-dry",
+      "label": "None, let it dry"
+     },
+     {
+      "id": "open-ventilate-outdoor",
+      "label": "Open: ventilate with outdoor air"
+     }
+    ],
+    "call": {
+     "optionId": "closed-seal-dehumidify",
+     "rightOptionId": "open-ventilate-outdoor",
+     "correct": false,
+     "source": "S500:2021 12.5.1",
+     "why": "Not this one. The right call: Open: ventilate with outdoor air. An open system works when outdoor air is clearly drier."
+    }
+   }
+  ],
+  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "evidenceLevel": "indicative"
+ },
+ "w1": {
+  "open": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative"
+  },
+  "complete": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "complete",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": {
+      "optionId": "one",
+      "rightOptionId": "three-four",
+      "correct": false,
+      "source": "S500:2021 12.5.3",
+      "why": "Not this one. The right call: 3 or 4. One for the room, plus one for each 4.5 to 6.5 m2 of wet floor, rounded up: 1 plus 2 to 3."
+     }
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative"
+  }
+ },
+ "open": {
+  "W1": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative"
+  },
+  "W2": {
+   "scenarioId": "W2",
+   "houseType": "T1",
+   "title": "Hot water system or tempering valve leak: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Hot water system or tempering valve leak.",
+    "Affected: Laundry or garage, cupboard, adjoining walls.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "first-step",
+     "prompt": "What do you do first at the leaking hot water unit?",
+     "options": [
+      {
+       "id": "extract",
+       "label": "Start extracting water at once"
+      },
+      {
+       "id": "relief-valve",
+       "label": "Open the relief valve to drain it"
+      },
+      {
+       "id": "isolate",
+       "label": "Isolate its power and water, and let it cool"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "plasterboard",
+     "prompt": "The plasterboard behind the cupboard is wet but firm and undamaged. What do you do?",
+     "options": [
+      {
+       "id": "dry-monitor",
+       "label": "Dry it in place and take readings every day"
+      },
+      {
+       "id": "remove",
+       "label": "Remove it now"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Shut off supply; scald risk; wall cavity drying",
+   "evidenceLevel": "indicative"
+  },
+  "W3": {
+   "scenarioId": "W3",
+   "houseType": "T1",
+   "title": "Flexi hose under a sink burst while the owners were away: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Flexi hose under a sink burst while the owners were away.",
+    "Affected: Kitchen cabinetry, floor, adjoining rooms.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2,
+     3
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2 or Class 3. The catalogue writes it as: Cat 1, Class 2 to 3."
+   },
+   "decisions": [
+    {
+     "id": "category",
+     "prompt": "The water sat for three days while the owners were away, and it smells. How do you treat it?",
+     "options": [
+      {
+       "id": "cat-1",
+       "label": "As Category 1, because it came from a supply line"
+      },
+      {
+       "id": "cat-2",
+       "label": "As Category 2"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "cabinets",
+     "prompt": "The particleboard cabinet bases and kick boards are wet. What happens to them?",
+     "options": [
+      {
+       "id": "dry",
+       "label": "Dry them in place"
+      },
+      {
+       "id": "remove",
+       "label": "Remove and replace them"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Remove cabinetry or dry in place; hidden wet under cabinets",
+   "evidenceLevel": "indicative"
+  },
+  "W4": {
+   "scenarioId": "W4",
+   "houseType": "T1",
+   "title": "Concealed pipe leak in a wall: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Concealed pipe leak in a wall.",
+    "Affected: Wall cavity and floor; plasterboard.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 aged to Cat 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "thermal",
+     "prompt": "The thermal camera shows a cool patch on the wall. What do you do next?",
+     "options": [
+      {
+       "id": "treat-wet",
+       "label": "Treat the patch as the wet area"
+      },
+      {
+       "id": "cut-open",
+       "label": "Cut the wall open there"
+      },
+      {
+       "id": "meter",
+       "label": "Confirm it with a moisture meter"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "insulation",
+     "prompt": "There is insulation inside the wet wall, and the water is Category 2. What happens to it?",
+     "options": [
+      {
+       "id": "remove",
+       "label": "Remove it"
+      },
+      {
+       "id": "dry",
+       "label": "Leave it in and dry it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Find the source; cavity drying or removal; time since it started",
+   "evidenceLevel": "indicative"
+  },
+  "W5": {
+   "scenarioId": "W5",
+   "houseType": "T1",
+   "title": "Shower waterproofing failure: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Shower waterproofing failure.",
+    "Affected: Bathroom and adjoining rooms; tile, screed, timber floor.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "TRADE"
+    ],
+    "missed": [
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     2,
+     3
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2 or Class 3. The catalogue writes it as: Cat 2, Class 2 to 3."
+   },
+   "decisions": [
+    {
+     "id": "repair",
+     "prompt": "Who fixes the failed shower waterproofing?",
+     "options": [
+      {
+       "id": "us",
+       "label": "We repair it as part of drying"
+      },
+      {
+       "id": "licensed-trade",
+       "label": "A licensed trade engaged by the owner"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "moisture-map",
+     "prompt": "Where does your moisture map start and stop?",
+     "options": [
+      {
+       "id": "bathroom",
+       "label": "Inside the bathroom only"
+      },
+      {
+       "id": "source-out",
+       "label": "At the shower, out to the dry edge, including the next room"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Moisture mapping; tile lift; the cause is a building defect",
+   "evidenceLevel": "indicative"
+  },
+  "W6": {
+   "scenarioId": "W6",
+   "houseType": "T1",
+   "title": "Roof leak after a storm or failed flashing: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Roof leak after a storm or failed flashing.",
+    "Affected: Ceiling, insulation, roof void; plasterboard.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "STRUC"
+    ],
+    "missed": [
+     "ELEC",
+     "STRUC"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "ceiling",
+     "prompt": "Part of the ceiling is sagging and soaked. What do you do?",
+     "options": [
+      {
+       "id": "remove",
+       "label": "Keep people out from under it, then remove it"
+      },
+      {
+       "id": "dry",
+       "label": "Dry it in place with air movers"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "cellulose",
+     "prompt": "Loose-fill cellulose insulation in the roof space is wet. What happens to it?",
+     "options": [
+      {
+       "id": "dry",
+       "label": "Dry it in place"
+      },
+      {
+       "id": "remove",
+       "label": "Remove it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Ceiling collapse risk; insulation removal; make safe",
+   "evidenceLevel": "indicative"
+  },
+  "W7": {
+   "scenarioId": "W7",
+   "houseType": "T6",
+   "title": "Overflow from the unit above: Low-rise strata walk-up flats",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Overflow from the unit above.",
+    "Affected: Ceilings, walls, flooring; shared services.",
+    "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+    "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "ASB",
+     "LEAD",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "ASB",
+     "LEAD",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 4 of 4: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "authority",
+     "prompt": "Who can authorise work on the shared ceiling between the units?",
+     "options": [
+      {
+       "id": "tenant",
+       "label": "The tenant below"
+      },
+      {
+       "id": "owners-corp",
+       "label": "The owners corporation (body corporate)"
+      },
+      {
+       "id": "nobody",
+       "label": "Nobody needs to; start now"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "records",
+     "prompt": "What records do you keep for a loss that crosses two units?",
+     "options": [
+      {
+       "id": "both-units",
+       "label": "A moisture map of both units, with readings and photos"
+      },
+      {
+       "id": "our-unit",
+       "label": "Readings in the unit we were called to"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Authority to act (body corporate), cross-unit liability, records",
+   "evidenceLevel": "indicative"
+  },
+  "W8": {
+   "scenarioId": "W8",
+   "houseType": "T1",
+   "title": "Under-slab pipe leak: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Under-slab pipe leak.",
+    "Affected: Floor coverings, slab, skirting.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     3,
+     4
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 3 or Class 4. The catalogue writes it as: Cat 1, Class 3 or 4."
+   },
+   "decisions": [
+    {
+     "id": "dehumidifier",
+     "prompt": "The slab is wet deep down (Class 4). Which dehumidifier do you use?",
+     "options": [
+      {
+       "id": "conventional",
+       "label": "A conventional refrigerant dehumidifier"
+      },
+      {
+       "id": "lgr-desiccant",
+       "label": "A low grain refrigerant or a desiccant dehumidifier"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "goal",
+     "prompt": "How do you set the drying goal for the slab?",
+     "options": [
+      {
+       "id": "week",
+       "label": "Take whatever the meter shows after a week"
+      },
+      {
+       "id": "dry-standard",
+       "label": "Within 10% of a reading on unaffected slab"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Slab drying plan; flooring decision; long timeline",
+   "evidenceLevel": "indicative"
+  },
+  "W9": {
+   "scenarioId": "W9",
+   "houseType": "T1",
+   "title": "Dishwasher or fridge ice-maker supply leak: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Dishwasher or fridge ice-maker supply leak.",
+    "Affected: Kitchen floor, timber flooring; cupping.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC"
+    ],
+    "missed": [
+     "ELEC"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "dry-standard",
+     "prompt": "How do you find the dry standard for the timber floor?",
+     "options": [
+      {
+       "id": "default",
+       "label": "Use the meter's default scale"
+      },
+      {
+       "id": "unaffected",
+       "label": "Read the same timber in a room the water did not reach"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "cupping",
+     "prompt": "The timber floor is cupped on day 1. What do you do?",
+     "options": [
+      {
+       "id": "replace",
+       "label": "Replace it now"
+      },
+      {
+       "id": "dry-readings",
+       "label": "Dry it with daily readings, and decide on replacement from the readings"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Dry the timber floor or replace it; moisture trend",
+   "evidenceLevel": "indicative"
+  },
+  "W10": {
+   "scenarioId": "W10",
+   "houseType": "T6",
+   "title": "Fire sprinkler discharge: Low-rise strata walk-up flats",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Fire sprinkler discharge.",
+    "Affected: Several rooms and floors; mixed finishes.",
+    "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+    "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "ASB",
+     "LEAD",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "ASB",
+     "LEAD",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 4 of 4: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     3
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 3. The catalogue writes it as: Cat 1 to 2, Class 3."
+   },
+   "decisions": [
+    {
+     "id": "chambers",
+     "prompt": "Several rooms on two floors are wet. How do you plan the drying?",
+     "options": [
+      {
+       "id": "one-plan",
+       "label": "One plan for the whole building"
+      },
+      {
+       "id": "chambers",
+       "label": "A drying chamber for each area, each with its own Category and Class"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "sprinkler-category",
+     "prompt": "What do you check before you call the sprinkler water Category 1?",
+     "options": [
+      {
+       "id": "assume-clean",
+       "label": "Nothing: sprinkler water is clean"
+      },
+      {
+       "id": "public-supply",
+       "label": "That it came from the public supply with no additives"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Rapid scale-up; multi-room records",
+   "evidenceLevel": "indicative"
+  },
+  "WM1": {
+   "scenarioId": "WM1",
+   "houseType": "T1",
+   "title": "Pipe leak found after weeks: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Pipe leak found after weeks.",
+    "Affected: Wall cavity, plasterboard, skirting.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2 aged, Class 2, mould present."
+   },
+   "decisions": [
+    {
+     "id": "mould-found",
+     "prompt": "You find mould on the back of the plasterboard. What first?",
+     "options": [
+      {
+       "id": "start-drying-once",
+       "label": "Start drying at once"
+      },
+      {
+       "id": "spray-biocide-keep",
+       "label": "Spray a biocide and keep drying"
+      },
+      {
+       "id": "stop-contain-follow",
+       "label": "Stop, contain it, follow the mould standard"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "skirting",
+     "prompt": "Particleboard skirting and wall insulation are wet with Category 2 water.",
+     "options": [
+      {
+       "id": "remove",
+       "label": "Remove"
+      },
+      {
+       "id": "dry-place",
+       "label": "Dry in place"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Containment; remove or clean; sample or not",
+   "evidenceLevel": "indicative"
+  },
+  "WM2": {
+   "scenarioId": "WM2",
+   "houseType": "T1",
+   "title": "Weekend burst pipe, nobody there for 72 hours or more: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Weekend burst pipe, nobody there for 72 hours or more.",
+    "Affected: Floors and lower walls.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2,
+     3
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2 or Category 3. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2 to 3 by time, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "category-time",
+     "prompt": "Clean supply water sat three warm days and smells. How do you treat it?",
+     "options": [
+      {
+       "id": "contaminated-category-2",
+       "label": "As contaminated, Category 2 or 3"
+      },
+      {
+       "id": "category-1-came",
+       "label": "Category 1, it came from a clean pipe"
+      },
+      {
+       "id": "test-first-work",
+       "label": "Test first and work as Category 1 meanwhile"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "order",
+     "prompt": "In what order do you work?",
+     "options": [
+      {
+       "id": "dry-first-then",
+       "label": "Dry first, then clean"
+      },
+      {
+       "id": "both-once",
+       "label": "Both at once"
+      },
+      {
+       "id": "remove-clean-contaminated",
+       "label": "Remove and clean contaminated material first, then dry"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Treat as contaminated; discard porous contents",
+   "evidenceLevel": "indicative"
+  },
+  "WM3": {
+   "scenarioId": "WM3",
+   "houseType": "T1",
+   "title": "Roof leak into the ceiling, insulation soaked: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Roof leak into the ceiling, insulation soaked.",
+    "Affected: Ceiling and insulation.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "STRUC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "STRUC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 3 of 3: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "insulation",
+     "prompt": "The ceiling batts are soaked and flattened.",
+     "options": [
+      {
+       "id": "remove-them",
+       "label": "Remove them"
+      },
+      {
+       "id": "dry-them-place",
+       "label": "Dry them in place"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "bagging",
+     "prompt": "How does the wet insulation come out?",
+     "options": [
+      {
+       "id": "pull-out-by",
+       "label": "Pull it out by hand and carry it through"
+      },
+      {
+       "id": "cut-knife-bag",
+       "label": "Cut it with a knife and bag it at once"
+      },
+      {
+       "id": "leave-roofer",
+       "label": "Leave it for the roofer"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Remove wet insulation; mould on the back of the plasterboard",
+   "evidenceLevel": "indicative"
+  },
+  "WM4": {
+   "scenarioId": "WM4",
+   "houseType": "T1",
+   "title": "Waterproofing failure with hidden mould in the wall: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Waterproofing failure with hidden mould in the wall.",
+    "Affected: Bathroom and the room next to it.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "TRADE"
+    ],
+    "missed": [
+     "PPE",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     3
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 3. The catalogue writes it as: Cat 2, Class 3."
+   },
+   "decisions": [
+    {
+     "id": "containment",
+     "prompt": "You will lift tiles and open a wall where mould is likely. What goes up first?",
+     "options": [
+      {
+       "id": "nothing",
+       "label": "Nothing"
+      },
+      {
+       "id": "air-mover-blowing",
+       "label": "An air mover blowing out the window"
+      },
+      {
+       "id": "plastic-containment-air",
+       "label": "Plastic containment with an air filtration device under negative pressure"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "readings",
+     "prompt": "The bathroom shares a wall with a bedroom. Where do you read?",
+     "options": [
+      {
+       "id": "bathroom-bedroom-out",
+       "label": "The bathroom and the bedroom, out to the dry edge"
+      },
+      {
+       "id": "bathroom-only",
+       "label": "The bathroom only"
+      },
+      {
+       "id": "nowhere-until-tiles",
+       "label": "Nowhere until the tiles are off"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Tile removal; containment",
+   "evidenceLevel": "indicative"
+  },
+  "WM5": {
+   "scenarioId": "WM5",
+   "houseType": "T3",
+   "title": "Subfloor flooding under a raised timber house: Queenslander: raised timber house on stumps",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Subfloor flooding under a raised timber house.",
+    "Affected: Subfloor, bearers, timber floor.",
+    "The house: Queenslander: raised timber house on stumps, built 1880 to 1940s. Storeys: 1, raised.",
+    "Floor: Timber floor on stumps, high set. Walls: Weatherboard, no cavity, hardwood stud. Linings: VJ timber boards; later fibro or hardboard. Roof: Corrugated galvanised iron."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "STRUC",
+     "ASB",
+     "LEAD",
+     "PPE",
+     "TRADE"
+    ],
+    "missed": [
+     "STRUC",
+     "ASB",
+     "LEAD",
+     "PPE",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 5 of 5: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "entry",
+     "prompt": "Before you go under the house, what do you check?",
+     "options": [
+      {
+       "id": "shock-risk-sharp",
+       "label": "Shock risk, sharp objects, animals and air; treat it as a confined space"
+      },
+      {
+       "id": "nothing-go-straight",
+       "label": "Nothing, go straight in"
+      },
+      {
+       "id": "just-take-torch",
+       "label": "Just take a torch"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "system",
+     "prompt": "Outdoor air is clearly drier than the air under the house. Which drying system?",
+     "options": [
+      {
+       "id": "closed-seal-dehumidify",
+       "label": "Closed: seal and dehumidify"
+      },
+      {
+       "id": "none-let-dry",
+       "label": "None, let it dry"
+      },
+      {
+       "id": "open-ventilate-outdoor",
+       "label": "Open: ventilate with outdoor air"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Ventilation, timber moisture, termite risk",
+   "evidenceLevel": "indicative"
+  },
+  "WM6": {
+   "scenarioId": "WM6",
+   "houseType": "T1",
+   "title": "Air conditioner condensate overflow: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Air conditioner condensate overflow.",
+    "Affected: Ceiling and walls.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "source",
+     "prompt": "Who repairs the air conditioner drain?",
+     "options": [
+      {
+       "id": "part-drying",
+       "label": "You, as part of the drying"
+      },
+      {
+       "id": "owner-through-licensed",
+       "label": "The owner, through a licensed trade"
+      },
+      {
+       "id": "nobody-dry-now",
+       "label": "Nobody, it is dry now"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "hvac",
+     "prompt": "Can the building's air conditioning help the drying?",
+     "options": [
+      {
+       "id": "only-if-will",
+       "label": "Only if it will not spread contaminants; it is not a dehumidifier"
+      },
+      {
+       "id": "yes-can-dry",
+       "label": "Yes, it can dry the house alone"
+      },
+      {
+       "id": "never",
+       "label": "Never"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Source repair and a mould assessment",
+   "evidenceLevel": "indicative"
+  },
+  "WM7": {
+   "scenarioId": "WM7",
+   "houseType": "T1",
+   "title": "Rental property, tenant complaint ignored: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Rental property, tenant complaint ignored.",
+    "Affected: Bedroom walls, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     1,
+     2
+    ],
+    "correct": true,
+    "why": "Category 1 is right. Class 1 is right. The catalogue writes it as: Chronic dampness, Class 1 to 2; the catalogue gives no Category, so 1 or 2 is accepted."
+   },
+   "decisions": [
+    {
+     "id": "records",
+     "prompt": "What do you record on the first visit?",
+     "options": [
+      {
+       "id": "source-time-loss",
+       "label": "Source, time of loss, pre-existing damage, visible mould and readings"
+      },
+      {
+       "id": "readings-only",
+       "label": "Readings only"
+      },
+      {
+       "id": "nothing-until-landlord",
+       "label": "Nothing until the landlord agrees"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "authority",
+     "prompt": "Who orders the work?",
+     "options": [
+      {
+       "id": "tenant",
+       "label": "The tenant"
+      },
+      {
+       "id": "decide",
+       "label": "You decide"
+      },
+      {
+       "id": "owner-landlord-or",
+       "label": "The owner (landlord or agent)"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Records duty, tenant health, who orders the work",
+   "evidenceLevel": "indicative"
+  },
+  "WM8": {
+   "scenarioId": "WM8",
+   "houseType": "T1",
+   "title": "Flooded house, mould after five days: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Flooded house, mould after five days.",
+    "Affected: Whole ground floor.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     3
+    ],
+    "acceptedClasses": [
+     3
+    ],
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 3. Class 1 is wrong: this job is Class 3. The catalogue writes it as: Cat 3 base, Class 3."
+   },
+   "decisions": [
+    {
+     "id": "plasterboard",
+     "prompt": "Plasterboard soaked by Category 3 floodwater.",
+     "options": [
+      {
+       "id": "remove",
+       "label": "Remove it"
+      },
+      {
+       "id": "dry-place",
+       "label": "Dry it in place"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "iep",
+     "prompt": "An elderly occupant with asthma wants to move back soon.",
+     "options": [
+      {
+       "id": "carry-normal",
+       "label": "Carry on as normal"
+      },
+      {
+       "id": "recommend-indoor-environmental",
+       "label": "Recommend an indoor environmental professional (IEP)"
+      },
+      {
+       "id": "spray-biocide-so",
+       "label": "Spray a biocide so they can return"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Scale; gut or clean; contents disposal",
+   "evidenceLevel": "indicative"
+  },
+  "WM9": {
+   "scenarioId": "WM9",
+   "houseType": "T6",
+   "title": "Leak from a neighbouring unit, mould found at handover: Low-rise strata walk-up flats",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Leak from a neighbouring unit, mould found at handover.",
+    "Affected: One unit, shared wall.",
+    "The house: Low-rise strata walk-up flats, built 1930s to 1980s. Storeys: 2 or 3.",
+    "Floor: Concrete slabs between units. Walls: Cavity or double brick. Linings: Hard plaster on brick; fibro in wet areas. Roof: Tile or sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ASB",
+     "LEAD",
+     "PPE"
+    ],
+    "missed": [
+     "ASB",
+     "LEAD",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 3 of 3: Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1,
+     2
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1 to 2, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "shared-wall",
+     "prompt": "Who must agree before you open the shared wall?",
+     "options": [
+      {
+       "id": "unit-owner-alone",
+       "label": "The unit owner alone"
+      },
+      {
+       "id": "neighbour",
+       "label": "The neighbour"
+      },
+      {
+       "id": "owners-corporation",
+       "label": "The owners corporation"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "readings",
+     "prompt": "Where do you take readings?",
+     "options": [
+      {
+       "id": "this-unit-only",
+       "label": "This unit only"
+      },
+      {
+       "id": "both-units-out",
+       "label": "Both units, out to the dry edge"
+      },
+      {
+       "id": "shared-wall-only",
+       "label": "The shared wall only"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Cross-unit responsibility; ventilation",
+   "evidenceLevel": "indicative"
+  },
+  "WM10": {
+   "scenarioId": "WM10",
+   "houseType": "T1",
+   "title": "Hidden slab moisture under new flooring: Slab-on-ground brick veneer project home",
+   "family": "water-mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Hidden slab moisture under new flooring.",
+    "Affected: Floating floor, underlay.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     3,
+     4
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 3 or Class 4. The catalogue writes it as: Cat 1, Class 3 or 4, mould under the floor."
+   },
+   "decisions": [
+    {
+     "id": "class4",
+     "prompt": "Moisture is deep in the concrete slab. What does that mean?",
+     "options": [
+      {
+       "id": "normal-drying-few",
+       "label": "Normal drying, a few days"
+      },
+      {
+       "id": "will-dry-once",
+       "label": "It will dry once the floor is down"
+      },
+      {
+       "id": "class-4-special",
+       "label": "Class 4: special methods and more time"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "falling-rate",
+     "prompt": "The slab surface reads dry but it is still wet inside. What changes?",
+     "options": [
+      {
+       "id": "more-air-movers",
+       "label": "More air movers at full speed"
+      },
+      {
+       "id": "stop-surface-dry",
+       "label": "Stop, the surface is dry"
+      },
+      {
+       "id": "slow-air-warm",
+       "label": "Slow the air, warm the slab, dry the air"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Lift the floor or test moisture; adhesive failure",
+   "evidenceLevel": "indicative"
+  },
+  "M1": {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "removal",
+     "prompt": "The occupant asks you to spray a mould killer on the wall and go.",
+     "options": [
+      {
+       "id": "spray-leave",
+       "label": "Spray it and leave"
+      },
+      {
+       "id": "paint-over-anti",
+       "label": "Paint over it with anti-mould paint"
+      },
+      {
+       "id": "remove-growth-hepa",
+       "label": "Remove the growth: HEPA vacuum and damp wipe, then dry"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "source",
+     "prompt": "What stops the mould coming back?",
+     "options": [
+      {
+       "id": "stronger-spray-next",
+       "label": "A stronger spray next time"
+      },
+      {
+       "id": "dehumidifier-day",
+       "label": "A dehumidifier for the day"
+      },
+      {
+       "id": "fix-moisture-ventilation",
+       "label": "Fix the moisture: ventilation and condensation control"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Fix ventilation first; clean or remediate; no biocide as a fix",
+   "evidenceLevel": "indicative"
+  },
+  "M2": {
+   "scenarioId": "M2",
+   "houseType": "T1",
+   "title": "Bathroom with no extraction: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Bathroom with no extraction.",
+    "Affected: Ceiling, grout.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "fan",
+     "prompt": "Who fits the new extraction fan?",
+     "options": [
+      {
+       "id": "wire-yourself",
+       "label": "You wire it in yourself"
+      },
+      {
+       "id": "occupant",
+       "label": "The occupant"
+      },
+      {
+       "id": "licensed-electrician",
+       "label": "A licensed electrician"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "stain",
+     "prompt": "The growth is gone but a grey stain stays in the grout.",
+     "options": [
+      {
+       "id": "scrub-bleach-until",
+       "label": "Scrub with bleach until it is white"
+      },
+      {
+       "id": "remove-all-tiles",
+       "label": "Remove all the tiles"
+      },
+      {
+       "id": "record-cosmetic-stain",
+       "label": "Record it as cosmetic; stain removal is an extra the client may choose"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Clean or replace; fit an extraction fan",
+   "evidenceLevel": "indicative"
+  },
+  "M3": {
+   "scenarioId": "M3",
+   "houseType": "T1",
+   "title": "Wardrobe and stored contents in a damp house: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Wardrobe and stored contents in a damp house.",
+    "Affected: Soft furnishings, books.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "triage",
+     "prompt": "A mouldy leather jacket, a box of books and a wedding album.",
+     "options": [
+      {
+       "id": "dispose-all",
+       "label": "Dispose of all of it"
+      },
+      {
+       "id": "sort-each-item",
+       "label": "Sort each item: restore, dispose or preserve, by material, condition, cost and value"
+      },
+      {
+       "id": "clean-all-same",
+       "label": "Clean all of it the same way"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "disposal",
+     "prompt": "The client is out. Can you throw out the ruined mattress?",
+     "options": [
+      {
+       "id": "no-photograph-list",
+       "label": "No: photograph it, list it and get written permission first"
+      },
+      {
+       "id": "yes-clearly-ruined",
+       "label": "Yes, it is clearly ruined"
+      },
+      {
+       "id": "leave-kerb",
+       "label": "Leave it on the kerb"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Salvage or dispose of contents",
+   "evidenceLevel": "indicative"
+  },
+  "M4": {
+   "scenarioId": "M4",
+   "houseType": "T1",
+   "title": "Roof void mould after a sarking and insulation upgrade: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Roof void mould after a sarking and insulation upgrade.",
+    "Affected: Roof void, timber.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "STRUC",
+     "PPE"
+    ],
+    "missed": [
+     "STRUC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "pressure",
+     "prompt": "How do you set the air while removing mouldy material in the roof?",
+     "options": [
+      {
+       "id": "positive-pressure-push",
+       "label": "Positive pressure, to push spores out"
+      },
+      {
+       "id": "none-roof-open",
+       "label": "None, the roof is open"
+      },
+      {
+       "id": "negative-pressure-least",
+       "label": "Negative pressure, at least -5 Pa, inside containment"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "timber",
+     "prompt": "A rafter is soft and decayed.",
+     "options": [
+      {
+       "id": "cut-out-carry",
+       "label": "Cut it out and carry on"
+      },
+      {
+       "id": "stop-structural-engineer",
+       "label": "Stop: a structural engineer decides on load-bearing timber"
+      },
+      {
+       "id": "spray-leave",
+       "label": "Spray it and leave it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Containment; ventilation design",
+   "evidenceLevel": "indicative"
+  },
+  "M5": {
+   "scenarioId": "M5",
+   "houseType": "T1",
+   "title": "Mould in the air conditioning ducts: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Mould in the air conditioning ducts.",
+    "Affected: Ducts, vents.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "TRADE"
+    ],
+    "missed": [
+     "PPE",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "hvac",
+     "prompt": "The family wants the air conditioning on tonight.",
+     "options": [
+      {
+       "id": "run-hot",
+       "label": "Run it, it is hot"
+      },
+      {
+       "id": "keep-off-until",
+       "label": "Keep it off until it is cleaned, repaired and confirmed back to Condition 1"
+      },
+      {
+       "id": "run-fan-only",
+       "label": "Run the fan only"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "duct",
+     "prompt": "The flexible duct has growth in its lining.",
+     "options": [
+      {
+       "id": "fog-biocide-through",
+       "label": "Fog a biocide through the ducts"
+      },
+      {
+       "id": "remove-replace-that",
+       "label": "Remove and replace that duct"
+      },
+      {
+       "id": "clean-coat",
+       "label": "Clean it and coat it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Clean or replace; cross-contamination",
+   "evidenceLevel": "indicative"
+  },
+  "F1": {
+   "scenarioId": "F1",
+   "houseType": "T1",
+   "title": "Kitchen cooking fire (oil, unattended): Slab-on-ground brick veneer project home",
+   "family": "fire",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Kitchen cooking fire (oil, unattended).",
+    "Affected: Kitchen and range hood; adjoining rooms.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "residue",
+     "prompt": "A sticky yellow-brown film covers the cupboards. How do you clean it?",
+     "options": [
+      {
+       "id": "rub-dry-chem",
+       "label": "Rub it with a dry chem sponge"
+      },
+      {
+       "id": "protein-residue-test",
+       "label": "It is protein residue: test-clean, then wet clean with a degreaser"
+      },
+      {
+       "id": "paint-over",
+       "label": "Paint over it"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "test",
+     "prompt": "Where and how do you start test cleaning?",
+     "options": [
+      {
+       "id": "furthest-room-strongest",
+       "label": "In the furthest room, strongest product first"
+      },
+      {
+       "id": "origin-gentlest-method",
+       "label": "At the origin, gentlest method first, then step up"
+      },
+      {
+       "id": "skip-quote-from",
+       "label": "Skip it and quote from photos"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Remove the odour source; clean or replace cabinetry",
+   "evidenceLevel": "indicative"
+  },
+  "F2": {
+   "scenarioId": "F2",
+   "houseType": "T1",
+   "title": "Electrical fault in a wall or ceiling: Slab-on-ground brick veneer project home",
+   "family": "fire",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Electrical fault in a wall or ceiling.",
+    "Affected: One room and its cavity; wiring, insulation.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "STRUC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "STRUC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 3 of 3: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "power",
+     "prompt": "The power points are covered in soot. Can you clean them now?",
+     "options": [
+      {
+       "id": "yes-damp-cloth",
+       "label": "Yes, with a damp cloth"
+      },
+      {
+       "id": "spray-rust-inhibitor",
+       "label": "Spray rust inhibitor into them"
+      },
+      {
+       "id": "no-never-work",
+       "label": "No: never work on live systems; a licensed electrician checks them first"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "evidence",
+     "prompt": "The fire investigator has taped off the wall where it started.",
+     "options": [
+      {
+       "id": "clean-so-family",
+       "label": "Clean it so the family sees progress"
+      },
+      {
+       "id": "leave-until-investigator",
+       "label": "Leave it until the investigator and owner release it"
+      },
+      {
+       "id": "take-burnt-wiring",
+       "label": "Take the burnt wiring out for them"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Inspect the cavity; nothing re-energised until an electrician clears it",
+   "evidenceLevel": "indicative"
+  },
+  "F3": {
+   "scenarioId": "F3",
+   "houseType": "T1",
+   "title": "Lithium-ion battery fire (e-bike or scooter charging): Slab-on-ground brick veneer project home",
+   "family": "fire",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Lithium-ion battery fire (e-bike or scooter charging).",
+    "Affected: Hallway, garage, carport; plastics, textiles.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE",
+     "WASTE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 3 of 3: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "corrosion",
+     "prompt": "Burnt plastic left soot on the metal fittings and a laptop. When do you treat it?",
+     "options": [
+      {
+       "id": "now-burnt-plastic",
+       "label": "Now: burnt plastic residue is acidic and corrodes metal fast"
+      },
+      {
+       "id": "full-restoration-stage",
+       "label": "At the full restoration stage"
+      },
+      {
+       "id": "never-wiping-enough",
+       "label": "Never, wiping is enough"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "battery",
+     "prompt": "The burnt e-bike battery is still in the hallway.",
+     "options": [
+      {
+       "id": "carry-wheelie-bin",
+       "label": "Carry it to the wheelie bin"
+      },
+      {
+       "id": "do-not-handle",
+       "label": "Do not handle it; keep people away and get fire service advice: it is stored outside, away from buildings, until a battery disposal service takes it"
+      },
+      {
+       "id": "put-bucket-water",
+       "label": "Put it in a bucket of water in the laundry"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Re-ignition risk; battery quarantine; contents loss",
+   "evidenceLevel": "indicative"
+  },
+  "F4": {
+   "scenarioId": "F4",
+   "houseType": "T1",
+   "title": "Bushfire ember attack on the roof or subfloor: Slab-on-ground brick veneer project home",
+   "family": "fire",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Bushfire ember attack on the roof or subfloor.",
+    "Affected: Roof void, eaves, garden structures.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "STRUC",
+     "PPE"
+    ],
+    "missed": [
+     "STRUC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "water",
+     "prompt": "Firefighters soaked the roof void. How do you treat that water?",
+     "options": [
+      {
+       "id": "category-1-was",
+       "label": "Category 1, it was clean hose water"
+      },
+      {
+       "id": "ignore-will-dry",
+       "label": "Ignore it, it will dry"
+      },
+      {
+       "id": "least-category-2",
+       "label": "At least Category 2"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "insulation",
+     "prompt": "The roof batts are blackened, smell of smoke and are covered in ash.",
+     "options": [
+      {
+       "id": "blow-ash-off",
+       "label": "Blow the ash off with compressed air and leave them"
+      },
+      {
+       "id": "fog-them-deodoriser",
+       "label": "Fog them with deodoriser and leave them"
+      },
+      {
+       "id": "remove-them-burnt",
+       "label": "Remove them: keep the ash damp, wear a P2 mask, and bag the batts and ash; never blow or sweep it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Smoke through the insulation; water used in fire fighting",
+   "evidenceLevel": "indicative"
+  },
+  "F5": {
+   "scenarioId": "F5",
+   "houseType": "T1",
+   "title": "Puffback from a heater or a failed flue: Slab-on-ground brick veneer project home",
+   "family": "fire",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Puffback from a heater or a failed flue.",
+    "Affected: Living areas; soft furnishings.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "TRADE"
+    ],
+    "missed": [
+     "PPE",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "soot",
+     "prompt": "Black oily soot covers gloss-painted walls.",
+     "options": [
+      {
+       "id": "hepa-vacuum-loose",
+       "label": "HEPA vacuum the loose soot, then test-clean wet"
+      },
+      {
+       "id": "rub-off-dry",
+       "label": "Rub it off with a dry chem sponge"
+      },
+      {
+       "id": "paint-straight-over",
+       "label": "Paint straight over it"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "clean",
+     "prompt": "How do you show a wall is clean?",
+     "options": [
+      {
+       "id": "wipe-dry-white",
+       "label": "Wipe it with a dry white cloth: no visible residue comes off"
+      },
+      {
+       "id": "looks-fine-from",
+       "label": "It looks fine from the door"
+      },
+      {
+       "id": "spray-deodoriser",
+       "label": "Spray a deodoriser"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Soot smearing; ducts contaminated; contents cleaning",
+   "evidenceLevel": "indicative"
+  },
+  "C1": {
+   "scenarioId": "C1",
+   "houseType": "T1",
+   "title": "Assault scene released by police: Slab-on-ground brick veneer project home",
+   "family": "crime-scene",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Assault scene released by police.",
+    "Affected: Lounge and hallway; carpet, plaster, upholstery.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "HBV",
+     "POLICE",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "HBV",
+     "POLICE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 4 of 4: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Blood work: hepatitis B vaccination. Blood and body fluids need vaccinated workers and bloodborne-virus controls. Police release. Never enter before the police have released the scene. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "release",
+     "prompt": "The landlord wants work to start now. Police have not released the scene.",
+     "options": [
+      {
+       "id": "wait-police-release",
+       "label": "Wait for police release and record it"
+      },
+      {
+       "id": "start-landlord-paying",
+       "label": "Start, the landlord is paying"
+      },
+      {
+       "id": "start-rooms-that",
+       "label": "Start in the rooms that are not taped off"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "carpet",
+     "prompt": "Blood has soaked into the carpet and underlay.",
+     "options": [
+      {
+       "id": "clean-disinfect-surface",
+       "label": "Clean and disinfect the surface, cut it out at least 15 cm past what you can see, and bag it as biohazard waste"
+      },
+      {
+       "id": "clean-place",
+       "label": "Clean it in place"
+      },
+      {
+       "id": "steam-clean",
+       "label": "Steam clean it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Wait for police release; removal or cleaning; waste classification",
+   "evidenceLevel": "indicative"
+  },
+  "C2": {
+   "scenarioId": "C2",
+   "houseType": "T1",
+   "title": "Death by suicide at home: Slab-on-ground brick veneer project home",
+   "family": "crime-scene",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Death by suicide at home.",
+    "Affected: Bedroom or garage; mattress, flooring.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "family",
+     "prompt": "A family member asks you to throw out everything in the room.",
+     "options": [
+      {
+       "id": "do-once",
+       "label": "Do it at once"
+      },
+      {
+       "id": "refuse-discuss",
+       "label": "Refuse to discuss it"
+      },
+      {
+       "id": "speak-calmly-explain",
+       "label": "Speak calmly, explain what can be cleaned, and get signed authority for what goes"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "welfare",
+     "prompt": "Your newest technician is shaken after the job.",
+     "options": [
+      {
+       "id": "send-them-next",
+       "label": "Send them on to the next job"
+      },
+      {
+       "id": "debrief-them-offer",
+       "label": "Debrief them and offer support; psychological risk is part of the hazard assessment"
+      },
+      {
+       "id": "tell-them-part",
+       "label": "Tell them it is part of the job"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Family contact, scope, staff welfare",
+   "evidenceLevel": "indicative"
+  },
+  "C3": {
+   "scenarioId": "C3",
+   "houseType": "T1",
+   "title": "Burglary with fingerprint powder and capsicum spray: Slab-on-ground brick veneer project home",
+   "family": "crime-scene",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Burglary with fingerprint powder and capsicum spray.",
+    "Affected: Entry points, several rooms.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "spray",
+     "prompt": "Capsicum spray was used in the hallway.",
+     "options": [
+      {
+       "id": "work-normal",
+       "label": "Work as normal"
+      },
+      {
+       "id": "extra-ppe-work",
+       "label": "Extra PPE and work steps for the spray residue"
+      },
+      {
+       "id": "wipe-dry-cloth",
+       "label": "Wipe it with a dry cloth"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "powder",
+     "prompt": "Black fingerprint powder is on the door frames.",
+     "options": [
+      {
+       "id": "wipe-wet-cloth",
+       "label": "Wipe it with a wet cloth at once"
+      },
+      {
+       "id": "treat-contaminant-hepa",
+       "label": "Treat it as a contaminant: take the loose powder off dry (HEPA vacuum or dry cloth), then clean"
+      },
+      {
+       "id": "leave-owner",
+       "label": "Leave it for the owner"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Powder cleaning; ducts; ventilation",
+   "evidenceLevel": "indicative"
+  },
+  "B1": {
+   "scenarioId": "B1",
+   "houseType": "T1",
+   "title": "Unattended death, several days: Slab-on-ground brick veneer project home",
+   "family": "biohazard",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Unattended death, several days.",
+    "Affected: Body fluids, bacteria, larvae, strong odour.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "HBV",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "HBV",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 3 of 3: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Blood work: hepatitis B vaccination. Blood and body fluids need vaccinated workers and bloodborne-virus controls. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "spread",
+     "prompt": "Fluids have run under the vinyl floor.",
+     "options": [
+      {
+       "id": "clean-top-vinyl",
+       "label": "Clean the top of the vinyl"
+      },
+      {
+       "id": "lift-follow-fluid",
+       "label": "Lift it, follow the fluid path, and remove affected porous material until nothing is detected"
+      },
+      {
+       "id": "spray-deodoriser",
+       "label": "Spray deodoriser"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "odour",
+     "prompt": "The smell stays after removal. When can you seal the floor?",
+     "options": [
+      {
+       "id": "seal-now-lock",
+       "label": "Seal it now to lock the smell in"
+      },
+      {
+       "id": "never-seal",
+       "label": "Never seal"
+      },
+      {
+       "id": "only-after-cleaning",
+       "label": "Only after cleaning, disinfecting and drying"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Mattress and flooring removal; subfloor contamination; odour control",
+   "evidenceLevel": "indicative"
+  },
+  "B2": {
+   "scenarioId": "B2",
+   "houseType": "T1",
+   "title": "Sharps and blood in a squalid share house: Slab-on-ground brick veneer project home",
+   "family": "biohazard",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Sharps and blood in a squalid share house.",
+    "Affected: Needles, blood, mould.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "sharps",
+     "prompt": "You find a syringe in the couch.",
+     "options": [
+      {
+       "id": "put-rubbish-bag",
+       "label": "Put it in a rubbish bag"
+      },
+      {
+       "id": "into-closed-puncture",
+       "label": "Into a closed, puncture-resistant sharps container with the biohazard label"
+      },
+      {
+       "id": "leave-tenant",
+       "label": "Leave it for the tenant"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "needlestick",
+     "prompt": "A technician gets a needlestick.",
+     "options": [
+      {
+       "id": "finish-shift-first",
+       "label": "Finish the shift first"
+      },
+      {
+       "id": "first-aid-tell",
+       "label": "First aid, tell the supervisor, leave the area, get medical follow-up"
+      },
+      {
+       "id": "put-plaster",
+       "label": "Put a plaster on it"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Sharps protocol; scene triage",
+   "evidenceLevel": "indicative"
+  },
+  "B3": {
+   "scenarioId": "B3",
+   "houseType": "T1",
+   "title": "Gastro outbreak in a share house or care home: Slab-on-ground brick veneer project home",
+   "family": "biohazard",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Gastro outbreak in a share house or care home.",
+    "Affected: Faecal-oral pathogens.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "order",
+     "prompt": "What comes first on a soiled bench?",
+     "options": [
+      {
+       "id": "spray-disinfectant-straight",
+       "label": "Spray disinfectant straight on"
+      },
+      {
+       "id": "disinfect-only",
+       "label": "Disinfect only"
+      },
+      {
+       "id": "clean-detergent-then",
+       "label": "Clean with detergent, then disinfect for the label dwell time"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "product",
+     "prompt": "Which disinfectant?",
+     "options": [
+      {
+       "id": "whatever-cupboard",
+       "label": "Whatever is in the cupboard"
+      },
+      {
+       "id": "bleach-any-strength",
+       "label": "Bleach at any strength"
+      },
+      {
+       "id": "registered-product-that",
+       "label": "A registered product that names the target germ, used to the label"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Disinfectant choice and contact time; cross-contamination",
+   "evidenceLevel": "indicative"
+  },
+  "ST1": {
+   "scenarioId": "ST1",
+   "houseType": "T1",
+   "title": "River or flash flood in a Queensland town: Slab-on-ground brick veneer project home",
+   "family": "storm",
+   "stage": "on-site",
+   "briefing": [
+    "The job: River or flash flood in a Queensland town.",
+    "Affected: Ground floor; silt, sewage, chemicals.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "PPE"
+    ],
+    "missed": [
+     "ELEC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": null,
+    "acceptedCategories": [
+     3
+    ],
+    "acceptedClasses": null,
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 3. The catalogue writes it as: Cat 3."
+   },
+   "decisions": [
+    {
+     "id": "power",
+     "prompt": "Floodwater reached the power points. What happens before anyone works inside?",
+     "options": [
+      {
+       "id": "switch-power-run",
+       "label": "Switch the power on to run equipment"
+      },
+      {
+       "id": "wear-rubber-gloves",
+       "label": "Wear rubber gloves"
+      },
+      {
+       "id": "power-stays-off",
+       "label": "Power stays off until a qualified electrician checks it"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "wallboard",
+     "prompt": "Plasterboard is wet to 1 m with floodwater.",
+     "options": [
+      {
+       "id": "dry-place",
+       "label": "Dry it in place"
+      },
+      {
+       "id": "remove-dry-frame",
+       "label": "Remove it, dry the frame to the goal, then refit"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Gut or dry; electrical inspection first",
+   "evidenceLevel": "indicative"
+  },
+  "ST2": {
+   "scenarioId": "ST2",
+   "houseType": "T1",
+   "title": "Cyclone takes part of the roof: Slab-on-ground brick veneer project home",
+   "family": "storm",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Cyclone takes part of the roof.",
+    "Affected: Roof, ceilings, rooms below.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "STRUC"
+    ],
+    "missed": [
+     "ELEC",
+     "STRUC"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "entry",
+     "prompt": "Part of the roof is gone and a wall is cracked. Do you go in?",
+     "options": [
+      {
+       "id": "yes-quickly",
+       "label": "Yes, quickly"
+      },
+      {
+       "id": "only-hard-hat",
+       "label": "Only with a hard hat"
+      },
+      {
+       "id": "not-until-structure",
+       "label": "Not until the structure is checked sound and power and gas are safe"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "cover",
+     "prompt": "Rain is still coming in. What first?",
+     "options": [
+      {
+       "id": "dry-ceiling-while",
+       "label": "Dry the ceiling while it rains"
+      },
+      {
+       "id": "set-up-dehumidifiers",
+       "label": "Set up dehumidifiers"
+      },
+      {
+       "id": "stop-water-temporary",
+       "label": "Stop the water: a temporary roof cover fitted by a safe, qualified crew"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Tarp and make safe",
+   "evidenceLevel": "indicative"
+  },
+  "ST3": {
+   "scenarioId": "ST3",
+   "houseType": "T1",
+   "title": "Hail breaks through the roof: Slab-on-ground brick veneer project home",
+   "family": "storm",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Hail breaks through the roof.",
+    "Affected: Broken tiles, ceiling water.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "STRUC"
+    ],
+    "missed": [
+     "STRUC"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "ceiling",
+     "prompt": "A wet plasterboard ceiling is sagging.",
+     "options": [
+      {
+       "id": "keep-everyone-out",
+       "label": "Keep everyone out from under it until it is made safe"
+      },
+      {
+       "id": "stand-under-push",
+       "label": "Stand under it and push it back up"
+      },
+      {
+       "id": "leave-dry",
+       "label": "Leave it to dry"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "insulation",
+     "prompt": "The ceiling batts are soaked and flattened.",
+     "options": [
+      {
+       "id": "dry-them-place",
+       "label": "Dry them in place"
+      },
+      {
+       "id": "leave-them-roofer",
+       "label": "Leave them for the roofer"
+      },
+      {
+       "id": "remove-them",
+       "label": "Remove them"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Temporary cover; ceiling",
+   "evidenceLevel": "indicative"
+  },
+  "ST4": {
+   "scenarioId": "ST4",
+   "houseType": "T1",
+   "title": "King tide or storm surge, salt water: Slab-on-ground brick veneer project home",
+   "family": "storm",
+   "stage": "on-site",
+   "briefing": [
+    "The job: King tide or storm surge, salt water.",
+    "Affected: Ground floor; salt corrosion.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC"
+    ],
+    "missed": [
+     "ELEC"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": null,
+    "acceptedCategories": [
+     3
+    ],
+    "acceptedClasses": null,
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 3. The catalogue writes it as: Cat 3."
+   },
+   "decisions": [
+    {
+     "id": "category",
+     "prompt": "Sea water from the surge came in. Which Category?",
+     "options": [
+      {
+       "id": "1",
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "label": "3"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "carpet",
+     "prompt": "Carpet and underlay are soaked with surge water.",
+     "options": [
+      {
+       "id": "dry-them-place",
+       "label": "Dry them in place"
+      },
+      {
+       "id": "remove-both-then",
+       "label": "Remove both, then assess the floor below"
+      },
+      {
+       "id": "clean-carpet-discard",
+       "label": "Clean the carpet, discard the underlay"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Rinse and dry; electronics",
+   "evidenceLevel": "indicative"
+  },
+  "SW1": {
+   "scenarioId": "SW1",
+   "houseType": "T1",
+   "title": "Sewer overflow from a blocked main: Slab-on-ground brick veneer project home",
+   "family": "sewage",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Sewer overflow from a blocked main.",
+    "Affected: Floors and contents; pathogens.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "TRADE"
+    ],
+    "missed": [
+     "PPE",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": null,
+    "acceptedCategories": [
+     3
+    ],
+    "acceptedClasses": null,
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 3. The catalogue writes it as: Cat 3."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "Carpet and underlay are soaked with sewage.",
+     "options": [
+      {
+       "id": "dry-them-place",
+       "label": "Dry them in place"
+      },
+      {
+       "id": "clean-dry-carpet",
+       "label": "Clean and dry the carpet, discard the underlay"
+      },
+      {
+       "id": "remove-both-then",
+       "label": "Remove both, then assess the floor below"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "air",
+     "prompt": "How is the air set while you remove contaminated material?",
+     "options": [
+      {
+       "id": "fast-air-movers",
+       "label": "Fast air movers to dry it quickly"
+      },
+      {
+       "id": "open-windows-doors",
+       "label": "Open the windows and doors"
+      },
+      {
+       "id": "negative-pressure-slow",
+       "label": "Negative pressure, slow air over contaminated surfaces"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Containment, disinfection, contents disposal",
+   "evidenceLevel": "indicative"
+  },
+  "SW2": {
+   "scenarioId": "SW2",
+   "houseType": "T1",
+   "title": "Toilet or grey water backflow into a bathroom: Slab-on-ground brick veneer project home",
+   "family": "sewage",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Toilet or grey water backflow into a bathroom.",
+    "Affected: Bathroom floor and porous materials.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": null,
+    "acceptedCategories": [
+     2,
+     3
+    ],
+    "acceptedClasses": null,
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 2 or Category 3. The catalogue writes it as: Cat 2 to 3."
+   },
+   "decisions": [
+    {
+     "id": "category",
+     "prompt": "Water came back from beyond the toilet trap. Which Category?",
+     "options": [
+      {
+       "id": "1",
+       "label": "1"
+      },
+      {
+       "id": "3",
+       "label": "3"
+      },
+      {
+       "id": "2",
+       "label": "2"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "debris",
+     "prompt": "Bagged contaminated waste must pass through the clean hallway.",
+     "options": [
+      {
+       "id": "double-bag",
+       "label": "Double-bag it"
+      },
+      {
+       "id": "one-bag",
+       "label": "One bag"
+      },
+      {
+       "id": "carry-unbagged-quick",
+       "label": "Carry it unbagged, it is quick"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Remove porous materials",
+   "evidenceLevel": "indicative"
+  },
+  "SW3": {
+   "scenarioId": "SW3",
+   "houseType": "T1",
+   "title": "Septic system failure on a rural block: Slab-on-ground brick veneer project home",
+   "family": "sewage",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Septic system failure on a rural block.",
+    "Affected: Ground floor and groundwater.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": null,
+    "acceptedCategories": [
+     3
+    ],
+    "acceptedClasses": null,
+    "correct": false,
+    "why": "Category 1 is wrong: this job is Category 3. The catalogue writes it as: Cat 3."
+   },
+   "decisions": [
+    {
+     "id": "source",
+     "prompt": "What comes before cleaning?",
+     "options": [
+      {
+       "id": "clean-first",
+       "label": "Clean first"
+      },
+      {
+       "id": "start-drying",
+       "label": "Start drying"
+      },
+      {
+       "id": "stop-source-licensed",
+       "label": "Stop the source: a licensed plumber fixes the septic system"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "ppe",
+     "prompt": "What do you wear?",
+     "options": [
+      {
+       "id": "respirator-eye-protection",
+       "label": "Respirator, eye protection, coveralls with hood and booties, gloves and boots"
+      },
+      {
+       "id": "gloves-only",
+       "label": "Gloves only"
+      },
+      {
+       "id": "nothing-extra",
+       "label": "Nothing extra"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Stop the source; sanitise",
+   "evidenceLevel": "indicative"
+  },
+  "HS1": {
+   "scenarioId": "HS1",
+   "houseType": "T1",
+   "title": "Hoarded house with water damage: Slab-on-ground brick veneer project home",
+   "family": "hoarding",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Hoarded house with water damage.",
+    "Affected: Fire load, blocked exits, pests, floor load.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "STRUC",
+     "PPE"
+    ],
+    "missed": [
+     "STRUC",
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Structural check. Wet or burnt ceilings, floors and roofs can fail; treat the load path as unknown until assessed. PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "access",
+     "prompt": "Exits are blocked and the floors are piled high.",
+     "options": [
+      {
+       "id": "dig-straight-through",
+       "label": "Dig straight through to the leak"
+      },
+      {
+       "id": "start-drying-around",
+       "label": "Start drying around the piles"
+      },
+      {
+       "id": "make-safe-access",
+       "label": "Make safe access first: clear an exit path and check hazards and floor load"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "person",
+     "prompt": "The occupant is distressed about losing things.",
+     "options": [
+      {
+       "id": "treat-them-respect",
+       "label": "Treat them with respect, agree in writing what goes, and offer a referral to support services"
+      },
+      {
+       "id": "throw-everything-out",
+       "label": "Throw everything out to finish faster"
+      },
+      {
+       "id": "leave-without-talking",
+       "label": "Leave without talking"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Safe access, triage, mental health referral",
+   "evidenceLevel": "indicative"
+  },
+  "HS2": {
+   "scenarioId": "HS2",
+   "houseType": "T1",
+   "title": "Squalor with sewage: Slab-on-ground brick veneer project home",
+   "family": "hoarding",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Squalor with sewage.",
+    "Affected: Pests, faecal contamination.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "category",
+     "prompt": "Sewage has been on the floors for months. Which Category?",
+     "options": [
+      {
+       "id": "1",
+       "label": "1"
+      },
+      {
+       "id": "2",
+       "label": "2"
+      },
+      {
+       "id": "3",
+       "label": "3"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "pests",
+     "prompt": "Rats and cockroaches are everywhere.",
+     "options": [
+      {
+       "id": "arrange-pest-control",
+       "label": "Arrange pest control before or with the clean"
+      },
+      {
+       "id": "start-cleaning-they",
+       "label": "Start cleaning, they will leave"
+      },
+      {
+       "id": "ignore-them",
+       "label": "Ignore them"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Pest control; staged clean; waste",
+   "evidenceLevel": "indicative"
+  },
+  "CL1": {
+   "scenarioId": "CL1",
+   "houseType": "T1",
+   "title": "Former methamphetamine lab, police released: Slab-on-ground brick veneer project home",
+   "family": "clandestine-lab",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Former methamphetamine lab, police released.",
+    "Affected: Corrosives and drug residues on surfaces.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE",
+     "TRADE",
+     "POLICE",
+     "WASTE"
+    ],
+    "missed": [
+     "PPE",
+     "TRADE",
+     "POLICE",
+     "WASTE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 4 of 4: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours. Police release. Never enter before the police have released the scene. Waste classified. This waste is classified under state EPA rules and cannot go in a skip."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "test",
+     "prompt": "Who does the first testing?",
+     "options": [
+      {
+       "id": "quick-wipe-kit",
+       "label": "You, with a quick wipe kit"
+      },
+      {
+       "id": "independent-specialist-wipe",
+       "label": "An independent specialist, with wipe samples sent to a NATA-accredited lab"
+      },
+      {
+       "id": "nobody-police-already",
+       "label": "Nobody, the police already know"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "clear",
+     "prompt": "You have cleaned. How is the house cleared for people to live in?",
+     "options": [
+      {
+       "id": "looks-smells-clean",
+       "label": "It looks and smells clean"
+      },
+      {
+       "id": "independent-sampling-lab",
+       "label": "Independent sampling with lab results against the legal limit"
+      },
+      {
+       "id": "own-quick-wipe",
+       "label": "Your own quick wipe test"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Testing, containment, removal, clearance sampling",
+   "evidenceLevel": "indicative"
+  },
+  "CL2": {
+   "scenarioId": "CL2",
+   "houseType": "T1",
+   "title": "Rental where occupants smoked methamphetamine: Slab-on-ground brick veneer project home",
+   "family": "clandestine-lab",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Rental where occupants smoked methamphetamine.",
+    "Affected: Smoking residue on surfaces.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "first",
+     "prompt": "The landlord wants it repainted before new tenants. What first?",
+     "options": [
+      {
+       "id": "paint-over",
+       "label": "Paint over it"
+      },
+      {
+       "id": "test-first-find",
+       "label": "Test first to find out what is there and how much"
+      },
+      {
+       "id": "clean-everything-bleach",
+       "label": "Clean everything with bleach"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "hvac",
+     "prompt": "The house has ducted heating. What happens to it?",
+     "options": [
+      {
+       "id": "run-air-house",
+       "label": "Run it to air the house out"
+      },
+      {
+       "id": "leave",
+       "label": "Leave it as is"
+      },
+      {
+       "id": "shut-down-until",
+       "label": "Shut it down until it is checked; replace contaminated duct lining"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Test first; clean or strip",
+   "evidenceLevel": "indicative"
+  },
+  "AS1": {
+   "scenarioId": "AS1",
+   "houseType": "T2",
+   "title": "Fibro disturbed during a water-damage strip-out: Post-war to 1980s brick veneer cottage",
+   "family": "asbestos",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Fibro disturbed during a water-damage strip-out.",
+    "Affected: Broken or cut asbestos-cement sheet.",
+    "The house: Post-war to 1980s brick veneer cottage, built 1945 to 1989. Storeys: 1.",
+    "Floor: Timber subfloor on piers, or slab. Walls: Brick veneer: 110 mm brick, cavity, hardwood stud. Linings: Plasterboard; fibro sheet in wet areas. Roof: Terracotta or concrete tile."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ASB",
+     "LEAD"
+    ],
+    "missed": [
+     "ASB",
+     "LEAD"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "stop",
+     "prompt": "A worker has cut through a fibro sheet in a 1970s house.",
+     "options": [
+      {
+       "id": "keep-going-one",
+       "label": "Keep going, it is one sheet"
+      },
+      {
+       "id": "stop-work-keep",
+       "label": "Stop work, keep people out, do not sweep; have it tested and removed safely, by a licensed removalist where the law requires"
+      },
+      {
+       "id": "wet-keep-cutting",
+       "label": "Wet it and keep cutting"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "test",
+     "prompt": "You are about to strip the next room.",
+     "options": [
+      {
+       "id": "assume-fine",
+       "label": "Assume it is fine"
+      },
+      {
+       "id": "test-suspect-materials",
+       "label": "Test suspect materials before cutting"
+      },
+      {
+       "id": "ask-owner-if",
+       "label": "Ask the owner if it has asbestos"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Stop work, assess, licensed removal where required",
+   "evidenceLevel": "indicative"
+  },
+  "AS2": {
+   "scenarioId": "AS2",
+   "houseType": "T2",
+   "title": "Vinyl floor tiles under a flooded floor: Post-war to 1980s brick veneer cottage",
+   "family": "asbestos",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Vinyl floor tiles under a flooded floor.",
+    "Affected: Vinyl tiles and adhesive.",
+    "The house: Post-war to 1980s brick veneer cottage, built 1945 to 1989. Storeys: 1.",
+    "Floor: Timber subfloor on piers, or slab. Walls: Brick veneer: 110 mm brick, cavity, hardwood stud. Linings: Plasterboard; fibro sheet in wet areas. Roof: Terracotta or concrete tile."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ASB",
+     "LEAD"
+    ],
+    "missed": [
+     "ASB",
+     "LEAD"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Asbestos presumed. A building from before 1990 is presumed to contain asbestos until tested; do not cut, break or sand. Lead paint presumed. Older painted surfaces may contain lead; do not sand or strip them without controls."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "lift",
+     "prompt": "Old vinyl tiles are lifting under the wet floor.",
+     "options": [
+      {
+       "id": "scrape-them-up",
+       "label": "Scrape them up to dry the slab"
+      },
+      {
+       "id": "pull-them-up",
+       "label": "Pull them up dry"
+      },
+      {
+       "id": "test-tiles-adhesive",
+       "label": "Test the tiles and the adhesive before lifting"
+      }
+     ],
+     "call": null
+    },
+    {
+     "id": "positive",
+     "prompt": "The test is positive. How do you dry the floor?",
+     "options": [
+      {
+       "id": "dry-without-disturbing",
+       "label": "Dry without disturbing them, or a licensed removalist removes them first"
+      },
+      {
+       "id": "lift-tiles-yourself",
+       "label": "Lift the tiles yourself, carefully"
+      },
+      {
+       "id": "sand-them-flat",
+       "label": "Sand them flat"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": "Test before lifting",
+   "evidenceLevel": "indicative"
+  }
+ }
+}

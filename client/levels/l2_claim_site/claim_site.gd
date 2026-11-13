@@ -493,8 +493,9 @@ func refresh() -> Dictionary:
 ## on screen and decides what happens; a stale revision is refused there, never merged here.
 ## A choice the service does not take is said on the card (release review of 044fa91, P1-FAILED-CLAIM-DECISION-SILENT).
 func choose(option_id: String) -> Dictionary:
+	var token := _panel.begin_send()
 	var r: Dictionary = await _client.send(decision_command(option_id, _shown_revision))
-	_panel.show_send_result(r)
+	_panel.show_send_result(token, r)
 	return r
 
 
@@ -505,13 +506,17 @@ static func decision_command(option_id: String, revision: int) -> Dictionary:
 
 ## B1: a person called the water's Category on a built job. The service judges the call; the card shows its verdict.
 func call_category(category: int) -> Dictionary:
+	var token := _panel.begin_send()
 	var r: Dictionary = await _client.send(RWTypes.call_category("ui-call-%d-%d" % [_shown_revision, category], _shown_revision, category))
-	_panel.show_send_result(r)
+	_panel.show_send_result(token, r)
 	return r
 
 
 func _show(state: Dictionary) -> void:
-	_shown_revision = int(state.get("revision", 0))
+	var revision := int(state.get("revision", 0))
+	if revision != _shown_revision:
+		_panel.state_moved()
+	_shown_revision = revision
 	_hud.show_state(state)
 	var claim: Variant = state.get("claim")
 	_panel.show_claim(claim if typeof(claim) == TYPE_DICTIONARY else {})

@@ -64,7 +64,7 @@ func test_decisions_follow_the_water_call_and_send_once() -> void:
 	b.decision_buttons[0].pressed.emit()
 	assert_array(sent).is_equal([[String(open.decisions[0].id), String(open.decisions[0].options[1].id)]])
 	# No answer: the person may call again.
-	b.show_send_result({"ok": false, "status": 0})
+	b.show_send_result(b.sent_token(), {"ok": false, "status": 0})
 	assert_bool(b.decision_buttons[0].disabled).is_false()
 	b.decision_buttons[0].pressed.emit()
 	assert_int(sent.size()).is_equal(2)

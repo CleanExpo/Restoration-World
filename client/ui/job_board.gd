@@ -53,7 +53,7 @@ var _job: Variant = null
 ## The completed job the person has closed; the board shows again until the next job starts.
 var _closed := ""
 ## One command at a time: set when a command is sent, cleared by a new state or a failed send.
-var _sent := false
+var _gate := RWSendGate.new()
 
 
 func _init() -> void:
@@ -173,7 +173,7 @@ func show_state(state: Dictionary) -> void:
 		_library = library
 		_fill_library()
 	if var_to_str(state.get("job")) != var_to_str(_job):
-		_sent = false
+		_gate.clear()
 	_job = state.get("job")
 	var on_site: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stage") == RWTypes.JOBSTAGE_ON_SITE
 	if on_site:
@@ -189,11 +189,20 @@ func show_state(state: Dictionary) -> void:
 	_apply_sent()
 
 
-## A failed send lets the person try again; a successful one waits for the new state.
-func show_send_result(r: Dictionary) -> void:
+## A failed send lets the person try again; a successful one waits for the new state. `token` names the request the
+## answer belongs to (sent_token() when it was made): an answer to an older request, or one that arrives after a new
+## job state cleared the gate, changes nothing (review of 83e2f21: an older failed reply unlocked a newer request).
+func show_send_result(token: int, r: Dictionary) -> void:
+	if not _gate.is_current(token):
+		return
 	if not r.get("ok", false):
-		_sent = false
+		_gate.clear()
 		_apply_sent()
+
+
+## The token of the request this board has out, or 0. The sender reads it when the request is made.
+func sent_token() -> int:
+	return _gate.active()
 
 
 func _key(job: Dictionary) -> String:
@@ -266,7 +275,7 @@ func _show_house() -> void:
 	var h := _house(String(house_pick.get_item_metadata(house_pick.selected))) if house_pick.selected >= 0 else {}
 	house_info.text = "" if h.is_empty() else "Built %s. Storeys: %s. Floor: %s. Walls: %s. Roof: %s." % [
 		h.get("era"), h.get("storeys"), h.get("floor"), h.get("walls"), h.get("roof")]
-	start_button.disabled = h.is_empty() or _sent
+	start_button.disabled = h.is_empty() or _gate.is_out()
 
 
 func _show_job(job: Dictionary) -> void:
@@ -349,59 +358,59 @@ func _show_decisions(decisions: Array, can_call: bool) -> void:
 func _apply_sent() -> void:
 	var stops_open: bool = typeof(_job) == TYPE_DICTIONARY and _job.get("stopsCall") == null
 	for id in stop_boxes:
-		(stop_boxes[id] as CheckBox).disabled = _sent or not stops_open
-	stops_button.disabled = _sent
-	water_button.disabled = _sent
+		(stop_boxes[id] as CheckBox).disabled = _gate.is_out() or not stops_open
+	stops_button.disabled = _gate.is_out()
+	water_button.disabled = _gate.is_out()
 	for b in decision_buttons:
-		b.disabled = _sent
-	finish_button.disabled = _sent
-	start_button.disabled = _sent or house_pick.selected < 0
+		b.disabled = _gate.is_out()
+	finish_button.disabled = _gate.is_out()
+	start_button.disabled = _gate.is_out() or house_pick.selected < 0
 
 
 func _on_start() -> void:
-	if _sent or house_pick.selected < 0:
+	if _gate.is_out() or house_pick.selected < 0:
 		return
 	var x := _scenario()
 	if x.is_empty():
 		return
-	_sent = true
+	_gate.begin()
 	_apply_sent()
 	start_requested.emit(String(x.get("id")), String(house_pick.get_item_metadata(house_pick.selected)))
 
 
 func _on_stops() -> void:
-	if _sent:
+	if _gate.is_out():
 		return
 	var called: Array = []
 	for id in stop_boxes:
 		if (stop_boxes[id] as CheckBox).button_pressed:
 			called.append(id)
-	_sent = true
+	_gate.begin()
 	_apply_sent()
 	stops_called.emit(called)
 
 
 func _on_water() -> void:
-	if _sent:
+	if _gate.is_out():
 		return
-	_sent = true
+	_gate.begin()
 	_apply_sent()
 	var water_class: Variant = int(class_pick.get_item_metadata(class_pick.selected)) if class_pick.visible else null
 	water_called.emit(int(category_pick.get_item_metadata(category_pick.selected)), water_class)
 
 
 func _on_decision(decision_id: String, option_id: String) -> void:
-	if _sent:
+	if _gate.is_out():
 		return
-	_sent = true
+	_gate.begin()
 	_apply_sent()
 	decision_called.emit(decision_id, option_id)
 
 
 func _on_finish() -> void:
-	if _sent:
+	if _gate.is_out():
 		return
-	_sent = true
+	_gate.begin()
 	_apply_sent()
 	finish_requested.emit()
 

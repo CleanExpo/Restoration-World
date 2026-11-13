@@ -74,18 +74,18 @@ func _ready() -> void:
 	_board = RWJobBoard.new()
 	add_child(_board)
 	_board.start_requested.connect(func(scenario_id: String, house_type: String) -> void:
-		_board.show_send_result(await send_play(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
-			scenario_id, house_type))))
+		_send_board(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
+			scenario_id, house_type)))
 	_board.stops_called.connect(func(stops: Array) -> void:
-		_board.show_send_result(await send_play(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops))))
+		_send_board(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops)))
 	_board.water_called.connect(func(category: int, water_class: Variant) -> void:
-		_board.show_send_result(await send_play(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
-			category, water_class))))
+		_send_board(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
+			category, water_class)))
 	_board.decision_called.connect(func(decision_id: String, option_id: String) -> void:
-		_board.show_send_result(await send_play(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
-			decision_id, option_id))))
+		_send_board(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
+			decision_id, option_id)))
 	_board.finish_requested.connect(func() -> void:
-		_board.show_send_result(await send_play(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision()))))
+		_send_board(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision())))
 	_client.refresh()
 
 
@@ -113,6 +113,13 @@ func _on_state(state: Dictionary) -> void:
 		_play.show_refusal("", "")
 	_play.show_state(state, _views[shown_level()])
 	_board.show_state(state)
+
+
+## Sends one job-board command and hands the answer back to the board with the token of the request that asked for
+## it, so an answer that arrives out of order cannot unlock a newer request (review of 83e2f21).
+func _send_board(command: Dictionary) -> void:
+	var token := _board.sent_token()
+	_board.show_send_result(token, await send_play(command))
 
 
 ## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code

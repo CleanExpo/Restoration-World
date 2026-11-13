@@ -98,7 +98,7 @@ func test_card_asks_for_the_stops_first_and_sends_the_ticked_ones_once() -> void
 	b.stops_button.pressed.emit()
 	assert_array(sent).is_equal([["ELEC", "PPE"]])
 	# No answer: the person may call again.
-	b.show_send_result({"ok": false, "status": 0})
+	b.show_send_result(b.sent_token(), {"ok": false, "status": 0})
 	assert_bool(b.stops_button.disabled).is_false()
 	b.stops_button.pressed.emit()
 	assert_int(sent.size()).is_equal(2)

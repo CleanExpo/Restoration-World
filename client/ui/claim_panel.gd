@@ -49,6 +49,8 @@ var _rows: Array = []
 var _needs_call := false
 ## True from a call's press until the service answers or refuses it, so one press sends one call.
 var _call_sent := false
+## Which request from this card is out (a choice or the Category call): an answer applies only to that one.
+var _gate := RWSendGate.new()
 var _call_box: VBoxContainer
 ## The three Category buttons, built once (Category 1, 2, 3 in order).
 var _call_buttons: Array[Button] = []
@@ -182,7 +184,12 @@ func show_claim(claim: Dictionary) -> void:
 
 ## Shows what became of a choice. No answer or a server error reads differently from a refusal (the service names its
 ## code); the rows stay choosable, so the person can choose again.
-func show_send_result(r: Dictionary) -> void:
+## `token` names the request the answer belongs to (begin_send() when it was made): an answer to an older request, or
+## one that arrives after the screen moved on, changes nothing (review of 83e2f21).
+func show_send_result(token: int, r: Dictionary) -> void:
+	if not _gate.is_current(token):
+		return
+	_gate.clear()
 	var status := int(r.get("status", 0))
 	var body: Variant = r.get("body")
 	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
@@ -198,6 +205,20 @@ func show_send_result(r: Dictionary) -> void:
 	else:
 		_notice.text = "The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
 			status, (", " + code) if code != "" else ""]
+
+
+## Starts a request from this card and returns its token; the sender passes it back with the answer.
+func begin_send() -> int:
+	return _gate.begin()
+
+
+## The screen shows a newer revision: an answer to a request made before it no longer applies, and a Category call
+## that was out may be made again (the service refuses a repeat it already took).
+func state_moved() -> void:
+	_gate.clear()
+	if _call_sent:
+		_call_sent = false
+		_apply_choosable()
 
 
 ## Whether the service answers. While it does not, the card keeps the last state and takes no choice.

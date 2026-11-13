@@ -10,6 +10,8 @@ extends SceneTree
 ##   3. the closed world: RWRenderProfile.manifest of the whole home base, byte for byte against the committed
 ##      harness/expected/render_manifest_<profile>.txt. Every render-affecting node anywhere in the tree is in it, so a
 ##      node the profile does not list fails (release review of 0f47964, P1: a nested second environment had passed).
+##      It also names every switched-off node and every node above a render node (release review of 9048b9a, P1:
+##      hiding the world had passed). Named limit: where visible meshes sit; the scene audit owns that.
 ## --control then plants faults in the live tree, one at a time, and each must fail check 3 (and check 1 or 2 where
 ## named); the tree is restored after each, and the manifest must match again at the end.
 ## Exit 0 = pass, 1 = a check failed or a control was not caught, 2 = could not run.
@@ -126,6 +128,23 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 			return func() -> void: cam.environment = null],
 		["the sun taken away", func() -> Callable: return _detach(home.get_node("Sun"))],
 		["the environment taken away", func() -> Callable: return _detach(home.get_node("Environment"))],
+		["the world hidden (visible = false on World)", func() -> Callable:
+			world.visible = false
+			return func() -> void: world.visible = true],
+		["the home base hidden", func() -> Callable:
+			(home as Node3D).visible = false
+			return func() -> void: (home as Node3D).visible = true],
+		["the home base moved 1 m", func() -> Callable:
+			(home as Node3D).position.x += 1.0
+			return func() -> void: (home as Node3D).position.x -= 1.0],
+		["the sun hidden", func() -> Callable:
+			var sun := home.get_node("Sun") as Node3D
+			sun.visible = false
+			return func() -> void: sun.visible = true],
+		["a model hidden deep inside the world", func() -> Callable:
+			var was := (deep as Node3D).visible
+			(deep as Node3D).visible = not was
+			return func() -> void: (deep as Node3D).visible = was],
 		["the sun's energy changed", func() -> Callable:
 			var sun := home.get_node("Sun") as DirectionalLight3D
 			var was := sun.light_energy

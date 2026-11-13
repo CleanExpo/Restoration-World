@@ -69,10 +69,40 @@ func test_manifest_writes_down_an_unknown_class() -> void:
 	holder.name = "Holder"
 	root.add_child(holder)
 	holder.add_child(p)
-	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nHolder/Sparks GPUParticles3D\n")
+	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nnode Holder/Sparks GPUParticles3D\n")
 
 
 ## Rounding writes -0 as 0, so a value that crosses zero by a rounding error does not change the manifest.
 func test_manifest_numbers_do_not_print_negative_zero() -> void:
 	assert_str(RWRenderProfile._f(-0.0001)).is_equal("0.000")
 	assert_str(RWRenderProfile._f(1.23456)).is_equal("1.235")
+
+
+## A switched-off node of any class is written down, inert ones included, and so is every node above a render node.
+## A generated name ("@Class@n") is written as its child index, so the manifest does not depend on a counter.
+func test_manifest_writes_down_hidden_nodes_and_render_parents() -> void:
+	var root := auto_free(Node3D.new()) as Node3D
+	var vp := auto_free(SubViewport.new()) as SubViewport
+	var world := Node3D.new()
+	world.name = "World"
+	root.add_child(world)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Wall"
+	world.add_child(mesh)
+	var light := OmniLight3D.new()
+	light.name = "Lamp"
+	world.add_child(light)
+	var unnamed := Node3D.new()
+	world.add_child(unnamed)  # Godot names it "@Node3D@<n>"
+	var before := RWRenderProfile.manifest(root, vp, "mobile")
+	assert_str(before).contains("\nparent World Node3D transform=")
+	assert_str(before).contains("\nparent . Node3D transform=")
+	assert_str(before).not_contains("hidden")
+	mesh.visible = false
+	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nhidden World/Wall MeshInstance3D\n")
+	mesh.visible = true
+	unnamed.visible = false
+	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nhidden World/#2 Node3D\n")
+	unnamed.visible = true
+	world.position.x = 1.0
+	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).is_not_equal(before)

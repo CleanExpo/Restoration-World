@@ -98,19 +98,28 @@ const INERT_CLASSES := [
 ]
 
 
-## Every node at or under `root`, internal children included, whose exact class is not in INERT_CLASSES, in tree order.
-## The one walker: live_setup and manifest both read the scene through it, so neither can look at less of it.
-static func render_nodes(root: Node) -> Array[Node]:
+## Every node at or under `root`, internal children included, in tree order. The one tree walk: render_nodes and the
+## manifest's hidden and parent lines all read the tree through it, so none of them can look at less of it.
+static func tree_nodes(root: Node) -> Array[Node]:
 	var out: Array[Node] = []
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
-		if not INERT_CLASSES.has(n.get_class()):
-			out.append(n)
+		out.append(n)
 		var kids := n.get_children(true)
 		kids.reverse()
 		for c in kids:
 			stack.append(c)
+	return out
+
+
+## Every node of tree_nodes(root) whose exact class is not in INERT_CLASSES, in tree order. live_setup and manifest
+## both read the render-affecting nodes through it.
+static func render_nodes(root: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for n in tree_nodes(root):
+		if not INERT_CLASSES.has(n.get_class()):
+			out.append(n)
 	return out
 
 
@@ -133,14 +142,36 @@ static func expected_manifest_path(profile: String) -> String:
 	return "res://harness/expected/render_manifest_%s.txt" % profile
 
 
-## The closed-world statement of what renders: the renderer, the viewport's anti-aliasing, then one line per
-## render-affecting node under `root` (render_nodes) with its path, exact class and render properties, sorted. A node of
-## a class this function has no property list for is still written down, by path and class, so it cannot pass unseen.
+## The closed-world statement of what renders, one sorted line each:
+## - "renderer <method>" and the viewport's anti-aliasing;
+## - "node": every render-affecting node under `root` (render_nodes) with its path, exact class and render properties.
+##   A node of a class this function has no property list for is still written down, by path and class;
+## - "hidden": every node of any class, inert ones included, that is switched off (visible = false on a Node3D,
+##   CanvasItem or CanvasLayer), so hiding the world or a render node changes the manifest;
+## - "parent": every node above a render node, up to and including `root`, with its local transform and visibility, so
+##   moving or hiding what a render node hangs from changes the manifest.
+## Named limit: where meshes and other inert nodes sit, when they are visible and are not above a render node, is not in
+## the manifest; the scene audit (harness/scene_audit.gd) is the named owner of mesh placement.
 ## harness/profile_live_check.gd compares this byte for byte with expected_manifest_path(profile).
 static func manifest(root: Node, viewport: Viewport, renderer: String) -> String:
 	var lines: Array[String] = []
+	var parents := {}
 	for n in render_nodes(root):
-		lines.append(_manifest_line(root, n))
+		lines.append("node " + _manifest_line(root, n))
+		if n != root:
+			var a := n.get_parent()
+			while a != null:
+				parents[a] = true
+				if a == root:
+					break
+				a = a.get_parent()
+	for n in tree_nodes(root):
+		if _switched_off(n):
+			lines.append("hidden %s %s" % [_path(root, n), n.get_class()])
+	for a in parents:
+		var node := a as Node
+		var xf := _xf((node as Node3D).transform) if node is Node3D else "-"
+		lines.append("parent %s %s transform=%s visible=%s" % [_path(root, node), node.get_class(), xf, not _switched_off(node)])
 	lines.sort()
 	var head: Array[String] = [
 		"renderer %s" % renderer,
@@ -149,8 +180,32 @@ static func manifest(root: Node, viewport: Viewport, renderer: String) -> String
 	return "\n".join(PackedStringArray(head + lines)) + "\n"
 
 
+static func _switched_off(n: Node) -> bool:
+	if n is Node3D:
+		return not (n as Node3D).visible
+	if n is CanvasItem:
+		return not (n as CanvasItem).visible
+	if n is CanvasLayer:
+		return not (n as CanvasLayer).visible
+	return false
+
+
+## A node's path from `root`. A name Godot generated ("@Class@<counter>") depends on how many unnamed nodes were made
+## before it, so that segment is written as "#<child index>" instead, which only depends on the tree.
+static func _path(root: Node, n: Node) -> String:
+	if n == root:
+		return "."
+	var parts: Array[String] = []
+	var at := n
+	while at != root and at != null:
+		var name := String(at.name)
+		parts.push_front("#%d" % at.get_index(true) if name.begins_with("@") else name)
+		at = at.get_parent()
+	return "/".join(PackedStringArray(parts))
+
+
 static func _manifest_line(root: Node, n: Node) -> String:
-	var path := "." if n == root else String(root.get_path_to(n))
+	var path := _path(root, n)
 	var props := ""
 	if n is WorldEnvironment:
 		var we := n as WorldEnvironment

@@ -118,13 +118,31 @@ const VIEWS := {
 	"office-eye": [Vector3(3.6, 1.55, 3.6), Vector3(0.6, 0.9, 0.8), 65.0],
 	"bay-eye": [Vector3(4.6, 1.6, 3.7), Vector3(7.6, 0.9, 0.9), 65.0],
 }
-## The rooms a reflection probe covers in the mobile render profile (RWRenderProfile): [centre, size] in metres, walls 3 m.
-const PROBE_ROOMS := {
-	"office": [Vector3(2.0, 1.5, 2.0), Vector3(4.0, 3.0, 4.0)],
-	"equipment-bay": [Vector3(6.0, 1.5, 2.0), Vector3(4.0, 3.0, 4.0)],
-	"dispatch": [Vector3(2.0, 1.5, 5.0), Vector3(4.0, 3.0, 2.0)],
-	"drying-storage": [Vector3(6.0, 1.5, 5.0), Vector3(4.0, 3.0, 2.0)],
-}
+## Wall height in metres (the kit's walls).
+const WALL_HEIGHT := 3.0
+
+
+## The rooms of the building, read from the plan above: every area all of whose floor cells have a ceiling in ROOF (the
+## vehicle area is an open slab, so it is not one), with the room's box: its 2 m floor cells, from the floor to the top of
+## the walls. A render profile with reflection probes places one per room, on exactly this box (RWRenderProfile).
+static func roofed_rooms() -> Dictionary:
+	var ceiling := {}
+	for piece in ROOF:
+		if piece[0] == "ceiling_2x2.glb":
+			ceiling[Vector2i(piece[1], piece[2])] = true
+	var out := {}
+	for id in AREAS:
+		var roofed := true
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for cell in AREAS[id]["floors"]:
+			if not ceiling.has(Vector2i(cell[0], cell[1])):
+				roofed = false
+			lo = Vector2(minf(lo.x, cell[0] - 1.0), minf(lo.y, cell[1] - 1.0))
+			hi = Vector2(maxf(hi.x, cell[0] + 1.0), maxf(hi.y, cell[1] + 1.0))
+		if roofed:
+			out[id] = AABB(Vector3(lo.x, 0.0, lo.y), Vector3(hi.x - lo.x, WALL_HEIGHT, hi.y - lo.y))
+	return out
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -176,9 +194,9 @@ func set_active(on: bool) -> void:
 
 
 ## Everything a render profile (RWRenderProfile) changes on the home base, in one place: attaches its environment and its
-## reflection probes and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile; the look
-## audit (harness/look_audit.gd) calls it for every profile and checks what it attached (RWRenderProfile.live_setup), and
-## tests/test_render_profile.gd checks what _ready attached.
+## reflection probes and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile. What
+## it attached is compared with the profile by RWRenderProfile.live_findings: the look audit (harness/look_audit.gd)
+## calls this for every profile, and harness/profile_live_check.gd checks what _ready attached under each renderer.
 func apply_render_profile(profile: String, viewport: Viewport) -> void:
 	add_child(build_environment(profile))
 	for probe in build_reflection_probes(profile):
@@ -195,17 +213,20 @@ static func build_environment(profile: String = RWRenderProfile.active()) -> Wor
 	return env
 
 
-## One interior, box-projected reflection probe per room in a profile that places probes (mobile, part of its baked-light
-## stand-in); none in the desktop profile, whose look SDFGI carries. Updated once: the rooms do not move.
+## One interior, box-projected reflection probe per room (roofed_rooms), on the room's box, in a profile that places
+## probes (mobile, part of its baked-light stand-in); none in the desktop profile, whose look SDFGI carries. Updated once:
+## the rooms do not move.
 static func build_reflection_probes(profile: String = RWRenderProfile.active()) -> Array[ReflectionProbe]:
 	var out: Array[ReflectionProbe] = []
 	if not RWRenderProfile.PROFILES[profile]["reflection_probes"]:
 		return out
-	for room in PROBE_ROOMS:
+	var rooms := roofed_rooms()
+	for room in rooms:
+		var box: AABB = rooms[room]
 		var probe := ReflectionProbe.new()
 		probe.name = "Probe_" + String(room)
-		probe.position = PROBE_ROOMS[room][0]
-		probe.size = PROBE_ROOMS[room][1]
+		probe.position = box.get_center()
+		probe.size = box.size
 		probe.interior = true
 		probe.box_projection = true
 		probe.update_mode = ReflectionProbe.UPDATE_ONCE

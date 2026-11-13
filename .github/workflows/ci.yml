@@ -46,6 +46,13 @@ jobs:
       - name: Look audit
         run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
 
+      # The home base's own _ready under each renderer, compared exactly with its render profile (docs/PLAN.md).
+      - name: Render profile on the live home base (Forward+)
+        run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop'
+
+      - name: Render profile on the live home base (Mobile renderer)
+        run: '"$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile'
+
       - name: UI audit (buttons, decision card, play controls)
         run: '"$GODOT" --headless --path client --script res://harness/ui_audit.gd -- --control'
 

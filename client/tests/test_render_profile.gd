@@ -1,27 +1,24 @@
 extends GdUnitTestSuite
-## Render profiles on the live home base (docs/PLAN.md, "Render profiles"). The look audit checks every profile through
-## RWHomeBase.apply_render_profile; this checks that the home base's own _ready applies the running renderer's profile,
-## read back from the live scene through RWRenderProfile.live_setup (release review of e6b0ea3, P1).
-
-const HOME_SCENE := "res://levels/l1_home_base/home_base.tscn"
+## Render profiles (docs/PLAN.md, "Render profiles"). The look audit compares what RWHomeBase.apply_render_profile attaches
+## with every profile, and harness/profile_live_check.gd compares what _ready attaches under each renderer, both through
+## RWRenderProfile.live_findings against RWHomeBase.roofed_rooms. These pin the two things both of them trust.
 
 
-func test_home_base_ready_applies_the_running_profile() -> void:
-	var profile := RWRenderProfile.active()
-	var spec: Dictionary = RWRenderProfile.PROFILES[profile]
-	var home := (load(HOME_SCENE) as PackedScene).instantiate() as RWHomeBase
-	add_child(home)
-	var live := RWRenderProfile.live_setup(home, home.get_viewport())
-	var envs: Array = live["environments"]
-	assert_int(envs.size()).override_failure_message("the home base attached %d environments, not 1" % envs.size()).is_equal(1)
-	if envs.size() == 1:
-		assert_str((envs[0] as Environment).resource_path).is_equal(String(spec["environment"]))
-	var want_probes := RWHomeBase.PROBE_ROOMS.size() if spec["reflection_probes"] else 0
-	assert_int((live["probes"] as Array).size()).override_failure_message(
-		"the home base attached %d reflection probes in the %s profile, not %d" % [(live["probes"] as Array).size(), profile, want_probes]
-	).is_equal(want_probes)
-	assert_int(live["msaa_3d"]).is_equal(int(spec["msaa_3d"]))
-	home.free()
+## The rooms are the four rooms under the ceiling, each on its own floor area, written out by hand from the plan
+## (home_base.gd AREAS and ROOF), so a fault in roofed_rooms() cannot move the builder and the checks together.
+func test_roofed_rooms_are_the_four_rooms_under_the_ceiling() -> void:
+	var want := {
+		"office": AABB(Vector3(0, 0, 0), Vector3(4, 3, 4)),
+		"equipment-bay": AABB(Vector3(4, 0, 0), Vector3(4, 3, 4)),
+		"dispatch": AABB(Vector3(0, 0, 4), Vector3(4, 3, 2)),
+		"drying-storage": AABB(Vector3(4, 0, 4), Vector3(4, 3, 2)),
+	}
+	var got := RWHomeBase.roofed_rooms()
+	assert_array(got.keys()).contains_exactly_in_any_order(want.keys())
+	for room in want:
+		var box: Variant = got.get(room)  # a missing room must fail the assertion, not stop the script
+		assert_bool(box is AABB and (box as AABB).is_equal_approx(want[room])).override_failure_message(
+			"room %s is %s, not %s" % [room, box, want[room]]).is_true()
 
 
 func test_live_setup_reads_only_what_a_node_holds() -> void:
@@ -37,4 +34,6 @@ func test_live_setup_reads_only_what_a_node_holds() -> void:
 		node.add_child(probe)
 	var full := RWRenderProfile.live_setup(node, vp)
 	assert_int((full["environments"] as Array).size()).is_equal(1)
-	assert_int((full["probes"] as Array).size()).is_equal(RWHomeBase.PROBE_ROOMS.size())
+	assert_int((full["probes"] as Array).size()).is_equal(4)
+	assert_array(RWRenderProfile.live_findings(full, RWRenderProfile.PROFILES[RWRenderProfile.MOBILE],
+		RWHomeBase.roofed_rooms(), "mobile")).is_empty()

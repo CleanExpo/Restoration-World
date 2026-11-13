@@ -145,10 +145,11 @@ static func roofed_rooms() -> Dictionary:
 	return out
 ## The mobile profile's baked light (RWRenderProfile baked_light "lightmap"): the static geometry saved with its LightmapGI
 ## bake. harness/lightmap_scene.gd writes it from build_world(); tools/bake_home_base_lightmap.py has the Godot editor bake
-## it (docs/PLAN.md). Its sun and sky are there only for the bake: the running scene removes them and adds its own
-## (build_sun, build_environment).
+## it (docs/PLAN.md). Its sun, sky and room ceiling lights are there only for the bake, each named with BAKE_PREFIX: the
+## running scene removes them and adds its own sun and sky (build_sun, build_environment); the ceiling lights live on only
+## in the lightmap.
 const LIGHTMAP_SCENE := "res://levels/l1_home_base/lightmap/home_base_lightmap.tscn"
-const BAKE_ONLY := ["BakeSun", "BakeEnvironment"]
+const BAKE_PREFIX := "Bake"
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -287,8 +288,8 @@ func build_world() -> Node3D:
 	return world
 
 
-## The world for the mobile profile's baked light: the saved, baked geometry (LIGHTMAP_SCENE) without its bake-only sun
-## and sky, plus the area anchors and labels build_world() places. If the saved scene does not load, it reports an error
+## The world for the mobile profile's baked light: the saved, baked geometry (LIGHTMAP_SCENE) without its bake-only sun,
+## sky and ceiling lights, plus the area anchors and labels build_world() places. If the saved scene does not load, it reports an error
 ## and returns build_world(), which holds no LightmapGI, so RWRenderProfile.live_findings fails the profile.
 func build_baked_world() -> Node3D:
 	var packed: PackedScene = load(LIGHTMAP_SCENE) if ResourceLoader.exists(LIGHTMAP_SCENE) else null
@@ -296,10 +297,10 @@ func build_baked_world() -> Node3D:
 		push_error("cannot load the baked home base %s; using the world built in code, without baked light" % LIGHTMAP_SCENE)
 		return build_world()
 	var world: Node3D = packed.instantiate()
-	for bake_only in BAKE_ONLY:
-		var node := world.get_node(bake_only)
-		world.remove_child(node)
-		node.free()
+	for node in world.get_children():
+		if String(node.name).begins_with(BAKE_PREFIX):
+			world.remove_child(node)
+			node.free()
 	for id in AREAS:
 		world.add_child(_area_anchor(id))
 		world.add_child(_area_label(id))

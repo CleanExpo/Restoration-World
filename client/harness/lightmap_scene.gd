@@ -2,7 +2,7 @@ class_name RWLightmapScene
 extends SceneTree
 ## The mobile profile's baked home base (RWRenderProfile baked_light "lightmap", docs/PLAN.md). Writes, from
 ## RWHomeBase.build_world(), the scene the Godot editor bakes: every static piece with a second UV set for the lightmap,
-## the sun and sky the bake needs (RWHomeBase.BAKE_ONLY; the running scene removes them and adds its own) and a
+## the sun, sky and room ceiling lights the bake needs (named with RWHomeBase.BAKE_PREFIX; the running scene removes them) and a
 ## LightmapGI. The area anchors and labels are left out; the running scene adds them (RWHomeBase.build_baked_world).
 ## Running this script only writes the scene (and keeps the current .lmbake). To rebake after the home base changes, run
 ##   python tools/bake_home_base_lightmap.py
@@ -22,6 +22,13 @@ const UNBAKED_KINDS := ["window"]
 ## Light bounces in the bake. The desktop look's SDFGI feeds every bounce back (sdfgi_bounce_feedback 1.0); 8 bounces
 ## carry most of that light into the rooms.
 const BOUNCES := 8
+## One warm ceiling light per roofed room (RWHomeBase.roofed_rooms), baked only: daylight through the windows alone left
+## the office at a mean luminance of 0.21 against 0.37 for the old stand-in (frame comparison, 14 Nov 2026). The light
+## hangs CEILING_DROP_M below the room's top, centred, and reaches ROOM_LIGHT_RANGE_M.
+const ROOM_LIGHT_ENERGY := 1.5
+const ROOM_LIGHT_RANGE_M := 6.0
+const ROOM_LIGHT_COLOR := Color(1.0, 0.92, 0.82)
+const CEILING_DROP_M := 0.3
 
 
 func _init() -> void:
@@ -44,7 +51,7 @@ func _init() -> void:
 	if packed.pack(world) != OK or ResourceSaver.save(packed, SCENE) != OK:
 		printerr("cannot save ", SCENE)
 		code = 1
-	print("lightmap scene: %d pieces, %d meshes, light data %s -> %s" % [world.get_child_count() - 3, meshes.size(),
+	print("lightmap scene: %d pieces, %d meshes, light data %s -> %s" % [world.get_child_count() - 3 - RWHomeBase.roofed_rooms().size(), meshes.size(),
 		data_path if data else "<none: bake it with tools/bake_home_base_lightmap.py>", SCENE])
 	world.free()
 	quit(code)
@@ -93,6 +100,20 @@ static func build(meshes: Dictionary, data: LightmapGIData) -> Node3D:
 	var env := RWHomeBase.build_environment(RWRenderProfile.MOBILE)
 	env.name = "BakeEnvironment"
 	world.add_child(env)
+	var rooms := RWHomeBase.roofed_rooms()
+	var ids := rooms.keys()
+	ids.sort()
+	for room in ids:
+		var box: AABB = rooms[room]
+		var lamp := OmniLight3D.new()
+		lamp.name = RWHomeBase.BAKE_PREFIX + "Light_" + String(room)
+		lamp.position = Vector3(box.get_center().x, box.end.y - CEILING_DROP_M, box.get_center().z)
+		lamp.light_energy = ROOM_LIGHT_ENERGY
+		lamp.light_color = ROOM_LIGHT_COLOR
+		lamp.omni_range = ROOM_LIGHT_RANGE_M
+		lamp.shadow_enabled = true
+		lamp.light_bake_mode = Light3D.BAKE_STATIC
+		world.add_child(lamp)
 	var lm := LightmapGI.new()
 	lm.name = "LightmapGI"
 	lm.quality = LightmapGI.BAKE_QUALITY_MEDIUM
@@ -180,6 +201,9 @@ static func _dump(world: Node, n: Node, out: PackedStringArray, paths: Dictionar
 		var lm := n as LightmapGI
 		s += " q=%d b=%d bie=%s dir=%s int=%s den=%s envm=%d probes=%d" % [lm.quality, lm.bounces,
 			lm.bounce_indirect_energy, lm.directional, lm.interior, lm.use_denoiser, lm.environment_mode, lm.generate_probes_subdiv]
+	if n is OmniLight3D:
+		var o := n as OmniLight3D
+		s += " col=%s e=%s range=%s sh=%s bake=%d" % [o.light_color, o.light_energy, o.omni_range, o.shadow_enabled, o.light_bake_mode]
 	out.append(s)
 	for c in n.get_children():
 		_dump(world, c, out, paths)

@@ -22,3 +22,7 @@ window/size/no_focus.movie=true
 [rendering]
 
 renderer/rendering_method="forward_plus"
+; Render profiles (core/render_profile.gd, docs/PLAN.md): iOS and Android exports and any export preset with the
+; rw_mobile custom feature start Godot's Mobile renderer, and the client then uses the mobile profile.
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.rw_mobile="mobile"

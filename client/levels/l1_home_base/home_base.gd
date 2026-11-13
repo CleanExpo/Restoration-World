@@ -118,7 +118,13 @@ const VIEWS := {
 	"office-eye": [Vector3(3.6, 1.55, 3.6), Vector3(0.6, 0.9, 0.8), 65.0],
 	"bay-eye": [Vector3(4.6, 1.6, 3.7), Vector3(7.6, 0.9, 0.9), 65.0],
 }
-const ENVIRONMENT := "res://assets/environment/training_room_env.tres"
+## The rooms a reflection probe covers in the mobile render profile (RWRenderProfile): [centre, size] in metres, walls 3 m.
+const PROBE_ROOMS := {
+	"office": [Vector3(2.0, 1.5, 2.0), Vector3(4.0, 3.0, 4.0)],
+	"equipment-bay": [Vector3(6.0, 1.5, 2.0), Vector3(4.0, 3.0, 4.0)],
+	"dispatch": [Vector3(2.0, 1.5, 5.0), Vector3(4.0, 3.0, 2.0)],
+	"drying-storage": [Vector3(6.0, 1.5, 5.0), Vector3(4.0, 3.0, 2.0)],
+}
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -138,7 +144,11 @@ var _moving := false
 
 func _ready() -> void:
 	add_child(build_world())
-	add_child(build_environment())
+	var profile := RWRenderProfile.active()
+	add_child(build_environment(profile))
+	for probe in build_reflection_probes(profile):
+		add_child(probe)
+	RWRenderProfile.apply_viewport(get_viewport(), profile)
 	add_child(build_sun())
 	_cam = Camera3D.new()
 	add_child(_cam)
@@ -169,12 +179,31 @@ func set_active(on: bool) -> void:
 		_cam.make_current()
 
 
-## The sky, ambient light, tone map and post effects (R1 lighting pass). The look audit (harness/look_audit.gd) checks it.
-static func build_environment() -> WorldEnvironment:
+## The sky, ambient light, tone map and post effects (R1 lighting pass) of a render profile (RWRenderProfile), by default
+## the one for the running renderer. The look audit (harness/look_audit.gd) checks each profile.
+static func build_environment(profile: String = RWRenderProfile.active()) -> WorldEnvironment:
 	var env := WorldEnvironment.new()
 	env.name = "Environment"
-	env.environment = load(ENVIRONMENT)
+	env.environment = load(RWRenderProfile.PROFILES[profile]["environment"])
 	return env
+
+
+## One interior, box-projected reflection probe per room in a profile that places probes (mobile, part of its baked-light
+## stand-in); none in the desktop profile, whose look SDFGI carries. Updated once: the rooms do not move.
+static func build_reflection_probes(profile: String = RWRenderProfile.active()) -> Array[ReflectionProbe]:
+	var out: Array[ReflectionProbe] = []
+	if not RWRenderProfile.PROFILES[profile]["reflection_probes"]:
+		return out
+	for room in PROBE_ROOMS:
+		var probe := ReflectionProbe.new()
+		probe.name = "Probe_" + String(room)
+		probe.position = PROBE_ROOMS[room][0]
+		probe.size = PROBE_ROOMS[room][1]
+		probe.interior = true
+		probe.box_projection = true
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		out.append(probe)
+	return out
 
 
 ## Mid-afternoon Queensland sun (demo slice item 1): warmer and lower than before, so shadows run longer across the

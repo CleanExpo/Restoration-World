@@ -83,3 +83,17 @@ static func effect_on(env: Environment, effect: String) -> bool:
 ## Sets the profile's 3D MSAA on a viewport. The desktop profile leaves the project setting (off) as it is.
 static func apply_viewport(viewport: Viewport, profile: String) -> void:
 	viewport.msaa_3d = PROFILES[profile]["msaa_3d"]
+
+
+## What a profile actually left on a live node and its viewport (RWHomeBase.apply_render_profile): the environments
+## of its WorldEnvironment children, its ReflectionProbe children and the viewport's 3D MSAA. The look audit and
+## tests/test_render_profile.gd both read the scene through this, never through the builders.
+static func live_setup(node: Node, viewport: Viewport) -> Dictionary:
+	var envs: Array = []
+	var probes: Array = []
+	for c in node.get_children():
+		if c is WorldEnvironment:
+			envs.append((c as WorldEnvironment).environment)
+		elif c is ReflectionProbe:
+			probes.append(c)
+	return {"environments": envs, "probes": probes, "msaa_3d": int(viewport.msaa_3d)}

@@ -144,11 +144,7 @@ var _moving := false
 
 func _ready() -> void:
 	add_child(build_world())
-	var profile := RWRenderProfile.active()
-	add_child(build_environment(profile))
-	for probe in build_reflection_probes(profile):
-		add_child(probe)
-	RWRenderProfile.apply_viewport(get_viewport(), profile)
+	apply_render_profile(RWRenderProfile.active(), get_viewport())
 	add_child(build_sun())
 	_cam = Camera3D.new()
 	add_child(_cam)
@@ -177,6 +173,17 @@ func set_active(on: bool) -> void:
 	_hud.visible = on
 	if on:
 		_cam.make_current()
+
+
+## Everything a render profile (RWRenderProfile) changes on the home base, in one place: attaches its environment and its
+## reflection probes and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile; the look
+## audit (harness/look_audit.gd) calls it for every profile and checks what it attached (RWRenderProfile.live_setup), and
+## tests/test_render_profile.gd checks what _ready attached.
+func apply_render_profile(profile: String, viewport: Viewport) -> void:
+	add_child(build_environment(profile))
+	for probe in build_reflection_probes(profile):
+		add_child(probe)
+	RWRenderProfile.apply_viewport(viewport, profile)
 
 
 ## The sky, ambient light, tone map and post effects (R1 lighting pass) of a render profile (RWRenderProfile), by default

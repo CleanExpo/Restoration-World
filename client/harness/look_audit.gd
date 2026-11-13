@@ -2,8 +2,9 @@ extends SceneTree
 ## Look audit for the L1 home base lighting (R1, docs/REALISM-GROWTH-PLAN.md), per render profile. Run:
 ##   <godot console exe> --headless --path client --script res://harness/look_audit.gd [-- --control]
 ## Audits every profile in RWRenderProfile.PROFILES, whichever renderer runs the audit, each against its own feature
-## list. For each profile it checks the environment, sun and reflection probes RWHomeBase.build_environment(),
-## build_sun() and build_reflection_probes() give the scene:
+## list. For each profile it runs RWHomeBase.apply_render_profile() on the real home base scene and a viewport, reads back
+## what that attached (RWRenderProfile.live_setup: the environment, the reflection probes, the viewport's 3D MSAA), and
+## checks that and the sun (build_sun()):
 ##   - the background is a sky drawn (demo slice item 1) by a PanoramaSkyMaterial whose image is a file listed in
 ##     HDRI_MANIFEST (provenance: tools/check_textures.py);
 ##   - ambient and reflected light come from that sky, and the sky gives at least MIN_SKY_AMBIENT of the ambient light;
@@ -13,7 +14,8 @@ extends SceneTree
 ##     which Godot's Mobile renderer does not have);
 ##   - reflection probes: one to MAX_PROBES interior probes where the profile places them, none where it does not;
 ##   - baked light: a mobile-renderer profile names LightmapGI or the documented stand-in (sky ambient plus probes);
-##   - 3D MSAA: the profile's value reaches the viewport; a mobile-renderer profile has at least 2x;
+##   - exactly one environment attached;
+##   - 3D MSAA: the viewport holds the profile's value; a mobile-renderer profile has at least 2x;
 ##   - the sun casts shadows with a soft edge (angular distance above 0).
 ## It also checks the selection: project.godot starts Forward+ by default and the Mobile renderer under the "mobile" and
 ## RWRenderProfile.FEATURE_TAG feature tags, the profile table maps each renderer back to its profile, the Windows
@@ -31,6 +33,7 @@ const MIN_SKY_AMBIENT := 0.75
 const MAX_PROBES := 8
 const HDRI_DIR := "res://assets/environment/hdri/"
 const HDRI_MANIFEST := HDRI_DIR + "hdri-manifest.json"
+const HOME_SCENE := "res://levels/l1_home_base/home_base.tscn"
 const PROJECT_FILE := "res://project.godot"
 const PRESETS_FILE := "res://export_presets.cfg"
 const RENDERER_KEY := "renderer/rendering_method"
@@ -66,21 +69,24 @@ func _init() -> void:
 		quit(2)
 		return
 	var scenes := {}
+	var complete := true
 	for profile in RWRenderProfile.PROFILES:
 		var scene := _build(profile)
-		if scene["env"] == null:
-			printerr("environment missing for profile ", profile, ": ", RWRenderProfile.PROFILES[profile]["environment"])
-			_free(scenes)
-			_free({profile: scene})
-			quit(2)
-			return
 		scenes[profile] = scene
-		audit(scene["env"], scene["sun"], scene["probes"], RWRenderProfile.PROFILES[profile], profile)
+		if scene["env"] == null:
+			_fail("%s: the home base attaches %d environments with a resource (needs exactly 1, %s)" % [profile,
+				scene["environments"], RWRenderProfile.PROFILES[profile]["environment"]])
+			complete = false
+			continue
+		audit(scene["env"], scene["sun"], scene["probes"], scene["msaa_3d"], RWRenderProfile.PROFILES[profile], profile)
 	audit_selection(project, presets, RWRenderProfile.PROFILES, "selection")
 	print("profiles audited: ", ", ".join(PackedStringArray(scenes.keys())), " (running renderer: ",
 		RenderingServer.get_current_rendering_method(), ")")
 	if "--control" in OS.get_cmdline_user_args():
-		_controls(scenes, project, presets)
+		if complete:
+			_controls(scenes, project, presets)
+		else:
+			_fail("controls not run: a profile attached no single environment")
 	_free(scenes)
 	if fails.is_empty():
 		print("LOOK AUDIT: PASS")
@@ -90,22 +96,33 @@ func _init() -> void:
 		quit(1)
 
 
-## What the home base builds for one profile: the environment resource, the sun and the reflection probes.
+## What the home base itself attaches for one profile: RWHomeBase.apply_render_profile run on the real scene and a
+## viewport, read back through RWRenderProfile.live_setup (release review of e6b0ea3, P1: the audit had checked the
+## builders' output, so a home base that never attached its probes or never set MSAA still passed). The viewport starts
+## at a 3D MSAA the profile does not use, so a profile that never sets it is seen.
 func _build(profile: String) -> Dictionary:
-	var env_node := RWHomeBase.build_environment(profile)
-	var env: Environment = env_node.environment
-	env_node.free()
-	return {"env": env, "sun": RWHomeBase.build_sun(), "probes": RWHomeBase.build_reflection_probes(profile)}
+	var home: RWHomeBase = (load(HOME_SCENE) as PackedScene).instantiate()
+	var vp := SubViewport.new()
+	vp.msaa_3d = _other_msaa(int(RWRenderProfile.PROFILES[profile]["msaa_3d"]))
+	home.apply_render_profile(profile, vp)
+	var live := RWRenderProfile.live_setup(home, vp)
+	var envs: Array = live["environments"]
+	return {"home": home, "viewport": vp, "env": envs[0] if envs.size() == 1 else null, "environments": envs.size(),
+		"sun": RWHomeBase.build_sun(), "probes": live["probes"], "msaa_3d": live["msaa_3d"]}
+
+
+## A 3D MSAA value other than `msaa`.
+static func _other_msaa(msaa: int) -> int:
+	return Viewport.MSAA_8X if msaa != Viewport.MSAA_8X else Viewport.MSAA_DISABLED
 
 
 func _free(scenes: Dictionary) -> void:
 	for profile in scenes:
-		(scenes[profile]["sun"] as Node).free()
-		for p in scenes[profile]["probes"]:
-			(p as Node).free()
+		for key in ["sun", "home", "viewport"]:
+			(scenes[profile][key] as Node).free()
 
 
-func audit(env: Environment, sun: DirectionalLight3D, probes: Array, spec: Dictionary, label: String) -> void:
+func audit(env: Environment, sun: DirectionalLight3D, probes: Array, msaa: int, spec: Dictionary, label: String) -> void:
 	if env.background_mode != Environment.BG_SKY or env.sky == null:
 		_fail("%s: background is not a sky" % label)
 	elif not env.sky.sky_material is PanoramaSkyMaterial:
@@ -134,7 +151,7 @@ func audit(env: Environment, sun: DirectionalLight3D, probes: Array, spec: Dicti
 		_fail("%s: fog density %.4f is not in (0, %.2f]" % [label, env.fog_density, MAX_FOG])
 	_audit_probes(probes, spec, label)
 	_audit_baked_light(spec, label)
-	_audit_msaa(spec, label)
+	_audit_msaa(msaa, spec, label)
 	if not sun.shadow_enabled:
 		_fail("%s: sun casts no shadows" % label)
 	if sun.light_angular_distance <= 0.0:
@@ -169,18 +186,13 @@ func _audit_baked_light(spec: Dictionary, label: String) -> void:
 			_fail("%s: unknown baked light '%s'" % [label, spec["baked_light"]])
 
 
-func _audit_msaa(spec: Dictionary, label: String) -> void:
+## `msaa` is the 3D MSAA the home base left on its viewport.
+func _audit_msaa(msaa: int, spec: Dictionary, label: String) -> void:
 	var want := int(spec["msaa_3d"])
 	if spec["rendering_method"] != "forward_plus" and want < Viewport.MSAA_2X:
 		_fail("%s: no 3D MSAA in a %s profile" % [label, spec["rendering_method"]])
-	# The profile's MSAA must reach a viewport through RWRenderProfile.apply_viewport (only for the real table entry).
-	if RWRenderProfile.PROFILES.has(label) and RWRenderProfile.PROFILES[label] == spec:
-		var vp := SubViewport.new()
-		vp.msaa_3d = Viewport.MSAA_8X if want != Viewport.MSAA_8X else Viewport.MSAA_DISABLED
-		RWRenderProfile.apply_viewport(vp, label)
-		if int(vp.msaa_3d) != want:
-			_fail("%s: apply_viewport set 3D MSAA %d, the profile says %d" % [label, vp.msaa_3d, want])
-		vp.free()
+	if msaa != want:
+		_fail("%s: the viewport has 3D MSAA %d, the profile says %d" % [label, msaa, want])
 
 
 ## How an export picks its profile: project.godot's renderer and its feature-tag overrides, the profile table, and the
@@ -264,7 +276,7 @@ func _env_cases() -> Array:
 func _controls(scenes: Dictionary, project: ConfigFile, presets: ConfigFile) -> void:
 	var before := fails.size()
 	for profile in scenes:
-		audit(scenes[profile]["env"], scenes[profile]["sun"], scenes[profile]["probes"], RWRenderProfile.PROFILES[profile], profile)
+		audit(scenes[profile]["env"], scenes[profile]["sun"], scenes[profile]["probes"], scenes[profile]["msaa_3d"], RWRenderProfile.PROFILES[profile], profile)
 	audit_selection(project, presets, RWRenderProfile.PROFILES, "selection")
 	if fails.size() != before:
 		_fail("control baseline: the unchanged profiles produced findings")
@@ -274,9 +286,9 @@ func _controls(scenes: Dictionary, project: ConfigFile, presets: ConfigFile) -> 
 	var desk: Dictionary = scenes[RWRenderProfile.DESKTOP]
 	var mob: Dictionary = scenes[RWRenderProfile.MOBILE]
 	_expect("desktop environment on the mobile list", "SSAO is on", func() -> void:
-		audit(desk["env"], desk["sun"], mob["probes"], RWRenderProfile.PROFILES[RWRenderProfile.MOBILE], "<control cross>"))
+		audit(desk["env"], desk["sun"], mob["probes"], mob["msaa_3d"], RWRenderProfile.PROFILES[RWRenderProfile.MOBILE], "<control cross>"))
 	_expect("mobile environment on the desktop list", "SSAO is off", func() -> void:
-		audit(mob["env"], mob["sun"], desk["probes"], RWRenderProfile.PROFILES[RWRenderProfile.DESKTOP], "<control cross>"))
+		audit(mob["env"], mob["sun"], desk["probes"], desk["msaa_3d"], RWRenderProfile.PROFILES[RWRenderProfile.DESKTOP], "<control cross>"))
 	_selection_controls(project, presets)
 
 
@@ -286,6 +298,7 @@ func _profile_controls(profile: String, scene: Dictionary) -> void:
 	var base_env: Environment = scene["env"]
 	var base_sun: DirectionalLight3D = scene["sun"]
 	var probes: Array = scene["probes"]
+	var msaa: int = scene["msaa_3d"]
 	var label := "<control %s>" % profile
 	var cases := _env_cases()
 	for effect in spec["effects_on"]:
@@ -296,37 +309,39 @@ func _profile_controls(profile: String, scene: Dictionary) -> void:
 		var env: Environment = base_env.duplicate(true)
 		var sun: DirectionalLight3D = base_sun.duplicate()
 		(c[1] as Callable).call(env, sun)
-		_expect("%s / %s" % [profile, c[0]], c[2], func() -> void: audit(env, sun, probes, spec, label))
+		_expect("%s / %s" % [profile, c[0]], c[2], func() -> void: audit(env, sun, probes, msaa, spec, label))
 		sun.free()
 	if spec["reflection_probes"]:
-		_expect("%s / no reflection probes" % profile, "reflection probes", func() -> void: audit(base_env, base_sun, [], spec, label))
+		_expect("%s / no reflection probes" % profile, "reflection probes", func() -> void: audit(base_env, base_sun, [], msaa, spec, label))
 		var outside := ReflectionProbe.new()
 		outside.name = "Probe_exterior"
-		_expect("%s / exterior probe" % profile, "not an interior probe", func() -> void: audit(base_env, base_sun, probes + [outside], spec, label))
+		_expect("%s / exterior probe" % profile, "not an interior probe", func() -> void: audit(base_env, base_sun, probes + [outside], msaa, spec, label))
 		outside.free()
 		var many: Array = []
 		for i in MAX_PROBES + 1:
 			var p := ReflectionProbe.new()
 			p.interior = true
 			many.append(p)
-		_expect("%s / too many probes" % profile, "reflection probes", func() -> void: audit(base_env, base_sun, many, spec, label))
+		_expect("%s / too many probes" % profile, "reflection probes", func() -> void: audit(base_env, base_sun, many, msaa, spec, label))
 		for p in many:
 			(p as Node).free()
 	else:
 		var stray := ReflectionProbe.new()
 		stray.interior = true
-		_expect("%s / a reflection probe added" % profile, "places none", func() -> void: audit(base_env, base_sun, [stray], spec, label))
+		_expect("%s / a reflection probe added" % profile, "places none", func() -> void: audit(base_env, base_sun, [stray], msaa, spec, label))
 		stray.free()
+	_expect("%s / viewport 3D MSAA not set" % profile, "the viewport has 3D MSAA", func() -> void:
+		audit(base_env, base_sun, probes, _other_msaa(int(spec["msaa_3d"])), spec, label))
 	if spec["rendering_method"] != "forward_plus":
 		var no_msaa := spec.duplicate(true)
 		no_msaa["msaa_3d"] = Viewport.MSAA_DISABLED
-		_expect("%s / MSAA off" % profile, "no 3D MSAA", func() -> void: audit(base_env, base_sun, probes, no_msaa, label))
+		_expect("%s / MSAA off" % profile, "no 3D MSAA", func() -> void: audit(base_env, base_sun, probes, msaa, no_msaa, label))
 		var no_bake := spec.duplicate(true)
 		no_bake["baked_light"] = "none"
-		_expect("%s / no baked light" % profile, "no baked light", func() -> void: audit(base_env, base_sun, probes, no_bake, label))
+		_expect("%s / no baked light" % profile, "no baked light", func() -> void: audit(base_env, base_sun, probes, msaa, no_bake, label))
 		var bare := spec.duplicate(true)
 		bare["reflection_probes"] = false
-		_expect("%s / stand-in without probes" % profile, "stand-in", func() -> void: audit(base_env, base_sun, [], bare, label))
+		_expect("%s / stand-in without probes" % profile, "stand-in", func() -> void: audit(base_env, base_sun, [], msaa, bare, label))
 
 
 func _selection_controls(project: ConfigFile, presets: ConfigFile) -> void:

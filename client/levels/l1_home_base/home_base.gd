@@ -143,6 +143,12 @@ static func roofed_rooms() -> Dictionary:
 		if roofed:
 			out[id] = AABB(Vector3(lo.x, 0.0, lo.y), Vector3(hi.x - lo.x, WALL_HEIGHT, hi.y - lo.y))
 	return out
+## The mobile profile's baked light (RWRenderProfile baked_light "lightmap"): the static geometry saved with its LightmapGI
+## bake. harness/lightmap_scene.gd writes it from build_world(); tools/bake_home_base_lightmap.py has the Godot editor bake
+## it (docs/PLAN.md). Its sun and sky are there only for the bake: the running scene removes them and adds its own
+## (build_sun, build_environment).
+const LIGHTMAP_SCENE := "res://levels/l1_home_base/lightmap/home_base_lightmap.tscn"
+const BAKE_ONLY := ["BakeSun", "BakeEnvironment"]
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -161,7 +167,6 @@ var _moving := false
 
 
 func _ready() -> void:
-	add_child(build_world())
 	apply_render_profile(RWRenderProfile.active(), get_viewport())
 	add_child(build_sun())
 	_cam = Camera3D.new()
@@ -194,11 +199,13 @@ func set_active(on: bool) -> void:
 		_cam.make_current()
 
 
-## Everything a render profile (RWRenderProfile) changes on the home base, in one place: attaches its environment and its
-## reflection probes and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile. What
+## Everything a render profile (RWRenderProfile) changes on the home base, in one place: attaches the world (the saved,
+## baked one where the profile's baked light is "lightmap", otherwise build_world()), its environment and its reflection
+## probes, and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile. What
 ## it attached is compared with the profile by RWRenderProfile.live_findings: the look audit (harness/look_audit.gd)
 ## calls this for every profile, and harness/profile_live_check.gd checks what _ready attached under each renderer.
 func apply_render_profile(profile: String, viewport: Viewport) -> void:
+	add_child(build_baked_world() if RWRenderProfile.PROFILES[profile]["baked_light"] == "lightmap" else build_world())
 	add_child(build_environment(profile))
 	for probe in build_reflection_probes(profile):
 		add_child(probe)
@@ -215,7 +222,7 @@ static func build_environment(profile: String = RWRenderProfile.active()) -> Wor
 
 
 ## One interior, box-projected reflection probe per room (roofed_rooms), on the room's box, in a profile that places
-## probes (mobile, part of its baked-light stand-in); none in the desktop profile, whose look SDFGI carries. Updated once:
+## probes (mobile: its lightmap carries no reflections); none in the desktop profile, whose look SDFGI carries. Updated once:
 ## the rooms do not move.
 static func build_reflection_probes(profile: String = RWRenderProfile.active()) -> Array[ReflectionProbe]:
 	var out: Array[ReflectionProbe] = []
@@ -254,22 +261,10 @@ func build_world() -> Node3D:
 	var world := Node3D.new()
 	world.name = "World"
 	for id in AREAS:
-		var area := Node3D.new()
-		area.name = "area_" + id  # ":" is not allowed in a node name
-		var anchor: Array = AREAS[id]["anchor"]
-		area.position = Vector3(anchor[0], 0, anchor[1])
-		world.add_child(area)
+		world.add_child(_area_anchor(id))
 		for cell in AREAS[id]["floors"]:
 			world.add_child(_place("floor_2x2.glb", cell[0], cell[1], 0))
-		var label := Label3D.new()
-		label.name = "label_" + id
-		label.text = ""
-		label.font_size = 64
-		label.pixel_size = 0.005
-		label.outline_size = 12
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position = Vector3(anchor[0], 2.9 if id == "vehicle-area" else 3.4, anchor[1])  # above the van roof (2.28 m)
-		world.add_child(label)
+		world.add_child(_area_label(id))
 	for cell in apron_cells():
 		world.add_child(_place("floor_2x2.glb", cell[0], cell[1], 0))
 	for w in WALLS:
@@ -290,6 +285,46 @@ func build_world() -> Node3D:
 		furn.set_meta("kind", "furniture")
 		world.add_child(furn)
 	return world
+
+
+## The world for the mobile profile's baked light: the saved, baked geometry (LIGHTMAP_SCENE) without its bake-only sun
+## and sky, plus the area anchors and labels build_world() places. If the saved scene does not load, it reports an error
+## and returns build_world(), which holds no LightmapGI, so RWRenderProfile.live_findings fails the profile.
+func build_baked_world() -> Node3D:
+	var packed: PackedScene = load(LIGHTMAP_SCENE) if ResourceLoader.exists(LIGHTMAP_SCENE) else null
+	if packed == null:
+		push_error("cannot load the baked home base %s; using the world built in code, without baked light" % LIGHTMAP_SCENE)
+		return build_world()
+	var world: Node3D = packed.instantiate()
+	for bake_only in BAKE_ONLY:
+		var node := world.get_node(bake_only)
+		world.remove_child(node)
+		node.free()
+	for id in AREAS:
+		world.add_child(_area_anchor(id))
+		world.add_child(_area_label(id))
+	return world
+
+
+static func _area_anchor(id: String) -> Node3D:
+	var area := Node3D.new()
+	area.name = "area_" + id  # ":" is not allowed in a node name
+	var anchor: Array = AREAS[id]["anchor"]
+	area.position = Vector3(anchor[0], 0, anchor[1])
+	return area
+
+
+static func _area_label(id: String) -> Label3D:
+	var anchor: Array = AREAS[id]["anchor"]
+	var label := Label3D.new()
+	label.name = "label_" + id
+	label.text = ""
+	label.font_size = 64
+	label.pixel_size = 0.005
+	label.outline_size = 12
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position = Vector3(anchor[0], 2.9 if id == "vehicle-area" else 3.4, anchor[1])  # above the van roof (2.28 m)
+	return label
 
 
 ## The camera cutaway for one view: the ceiling, gable ends and roof are drawn only in ROOFED_VIEWS and the area labels

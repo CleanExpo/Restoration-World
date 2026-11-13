@@ -16,20 +16,19 @@ extends RefCounted
 ## own rendering_method, exactly.
 ## Headsets are out of scope: Godot's own pages disagree on Mobile versus Compatibility for Android headsets.
 ##
-## Baked lighting: the mobile profile should light the interiors with LightmapGI. Godot cannot bake a lightmap from a
-## script or headless (a contributor on the Godot forum, cited in the research note of 13 Nov 2026), and the home base
-## is built in code, so there is no saved scene to bake into yet. Until it is, the stand-in below is the sky's ambient
-## light (the look audit holds the sky share at 0.75 or more) plus one reflection probe per room. BAKED_LIGHT names
-## which one a profile uses, and the look audit checks it.
+## Baked lighting: the mobile profile lights the home base with a LightmapGI bake. The home base is built in code, so
+## harness/lightmap_scene.gd saves its static geometry as RWHomeBase.LIGHTMAP_SCENE, and the Godot editor bakes that
+## scene on the GPU (tools/bake_home_base_lightmap.py; Godot 4.7 cannot bake from a script or headless). The bake carries
+## the indirect light; the sun stays real-time for direct light and shadows, and the room probes carry reflections.
 
 const FEATURE_TAG := "rw_mobile"
 const DESKTOP := "desktop"
 const MOBILE := "mobile"
-const STANDIN_REASON := "Godot 4.7 cannot bake LightmapGI from a script or headless, and the home base is built in code with no saved scene to bake into; stand-in: sky ambient light plus one reflection probe per room"
 
 ## Per profile: the renderer it is for, its environment, the effects it must have on and must have off, whether it
 ## places reflection probes (true: exactly one interior, box-projected probe per room of RWHomeBase.roofed_rooms, on the
-## room's box; false: none), its 3D MSAA, and its baked-light source ("lightmap", or "standin" with STANDIN_REASON).
+## room's box; false: none), its 3D MSAA, and its baked-light source ("none", or "lightmap": exactly one LightmapGI in the
+## home base, whose light data is the file "lightmap_data" names and whose users are exactly the static meshes).
 ## The look audit (harness/look_audit.gd) reads this table; it is the only copy of each profile's feature list.
 const PROFILES := {
 	DESKTOP: {
@@ -48,7 +47,8 @@ const PROFILES := {
 		"effects_off": ["ssao", "ssil", "sdfgi", "ssr", "volumetric_fog"],
 		"reflection_probes": true,
 		"msaa_3d": Viewport.MSAA_4X,
-		"baked_light": "standin",
+		"baked_light": "lightmap",
+		"lightmap_data": "res://levels/l1_home_base/lightmap/home_base_lightmap.lmbake",
 	},
 }
 
@@ -104,23 +104,33 @@ static func tree_nodes(root: Node) -> Array[Node]:
 
 
 ## What a profile actually left on a live node and its viewport (RWHomeBase.apply_render_profile): the environments
-## of every WorldEnvironment and every ReflectionProbe anywhere under it (tree_nodes), and the viewport's 3D MSAA.
-## The look audit and harness/profile_live_check.gd both read the scene through this, never through the builders.
+## of every WorldEnvironment, ReflectionProbe and LightmapGI anywhere under it (tree_nodes), every static mesh (GI
+## mode static) anywhere under it, and the viewport's 3D MSAA. The look audit and harness/profile_live_check.gd both
+## read the scene through this, never through the builders.
 static func live_setup(node: Node, viewport: Viewport) -> Dictionary:
 	var envs: Array = []
 	var probes: Array = []
+	var lightmaps: Array = []
 	for c in tree_nodes(node):
 		if c is WorldEnvironment:
 			envs.append((c as WorldEnvironment).environment)
 		elif c is ReflectionProbe:
 			probes.append(c)
-	return {"environments": envs, "probes": probes, "msaa_3d": int(viewport.msaa_3d)}
+		elif c is LightmapGI:
+			lightmaps.append(c)
+	var meshes: Array = []
+	for m in tree_nodes(node):
+		if m is MeshInstance3D and (m as MeshInstance3D).gi_mode == GeometryInstance3D.GI_MODE_STATIC:
+			meshes.append(m)
+	return {"environments": envs, "probes": probes, "lightmaps": lightmaps, "static_meshes": meshes,
+		"msaa_3d": int(viewport.msaa_3d)}
 
 
 ## Every way a live setup (live_setup) differs from a profile's entry `spec`, given the rooms that need a probe
 ## ({room id: box}, RWHomeBase.roofed_rooms). Exact, not a range: one environment, the profile's own; where the profile
 ## places probes, exactly one interior, box-projected probe on each room's box and no other probe; otherwise no probe;
-## the viewport at the profile's 3D MSAA. Empty = the live setup is the profile. The one owner of this comparison: the
+## where the baked light is "lightmap", exactly one LightmapGI (lightmap_findings), otherwise none; the viewport at the
+## profile's 3D MSAA. Empty = the live setup is the profile. The one owner of this comparison: the
 ## look audit and harness/profile_live_check.gd both call it (release reviews of e6b0ea3 and 0eda858, P1: the checks had
 ## accepted a looser setup than the profile names).
 static func live_findings(live: Dictionary, spec: Dictionary, rooms: Dictionary, label: String) -> Array[String]:
@@ -149,8 +159,48 @@ static func live_findings(live: Dictionary, spec: Dictionary, rooms: Dictionary,
 					on_box += 1
 			if on_box != 1:
 				out.append("%s: room %s has %d reflection probes on its box (needs exactly 1)" % [label, room, on_box])
+	var lightmaps: Array = live["lightmaps"]
+	if spec["baked_light"] != "lightmap":
+		if not lightmaps.is_empty():
+			out.append("%s: %d LightmapGI attached in a profile that bakes none" % [label, lightmaps.size()])
+	elif lightmaps.size() != 1:
+		out.append("%s: %d LightmapGI attached (needs exactly 1)" % [label, lightmaps.size()])
+	else:
+		out.append_array(lightmap_findings(lightmaps[0], live["static_meshes"], String(spec["lightmap_data"]), label))
 	if int(live["msaa_3d"]) != int(spec["msaa_3d"]):
 		out.append("%s: the viewport has 3D MSAA %d, the profile says %d" % [label, live["msaa_3d"], spec["msaa_3d"]])
+	return out
+
+
+## Every way a live LightmapGI differs from the bake a profile names: its light data must be the saved file `data_path`
+## (not another bake, not an unsaved copy), hold lightmap textures with pixels, and cover exactly the static meshes the
+## home base holds: every user reaches one of `static_meshes`, and every one of them is a user. Exact both ways.
+static func lightmap_findings(lm: LightmapGI, static_meshes: Array, data_path: String, label: String) -> Array[String]:
+	var out: Array[String] = []
+	var data := lm.light_data
+	if data == null:
+		out.append("%s: LightmapGI has no light data (bake it: python tools/bake_home_base_lightmap.py)" % label)
+		return out
+	if data.resource_path != data_path:
+		out.append("%s: the LightmapGI's light data is %s, not %s" % [label, data.resource_path if data.resource_path != "" else "<unsaved>", data_path])
+	if data.lightmap_textures.is_empty():
+		out.append("%s: the light data has no lightmap textures" % label)
+	for tex in data.lightmap_textures:
+		if tex == null or (tex as TextureLayered).get_layers() < 1 or (tex as TextureLayered).get_width() < 1:
+			out.append("%s: the light data has an empty lightmap texture" % label)
+	var wanted := {}
+	for m in static_meshes:
+		wanted[m] = true
+	var users := {}
+	for i in data.get_user_count():
+		var user := lm.get_node_or_null(data.get_user_path(i))
+		if user == null or not wanted.has(user):
+			out.append("%s: lightmap user %s reaches no static mesh of the home base" % [label, data.get_user_path(i)])
+		else:
+			users[user] = true
+	for m in static_meshes:
+		if not users.has(m):
+			out.append("%s: lightmap user missing: %s is static but not in the bake" % [label, lm.get_path_to(m)])
 	return out
 
 

@@ -15,8 +15,11 @@ extends SceneTree
 ##   - what the home base attached is exactly the profile (RWRenderProfile.live_findings, the one owner of that
 ##     comparison): one environment, the profile's own; where it places probes, one interior, box-projected probe on
 ##     each room's box (RWHomeBase.roofed_rooms, read from the building plan) and no other; the viewport at the
-##     profile's 3D MSAA; and no more rooms than the MAX_PROBES a mesh can take;
-##   - baked light: a mobile-renderer profile names LightmapGI or the documented stand-in (sky ambient plus probes);
+##     profile's 3D MSAA; where the profile bakes light, exactly one LightmapGI whose data is the profile's saved
+##     file, holds lightmap textures and covers exactly the static meshes attached; and no more rooms than the
+##     MAX_PROBES a mesh can take;
+##   - baked light: a mobile-renderer profile names LightmapGI; for "lightmap" the saved home-base scene
+##     (RWHomeBase.LIGHTMAP_SCENE) equals a fresh generation from home_base.gd (RWLightmapScene, so the bake is not stale);
 ##   - 3D MSAA: a mobile-renderer profile has at least 2x;
 ##   - the sun casts shadows with a soft edge (angular distance above 0).
 ## It also checks the selection: project.godot starts Forward+ by default and the Mobile renderer under the "mobile" and
@@ -47,6 +50,8 @@ const EFFECT_NAMES := {
 var fails: Array[String] = []
 ## The rooms that need a probe where a profile places them (RWHomeBase.roofed_rooms), read once.
 var rooms := {}
+## RWLightmapScene.findings() on the saved scene, read once (it builds and unwraps the whole home base).
+var lightmap_scene_findings: Array[String] = []
 
 
 ## The sky images the HDRI manifest lists, as res:// paths. Empty if the manifest cannot be read.
@@ -73,6 +78,7 @@ func _init() -> void:
 		quit(2)
 		return
 	rooms = RWHomeBase.roofed_rooms()
+	lightmap_scene_findings = RWLightmapScene.findings()
 	var scenes := {}
 	var complete := true
 	for profile in RWRenderProfile.PROFILES:
@@ -169,16 +175,19 @@ func audit(env: Environment, sun: DirectionalLight3D, live: Dictionary, spec: Di
 func _audit_baked_light(spec: Dictionary, label: String) -> void:
 	match spec["baked_light"]:
 		"lightmap":
-			# No profile bakes a lightmap yet (RWRenderProfile); when one does, this check must find its LightmapGI.
-			_fail("%s: baked light is 'lightmap' but the home base builds no LightmapGI" % label)
-		"standin":
-			if RWRenderProfile.STANDIN_REASON.strip_edges() == "" or not spec["reflection_probes"]:
-				_fail("%s: baked-light stand-in has no documented reason or no reflection probes" % label)
+			# The attached LightmapGI and its data are RWRenderProfile.live_findings; this is the saved scene's freshness.
+			audit_lightmap_scene(lightmap_scene_findings, label)
 		"none":
 			if spec["rendering_method"] != "forward_plus":
-				_fail("%s: no baked light in a %s profile (needs LightmapGI or the stand-in)" % [label, spec["rendering_method"]])
+				_fail("%s: no baked light in a %s profile (needs LightmapGI)" % [label, spec["rendering_method"]])
 		_:
 			_fail("%s: unknown baked light '%s'" % [label, spec["baked_light"]])
+
+
+## The findings RWLightmapScene gives on the saved baked scene, each a failure of the profile.
+func audit_lightmap_scene(findings: Array[String], label: String) -> void:
+	for f in findings:
+		_fail("%s: %s" % [label, f])
 
 
 ## The profile's own 3D MSAA; that the viewport holds it is RWRenderProfile.live_findings.
@@ -357,6 +366,11 @@ func _profile_controls(profile: String, scene: Dictionary) -> void:
 		made.append(stray)
 		_expect("%s / a reflection probe added" % profile, "places none", func() -> void:
 			audit(base_env, base_sun, _with(live, "probes", [stray]), spec, label))
+	if spec["baked_light"] != "lightmap":
+		var stray_lm := LightmapGI.new()
+		made.append(stray_lm)
+		_expect("%s / a LightmapGI added" % profile, "bakes none", func() -> void:
+			audit(base_env, base_sun, _with(live, "lightmaps", [stray_lm]), spec, label))
 	_expect("%s / viewport 3D MSAA not set" % profile, "the viewport has 3D MSAA", func() -> void:
 		audit(base_env, base_sun, _with(live, "msaa_3d", _other_msaa(int(spec["msaa_3d"]))), spec, label))
 	if spec["rendering_method"] != "forward_plus":
@@ -366,12 +380,52 @@ func _profile_controls(profile: String, scene: Dictionary) -> void:
 		var no_bake := spec.duplicate(true)
 		no_bake["baked_light"] = "none"
 		_expect("%s / no baked light" % profile, "no baked light", func() -> void: audit(base_env, base_sun, live, no_bake, label))
-		var bare := spec.duplicate(true)
-		bare["reflection_probes"] = false
-		_expect("%s / stand-in without probes" % profile, "stand-in", func() -> void:
-			audit(base_env, base_sun, _with(live, "probes", []), bare, label))
+	if spec["baked_light"] == "lightmap":
+		_lightmap_controls(profile, base_env, base_sun, live, spec, label)
 	for n in made:
 		n.free()
+
+
+## Planted changes to the attached bake, each undone before the next: its light data gone, an unsaved copy, no
+## textures, a static mesh outside the bake, a user that reaches no static mesh, no LightmapGI and two; then the saved
+## scene stale against a fresh generation (a piece moved) and missing.
+func _lightmap_controls(profile: String, env: Environment, sun: DirectionalLight3D, live: Dictionary, spec: Dictionary, label: String) -> void:
+	var lm: LightmapGI = (live["lightmaps"] as Array)[0]
+	var statics: Array = live["static_meshes"]
+	var data := lm.light_data
+	lm.light_data = null
+	_expect("%s / lightmap data removed" % profile, "no light data", func() -> void: audit(env, sun, live, spec, label))
+	lm.light_data = data.duplicate()
+	_expect("%s / lightmap data not the committed file" % profile, "light data is <unsaved>", func() -> void: audit(env, sun, live, spec, label))
+	var bare: LightmapGIData = data.duplicate()
+	bare.lightmap_textures = []
+	lm.light_data = bare
+	_expect("%s / lightmap textures removed" % profile, "no lightmap textures", func() -> void: audit(env, sun, live, spec, label))
+	lm.light_data = data
+	var extra := MeshInstance3D.new()
+	extra.name = "unbaked"
+	extra.mesh = BoxMesh.new()
+	extra.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	lm.get_parent().add_child(extra)
+	_expect("%s / lightmap user missing" % profile, "lightmap user missing", func() -> void:
+		audit(env, sun, _with(live, "static_meshes", statics + [extra]), spec, label))
+	extra.free()
+	_expect("%s / lightmap user outside the home base" % profile, "reaches no static mesh", func() -> void:
+		audit(env, sun, _with(live, "static_meshes", statics.slice(1)), spec, label))
+	_expect("%s / no LightmapGI attached" % profile, "0 LightmapGI attached", func() -> void:
+		audit(env, sun, _with(live, "lightmaps", []), spec, label))
+	_expect("%s / two LightmapGI attached" % profile, "2 LightmapGI attached", func() -> void:
+		audit(env, sun, _with(live, "lightmaps", [lm, lm]), spec, label))
+	var saved := (load(RWHomeBase.LIGHTMAP_SCENE) as PackedScene).instantiate()
+	var meshes := {}
+	var fresh := RWLightmapScene.build(meshes, null)
+	(fresh.get_child(5) as Node3D).position.x += 0.5
+	_expect("%s / baked scene stale" % profile, "stale", func() -> void:
+		audit_lightmap_scene(RWLightmapScene.stale_findings(saved, fresh, meshes), label))
+	fresh.free()
+	saved.free()
+	_expect("%s / no lightmap scene" % profile, "no lightmap scene", func() -> void:
+		audit_lightmap_scene(RWLightmapScene.findings("res://levels/l1_home_base/lightmap/missing.tscn"), label))
 
 
 ## A copy of a live setup with one entry replaced.

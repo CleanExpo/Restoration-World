@@ -293,3 +293,5 @@ Checked on 13 November 2026 against `origin/main` at 09a6c46 and the unmerged br
 1. Sales model: organisation seats sold directly, individual subscriptions inside the app through Apple, or both.
 2. Platform order: the pitch's iPhone and iPad first, or the report's desktop and tablet first with phone after.
 3. Whether crime scene, trauma and drug-lab content sits in the main app, given its age rating.
+
+Update, 13 November 2026: the founder answered "Keep iPhone pitch" (DR-006 in `docs/DECISION_REGISTER.md`). Item 2 is decided: the iPhone and iPad App Store subscription stays. Item 1 follows only in part: an in-app subscription means Apple in-app purchase for individual buyers; direct seats for organisations are still open. Item 3 is still open.

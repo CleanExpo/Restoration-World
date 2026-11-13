@@ -135,6 +135,12 @@ func _init() -> void:
 		for i in arr.get_layers():
 			layers += 1
 			var img := arr.get_layer_data(i)
+			if img == null:
+				# A headless (dummy) renderer gives no pixel data; fail at once instead of stopping in a script error.
+				printerr("no pixel data for layer ", i, " (run with a renderer, not --headless)")
+				root.free()
+				quit(1)
+				return
 			if img.is_compressed():
 				img.decompress()
 			for y in range(0, img.get_height(), 4):
@@ -171,7 +177,8 @@ def bake():
         fail("scene has no LightmapGI using the committed .lmbake")
     p = os.path.join(HERE, "stats_lm.gd")
     open(p, "w", encoding="utf-8").write(STATS_GD)
-    code, out = godot(CLIENT, "--script", p)
+    # Not headless: the dummy renderer of --headless gives no pixel data for the lightmap layers.
+    code, out = godot(CLIENT, "--script", p, timeout=300, headless=False)
     print(out[-400:])
     m = re.search(r"USERS=(\d+)", out)
     s = re.search(r"LAYERS=(\d+) LUM_MIN=([\d.e+-]+) LUM_MAX=([\d.e+-]+)", out)

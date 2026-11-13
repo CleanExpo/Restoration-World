@@ -3,7 +3,8 @@ extends RefCounted
 ## The two render profiles and the one place that says which one is running (docs/PLAN.md, "Render profiles").
 ##
 ## - "desktop": Forward+ (project.godot rendering_method). SSAO, SDFGI, glow and light fog. The R1 look.
-## - "mobile": Godot's Mobile renderer, for iPad and iPhone and for a desktop preview export. Godot 4.7 has no SSAO,
+## - "mobile": Godot's Mobile renderer, the profile for both the iPhone and the iPad builds (DR-006) and for a
+##   desktop preview export. Godot 4.7 has no SSAO,
 ##   SSIL, SDFGI, VoxelGI, screen-space reflections, volumetric fog or TAA there (godot-docs tutorials/rendering/
 ##   renderers.rst). It keeps glow and depth fog, adds reflection probes (8 per mesh) and 4x MSAA.
 ##

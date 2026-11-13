@@ -1,0 +1,40 @@
+{
+  "schema": "done/1",
+  "work_id": "w_06de27c887d2",
+  "version": 1,
+  "supersedes": null,
+  "goal": "The founder's 13 Nov 2026 screens-first research report is filed word for word in docs/research with a section that checks it against this repository, and nothing else changes",
+  "created_at_utc": "2026-11-13T08:56:19Z",
+  "identity_key": "rw/research-screens-first@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-research",
+  "baseline_observed": {
+    "head": "09a6c461010750b22c8d6c2e7d5b2ed206b9a43d",
+    "branch": "rw/research-screens-first",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "The filed research file contains the founder's pasted report byte for byte (compared with the reference copy extracted from the session transcript).",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" verbatim",
+      "timeout": 60
+    },
+    {
+      "id": "C2",
+      "text": "The file has a 'Checked against this repository' section naming docs/PITCH.md, competitor-scan.md, training_room_env.tres and real-dimensions.json.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" crosscheck",
+      "timeout": 60
+    },
+    {
+      "id": "C3",
+      "text": "Against origin/main, the only changed or new file outside .claude/done is the research file.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" onefile",
+      "timeout": 60
+    },
+    {
+      "id": "C4",
+      "text": "The research file contains no emoji.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" noemoji",
+      "timeout": 60
+    }
+  ]
+}

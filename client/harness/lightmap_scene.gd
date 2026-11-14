@@ -10,6 +10,9 @@ extends SceneTree
 ## cannot bake headless or from a script; opening the editor on the real client rewrites project.godot and texture
 ## import settings), copies the bake back and writes the scene again so it keeps the new .lmbake.
 ## The look audit (harness/look_audit.gd) compares the saved scene with a fresh generation and checks the bake data.
+## Each saved mesh records the inputs it was unwrapped from (UNWRAP_META); the staleness check compares those with the
+## inputs today and never re-runs the unwrap, because lightmap_unwrap gives other vertices on Linux than on Windows from
+## the same files (measured 14 Nov 2026: the cabinet, coffee table and sofa came out with other vertex counts).
 
 const SCENE := RWHomeBase.LIGHTMAP_SCENE
 const MESH_DIR := "res://levels/l1_home_base/lightmap/meshes/"
@@ -29,6 +32,8 @@ const ROOM_LIGHT_ENERGY := 1.5
 const ROOM_LIGHT_RANGE_M := 6.0
 const ROOM_LIGHT_COLOR := Color(1.0, 0.92, 0.82)
 const CEILING_DROP_M := 0.3
+## The metadata key on each saved mesh: the text of the inputs it was unwrapped from (unwrap_inputs).
+const UNWRAP_META := "rw_unwrap_inputs"
 
 
 func _init() -> void:
@@ -57,9 +62,11 @@ func _init() -> void:
 	quit(code)
 
 
-## The scene to bake, built fresh from RWHomeBase.build_world(). `meshes` collects one unwrapped copy per source mesh
-## ({source mesh: {"mesh", "path"}}); `data` is the LightmapGIData the LightmapGI keeps, or null.
-static func build(meshes: Dictionary, data: LightmapGIData) -> Node3D:
+## The scene to bake, built fresh from RWHomeBase.build_world(). `meshes` collects one entry per source mesh
+## ({source mesh: {"mesh", "path", "inputs"}}); `data` is the LightmapGIData the LightmapGI keeps, or null. With `unwrap`
+## false the pieces keep their source meshes and nothing is unwrapped: the staleness check needs only the node text and
+## the inputs, and a fresh unwrap is not reproducible across platforms.
+static func build(meshes: Dictionary, data: LightmapGIData, unwrap: bool = true) -> Node3D:
 	var hb := RWHomeBase.new()
 	var src := hb.build_world()
 	hb.free()
@@ -82,7 +89,8 @@ static func build(meshes: Dictionary, data: LightmapGIData) -> Node3D:
 			var m := MeshInstance3D.new()
 			m.name = rel[0]
 			m.transform = rel[1]
-			m.mesh = _unwrapped((mi as MeshInstance3D).mesh, texel, rel[1], file + "__" + rel[0], meshes)
+			m.mesh = _unwrapped((mi as MeshInstance3D).mesh, texel, rel[1], file + "__" + rel[0], meshes,
+				String(piece.scene_file_path), unwrap)
 			for s in (mi as MeshInstance3D).get_surface_override_material_count():
 				m.set_surface_override_material(s, (mi as MeshInstance3D).get_surface_override_material(s))
 			m.cast_shadow = (mi as MeshInstance3D).cast_shadow
@@ -142,9 +150,14 @@ static func _relative(mi: Node, piece: Node) -> Array:
 	return ["_".join(names).validate_node_name(), t]
 
 
-static func _unwrapped(src: Mesh, texel: float, xform: Transform3D, name: String, meshes: Dictionary) -> ArrayMesh:
+static func _unwrapped(src: Mesh, texel: float, xform: Transform3D, name: String, meshes: Dictionary, source: String,
+		unwrap: bool) -> Mesh:
 	if meshes.has(src):
 		return meshes[src]["mesh"]
+	var inputs := unwrap_inputs(source, name, src.get_surface_count(), texel, xform)
+	if not unwrap:
+		meshes[src] = {"mesh": src, "path": MESH_DIR + name + ".res", "inputs": inputs}
+		return src
 	var am := ArrayMesh.new()
 	for s in src.get_surface_count():
 		var arrays := src.surface_get_arrays(s)
@@ -154,8 +167,37 @@ static func _unwrapped(src: Mesh, texel: float, xform: Transform3D, name: String
 		am.surface_set_material(s, src.surface_get_material(s))
 	if am.lightmap_unwrap(xform, texel) != OK:
 		push_error("lightmap_unwrap failed for " + name)
-	meshes[src] = {"mesh": am, "path": MESH_DIR + name + ".res"}
+	am.set_meta(UNWRAP_META, inputs)
+	meshes[src] = {"mesh": am, "path": MESH_DIR + name + ".res", "inputs": inputs}
 	return am
+
+
+## The text of what one mesh is unwrapped from: the source scene file and every file that decides its geometry (the file
+## itself, its .import settings, and for a .gltf the buffers it names), each with its sha256 (text files read with CRLF
+## as LF, so a Windows and a Linux checkout agree), the mesh's name and surface count, the texel size and the transform.
+## Two meshes with the same text come from the same bytes and the same unwrap settings.
+static func unwrap_inputs(source: String, name: String, surfaces: int, texel: float, xform: Transform3D) -> String:
+	var files: Array[String] = [source, source + ".import"]
+	if source.get_extension() == "gltf":
+		var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(source))
+		if typeof(doc) == TYPE_DICTIONARY:
+			for b in (doc as Dictionary).get("buffers", []):
+				var uri := String((b as Dictionary).get("uri", ""))
+				if uri != "" and not uri.begins_with("data:"):
+					files.append(source.get_base_dir().path_join(uri.uri_decode()))
+	var parts := PackedStringArray(["mesh=" + name, "surfaces=%d" % surfaces, "texel=%s" % texel,
+		"xform=" + str(xform).replace(" ", "")])
+	for f in files:
+		parts.append("%s=%s" % [f, _file_sha256(f)])
+	return " ".join(parts)
+
+
+static func _file_sha256(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return "<missing>"
+	if path.get_extension() in ["gltf", "import", "tscn", "tres"]:
+		return FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
+	return FileAccess.get_sha256(path)
 
 
 static func _own(node: Node, owner: Node) -> void:
@@ -186,7 +228,7 @@ static func _dump(world: Node, n: Node, out: PackedStringArray, paths: Dictionar
 		var mi := n as MeshInstance3D
 		var path := "<none>"
 		if mi.mesh:
-			path = mi.mesh.resource_path if mi.mesh.resource_path != "" else String(paths.get(mi.mesh, "<unsaved>"))
+			path = String(paths[mi.mesh]) if paths.has(mi.mesh) else (mi.mesh.resource_path if mi.mesh.resource_path != "" else "<unsaved>")
 		s += " mesh=%s gi=%d shadow=%d" % [path, mi.gi_mode, mi.cast_shadow]
 		for i in mi.get_surface_override_material_count():
 			var m := mi.get_surface_override_material(i)
@@ -209,8 +251,10 @@ static func _dump(world: Node, n: Node, out: PackedStringArray, paths: Dictionar
 		_dump(world, c, out, paths)
 
 
-## The saved scene against a fresh generation from home_base.gd: same node text, and the same mesh data (the second
-## UV set included). Empty when they match.
+## The saved scene against a fresh generation from home_base.gd: same node text, and every saved mesh unwrapped from the
+## inputs a fresh generation names today (UNWRAP_META). Empty when they match. Named limit: this proves which bytes and
+## settings each mesh was unwrapped from, not that its vertices are the unwrap of them (that output is not reproducible
+## across platforms); the meshes are committed beside the bake that was made from them.
 static func stale_findings(saved: Node, fresh: Node, fresh_meshes: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var a := dump(saved).split("\n")
@@ -224,13 +268,14 @@ static func stale_findings(saved: Node, fresh: Node, fresh_meshes: Dictionary) -
 	for src in fresh_meshes:
 		var e: Dictionary = fresh_meshes[src]
 		var saved_mesh: Mesh = load(e["path"]) if ResourceLoader.exists(e["path"]) else null
-		var fresh_mesh: ArrayMesh = e["mesh"]
-		if saved_mesh == null or saved_mesh.get_surface_count() != fresh_mesh.get_surface_count():
+		var want: String = e["inputs"]
+		if saved_mesh == null or saved_mesh.get_surface_count() != (e["mesh"] as Mesh).get_surface_count():
 			out.append("baked scene is stale: mesh %s is missing or has other surfaces" % e["path"])
 			continue
-		for s in fresh_mesh.get_surface_count():
-			if saved_mesh.surface_get_arrays(s) != fresh_mesh.surface_get_arrays(s):
-				out.append("baked scene is stale: mesh %s surface %d differs from a fresh unwrap" % [e["path"], s])
+		var got := String(saved_mesh.get_meta(UNWRAP_META, ""))
+		if got != want:
+			out.append("baked scene is stale (rebake: python tools/bake_home_base_lightmap.py): mesh %s was unwrapped from '%s', today's inputs are '%s'" % [
+				e["path"], got if got != "" else "<no record>", want])
 	return out
 
 
@@ -244,7 +289,7 @@ static func findings(scene_path: String = SCENE) -> Array[String]:
 		return out
 	var saved := packed.instantiate()
 	var meshes := {}
-	var fresh := build(meshes, null)
+	var fresh := build(meshes, null, false)
 	out.append_array(stale_findings(saved, fresh, meshes))
 	saved.free()
 	fresh.free()

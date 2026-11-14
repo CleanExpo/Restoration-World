@@ -19,7 +19,8 @@ extends SceneTree
 ##     file, holds lightmap textures and covers exactly the static meshes attached; and no more rooms than the
 ##     MAX_PROBES a mesh can take;
 ##   - baked light: a mobile-renderer profile names LightmapGI; for "lightmap" the saved home-base scene
-##     (RWHomeBase.LIGHTMAP_SCENE) equals a fresh generation from home_base.gd (RWLightmapScene, so the bake is not stale);
+##     (RWHomeBase.LIGHTMAP_SCENE) places what a fresh generation from home_base.gd places, and each of its meshes records
+##     the source bytes and unwrap settings a fresh generation names today (RWLightmapScene, so the bake is not stale);
 ##   - 3D MSAA: a mobile-renderer profile has at least 2x;
 ##   - the sun casts shadows with a soft edge (angular distance above 0).
 ## It also checks the selection: project.godot starts Forward+ by default and the Mobile renderer under the "mobile" and
@@ -418,10 +419,25 @@ func _lightmap_controls(profile: String, env: Environment, sun: DirectionalLight
 		audit(env, sun, _with(live, "lightmaps", [lm, lm]), spec, label))
 	var saved := (load(RWHomeBase.LIGHTMAP_SCENE) as PackedScene).instantiate()
 	var meshes := {}
-	var fresh := RWLightmapScene.build(meshes, null)
-	(fresh.get_child(5) as Node3D).position.x += 0.5
+	var fresh := RWLightmapScene.build(meshes, null, false)
 	_expect("%s / baked scene stale" % profile, "stale", func() -> void:
-		audit_lightmap_scene(RWLightmapScene.stale_findings(saved, fresh, meshes), label))
+		(fresh.get_child(5) as Node3D).position.x += 0.5
+		audit_lightmap_scene(RWLightmapScene.stale_findings(saved, fresh, meshes), label)
+		(fresh.get_child(5) as Node3D).position.x -= 0.5)
+	# The unwrap inputs a mesh records (RWLightmapScene.UNWRAP_META): a source file whose bytes changed, and another texel
+	# size, each make the saved mesh stale. Planted in the fresh side's record; the saved files are not touched.
+	var first: Mesh = meshes.keys()[0]
+	var e: Dictionary = meshes[first]
+	var was: String = e["inputs"]
+	var src_file := was.split(" ")[4].split("=")[0]
+	_expect("%s / lightmap mesh source changed" % profile, "was unwrapped from", func() -> void:
+		e["inputs"] = was.replace(src_file + "=" + was.split(" ")[4].split("=")[1], src_file + "=" + "0".repeat(64))
+		audit_lightmap_scene(RWLightmapScene.stale_findings(saved, fresh, meshes), label)
+		e["inputs"] = was)
+	_expect("%s / lightmap mesh texel changed" % profile, "was unwrapped from", func() -> void:
+		e["inputs"] = was.replace(was.split(" ")[2], was.split(" ")[2] + "1")
+		audit_lightmap_scene(RWLightmapScene.stale_findings(saved, fresh, meshes), label)
+		e["inputs"] = was)
 	fresh.free()
 	saved.free()
 	_expect("%s / no lightmap scene" % profile, "no lightmap scene", func() -> void:

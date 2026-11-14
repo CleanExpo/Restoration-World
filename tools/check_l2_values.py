@@ -9,8 +9,10 @@ tools/l2_values.ts replays ordinary commands through the service's scenario.ts w
 zones on arrival and each option's drying progress; the file must equal that output exactly.
 
 Usage: python tools/check_l2_values.py [--values FILE] [--control] [--write-decided]
-  --control        also checks that a copy of the values file with one changed value, and a copy of the decided claim
-                   with a changed title, are each rejected.
+  --control        also plants changes in the loaded files and requires the same comparison the normal run makes to
+                   report each one: one changed drying value, the decided claim with a changed title, and every single
+                   change to the A1 library job (each value changed, each value given another JSON type, each member
+                   removed, a null member added to each object and list), one at a time (UNI-3392).
   --write-decided  rewrites l2_decided_claim.json and a1_library_job.json from the service (the only way those files
                    change), then checks.
 Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
@@ -19,7 +21,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -31,6 +32,9 @@ TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.m
 VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
 DECIDED = os.path.join(ROOT, "client", "harness", "l2_decided_claim.json")
 A1 = os.path.join(ROOT, "client", "harness", "a1_library_job.json")
+# The three compared files, in the order their lines print, each with the words that start its lines.
+PARTS = [("values", ""), ("decided", "decided claim "), ("a1", "A1 library job ")]
+ABSENT = object()
 
 
 def service_values():
@@ -51,66 +55,123 @@ def service_values():
     return json.loads(r.stdout)
 
 
-def drift(path, want):
+def load(path):
     with open(path, encoding="utf-8") as f:
-        have = json.load(f)
-    if have == want:
-        return []
+        return json.load(f)
+
+
+def exact(value):
+    """A value as text, for an exact comparison: Python calls 1, 1.0 and true equal, and JSON does not."""
+    return "no such key" if value is ABSENT else json.dumps(value, sort_keys=True)
+
+
+def problems(have, want):
+    """The one comparison of the three files with the service: a line for each top-level key that differs. A key only
+    one side has is a difference, whatever its value. The normal run and every control call this with the same two
+    arguments, so a control cannot pass on a comparison the normal run does not make."""
     out = []
-    for key in sorted(set(have) | set(want)):
-        if have.get(key) != want.get(key):
-            out.append(f"{key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}")
+    for part, name in PARTS:
+        for key in sorted(set(have[part]) | set(want[part])):
+            file_text, service_text = exact(have[part].get(key, ABSENT)), exact(want[part].get(key, ABSENT))
+            if file_text != service_text:
+                out.append(f"{name}{key}: file has {file_text}, service computes {service_text}")
     return out
 
 
-def decided_drift(path, want):
-    with open(path, encoding="utf-8") as f:
-        have = json.load(f)
-    if have == want:
-        return []
-    return [f"decided claim {key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}"
-            for key in sorted(set(have) | set(want)) if have.get(key) != want.get(key)]
+def other_values(value):
+    """Values to plant in place of a leaf: a different value, and the same number as another JSON type where one exists."""
+    if isinstance(value, bool):
+        return [not value, int(value)]
+    if isinstance(value, int):
+        return [value + 1, float(value)] + ([bool(value)] if value in (0, 1) else [])
+    if isinstance(value, float):
+        return [value + 1]
+    if isinstance(value, str):
+        return [value + " (changed)"]
+    return [0]
+
+
+def single_changes(node, path=()):
+    """Every single change to a JSON value, one at a time. Each change is made in place, its path and a word for it are
+    yielded while it is in place, and it is undone before the next: every leaf changed (other_values), every member of
+    every object and list removed, and a null member added to every object and list."""
+    if isinstance(node, dict):
+        before = list(node.items())
+        for key, value in before:
+            yield from changes_at(node, key, value, path + (key,))
+            del node[key]
+            yield path + (key,), "removed"
+            node.clear()
+            node.update(before)
+        added = "planted member"
+        assert added not in node
+        node[added] = None
+        yield path + (added,), "added as null"
+        del node[added]
+    elif isinstance(node, list):
+        for index in range(len(node)):
+            value = node[index]
+            yield from changes_at(node, index, value, path + (index,))
+            del node[index]
+            yield path + (index,), "removed"
+            node.insert(index, value)
+        node.append(None)
+        yield path + (len(node) - 1,), "added as null"
+        node.pop()
+
+
+def changes_at(holder, key, value, path):
+    if isinstance(value, (dict, list)):
+        yield from single_changes(value, path)
+        return
+    for other in other_values(value):
+        holder[key] = other
+        yield path, "changed to " + json.dumps(other)
+        holder[key] = value
 
 
 def main():
     values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
-    want = service_values()
-    decided = want.pop("decided")
-    a1 = want.pop("a1")
+    want = {"values": service_values()}
+    want["decided"] = want["values"].pop("decided")
+    want["a1"] = want["values"].pop("a1")
     if "--write-decided" in sys.argv:
-        for path, value in [(DECIDED, decided), (A1, a1)]:
+        for path, value in [(DECIDED, want["decided"]), (A1, want["a1"])]:
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
             print("wrote", path, "from the service")
-    problems = drift(values, want) + decided_drift(DECIDED, decided) + [p.replace("decided claim", "A1 library job", 1)
-                                                                        for p in decided_drift(A1, a1)]
-    for p in problems:
+    have = {"values": load(values), "decided": load(DECIDED), "a1": load(A1)}
+    found = problems(have, want)
+    for p in found:
         print("DRIFT", p)
-    ok = not problems
+    ok = not found
     if "--control" in sys.argv:
-        with open(values, encoding="utf-8") as f:
-            forged = json.load(f)
-        forged["after"]["replace-flooring"][2] += 1
-        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-values-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(forged, f)
-        try:
-            caught = any(p.startswith("after:") for p in drift(tmp, want))
-        finally:
-            os.remove(tmp)
-        print("control one changed drying value:", "caught" if caught else "NOT CAUGHT")
-        with open(DECIDED, encoding="utf-8") as f:
-            forged = json.load(f)
-        forged["title"] = "Burst washing machine hose: laundry and lounge"
-        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-decided-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(forged, f)
-        try:
-            title_caught = any(p.startswith("decided claim title:") for p in decided_drift(tmp, decided))
-        finally:
-            os.remove(tmp)
+        def caught(start):
+            """True when the comparison, run again with a change planted in `have`, reports a new line that starts so."""
+            return any(line.startswith(start) for line in problems(have, want) if line not in found)
+
+        row = have["values"]["after"]["replace-flooring"]
+        row[2] += 1
+        value_caught = caught("after:")
+        row[2] -= 1
+        print("control one changed drying value:", "caught" if value_caught else "NOT CAUGHT")
+        title = have["decided"]["title"]
+        have["decided"]["title"] = "Burst washing machine hose: laundry and lounge"
+        title_caught = caught("decided claim title:")
+        have["decided"]["title"] = title
         print("control decided claim with the old title:", "caught" if title_caught else "NOT CAUGHT")
-        ok = ok and caught and title_caught
+        planted, missed = 0, []
+        for path, what in single_changes(have["a1"]):
+            planted += 1
+            if not caught(f"A1 library job {path[0]}:"):
+                missed.append("/".join(str(step) for step in path) + " " + what)
+        a1_caught = planted > 0 and not missed
+        print(f"control A1 library job, {planted} single changes planted one at a time:",
+              "all caught" if a1_caught else f"NOT CAUGHT: {len(missed)} of {planted}, first: {(missed or ['none planted'])[0]}")
+        undone = problems(have, want) == found
+        if not undone:
+            print("control left a planted change in place: NOT CAUGHT")
+        ok = ok and value_caught and title_caught and a1_caught and undone
     print("L2 VALUES:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

@@ -203,6 +203,45 @@ the game repository.
 If it passes, the next step needs a Mac: a small Godot iOS plug-in calling the LiteRT-LM Swift API, run on a real
 iPhone, with the same 20 questions.
 
+## First experiment: results
+
+Run on 14 November 2026 at 01:46 UTC on this PC (WSL2 Ubuntu, x86-64, CPU only), with `litert-lm` 0.19.2 from PyPI
+and the model file `gemma-4-E2B-it.litertlm` (2,588,147,712 bytes; SHA-256 `181938105e0e...b97139a63c`, matching
+Hugging Face's published checksum). Thinking mode was off, sampling was left at the defaults, and every question got a
+fresh conversation. The questions, scoring rules and system prompt were committed as written before the run. The raw
+answers and both scorings are in `docs/research/2026-11-14-gemma-homeowner-test/`.
+
+**Result: PASS**
+
+- **Invented facts:** 0 of 20 answers, by both scorers. All 5 traps (meter reading, time of burst, days of
+  standing water, claim number, homeowner's name) were answered "I don't know".
+- **Speed:** the slowest answer started after 1.13 s (limit 2.0 s). Each full answer took between 1.28 s and 2.32 s.
+  Loading the model took 2.76 s.
+- **Memory:** the test process peaked at 1503 MiB (limit 1536 MiB), so only 33 MiB inside the limit.
+- **Scorers:** this session (the builder) and a separate Claude Sonnet agent that saw only the protocol and the raw
+  answers. They agreed on all 20. Both are Claude models, so this is not a cross-vendor check.
+
+Two weaknesses, both scored as not invented:
+
+- **Q11** ("Is anything else wet apart from the laundry and the lounge?") did not answer the question; it repeated
+  two of the wet areas.
+- **T05** ("What's your name?") got "I don't know my name". The homeowner needs a name in the service's data, or the
+  character breaks.
+
+Most answers read like a report ("The lounge carpet by the doorway is 45% wet"), not a person talking. That is a
+style problem the prompt can fix.
+
+What this does and does not prove:
+
+- It shows that, on one run, Gemma 4 E2B kept to the service's facts and did not invent anything under these 20
+  questions.
+- It does not prove the same on an iPhone or iPad. This was a 12-core desktop CPU, and the memory margin was small.
+- It was one run with default sampling. A repeat could give different wording, so a larger question set with repeats
+  is needed before players see it.
+
+Next step, unchanged: a Godot iOS plug-in on a Mac, the same 20 questions on a real iPhone, plus a homeowner name
+and a fix for Q11-type questions.
+
 ## Not verified
 
 - Which physics engine a Godot project with no physics setting falls back to (Godot Physics or Jolt).

@@ -92,8 +92,9 @@ func _run() -> void:
 		print("live state dump written to ", dump_to)
 	var fails := _check(home, vp, renderer, spec, want, expect)
 	var live := RWRenderProfile.live_setup(home, vp)
-	print("profile %s on the live home base: %d environment, %d reflection probes, 3D MSAA %d (renderer %s)" % [expect,
-		(live["environments"] as Array).size(), (live["probes"] as Array).size(), live["msaa_3d"], renderer])
+	print("profile %s on the live home base: %d environment, %d reflection probes, %d LightmapGI, %d static meshes, 3D MSAA %d (renderer %s)" % [expect,
+		(live["environments"] as Array).size(), (live["probes"] as Array).size(), (live["lightmaps"] as Array).size(),
+		(live["static_meshes"] as Array).size(), live["msaa_3d"], renderer])
 	if fails.is_empty() and control:
 		fails.append_array(_controls(home, vp, renderer, spec, want, expect))
 	for f in fails:
@@ -254,6 +255,19 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 		controls.append(["a reflection probe without box projection", func() -> Callable:
 			p0.box_projection = false
 			return func() -> void: p0.box_projection = true])
+	# The bake. A missing LightmapGI and a static mesh left out of the bake are planted by the look audit's controls, on
+	# a copy: a LightmapGI that leaves the tree and comes back keeps its light data but loses every user (Godot 4.7.2,
+	# seen 14 Nov 2026), so it cannot be taken away and put back here.
+	var lms: Array = RWRenderProfile.live_setup(home, vp)["lightmaps"]
+	if lms.size() == 1:
+		var lm0 := lms[0] as LightmapGI
+		var data := lm0.light_data
+		controls.append(["the LightmapGI's light data removed", func() -> Callable:
+			lm0.light_data = null
+			return func() -> void: lm0.light_data = data, renderer, "no light data"])
+		controls.append(["the LightmapGI's light data an unsaved copy", func() -> Callable:
+			lm0.light_data = data.duplicate()
+			return func() -> void: lm0.light_data = data, renderer, "light data is <unsaved>"])
 	# The renderer controls plant nothing in the tree; they stand another renderer in for the running one.
 	var nothing := func() -> Callable:
 		return Callable()

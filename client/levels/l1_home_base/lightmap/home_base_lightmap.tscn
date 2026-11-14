@@ -1,0 +1,1171 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/floor_2x2__floor_2x2.res" id="1_gt866"]
+[ext_resource type="Material" path="res://assets/materials/concrete_floor.tres" id="2_l1s14"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/wall_2__wall_2.res" id="3_ymi8e"]
+[ext_resource type="Material" path="res://assets/materials/plaster_wall.tres" id="4_2sj8t"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/wall_door_2__wall_door_2.res" id="5_ng6sk"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/wall_window_2__wall_window_2.res" id="6_qfwje"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/corner_post__corner_post.res" id="7_kv484"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/air_mover__air_mover.res" id="8_er2us"]
+[ext_resource type="Material" path="res://assets/materials/equipment_paint.tres" id="9_ihipl"]
+[ext_resource type="Material" path="res://assets/materials/trim.tres" id="10_104bt"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/dehumidifier__dehumidifier.res" id="11_agsk7"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/moisture_meter__moisture_meter.res" id="12_bd6in"]
+[ext_resource type="Material" path="res://assets/materials/glass.tres" id="13_enhao"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/van__van.res" id="14_5im56"]
+[ext_resource type="Material" path="res://assets/materials/van_paint.tres" id="15_qwef2"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/window_2__window_2.res" id="16_dkfnl"]
+[ext_resource type="Material" path="res://assets/materials/window_glass.tres" id="17_ghw0p"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/ceiling_2x2__ceiling_2x2.res" id="18_a1j57"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/roof_gable_2__roof_gable_2.res" id="19_valsn"]
+[ext_resource type="Material" path="res://assets/materials/roof.tres" id="20_etrt1"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/gable_end_6__gable_end_6.res" id="21_qntsf"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/ground_200__ground_200.res" id="22_5t1fb"]
+[ext_resource type="Material" path="res://assets/materials/lawn.tres" id="23_sts2k"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/modern_wooden_cabinet_1k__modern_wooden_cabinet_body.res" id="24_41rtx"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/modern_wooden_cabinet_1k__modern_wooden_cabinet_door_l.res" id="25_d2qr0"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/modern_wooden_cabinet_1k__modern_wooden_cabinet_door_r.res" id="26_wjpn0"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/mid_century_lounge_chair_1k__mid_century_lounge_chair.res" id="27_lpqow"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/coffee_table_round_01_1k__coffee_table_round_01.res" id="28_du3j7"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/side_table_01_1k__side_table_01.res" id="29_be36r"]
+[ext_resource type="ArrayMesh" path="res://levels/l1_home_base/lightmap/meshes/Sofa_01_1k__Sofa_01.res" id="30_6k2im"]
+[ext_resource type="Environment" path="res://assets/environment/training_room_env_mobile.tres" id="31_w18ut"]
+[ext_resource type="LightmapGIData" path="res://levels/l1_home_base/lightmap/home_base_lightmap.lmbake" id="32_s1qwn"]
+
+[node name="World" type="Node3D" unique_id=1996106212]
+
+[node name="piece_000" type="Node3D" parent="." unique_id=1995070690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_000" unique_id=1446562295]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_001" type="Node3D" parent="." unique_id=1109985742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_001" unique_id=1869525467]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_002" type="Node3D" parent="." unique_id=499056066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_002" unique_id=1341908909]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_003" type="Node3D" parent="." unique_id=631307905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_003" unique_id=122787299]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_004" type="Node3D" parent="." unique_id=922867031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_004" unique_id=1079483733]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_005" type="Node3D" parent="." unique_id=1022642583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_005" unique_id=128048223]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_006" type="Node3D" parent="." unique_id=22414439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_006" unique_id=1266293515]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_007" type="Node3D" parent="." unique_id=1644436193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_007" unique_id=1367444489]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_008" type="Node3D" parent="." unique_id=820240214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_008" unique_id=2078885387]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_009" type="Node3D" parent="." unique_id=1973204381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_009" unique_id=362384346]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_010" type="Node3D" parent="." unique_id=937842198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_010" unique_id=962707300]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_011" type="Node3D" parent="." unique_id=767467628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_011" unique_id=894648761]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_012" type="Node3D" parent="." unique_id=246254272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_012" unique_id=1002672233]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_013" type="Node3D" parent="." unique_id=2045335494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_013" unique_id=1249726816]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_014" type="Node3D" parent="." unique_id=1061098039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_014" unique_id=1905852546]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_015" type="Node3D" parent="." unique_id=99855479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_015" unique_id=223742707]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_016" type="Node3D" parent="." unique_id=1393044395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_016" unique_id=1418729672]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_017" type="Node3D" parent="." unique_id=233176999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_017" unique_id=1879671613]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_018" type="Node3D" parent="." unique_id=2080958417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_018" unique_id=866077828]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_019" type="Node3D" parent="." unique_id=778670985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_019" unique_id=1430186000]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_020" type="Node3D" parent="." unique_id=1139315477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_020" unique_id=1731088480]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_021" type="Node3D" parent="." unique_id=931225259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_021" unique_id=1164011539]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_022" type="Node3D" parent="." unique_id=694346996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_022" unique_id=745262952]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_023" type="Node3D" parent="." unique_id=210089070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_023" unique_id=1877089744]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_024" type="Node3D" parent="." unique_id=1177600294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_024" unique_id=153830287]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_025" type="Node3D" parent="." unique_id=1504058833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_025" unique_id=824581728]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_026" type="Node3D" parent="." unique_id=1920424284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_026" unique_id=1903317868]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_027" type="Node3D" parent="." unique_id=1139728809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_027" unique_id=720902471]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_028" type="Node3D" parent="." unique_id=1291966229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_028" unique_id=2109056502]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_029" type="Node3D" parent="." unique_id=776293972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_029" unique_id=384669141]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_030" type="Node3D" parent="." unique_id=1949830602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_030" unique_id=2089639940]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_031" type="Node3D" parent="." unique_id=1569158130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_031" unique_id=799058449]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_032" type="Node3D" parent="." unique_id=1085162162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_032" unique_id=640955336]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_033" type="Node3D" parent="." unique_id=1825418060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_033" unique_id=430280173]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_034" type="Node3D" parent="." unique_id=1125810362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_034" unique_id=1460471736]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_035" type="Node3D" parent="." unique_id=185039880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_035" unique_id=1858588943]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_036" type="Node3D" parent="." unique_id=8950216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_036" unique_id=317586378]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_037" type="Node3D" parent="." unique_id=1835028643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_037" unique_id=1348141509]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_038" type="Node3D" parent="." unique_id=2094937796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_038" unique_id=986531641]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_039" type="Node3D" parent="." unique_id=621913422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_039" unique_id=1425083076]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_040" type="Node3D" parent="." unique_id=2138870693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_040" unique_id=1967628094]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_041" type="Node3D" parent="." unique_id=285784147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_041" unique_id=1467858866]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_042" type="Node3D" parent="." unique_id=437476825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_042" unique_id=59782109]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_043" type="Node3D" parent="." unique_id=119926775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_043" unique_id=1798126888]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_044" type="Node3D" parent="." unique_id=234665963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_044" unique_id=892577317]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_045" type="Node3D" parent="." unique_id=670641806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_045" unique_id=442205080]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_046" type="Node3D" parent="." unique_id=1523358982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_046" unique_id=764688647]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_047" type="Node3D" parent="." unique_id=1395082087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_047" unique_id=834638314]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_048" type="Node3D" parent="." unique_id=631398314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_048" unique_id=96013448]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_049" type="Node3D" parent="." unique_id=767504041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_049" unique_id=1877200779]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_050" type="Node3D" parent="." unique_id=292884518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_050" unique_id=1878187849]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_051" type="Node3D" parent="." unique_id=2126672879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_051" unique_id=2117488677]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_052" type="Node3D" parent="." unique_id=1458974931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_052" unique_id=927425001]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_053" type="Node3D" parent="." unique_id=498858295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_053" unique_id=1982675283]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_054" type="Node3D" parent="." unique_id=1555731261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_054" unique_id=315440]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_055" type="Node3D" parent="." unique_id=44659336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_055" unique_id=1225814723]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_056" type="Node3D" parent="." unique_id=1023512515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_056" unique_id=1884728679]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_057" type="Node3D" parent="." unique_id=334087506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_057" unique_id=1582720779]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_058" type="Node3D" parent="." unique_id=393002274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_058" unique_id=609466767]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_059" type="Node3D" parent="." unique_id=467262156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_059" unique_id=319372671]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_060" type="Node3D" parent="." unique_id=1811265162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_060" unique_id=1540277357]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_061" type="Node3D" parent="." unique_id=955342511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 1)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_061" unique_id=342859514]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_062" type="Node3D" parent="." unique_id=1653310016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 3)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_062" unique_id=1545169753]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_063" type="Node3D" parent="." unique_id=2103376149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 5)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_063" unique_id=1796803138]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_064" type="Node3D" parent="." unique_id=1616466404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 7)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_064" unique_id=900157390]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_065" type="Node3D" parent="." unique_id=1519372921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 9)
+metadata/kind = "floor"
+
+[node name="floor_2x2" type="MeshInstance3D" parent="piece_065" unique_id=1065235754]
+mesh = ExtResource("1_gt866")
+surface_material_override/0 = ExtResource("2_l1s14")
+
+[node name="piece_066" type="Node3D" parent="." unique_id=1592671317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_066" unique_id=2135134313]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_067" type="Node3D" parent="." unique_id=1840290948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_067" unique_id=1010647867]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_068" type="Node3D" parent="." unique_id=181433237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_068" unique_id=1746482399]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_069" type="Node3D" parent="." unique_id=865844223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_069" unique_id=1747816467]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_070" type="Node3D" parent="." unique_id=1594781006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 6)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_070" unique_id=1121169058]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_071" type="Node3D" parent="." unique_id=1441586754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6)
+metadata/kind = "wall"
+
+[node name="wall_window_2" type="MeshInstance3D" parent="piece_071" unique_id=880309635]
+mesh = ExtResource("6_qfwje")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_072" type="Node3D" parent="." unique_id=319425794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 6)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_072" unique_id=891755446]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_073" type="Node3D" parent="." unique_id=148136356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 6)
+metadata/kind = "wall"
+
+[node name="wall_window_2" type="MeshInstance3D" parent="piece_073" unique_id=222777433]
+mesh = ExtResource("6_qfwje")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_074" type="Node3D" parent="." unique_id=382314161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 4)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_074" unique_id=676139964]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_075" type="Node3D" parent="." unique_id=720026411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_075" unique_id=589541654]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_076" type="Node3D" parent="." unique_id=1489522030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_076" unique_id=3930953]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_077" type="Node3D" parent="." unique_id=1220911279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 4)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_077" unique_id=286349116]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_078" type="Node3D" parent="." unique_id=406824194]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 1)
+metadata/kind = "wall"
+
+[node name="wall_window_2" type="MeshInstance3D" parent="piece_078" unique_id=1199664921]
+mesh = ExtResource("6_qfwje")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_079" type="Node3D" parent="." unique_id=2102809498]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 3)
+metadata/kind = "wall"
+
+[node name="wall_window_2" type="MeshInstance3D" parent="piece_079" unique_id=1421879968]
+mesh = ExtResource("6_qfwje")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_080" type="Node3D" parent="." unique_id=1876932443]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 5)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_080" unique_id=2135513090]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_081" type="Node3D" parent="." unique_id=112164775]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, 0, 1)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_081" unique_id=2012671950]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_082" type="Node3D" parent="." unique_id=1844487782]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, 0, 3)
+metadata/kind = "wall"
+
+[node name="wall_window_2" type="MeshInstance3D" parent="piece_082" unique_id=979887841]
+mesh = ExtResource("6_qfwje")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_083" type="Node3D" parent="." unique_id=2115976941]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, 0, 5)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_083" unique_id=869965178]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_084" type="Node3D" parent="." unique_id=1001928029]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 1)
+metadata/kind = "wall"
+
+[node name="wall_door_2" type="MeshInstance3D" parent="piece_084" unique_id=1252024627]
+mesh = ExtResource("5_ng6sk")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_085" type="Node3D" parent="." unique_id=1117725279]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 3)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_085" unique_id=1569289954]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_086" type="Node3D" parent="." unique_id=1066296209]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 5)
+metadata/kind = "wall"
+
+[node name="wall_2" type="MeshInstance3D" parent="piece_086" unique_id=1688908154]
+mesh = ExtResource("3_ymi8e")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_087" type="Node3D" parent="." unique_id=1473418195]
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_087" unique_id=2119455257]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_088" type="Node3D" parent="." unique_id=2138812429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_088" unique_id=770855143]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_089" type="Node3D" parent="." unique_id=112200475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_089" unique_id=587280390]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_090" type="Node3D" parent="." unique_id=697343971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_090" unique_id=451097698]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_091" type="Node3D" parent="." unique_id=1286941985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_091" unique_id=1655676181]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_092" type="Node3D" parent="." unique_id=350524044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_092" unique_id=1195446737]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_093" type="Node3D" parent="." unique_id=1869833476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_093" unique_id=266744323]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_094" type="Node3D" parent="." unique_id=952678675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 6)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_094" unique_id=2130533604]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_095" type="Node3D" parent="." unique_id=220630620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 6)
+metadata/kind = "wall"
+
+[node name="corner_post" type="MeshInstance3D" parent="piece_095" unique_id=927164248]
+mesh = ExtResource("7_kv484")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_096" type="Node3D" parent="." unique_id=1635570256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0, 0.8)
+metadata/kind = "equipment"
+
+[node name="air_mover" type="MeshInstance3D" parent="piece_096" unique_id=511030611]
+mesh = ExtResource("8_er2us")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_097" type="Node3D" parent="." unique_id=917269914]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 5.5, 0, 0.8)
+metadata/kind = "equipment"
+
+[node name="air_mover" type="MeshInstance3D" parent="piece_097" unique_id=1979697731]
+mesh = ExtResource("8_er2us")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_098" type="Node3D" parent="." unique_id=1966454472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 1)
+metadata/kind = "equipment"
+
+[node name="dehumidifier" type="MeshInstance3D" parent="piece_098" unique_id=299891274]
+mesh = ExtResource("11_agsk7")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_099" type="Node3D" parent="." unique_id=1865762642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2.6)
+metadata/kind = "equipment"
+
+[node name="moisture_meter" type="MeshInstance3D" parent="piece_099" unique_id=1304408291]
+mesh = ExtResource("12_bd6in")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+surface_material_override/2 = ExtResource("13_enhao")
+
+[node name="piece_100" type="Node3D" parent="." unique_id=494707117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, 5.2)
+metadata/kind = "equipment"
+
+[node name="dehumidifier" type="MeshInstance3D" parent="piece_100" unique_id=1003573431]
+mesh = ExtResource("11_agsk7")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_101" type="Node3D" parent="." unique_id=621977892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0, 5.2)
+metadata/kind = "equipment"
+
+[node name="dehumidifier" type="MeshInstance3D" parent="piece_101" unique_id=1981766504]
+mesh = ExtResource("11_agsk7")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_102" type="Node3D" parent="." unique_id=2077664245]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.2, 0, 5)
+metadata/kind = "equipment"
+
+[node name="air_mover" type="MeshInstance3D" parent="piece_102" unique_id=1890596043]
+mesh = ExtResource("8_er2us")
+surface_material_override/0 = ExtResource("9_ihipl")
+surface_material_override/1 = ExtResource("10_104bt")
+
+[node name="piece_103" type="Node3D" parent="." unique_id=893705281]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.6, 0, 1.6)
+metadata/kind = "equipment"
+
+[node name="van" type="MeshInstance3D" parent="piece_103" unique_id=112316576]
+mesh = ExtResource("14_5im56")
+surface_material_override/0 = ExtResource("15_qwef2")
+surface_material_override/1 = ExtResource("10_104bt")
+surface_material_override/2 = ExtResource("13_enhao")
+
+[node name="piece_104" type="Node3D" parent="." unique_id=2011700272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6)
+metadata/kind = "window"
+
+[node name="window_2" type="MeshInstance3D" parent="piece_104" unique_id=467823007]
+gi_mode = 0
+mesh = ExtResource("16_dkfnl")
+surface_material_override/0 = ExtResource("10_104bt")
+surface_material_override/1 = ExtResource("17_ghw0p")
+
+[node name="piece_105" type="Node3D" parent="." unique_id=2076296653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 6)
+metadata/kind = "window"
+
+[node name="window_2" type="MeshInstance3D" parent="piece_105" unique_id=972871468]
+gi_mode = 0
+mesh = ExtResource("16_dkfnl")
+surface_material_override/0 = ExtResource("10_104bt")
+surface_material_override/1 = ExtResource("17_ghw0p")
+
+[node name="piece_106" type="Node3D" parent="." unique_id=724788033]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 1)
+metadata/kind = "window"
+
+[node name="window_2" type="MeshInstance3D" parent="piece_106" unique_id=768950653]
+gi_mode = 0
+mesh = ExtResource("16_dkfnl")
+surface_material_override/0 = ExtResource("10_104bt")
+surface_material_override/1 = ExtResource("17_ghw0p")
+
+[node name="piece_107" type="Node3D" parent="." unique_id=2077611828]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 3)
+metadata/kind = "window"
+
+[node name="window_2" type="MeshInstance3D" parent="piece_107" unique_id=2066701069]
+gi_mode = 0
+mesh = ExtResource("16_dkfnl")
+surface_material_override/0 = ExtResource("10_104bt")
+surface_material_override/1 = ExtResource("17_ghw0p")
+
+[node name="piece_108" type="Node3D" parent="." unique_id=266724726]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, 0, 3)
+metadata/kind = "window"
+
+[node name="window_2" type="MeshInstance3D" parent="piece_108" unique_id=2110951563]
+gi_mode = 0
+mesh = ExtResource("16_dkfnl")
+surface_material_override/0 = ExtResource("10_104bt")
+surface_material_override/1 = ExtResource("17_ghw0p")
+
+[node name="piece_109" type="Node3D" parent="." unique_id=1111888956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_109" unique_id=1157973643]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_110" type="Node3D" parent="." unique_id=1525838660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_110" unique_id=1936270636]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_111" type="Node3D" parent="." unique_id=502078007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_111" unique_id=968924165]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_112" type="Node3D" parent="." unique_id=1828627216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 1)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_112" unique_id=480754919]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_113" type="Node3D" parent="." unique_id=1832402791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 3)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_113" unique_id=393684981]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_114" type="Node3D" parent="." unique_id=1711512078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_114" unique_id=57721682]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_115" type="Node3D" parent="." unique_id=2028529315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_115" unique_id=1785336489]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_116" type="Node3D" parent="." unique_id=1345516434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_116" unique_id=1105870085]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_117" type="Node3D" parent="." unique_id=913767387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 5)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_117" unique_id=1368040832]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_118" type="Node3D" parent="." unique_id=464464379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 5)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_118" unique_id=84515363]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_119" type="Node3D" parent="." unique_id=1910068740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_119" unique_id=2043383672]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_120" type="Node3D" parent="." unique_id=1899775838]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 5)
+metadata/kind = "ceiling"
+
+[node name="ceiling_2x2" type="MeshInstance3D" parent="piece_120" unique_id=445770351]
+mesh = ExtResource("18_a1j57")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_121" type="Node3D" parent="." unique_id=2118260660]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1, 0, 3)
+metadata/kind = "roof"
+
+[node name="roof_gable_2" type="MeshInstance3D" parent="piece_121" unique_id=811282539]
+mesh = ExtResource("19_valsn")
+surface_material_override/0 = ExtResource("20_etrt1")
+
+[node name="piece_122" type="Node3D" parent="." unique_id=1730717882]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 3)
+metadata/kind = "roof"
+
+[node name="roof_gable_2" type="MeshInstance3D" parent="piece_122" unique_id=751520248]
+mesh = ExtResource("19_valsn")
+surface_material_override/0 = ExtResource("20_etrt1")
+
+[node name="piece_123" type="Node3D" parent="." unique_id=1151084199]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5, 0, 3)
+metadata/kind = "roof"
+
+[node name="roof_gable_2" type="MeshInstance3D" parent="piece_123" unique_id=592155397]
+mesh = ExtResource("19_valsn")
+surface_material_override/0 = ExtResource("20_etrt1")
+
+[node name="piece_124" type="Node3D" parent="." unique_id=150344393]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 0, 3)
+metadata/kind = "roof"
+
+[node name="roof_gable_2" type="MeshInstance3D" parent="piece_124" unique_id=860066444]
+mesh = ExtResource("19_valsn")
+surface_material_override/0 = ExtResource("20_etrt1")
+
+[node name="piece_125" type="Node3D" parent="." unique_id=1639370798]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 3)
+metadata/kind = "gable"
+
+[node name="gable_end_6" type="MeshInstance3D" parent="piece_125" unique_id=1073967069]
+mesh = ExtResource("21_qntsf")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_126" type="Node3D" parent="." unique_id=1142792622]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, 0, 3)
+metadata/kind = "gable"
+
+[node name="gable_end_6" type="MeshInstance3D" parent="piece_126" unique_id=1911433573]
+mesh = ExtResource("21_qntsf")
+surface_material_override/0 = ExtResource("4_2sj8t")
+
+[node name="piece_127" type="Node3D" parent="." unique_id=508432935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 4)
+metadata/kind = "lawn"
+
+[node name="ground_200" type="MeshInstance3D" parent="piece_127" unique_id=1716900593]
+mesh = ExtResource("22_5t1fb")
+surface_material_override/0 = ExtResource("23_sts2k")
+
+[node name="piece_128" type="Node3D" parent="." unique_id=1974376355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 0.35)
+metadata/kind = "furniture"
+
+[node name="modern_wooden_cabinet_body" type="MeshInstance3D" parent="piece_128" unique_id=1188483298]
+mesh = ExtResource("24_41rtx")
+
+[node name="modern_wooden_cabinet_door_l" type="MeshInstance3D" parent="piece_128" unique_id=104626937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1899862, 0.16399759, 0.22995403)
+mesh = ExtResource("25_d2qr0")
+
+[node name="modern_wooden_cabinet_door_r" type="MeshInstance3D" parent="piece_128" unique_id=1879793863]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.1899866, 0.16399759, 0.22995403)
+mesh = ExtResource("26_wjpn0")
+
+[node name="piece_129" type="Node3D" parent="." unique_id=339052860]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 1, 0, 1.3)
+metadata/kind = "furniture"
+
+[node name="mid_century_lounge_chair" type="MeshInstance3D" parent="piece_129" unique_id=1337156606]
+mesh = ExtResource("27_lpqow")
+
+[node name="piece_130" type="Node3D" parent="." unique_id=1202169137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2.3)
+metadata/kind = "furniture"
+
+[node name="coffee_table_round_01" type="MeshInstance3D" parent="piece_130" unique_id=1385658034]
+mesh = ExtResource("28_du3j7")
+
+[node name="piece_131" type="Node3D" parent="." unique_id=1762689065]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.4, 0, 2)
+metadata/kind = "furniture"
+
+[node name="side_table_01" type="MeshInstance3D" parent="piece_131" unique_id=1127555234]
+mesh = ExtResource("29_be36r")
+
+[node name="piece_132" type="Node3D" parent="." unique_id=186102719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4.5)
+metadata/kind = "furniture"
+
+[node name="Sofa_01" type="MeshInstance3D" parent="piece_132" unique_id=1098214661]
+mesh = ExtResource("30_6k2im")
+
+[node name="BakeSun" type="DirectionalLight3D" parent="." unique_id=768035213]
+transform = Transform3D(0.81915206, -0.3686878, 0.43938506, 0, 0.76604444, 0.6427876, -0.57357645, -0.52654076, 0.62750685, 0, 0, 0)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 1.5
+light_indirect_energy = 1.5
+light_angular_distance = 0.5
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="BakeEnvironment" type="WorldEnvironment" parent="." unique_id=1539617143]
+environment = ExtResource("31_w18ut")
+
+[node name="BakeLight_dispatch" type="OmniLight3D" parent="." unique_id=2143986082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7, 5)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.5
+light_bake_mode = 1
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="BakeLight_drying-storage" type="OmniLight3D" parent="." unique_id=1309494618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.7, 5)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.5
+light_bake_mode = 1
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="BakeLight_equipment-bay" type="OmniLight3D" parent="." unique_id=1844831160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.7, 2)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.5
+light_bake_mode = 1
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="BakeLight_office" type="OmniLight3D" parent="." unique_id=1385222015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7, 2)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 1.5
+light_bake_mode = 1
+shadow_enabled = true
+omni_range = 6.0
+
+[node name="LightmapGI" type="LightmapGI" parent="." unique_id=1850133163]
+bounces = 8
+generate_probes_subdiv = 0
+light_data = ExtResource("32_s1qwn")

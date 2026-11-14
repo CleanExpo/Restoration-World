@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## Render profiles (docs/PLAN.md, "Render profiles"). The look audit compares what RWHomeBase.apply_render_profile attaches
 ## with every profile, and harness/profile_live_check.gd compares what _ready attaches under each renderer, both through
-## RWRenderProfile.live_findings against RWHomeBase.roofed_rooms. These pin the two things both of them trust.
+## RWRenderProfile.live_findings against RWHomeBase.roofed_rooms. These pin the two things both of them trust; the mobile
+## profile's attached bake (its LightmapGI, data file and users) is read the same way.
 
 
 ## The rooms are the four rooms under the ceiling, each on its own floor area, written out by hand from the plan
@@ -28,13 +29,20 @@ func test_live_setup_reads_only_what_a_node_holds() -> void:
 	var empty := RWRenderProfile.live_setup(node, vp)
 	assert_int((empty["environments"] as Array).size()).is_equal(0)
 	assert_int((empty["probes"] as Array).size()).is_equal(0)
+	assert_int((empty["lightmaps"] as Array).size()).is_equal(0)
+	assert_int((empty["static_meshes"] as Array).size()).is_equal(0)
 	assert_int(empty["msaa_3d"]).is_equal(Viewport.MSAA_4X)
 	node.add_child(RWHomeBase.build_environment(RWRenderProfile.MOBILE))
 	for probe in RWHomeBase.build_reflection_probes(RWRenderProfile.MOBILE):
 		node.add_child(probe)
+	var hb := RWHomeBase.new()
+	node.add_child(hb.build_baked_world())
+	hb.free()
 	var full := RWRenderProfile.live_setup(node, vp)
 	assert_int((full["environments"] as Array).size()).is_equal(1)
 	assert_int((full["probes"] as Array).size()).is_equal(4)
+	assert_int((full["lightmaps"] as Array).size()).is_equal(1)
+	assert_int((full["static_meshes"] as Array).size()).is_greater(0)
 	assert_array(RWRenderProfile.live_findings(full, RWRenderProfile.PROFILES[RWRenderProfile.MOBILE],
 		RWHomeBase.roofed_rooms(), "mobile")).is_empty()
 

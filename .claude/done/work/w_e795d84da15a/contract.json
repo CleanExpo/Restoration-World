@@ -1,0 +1,64 @@
+{
+  "schema": "done/1",
+  "work_id": "w_e795d84da15a",
+  "version": 1,
+  "supersedes": null,
+  "goal": "The Mobile render profile lights the L1 home base with a real LightmapGI bake instead of the stand-in: static home-base geometry saved in a scene the Godot editor baked on the GPU, committed bake data, the mobile profile set to lightmap and checked by the look audit with planted controls, the desktop Forward+ path unchanged, every client CI check passing, and a Mobile-renderer frame compared with the stand-in frame. Local only: nothing pushed, no PR, no spend.",
+  "created_at_utc": "2026-11-13T16:05:07Z",
+  "identity_key": "rw/mobile-lightmap@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-mobile-lightmap",
+  "baseline_observed": {
+    "head": "e6b0ea363d07bd3aeffc1b85612f2ac006c94823",
+    "branch": "rw/mobile-lightmap",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "The mobile profile in render_profile.gd says baked_light lightmap, and the headless look audit (Godot 4.7.2, --control) passes: it finds the home base's LightmapGI with light data, every lit mesh a user of it, lightmap textures present, and the saved scene equal to a fresh generation from home_base.gd; the planted controls lightmap data removed, lightmap user missing, lightmap textures removed, baked scene stale and no lightmap scene are each caught.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" audit",
+      "timeout": 900
+    },
+    {
+      "id": "C2",
+      "text": "On a copy of the client (the real files are never changed), the plain look audit passes unmodified and fails with its named finding when each of these is planted in the files: the light_data line removed from the baked scene, the .lmbake file deleted, a wall moved in home_base.gd, the mobile profile set to no baked light.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" plant",
+      "timeout": 2400
+    },
+    {
+      "id": "C3",
+      "text": "The baked scene, one .lmbake and its lightmap texture are committed with no uncommitted changes; the .lmbake is at least 1 KiB and the lightmap folder at most 16 MiB (sizes printed); the scene's LightmapGI uses the committed .lmbake; the bake has at least 50 users and its lightmap texture is not flat (luminance range at least 0.05).",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" bake",
+      "timeout": 600
+    },
+    {
+      "id": "C4",
+      "text": "The desktop Forward+ look is unchanged: training_room_env.tres is identical to origin/main, the desktop entry of RWRenderProfile.PROFILES is identical to e6b0ea3, and a dump of the home base tree run with Forward+ (every node, transform, mesh, material, light and environment) is byte-identical between e6b0ea3 and HEAD.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" desktop",
+      "timeout": 2400
+    },
+    {
+      "id": "C5",
+      "text": "Every client check CI runs passes locally: import, scene, claim, material, look and UI audits with --control, the gdUnit client tests, check_kit --control and check_staff_framework --control.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" suite",
+      "timeout": 3600
+    },
+    {
+      "id": "C6",
+      "text": "Frames drawn with --rendering-method mobile at the office-eye and wide views, once with the code-built world (the old stand-in) and once with the baked world: every frame reports the Mobile renderer, the stand-in frames have no lightmap and the baked frames a LightmapGI with at least 50 users, no frame is blank, and each pair differs (mean absolute luminance difference above 0.005). Frames are copied to the evidence folder for a visual comparison.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" frame",
+      "timeout": 1800
+    },
+    {
+      "id": "C7",
+      "text": "docs/PLAN.md records the LightmapGI bake (the scene home_base_lightmap.tscn, the generator lightmap_scene.gd and the editor's Bake Lightmaps step), and render_profile.gd no longer describes a stand-in.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" plan",
+      "timeout": 60
+    },
+    {
+      "id": "C8",
+      "text": "No changed or new text file outside .claude/done contains an emoji.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"C:/Users/Disaster Recovery 4/AppData/Local/Temp/claude/d58f264d0ba49bc9/b9ff27b3-5b4a-4316-901e-149d0d7c403d/scratchpad/check.py\" noemoji",
+      "timeout": 60
+    }
+  ]
+}

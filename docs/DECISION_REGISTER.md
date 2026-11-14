@@ -36,3 +36,10 @@ Founder-intent conflicts and how each was handled (BRIEF stop condition 5). A co
 - Source: founder message, 20 October 2026, answering Q3 (paid Australian Standards such as AS/NZS 3000 and AS 3740): "You need to find solutions, univercity and open source projects available for you to scrape and put together. Just make sure you are backend referenceing them".
 - Now: building science comes from university, government and open-source material whose licence allows use. Every value carries a backend reference: a source row in the service with title, publisher, URL, licence, retrieved date and exact location (framework principle P4, spec SP-53). Material is gathered only within its licence and the source's terms of use. No paid standard is bought or copied without a new founder decision.
 - Status: APPROVED by the founder, 20 October 2026.
+
+## DR-006 — Platform and price: keep the iPhone and iPad pitch
+- Source: founder message, 13 November 2026, answering "Should Restoration World lead with organisation seats on desktop and tablet?": "Keep iPhone pitch".
+- Before: the research report of 13 November 2026 (`docs/research/2026-11-13-screens-first-platform-research.md`) recommended desktop and tablet first, phone after, with seats sold directly to organisations as the lead sales model.
+- Now: the pitch line stays: Restoration World is coming to the App Store for iPhone and iPad, as one subscription at $29 per user per month (`docs/PITCH.md` on branch `rw/m1-reframe`, commit f34a3eb, not yet merged). Consequences taken from the report, not decided by the founder: a subscription sold inside the iPhone or iPad app uses Apple in-app purchase; Apple keeps 15% under its Small Business Program, otherwise 30% in a subscriber's first year and 15% after. The iPhone and iPad builds need a Godot Mobile renderer profile, which does not exist yet.
+- Still open: whether seats are also sold directly to organisations; whether crime scene, trauma and drug-lab content sits in the main app, given its age rating.
+- Status: APPROVED by the founder, 13 November 2026.

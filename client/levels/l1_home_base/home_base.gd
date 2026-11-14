@@ -118,7 +118,31 @@ const VIEWS := {
 	"office-eye": [Vector3(3.6, 1.55, 3.6), Vector3(0.6, 0.9, 0.8), 65.0],
 	"bay-eye": [Vector3(4.6, 1.6, 3.7), Vector3(7.6, 0.9, 0.9), 65.0],
 }
-const ENVIRONMENT := "res://assets/environment/training_room_env.tres"
+## Wall height in metres (the kit's walls).
+const WALL_HEIGHT := 3.0
+
+
+## The rooms of the building, read from the plan above: every area all of whose floor cells have a ceiling in ROOF (the
+## vehicle area is an open slab, so it is not one), with the room's box: its 2 m floor cells, from the floor to the top of
+## the walls. A render profile with reflection probes places one per room, on exactly this box (RWRenderProfile).
+static func roofed_rooms() -> Dictionary:
+	var ceiling := {}
+	for piece in ROOF:
+		if piece[0] == "ceiling_2x2.glb":
+			ceiling[Vector2i(piece[1], piece[2])] = true
+	var out := {}
+	for id in AREAS:
+		var roofed := true
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for cell in AREAS[id]["floors"]:
+			if not ceiling.has(Vector2i(cell[0], cell[1])):
+				roofed = false
+			lo = Vector2(minf(lo.x, cell[0] - 1.0), minf(lo.y, cell[1] - 1.0))
+			hi = Vector2(maxf(hi.x, cell[0] + 1.0), maxf(hi.y, cell[1] + 1.0))
+		if roofed:
+			out[id] = AABB(Vector3(lo.x, 0.0, lo.y), Vector3(hi.x - lo.x, WALL_HEIGHT, hi.y - lo.y))
+	return out
 const TILT_ZOOM_S := 3.0
 const VIEW_MOVE_S := 1.0
 const REFRESH_S := 1.0
@@ -138,9 +162,10 @@ var _moving := false
 
 func _ready() -> void:
 	add_child(build_world())
-	add_child(build_environment())
+	apply_render_profile(RWRenderProfile.active(), get_viewport())
 	add_child(build_sun())
 	_cam = Camera3D.new()
+	_cam.name = "Camera"  # a fixed name, so the state dump (RWRenderState.state_dump) is the same on every run
 	add_child(_cam)
 	_cam.make_current()
 	_set_pose(VIEWS["wide-start"])
@@ -169,12 +194,45 @@ func set_active(on: bool) -> void:
 		_cam.make_current()
 
 
-## The sky, ambient light, tone map and post effects (R1 lighting pass). The look audit (harness/look_audit.gd) checks it.
-static func build_environment() -> WorldEnvironment:
+## Everything a render profile (RWRenderProfile) changes on the home base, in one place: attaches its environment and its
+## reflection probes and sets its 3D MSAA on the viewport. _ready calls this with the running renderer's profile. What
+## it attached is compared with the profile by RWRenderProfile.live_findings: the look audit (harness/look_audit.gd)
+## calls this for every profile, and harness/profile_live_check.gd checks what _ready attached under each renderer.
+func apply_render_profile(profile: String, viewport: Viewport) -> void:
+	add_child(build_environment(profile))
+	for probe in build_reflection_probes(profile):
+		add_child(probe)
+	RWRenderProfile.apply_viewport(viewport, profile)
+
+
+## The sky, ambient light, tone map and post effects (R1 lighting pass) of a render profile (RWRenderProfile), by default
+## the one for the running renderer. The look audit (harness/look_audit.gd) checks each profile.
+static func build_environment(profile: String = RWRenderProfile.active()) -> WorldEnvironment:
 	var env := WorldEnvironment.new()
 	env.name = "Environment"
-	env.environment = load(ENVIRONMENT)
+	env.environment = load(RWRenderProfile.PROFILES[profile]["environment"])
 	return env
+
+
+## One interior, box-projected reflection probe per room (roofed_rooms), on the room's box, in a profile that places
+## probes (mobile, part of its baked-light stand-in); none in the desktop profile, whose look SDFGI carries. Updated once:
+## the rooms do not move.
+static func build_reflection_probes(profile: String = RWRenderProfile.active()) -> Array[ReflectionProbe]:
+	var out: Array[ReflectionProbe] = []
+	if not RWRenderProfile.PROFILES[profile]["reflection_probes"]:
+		return out
+	var rooms := roofed_rooms()
+	for room in rooms:
+		var box: AABB = rooms[room]
+		var probe := ReflectionProbe.new()
+		probe.name = "Probe_" + String(room)
+		probe.position = box.get_center()
+		probe.size = box.size
+		probe.interior = true
+		probe.box_projection = true
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		out.append(probe)
+	return out
 
 
 ## Mid-afternoon Queensland sun (demo slice item 1): warmer and lower than before, so shadows run longer across the

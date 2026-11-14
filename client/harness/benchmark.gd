@@ -117,6 +117,11 @@ func _finish(measured_s: float) -> void:
 		"settings": {
 			"resolution": "%dx%d" % [int(vp.x), int(vp.y)],
 			"renderer": String(ProjectSettings.get_setting("rendering/renderer/rendering_method")),
+			# The renderer the engine actually started (feature-tag overrides and --rendering-method applied) and the
+			# render profile it selects (core/render_profile.gd).
+			"renderer_running": RenderingServer.get_current_rendering_method(),
+			"render_profile": RWRenderProfile.active(),
+			"msaa_3d": int(get_viewport().msaa_3d),
 			"vsync": "disabled",
 			"debug_build": OS.is_debug_build(),
 			"adapter": RenderingServer.get_video_adapter_name(),

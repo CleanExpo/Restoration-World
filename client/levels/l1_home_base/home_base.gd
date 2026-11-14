@@ -165,7 +165,7 @@ func _ready() -> void:
 	apply_render_profile(RWRenderProfile.active(), get_viewport())
 	add_child(build_sun())
 	_cam = Camera3D.new()
-	_cam.name = "Camera"  # a fixed name, so the render manifest (RWRenderProfile.manifest) is the same on every run
+	_cam.name = "Camera"  # a fixed name, so the state dump (RWRenderProfile.state_dump) is the same on every run
 	add_child(_cam)
 	_cam.make_current()
 	_set_pose(VIEWS["wide-start"])

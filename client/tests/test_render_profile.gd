@@ -39,9 +39,8 @@ func test_live_setup_reads_only_what_a_node_holds() -> void:
 		RWHomeBase.roofed_rooms(), "mobile")).is_empty()
 
 
-## The one walker reads the whole tree: a node several levels down, and an internal child, are both found; inert classes
-## are skipped by exact class name.
-func test_render_nodes_reads_the_whole_tree() -> void:
+## The one walker reads the whole tree: a node several levels down, and an internal child, are both found.
+func test_tree_nodes_reads_the_whole_tree() -> void:
 	var root := auto_free(Node3D.new()) as Node3D
 	var mid := Node3D.new()
 	var leaf := MeshInstance3D.new()
@@ -49,60 +48,111 @@ func test_render_nodes_reads_the_whole_tree() -> void:
 	mid.add_child(leaf)
 	var nested := WorldEnvironment.new()
 	leaf.add_child(nested)
-	var hidden := OmniLight3D.new()
-	mid.add_child(hidden, false, Node.INTERNAL_MODE_BACK)
-	var found := RWRenderProfile.render_nodes(root)
-	assert_array(found).contains_exactly_in_any_order([nested, hidden])
+	var internal := OmniLight3D.new()
+	mid.add_child(internal, false, Node.INTERNAL_MODE_BACK)
+	var ids := RWRenderProfile.tree_nodes(root).map(func(n: Node) -> int: return n.get_instance_id())
+	assert_array(ids).contains_exactly_in_any_order([root, mid, leaf, nested, internal].map(func(n: Node) -> int:
+		return n.get_instance_id()))
 	var vp := auto_free(SubViewport.new()) as SubViewport
 	assert_int((RWRenderProfile.live_setup(root, vp)["environments"] as Array).size()).is_equal(1)
 
 
-## A node of a class the manifest has no property list for is still written down, by path and class.
-func test_manifest_writes_down_an_unknown_class() -> void:
+## The dump writes every stored value that is not its class default, of the nodes and of the resources they reach, so
+## a value no list names changes it: fog density inside an environment, a material's colour, a hidden mesh. Setting a
+## value back to its default takes its line away again.
+func test_state_dump_writes_values_no_list_names() -> void:
 	var root := auto_free(Node3D.new()) as Node3D
-	var vp := auto_free(SubViewport.new()) as SubViewport
-	var bare := RWRenderProfile.manifest(root, vp, "mobile")
-	assert_str(bare).is_equal("renderer mobile\nviewport msaa_3d=0 screen_space_aa=0 use_taa=false\n")
-	var p := GPUParticles3D.new()
-	p.name = "Sparks"
-	var holder := Node3D.new()
-	holder.name = "Holder"
-	root.add_child(holder)
-	holder.add_child(p)
-	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nnode Holder/Sparks GPUParticles3D\n")
+	var we := WorldEnvironment.new()
+	we.name = "Env"
+	we.environment = Environment.new()
+	root.add_child(we)
+	var box := MeshInstance3D.new()
+	box.name = "Box"
+	box.mesh = BoxMesh.new()
+	var mat := StandardMaterial3D.new()
+	box.material_override = mat
+	root.add_child(box)
+	var first := RWRenderProfile.state_dump(root, "mobile")
+	assert_str(first).starts_with("renderer mobile\nnode . Node3D\nnode Env WorldEnvironment\nEnv .environment=R0\n")
+	assert_str(first).contains("\nresource R0 Environment \"\"\n")
+	var density := we.environment.fog_density
+	we.environment.fog_density = 0.5
+	assert_str(RWRenderProfile.state_dump(root, "mobile")).contains("\nR0 .fog_density=0.5\n")
+	we.environment.fog_density = density
+	assert_str(RWRenderProfile.state_dump(root, "mobile")).is_equal(first)
+	mat.albedo_color = Color(1, 0, 1)
+	assert_str(RWRenderProfile.state_dump(root, "mobile")).contains(" .albedo_color=(1.0,0.0,1.0,1.0)\n")
+	box.visible = false
+	assert_str(RWRenderProfile.state_dump(root, "mobile")).contains("\nBox .visible=false\n")
 
 
-## Rounding writes -0 as 0, so a value that crosses zero by a rounding error does not change the manifest.
-func test_manifest_numbers_do_not_print_negative_zero() -> void:
-	assert_str(RWRenderProfile._f(-0.0001)).is_equal("0.000")
-	assert_str(RWRenderProfile._f(1.23456)).is_equal("1.235")
-
-
-## A switched-off node of any class is written down, inert ones included, and so is every node above a render node.
-## A generated name ("@Class@n") is written as its child index, so the manifest does not depend on a counter.
-func test_manifest_writes_down_hidden_nodes_and_render_parents() -> void:
+## A resource two nodes share is written once, under one label, and a generated node name ("@Class@n") is written as
+## its child index, so the dump does not depend on a counter.
+func test_state_dump_labels_shared_resources_once_and_generated_names_by_index() -> void:
 	var root := auto_free(Node3D.new()) as Node3D
-	var vp := auto_free(SubViewport.new()) as SubViewport
-	var world := Node3D.new()
-	world.name = "World"
-	root.add_child(world)
-	var mesh := MeshInstance3D.new()
-	mesh.name = "Wall"
-	world.add_child(mesh)
-	var light := OmniLight3D.new()
-	light.name = "Lamp"
-	world.add_child(light)
-	var unnamed := Node3D.new()
-	world.add_child(unnamed)  # Godot names it "@Node3D@<n>"
-	var before := RWRenderProfile.manifest(root, vp, "mobile")
-	assert_str(before).contains("\nparent World Node3D transform=")
-	assert_str(before).contains("\nparent . Node3D transform=")
-	assert_str(before).not_contains("hidden")
-	mesh.visible = false
-	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nhidden World/Wall MeshInstance3D\n")
-	mesh.visible = true
-	unnamed.visible = false
-	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).contains("\nhidden World/#2 Node3D\n")
-	unnamed.visible = true
-	world.position.x = 1.0
-	assert_str(RWRenderProfile.manifest(root, vp, "mobile")).is_not_equal(before)
+	var shared := BoxMesh.new()
+	for i in 2:
+		var mi := MeshInstance3D.new()
+		mi.mesh = shared
+		root.add_child(mi)  # Godot names each "@MeshInstance3D@<n>"
+	var dump := RWRenderProfile.state_dump(root, "forward_plus")
+	assert_int(dump.count("\nresource ")).is_equal(1)
+	assert_str(dump).contains("\nnode #0 MeshInstance3D\n#0 .mesh=R0\n")
+	assert_str(dump).contains("\nnode #1 MeshInstance3D\n#1 .mesh=R0\n")
+
+
+## A mesh made at run time has no file to compare with, so its vertex bytes are written as length and sha256; editing
+## them changes the dump.
+func test_state_dump_writes_run_time_vertex_bytes() -> void:
+	var root := auto_free(Node3D.new()) as Node3D
+	var arrays := BoxMesh.new().get_mesh_arrays()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	root.add_child(mi)
+	var first := RWRenderProfile.state_dump(root, "mobile")
+	assert_str(first).contains("\"vertex_data\": \"bytes(n=")
+	assert_str(first).not_contains("as-imported")
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	normals[0] = -normals[0]
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	am.clear_surfaces()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	assert_str(RWRenderProfile.state_dump(root, "mobile")).is_not_equal(first)
+
+
+## A mesh loaded from an imported file, unchanged, is "as-imported", and its resource line carries the file's sha256.
+func test_state_dump_marks_imported_meshes_as_imported() -> void:
+	var root := auto_free(Node3D.new()) as Node3D
+	var scene := (load("res://assets/kit/wall_2.glb") as PackedScene).instantiate()
+	root.add_child(scene)
+	var dump := RWRenderProfile.state_dump(root, "mobile")
+	assert_str(dump).contains("\"vertex_data\": \"as-imported\"")
+	assert_str(dump).not_contains("\"vertex_data\": \"bytes(")
+	assert_bool(RegEx.create_from_string("\\nresource R\\d+ ArrayMesh \"res://assets/kit/wall_2\\.glb::\\w+\" file=[0-9a-f]{16}\\n")
+		.search(dump) != null).is_true()
+
+
+## Floats round to 0.00001 and -0 is written as 0.
+func test_state_dump_numbers_round_and_do_not_print_negative_zero() -> void:
+	assert_str(RWRenderProfile._f(-0.000001)).is_equal(RWRenderProfile._f(0.0))
+	assert_str(RWRenderProfile._f(1.234567)).is_equal("1.23457")
+	assert_str(RWRenderProfile._f(0.5)).is_equal("0.5")
+
+
+## A text file hashes the same with CRLF or LF line ends (a Windows checkout and a Linux one); no file, no hash.
+func test_file_sha_reads_crlf_as_lf() -> void:
+	var lf := "user://render_profile_test_lf.tres"
+	var crlf := "user://render_profile_test_crlf.tres"
+	var f := FileAccess.open(lf, FileAccess.WRITE)
+	f.store_string("a = 1\nb = 2\n")
+	f.close()
+	f = FileAccess.open(crlf, FileAccess.WRITE)
+	f.store_string("a = 1\r\nb = 2\r\n")
+	f.close()
+	assert_str(RWRenderProfile._file_sha(lf, {})).is_equal(RWRenderProfile._file_sha(crlf, {}))
+	assert_str(RWRenderProfile._file_sha(lf, {})).starts_with(" file=")
+	assert_str(RWRenderProfile._file_sha("", {})).is_equal("")
+	DirAccess.remove_absolute(lf)
+	DirAccess.remove_absolute(crlf)

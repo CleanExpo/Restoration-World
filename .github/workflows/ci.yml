@@ -46,8 +46,8 @@ jobs:
       - name: Look audit
         run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
 
-      # The home base's own _ready under each renderer, compared exactly with its render profile and its committed
-      # render manifest (docs/PLAN.md); --control plants faults that must each fail.
+      # The home base's own _ready under each renderer, compared exactly with its render profile and with a committed
+      # dump of the whole scene tree's stored state (docs/PLAN.md); --control plants faults that must each fail.
       - name: Render profile on the live home base (Forward+)
         run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control'
 
@@ -71,3 +71,7 @@ jobs:
 
       - name: Staff-framework check
         run: python3 tools/check_staff_framework.py --control
+
+      # Render changes made below the dumped objects (RenderingServer, RenderingDevice, ProjectSettings) are refused.
+      - name: Render-write guard
+        run: python3 tools/check_render_writes.py --control

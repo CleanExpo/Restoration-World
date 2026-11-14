@@ -1,0 +1,1512 @@
+renderer forward_plus
+node . Window
+. .process_mode=1
+. .auto_translate_mode=1
+. .world_3d=R0
+. .audio_listener_enable_2d=true
+. .audio_listener_enable_3d=true
+. .physics_object_picking=true
+. .gui_embed_subwindows=true
+. .positional_shadow_atlas_size=4096
+. .mode=1
+. .title="Restoration World"
+. .size=Vector2i(64, 64)
+. .min_size=Vector2i(64, 64)
+. .content_scale_size=Vector2i(1920, 1080)
+. .content_scale_aspect=1
+node Boot Node
+Boot .script=script(res://core/boot.gd)
+node HomeBase Node3D
+HomeBase .script=script(res://levels/l1_home_base/home_base.gd)
+HomeBase .metadata/look_target=(7.0,0.0,3.0)
+node HomeBase/World Node3D
+node HomeBase/World/area_office Node3D
+HomeBase/World/area_office .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,0.0,2.0)
+node HomeBase/World/floor_2x22 Node3D
+HomeBase/World/floor_2x22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,1.0)
+HomeBase/World/floor_2x22 .metadata/kind="floor"
+node HomeBase/World/floor_2x22/floor_2x2 MeshInstance3D
+HomeBase/World/floor_2x22/floor_2x2 .mesh=R1
+HomeBase/World/floor_2x22/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#2 Node3D
+HomeBase/World/#2 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,1.0)
+HomeBase/World/#2 .metadata/kind="floor"
+node HomeBase/World/#2/floor_2x2 MeshInstance3D
+HomeBase/World/#2/floor_2x2 .mesh=R1
+HomeBase/World/#2/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#3 Node3D
+HomeBase/World/#3 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,3.0)
+HomeBase/World/#3 .metadata/kind="floor"
+node HomeBase/World/#3/floor_2x2 MeshInstance3D
+HomeBase/World/#3/floor_2x2 .mesh=R1
+HomeBase/World/#3/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#4 Node3D
+HomeBase/World/#4 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,3.0)
+HomeBase/World/#4 .metadata/kind="floor"
+node HomeBase/World/#4/floor_2x2 MeshInstance3D
+HomeBase/World/#4/floor_2x2 .mesh=R1
+HomeBase/World/#4/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/label_office Label3D
+HomeBase/World/label_office .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,3.4,2.0)
+HomeBase/World/label_office .billboard=1
+HomeBase/World/label_office .font_size=64
+node HomeBase/World/area_dispatch Node3D
+HomeBase/World/area_dispatch .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,0.0,5.0)
+node HomeBase/World/#7 Node3D
+HomeBase/World/#7 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,5.0)
+HomeBase/World/#7 .metadata/kind="floor"
+node HomeBase/World/#7/floor_2x2 MeshInstance3D
+HomeBase/World/#7/floor_2x2 .mesh=R1
+HomeBase/World/#7/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#8 Node3D
+HomeBase/World/#8 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,5.0)
+HomeBase/World/#8 .metadata/kind="floor"
+node HomeBase/World/#8/floor_2x2 MeshInstance3D
+HomeBase/World/#8/floor_2x2 .mesh=R1
+HomeBase/World/#8/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/label_dispatch Label3D
+HomeBase/World/label_dispatch .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,3.4,5.0)
+HomeBase/World/label_dispatch .billboard=1
+HomeBase/World/label_dispatch .font_size=64
+node HomeBase/World/area_equipment-bay Node3D
+HomeBase/World/area_equipment-bay .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,6.0,0.0,2.0)
+node HomeBase/World/#11 Node3D
+HomeBase/World/#11 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,1.0)
+HomeBase/World/#11 .metadata/kind="floor"
+node HomeBase/World/#11/floor_2x2 MeshInstance3D
+HomeBase/World/#11/floor_2x2 .mesh=R1
+HomeBase/World/#11/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#12 Node3D
+HomeBase/World/#12 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,1.0)
+HomeBase/World/#12 .metadata/kind="floor"
+node HomeBase/World/#12/floor_2x2 MeshInstance3D
+HomeBase/World/#12/floor_2x2 .mesh=R1
+HomeBase/World/#12/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#13 Node3D
+HomeBase/World/#13 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,3.0)
+HomeBase/World/#13 .metadata/kind="floor"
+node HomeBase/World/#13/floor_2x2 MeshInstance3D
+HomeBase/World/#13/floor_2x2 .mesh=R1
+HomeBase/World/#13/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#14 Node3D
+HomeBase/World/#14 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,3.0)
+HomeBase/World/#14 .metadata/kind="floor"
+node HomeBase/World/#14/floor_2x2 MeshInstance3D
+HomeBase/World/#14/floor_2x2 .mesh=R1
+HomeBase/World/#14/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/label_equipment-bay Label3D
+HomeBase/World/label_equipment-bay .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,6.0,3.4,2.0)
+HomeBase/World/label_equipment-bay .billboard=1
+HomeBase/World/label_equipment-bay .font_size=64
+node HomeBase/World/area_drying-storage Node3D
+HomeBase/World/area_drying-storage .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,6.0,0.0,5.0)
+node HomeBase/World/#17 Node3D
+HomeBase/World/#17 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,5.0)
+HomeBase/World/#17 .metadata/kind="floor"
+node HomeBase/World/#17/floor_2x2 MeshInstance3D
+HomeBase/World/#17/floor_2x2 .mesh=R1
+HomeBase/World/#17/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#18 Node3D
+HomeBase/World/#18 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,5.0)
+HomeBase/World/#18 .metadata/kind="floor"
+node HomeBase/World/#18/floor_2x2 MeshInstance3D
+HomeBase/World/#18/floor_2x2 .mesh=R1
+HomeBase/World/#18/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/label_drying-storage Label3D
+HomeBase/World/label_drying-storage .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,6.0,3.4,5.0)
+HomeBase/World/label_drying-storage .billboard=1
+HomeBase/World/label_drying-storage .font_size=64
+node HomeBase/World/area_vehicle-area Node3D
+HomeBase/World/area_vehicle-area .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,2.0)
+node HomeBase/World/#21 Node3D
+HomeBase/World/#21 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,1.0)
+HomeBase/World/#21 .metadata/kind="floor"
+node HomeBase/World/#21/floor_2x2 MeshInstance3D
+HomeBase/World/#21/floor_2x2 .mesh=R1
+HomeBase/World/#21/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#22 Node3D
+HomeBase/World/#22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,1.0)
+HomeBase/World/#22 .metadata/kind="floor"
+node HomeBase/World/#22/floor_2x2 MeshInstance3D
+HomeBase/World/#22/floor_2x2 .mesh=R1
+HomeBase/World/#22/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#23 Node3D
+HomeBase/World/#23 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,1.0)
+HomeBase/World/#23 .metadata/kind="floor"
+node HomeBase/World/#23/floor_2x2 MeshInstance3D
+HomeBase/World/#23/floor_2x2 .mesh=R1
+HomeBase/World/#23/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#24 Node3D
+HomeBase/World/#24 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,1.0)
+HomeBase/World/#24 .metadata/kind="floor"
+node HomeBase/World/#24/floor_2x2 MeshInstance3D
+HomeBase/World/#24/floor_2x2 .mesh=R1
+HomeBase/World/#24/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#25 Node3D
+HomeBase/World/#25 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,3.0)
+HomeBase/World/#25 .metadata/kind="floor"
+node HomeBase/World/#25/floor_2x2 MeshInstance3D
+HomeBase/World/#25/floor_2x2 .mesh=R1
+HomeBase/World/#25/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#26 Node3D
+HomeBase/World/#26 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,3.0)
+HomeBase/World/#26 .metadata/kind="floor"
+node HomeBase/World/#26/floor_2x2 MeshInstance3D
+HomeBase/World/#26/floor_2x2 .mesh=R1
+HomeBase/World/#26/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#27 Node3D
+HomeBase/World/#27 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,3.0)
+HomeBase/World/#27 .metadata/kind="floor"
+node HomeBase/World/#27/floor_2x2 MeshInstance3D
+HomeBase/World/#27/floor_2x2 .mesh=R1
+HomeBase/World/#27/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#28 Node3D
+HomeBase/World/#28 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,3.0)
+HomeBase/World/#28 .metadata/kind="floor"
+node HomeBase/World/#28/floor_2x2 MeshInstance3D
+HomeBase/World/#28/floor_2x2 .mesh=R1
+HomeBase/World/#28/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/label_vehicle-area Label3D
+HomeBase/World/label_vehicle-area .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,2.9,2.0)
+HomeBase/World/label_vehicle-area .billboard=1
+HomeBase/World/label_vehicle-area .font_size=64
+node HomeBase/World/#30 Node3D
+HomeBase/World/#30 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,-1.0)
+HomeBase/World/#30 .metadata/kind="floor"
+node HomeBase/World/#30/floor_2x2 MeshInstance3D
+HomeBase/World/#30/floor_2x2 .mesh=R1
+HomeBase/World/#30/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#31 Node3D
+HomeBase/World/#31 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,1.0)
+HomeBase/World/#31 .metadata/kind="floor"
+node HomeBase/World/#31/floor_2x2 MeshInstance3D
+HomeBase/World/#31/floor_2x2 .mesh=R1
+HomeBase/World/#31/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#32 Node3D
+HomeBase/World/#32 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,3.0)
+HomeBase/World/#32 .metadata/kind="floor"
+node HomeBase/World/#32/floor_2x2 MeshInstance3D
+HomeBase/World/#32/floor_2x2 .mesh=R1
+HomeBase/World/#32/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#33 Node3D
+HomeBase/World/#33 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,5.0)
+HomeBase/World/#33 .metadata/kind="floor"
+node HomeBase/World/#33/floor_2x2 MeshInstance3D
+HomeBase/World/#33/floor_2x2 .mesh=R1
+HomeBase/World/#33/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#34 Node3D
+HomeBase/World/#34 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,7.0)
+HomeBase/World/#34 .metadata/kind="floor"
+node HomeBase/World/#34/floor_2x2 MeshInstance3D
+HomeBase/World/#34/floor_2x2 .mesh=R1
+HomeBase/World/#34/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#35 Node3D
+HomeBase/World/#35 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.0,0.0,9.0)
+HomeBase/World/#35 .metadata/kind="floor"
+node HomeBase/World/#35/floor_2x2 MeshInstance3D
+HomeBase/World/#35/floor_2x2 .mesh=R1
+HomeBase/World/#35/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#36 Node3D
+HomeBase/World/#36 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,-1.0)
+HomeBase/World/#36 .metadata/kind="floor"
+node HomeBase/World/#36/floor_2x2 MeshInstance3D
+HomeBase/World/#36/floor_2x2 .mesh=R1
+HomeBase/World/#36/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#37 Node3D
+HomeBase/World/#37 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,7.0)
+HomeBase/World/#37 .metadata/kind="floor"
+node HomeBase/World/#37/floor_2x2 MeshInstance3D
+HomeBase/World/#37/floor_2x2 .mesh=R1
+HomeBase/World/#37/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#38 Node3D
+HomeBase/World/#38 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,9.0)
+HomeBase/World/#38 .metadata/kind="floor"
+node HomeBase/World/#38/floor_2x2 MeshInstance3D
+HomeBase/World/#38/floor_2x2 .mesh=R1
+HomeBase/World/#38/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#39 Node3D
+HomeBase/World/#39 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,-1.0)
+HomeBase/World/#39 .metadata/kind="floor"
+node HomeBase/World/#39/floor_2x2 MeshInstance3D
+HomeBase/World/#39/floor_2x2 .mesh=R1
+HomeBase/World/#39/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#40 Node3D
+HomeBase/World/#40 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,7.0)
+HomeBase/World/#40 .metadata/kind="floor"
+node HomeBase/World/#40/floor_2x2 MeshInstance3D
+HomeBase/World/#40/floor_2x2 .mesh=R1
+HomeBase/World/#40/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#41 Node3D
+HomeBase/World/#41 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,9.0)
+HomeBase/World/#41 .metadata/kind="floor"
+node HomeBase/World/#41/floor_2x2 MeshInstance3D
+HomeBase/World/#41/floor_2x2 .mesh=R1
+HomeBase/World/#41/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#42 Node3D
+HomeBase/World/#42 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,-1.0)
+HomeBase/World/#42 .metadata/kind="floor"
+node HomeBase/World/#42/floor_2x2 MeshInstance3D
+HomeBase/World/#42/floor_2x2 .mesh=R1
+HomeBase/World/#42/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#43 Node3D
+HomeBase/World/#43 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,7.0)
+HomeBase/World/#43 .metadata/kind="floor"
+node HomeBase/World/#43/floor_2x2 MeshInstance3D
+HomeBase/World/#43/floor_2x2 .mesh=R1
+HomeBase/World/#43/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#44 Node3D
+HomeBase/World/#44 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,9.0)
+HomeBase/World/#44 .metadata/kind="floor"
+node HomeBase/World/#44/floor_2x2 MeshInstance3D
+HomeBase/World/#44/floor_2x2 .mesh=R1
+HomeBase/World/#44/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#45 Node3D
+HomeBase/World/#45 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,-1.0)
+HomeBase/World/#45 .metadata/kind="floor"
+node HomeBase/World/#45/floor_2x2 MeshInstance3D
+HomeBase/World/#45/floor_2x2 .mesh=R1
+HomeBase/World/#45/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#46 Node3D
+HomeBase/World/#46 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,7.0)
+HomeBase/World/#46 .metadata/kind="floor"
+node HomeBase/World/#46/floor_2x2 MeshInstance3D
+HomeBase/World/#46/floor_2x2 .mesh=R1
+HomeBase/World/#46/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#47 Node3D
+HomeBase/World/#47 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,9.0)
+HomeBase/World/#47 .metadata/kind="floor"
+node HomeBase/World/#47/floor_2x2 MeshInstance3D
+HomeBase/World/#47/floor_2x2 .mesh=R1
+HomeBase/World/#47/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#48 Node3D
+HomeBase/World/#48 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,-1.0)
+HomeBase/World/#48 .metadata/kind="floor"
+node HomeBase/World/#48/floor_2x2 MeshInstance3D
+HomeBase/World/#48/floor_2x2 .mesh=R1
+HomeBase/World/#48/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#49 Node3D
+HomeBase/World/#49 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,5.0)
+HomeBase/World/#49 .metadata/kind="floor"
+node HomeBase/World/#49/floor_2x2 MeshInstance3D
+HomeBase/World/#49/floor_2x2 .mesh=R1
+HomeBase/World/#49/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#50 Node3D
+HomeBase/World/#50 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,7.0)
+HomeBase/World/#50 .metadata/kind="floor"
+node HomeBase/World/#50/floor_2x2 MeshInstance3D
+HomeBase/World/#50/floor_2x2 .mesh=R1
+HomeBase/World/#50/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#51 Node3D
+HomeBase/World/#51 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,9.0)
+HomeBase/World/#51 .metadata/kind="floor"
+node HomeBase/World/#51/floor_2x2 MeshInstance3D
+HomeBase/World/#51/floor_2x2 .mesh=R1
+HomeBase/World/#51/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#52 Node3D
+HomeBase/World/#52 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,-1.0)
+HomeBase/World/#52 .metadata/kind="floor"
+node HomeBase/World/#52/floor_2x2 MeshInstance3D
+HomeBase/World/#52/floor_2x2 .mesh=R1
+HomeBase/World/#52/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#53 Node3D
+HomeBase/World/#53 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,5.0)
+HomeBase/World/#53 .metadata/kind="floor"
+node HomeBase/World/#53/floor_2x2 MeshInstance3D
+HomeBase/World/#53/floor_2x2 .mesh=R1
+HomeBase/World/#53/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#54 Node3D
+HomeBase/World/#54 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,7.0)
+HomeBase/World/#54 .metadata/kind="floor"
+node HomeBase/World/#54/floor_2x2 MeshInstance3D
+HomeBase/World/#54/floor_2x2 .mesh=R1
+HomeBase/World/#54/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#55 Node3D
+HomeBase/World/#55 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,11.0,0.0,9.0)
+HomeBase/World/#55 .metadata/kind="floor"
+node HomeBase/World/#55/floor_2x2 MeshInstance3D
+HomeBase/World/#55/floor_2x2 .mesh=R1
+HomeBase/World/#55/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#56 Node3D
+HomeBase/World/#56 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,-1.0)
+HomeBase/World/#56 .metadata/kind="floor"
+node HomeBase/World/#56/floor_2x2 MeshInstance3D
+HomeBase/World/#56/floor_2x2 .mesh=R1
+HomeBase/World/#56/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#57 Node3D
+HomeBase/World/#57 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,5.0)
+HomeBase/World/#57 .metadata/kind="floor"
+node HomeBase/World/#57/floor_2x2 MeshInstance3D
+HomeBase/World/#57/floor_2x2 .mesh=R1
+HomeBase/World/#57/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#58 Node3D
+HomeBase/World/#58 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,7.0)
+HomeBase/World/#58 .metadata/kind="floor"
+node HomeBase/World/#58/floor_2x2 MeshInstance3D
+HomeBase/World/#58/floor_2x2 .mesh=R1
+HomeBase/World/#58/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#59 Node3D
+HomeBase/World/#59 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,13.0,0.0,9.0)
+HomeBase/World/#59 .metadata/kind="floor"
+node HomeBase/World/#59/floor_2x2 MeshInstance3D
+HomeBase/World/#59/floor_2x2 .mesh=R1
+HomeBase/World/#59/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#60 Node3D
+HomeBase/World/#60 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,-1.0)
+HomeBase/World/#60 .metadata/kind="floor"
+node HomeBase/World/#60/floor_2x2 MeshInstance3D
+HomeBase/World/#60/floor_2x2 .mesh=R1
+HomeBase/World/#60/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#61 Node3D
+HomeBase/World/#61 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,5.0)
+HomeBase/World/#61 .metadata/kind="floor"
+node HomeBase/World/#61/floor_2x2 MeshInstance3D
+HomeBase/World/#61/floor_2x2 .mesh=R1
+HomeBase/World/#61/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#62 Node3D
+HomeBase/World/#62 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,7.0)
+HomeBase/World/#62 .metadata/kind="floor"
+node HomeBase/World/#62/floor_2x2 MeshInstance3D
+HomeBase/World/#62/floor_2x2 .mesh=R1
+HomeBase/World/#62/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#63 Node3D
+HomeBase/World/#63 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,15.0,0.0,9.0)
+HomeBase/World/#63 .metadata/kind="floor"
+node HomeBase/World/#63/floor_2x2 MeshInstance3D
+HomeBase/World/#63/floor_2x2 .mesh=R1
+HomeBase/World/#63/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#64 Node3D
+HomeBase/World/#64 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,-1.0)
+HomeBase/World/#64 .metadata/kind="floor"
+node HomeBase/World/#64/floor_2x2 MeshInstance3D
+HomeBase/World/#64/floor_2x2 .mesh=R1
+HomeBase/World/#64/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#65 Node3D
+HomeBase/World/#65 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,1.0)
+HomeBase/World/#65 .metadata/kind="floor"
+node HomeBase/World/#65/floor_2x2 MeshInstance3D
+HomeBase/World/#65/floor_2x2 .mesh=R1
+HomeBase/World/#65/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#66 Node3D
+HomeBase/World/#66 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,3.0)
+HomeBase/World/#66 .metadata/kind="floor"
+node HomeBase/World/#66/floor_2x2 MeshInstance3D
+HomeBase/World/#66/floor_2x2 .mesh=R1
+HomeBase/World/#66/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#67 Node3D
+HomeBase/World/#67 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,5.0)
+HomeBase/World/#67 .metadata/kind="floor"
+node HomeBase/World/#67/floor_2x2 MeshInstance3D
+HomeBase/World/#67/floor_2x2 .mesh=R1
+HomeBase/World/#67/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#68 Node3D
+HomeBase/World/#68 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,7.0)
+HomeBase/World/#68 .metadata/kind="floor"
+node HomeBase/World/#68/floor_2x2 MeshInstance3D
+HomeBase/World/#68/floor_2x2 .mesh=R1
+HomeBase/World/#68/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#69 Node3D
+HomeBase/World/#69 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,17.0,0.0,9.0)
+HomeBase/World/#69 .metadata/kind="floor"
+node HomeBase/World/#69/floor_2x2 MeshInstance3D
+HomeBase/World/#69/floor_2x2 .mesh=R1
+HomeBase/World/#69/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#70 Node3D
+HomeBase/World/#70 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,-1.0)
+HomeBase/World/#70 .metadata/kind="floor"
+node HomeBase/World/#70/floor_2x2 MeshInstance3D
+HomeBase/World/#70/floor_2x2 .mesh=R1
+HomeBase/World/#70/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#71 Node3D
+HomeBase/World/#71 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,1.0)
+HomeBase/World/#71 .metadata/kind="floor"
+node HomeBase/World/#71/floor_2x2 MeshInstance3D
+HomeBase/World/#71/floor_2x2 .mesh=R1
+HomeBase/World/#71/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#72 Node3D
+HomeBase/World/#72 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,3.0)
+HomeBase/World/#72 .metadata/kind="floor"
+node HomeBase/World/#72/floor_2x2 MeshInstance3D
+HomeBase/World/#72/floor_2x2 .mesh=R1
+HomeBase/World/#72/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#73 Node3D
+HomeBase/World/#73 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,5.0)
+HomeBase/World/#73 .metadata/kind="floor"
+node HomeBase/World/#73/floor_2x2 MeshInstance3D
+HomeBase/World/#73/floor_2x2 .mesh=R1
+HomeBase/World/#73/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#74 Node3D
+HomeBase/World/#74 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,7.0)
+HomeBase/World/#74 .metadata/kind="floor"
+node HomeBase/World/#74/floor_2x2 MeshInstance3D
+HomeBase/World/#74/floor_2x2 .mesh=R1
+HomeBase/World/#74/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/#75 Node3D
+HomeBase/World/#75 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,19.0,0.0,9.0)
+HomeBase/World/#75 .metadata/kind="floor"
+node HomeBase/World/#75/floor_2x2 MeshInstance3D
+HomeBase/World/#75/floor_2x2 .mesh=R1
+HomeBase/World/#75/floor_2x2 .surface_material_override/0=R2
+node HomeBase/World/wall_22 Node3D
+HomeBase/World/wall_22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0)
+HomeBase/World/wall_22 .metadata/kind="wall"
+node HomeBase/World/wall_22/wall_2 MeshInstance3D
+HomeBase/World/wall_22/wall_2 .mesh=R3
+HomeBase/World/wall_22/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#77 Node3D
+HomeBase/World/#77 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,0.0)
+HomeBase/World/#77 .metadata/kind="wall"
+node HomeBase/World/#77/wall_2 MeshInstance3D
+HomeBase/World/#77/wall_2 .mesh=R3
+HomeBase/World/#77/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#78 Node3D
+HomeBase/World/#78 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,0.0)
+HomeBase/World/#78 .metadata/kind="wall"
+node HomeBase/World/#78/wall_2 MeshInstance3D
+HomeBase/World/#78/wall_2 .mesh=R3
+HomeBase/World/#78/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#79 Node3D
+HomeBase/World/#79 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,0.0)
+HomeBase/World/#79 .metadata/kind="wall"
+node HomeBase/World/#79/wall_2 MeshInstance3D
+HomeBase/World/#79/wall_2 .mesh=R3
+HomeBase/World/#79/wall_2 .surface_material_override/0=R4
+node HomeBase/World/wall_door_22 Node3D
+HomeBase/World/wall_door_22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,6.0)
+HomeBase/World/wall_door_22 .metadata/kind="wall"
+node HomeBase/World/wall_door_22/wall_door_2 MeshInstance3D
+HomeBase/World/wall_door_22/wall_door_2 .mesh=R5
+HomeBase/World/wall_door_22/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/wall_window_22 Node3D
+HomeBase/World/wall_window_22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,6.0)
+HomeBase/World/wall_window_22 .metadata/kind="wall"
+node HomeBase/World/wall_window_22/wall_window_2 MeshInstance3D
+HomeBase/World/wall_window_22/wall_window_2 .mesh=R6
+HomeBase/World/wall_window_22/wall_window_2 .surface_material_override/0=R4
+node HomeBase/World/#82 Node3D
+HomeBase/World/#82 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,6.0)
+HomeBase/World/#82 .metadata/kind="wall"
+node HomeBase/World/#82/wall_door_2 MeshInstance3D
+HomeBase/World/#82/wall_door_2 .mesh=R5
+HomeBase/World/#82/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/#83 Node3D
+HomeBase/World/#83 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,6.0)
+HomeBase/World/#83 .metadata/kind="wall"
+node HomeBase/World/#83/wall_window_2 MeshInstance3D
+HomeBase/World/#83/wall_window_2 .mesh=R6
+HomeBase/World/#83/wall_window_2 .surface_material_override/0=R4
+node HomeBase/World/#84 Node3D
+HomeBase/World/#84 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,4.0)
+HomeBase/World/#84 .metadata/kind="wall"
+node HomeBase/World/#84/wall_door_2 MeshInstance3D
+HomeBase/World/#84/wall_door_2 .mesh=R5
+HomeBase/World/#84/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/#85 Node3D
+HomeBase/World/#85 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,4.0)
+HomeBase/World/#85 .metadata/kind="wall"
+node HomeBase/World/#85/wall_2 MeshInstance3D
+HomeBase/World/#85/wall_2 .mesh=R3
+HomeBase/World/#85/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#86 Node3D
+HomeBase/World/#86 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,4.0)
+HomeBase/World/#86 .metadata/kind="wall"
+node HomeBase/World/#86/wall_2 MeshInstance3D
+HomeBase/World/#86/wall_2 .mesh=R3
+HomeBase/World/#86/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#87 Node3D
+HomeBase/World/#87 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,4.0)
+HomeBase/World/#87 .metadata/kind="wall"
+node HomeBase/World/#87/wall_door_2 MeshInstance3D
+HomeBase/World/#87/wall_door_2 .mesh=R5
+HomeBase/World/#87/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/#88 Node3D
+HomeBase/World/#88 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0)
+HomeBase/World/#88 .metadata/kind="wall"
+node HomeBase/World/#88/wall_window_2 MeshInstance3D
+HomeBase/World/#88/wall_window_2 .mesh=R6
+HomeBase/World/#88/wall_window_2 .surface_material_override/0=R4
+node HomeBase/World/#89 Node3D
+HomeBase/World/#89 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,3.0)
+HomeBase/World/#89 .metadata/kind="wall"
+node HomeBase/World/#89/wall_window_2 MeshInstance3D
+HomeBase/World/#89/wall_window_2 .mesh=R6
+HomeBase/World/#89/wall_window_2 .surface_material_override/0=R4
+node HomeBase/World/#90 Node3D
+HomeBase/World/#90 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,5.0)
+HomeBase/World/#90 .metadata/kind="wall"
+node HomeBase/World/#90/wall_2 MeshInstance3D
+HomeBase/World/#90/wall_2 .mesh=R3
+HomeBase/World/#90/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#91 Node3D
+HomeBase/World/#91 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,8.0,0.0,1.0)
+HomeBase/World/#91 .metadata/kind="wall"
+node HomeBase/World/#91/wall_door_2 MeshInstance3D
+HomeBase/World/#91/wall_door_2 .mesh=R5
+HomeBase/World/#91/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/#92 Node3D
+HomeBase/World/#92 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,8.0,0.0,3.0)
+HomeBase/World/#92 .metadata/kind="wall"
+node HomeBase/World/#92/wall_window_2 MeshInstance3D
+HomeBase/World/#92/wall_window_2 .mesh=R6
+HomeBase/World/#92/wall_window_2 .surface_material_override/0=R4
+node HomeBase/World/#93 Node3D
+HomeBase/World/#93 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,8.0,0.0,5.0)
+HomeBase/World/#93 .metadata/kind="wall"
+node HomeBase/World/#93/wall_2 MeshInstance3D
+HomeBase/World/#93/wall_2 .mesh=R3
+HomeBase/World/#93/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#94 Node3D
+HomeBase/World/#94 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,4.0,0.0,1.0)
+HomeBase/World/#94 .metadata/kind="wall"
+node HomeBase/World/#94/wall_door_2 MeshInstance3D
+HomeBase/World/#94/wall_door_2 .mesh=R5
+HomeBase/World/#94/wall_door_2 .surface_material_override/0=R4
+node HomeBase/World/#95 Node3D
+HomeBase/World/#95 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,4.0,0.0,3.0)
+HomeBase/World/#95 .metadata/kind="wall"
+node HomeBase/World/#95/wall_2 MeshInstance3D
+HomeBase/World/#95/wall_2 .mesh=R3
+HomeBase/World/#95/wall_2 .surface_material_override/0=R4
+node HomeBase/World/#96 Node3D
+HomeBase/World/#96 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,4.0,0.0,5.0)
+HomeBase/World/#96 .metadata/kind="wall"
+node HomeBase/World/#96/wall_2 MeshInstance3D
+HomeBase/World/#96/wall_2 .mesh=R3
+HomeBase/World/#96/wall_2 .surface_material_override/0=R4
+node HomeBase/World/corner_post2 Node3D
+HomeBase/World/corner_post2 .metadata/kind="wall"
+node HomeBase/World/corner_post2/corner_post MeshInstance3D
+HomeBase/World/corner_post2/corner_post .mesh=R7
+HomeBase/World/corner_post2/corner_post .surface_material_override/0=R4
+node HomeBase/World/#98 Node3D
+HomeBase/World/#98 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,4.0,0.0,0.0)
+HomeBase/World/#98 .metadata/kind="wall"
+node HomeBase/World/#98/corner_post MeshInstance3D
+HomeBase/World/#98/corner_post .mesh=R7
+HomeBase/World/#98/corner_post .surface_material_override/0=R4
+node HomeBase/World/#99 Node3D
+HomeBase/World/#99 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,8.0,0.0,0.0)
+HomeBase/World/#99 .metadata/kind="wall"
+node HomeBase/World/#99/corner_post MeshInstance3D
+HomeBase/World/#99/corner_post .mesh=R7
+HomeBase/World/#99/corner_post .surface_material_override/0=R4
+node HomeBase/World/#100 Node3D
+HomeBase/World/#100 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,4.0)
+HomeBase/World/#100 .metadata/kind="wall"
+node HomeBase/World/#100/corner_post MeshInstance3D
+HomeBase/World/#100/corner_post .mesh=R7
+HomeBase/World/#100/corner_post .surface_material_override/0=R4
+node HomeBase/World/#101 Node3D
+HomeBase/World/#101 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,4.0,0.0,4.0)
+HomeBase/World/#101 .metadata/kind="wall"
+node HomeBase/World/#101/corner_post MeshInstance3D
+HomeBase/World/#101/corner_post .mesh=R7
+HomeBase/World/#101/corner_post .surface_material_override/0=R4
+node HomeBase/World/#102 Node3D
+HomeBase/World/#102 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,8.0,0.0,4.0)
+HomeBase/World/#102 .metadata/kind="wall"
+node HomeBase/World/#102/corner_post MeshInstance3D
+HomeBase/World/#102/corner_post .mesh=R7
+HomeBase/World/#102/corner_post .surface_material_override/0=R4
+node HomeBase/World/#103 Node3D
+HomeBase/World/#103 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,6.0)
+HomeBase/World/#103 .metadata/kind="wall"
+node HomeBase/World/#103/corner_post MeshInstance3D
+HomeBase/World/#103/corner_post .mesh=R7
+HomeBase/World/#103/corner_post .surface_material_override/0=R4
+node HomeBase/World/#104 Node3D
+HomeBase/World/#104 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,4.0,0.0,6.0)
+HomeBase/World/#104 .metadata/kind="wall"
+node HomeBase/World/#104/corner_post MeshInstance3D
+HomeBase/World/#104/corner_post .mesh=R7
+HomeBase/World/#104/corner_post .surface_material_override/0=R4
+node HomeBase/World/#105 Node3D
+HomeBase/World/#105 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,8.0,0.0,6.0)
+HomeBase/World/#105 .metadata/kind="wall"
+node HomeBase/World/#105/corner_post MeshInstance3D
+HomeBase/World/#105/corner_post .mesh=R7
+HomeBase/World/#105/corner_post .surface_material_override/0=R4
+node HomeBase/World/air_mover2 Node3D
+HomeBase/World/air_mover2 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,4.7,0.0,0.8)
+HomeBase/World/air_mover2 .metadata/kind="equipment"
+node HomeBase/World/air_mover2/air_mover MeshInstance3D
+HomeBase/World/air_mover2/air_mover .mesh=R8
+HomeBase/World/air_mover2/air_mover .surface_material_override/0=R9
+HomeBase/World/air_mover2/air_mover .surface_material_override/1=R10
+node HomeBase/World/#107 Node3D
+HomeBase/World/#107 .transform=(0.86603,0.0,-0.5,0.0,1.0,0.0,0.5,0.0,0.86603,5.5,0.0,0.8)
+HomeBase/World/#107 .metadata/kind="equipment"
+node HomeBase/World/#107/air_mover MeshInstance3D
+HomeBase/World/#107/air_mover .mesh=R8
+HomeBase/World/#107/air_mover .surface_material_override/0=R9
+HomeBase/World/#107/air_mover .surface_material_override/1=R10
+node HomeBase/World/dehumidifier2 Node3D
+HomeBase/World/dehumidifier2 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.3,0.0,1.0)
+HomeBase/World/dehumidifier2 .metadata/kind="equipment"
+node HomeBase/World/dehumidifier2/dehumidifier MeshInstance3D
+HomeBase/World/dehumidifier2/dehumidifier .mesh=R11
+HomeBase/World/dehumidifier2/dehumidifier .surface_material_override/0=R9
+HomeBase/World/dehumidifier2/dehumidifier .surface_material_override/1=R10
+node HomeBase/World/moisture_meter2 Node3D
+HomeBase/World/moisture_meter2 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,6.0,0.0,2.6)
+HomeBase/World/moisture_meter2 .metadata/kind="equipment"
+node HomeBase/World/moisture_meter2/moisture_meter MeshInstance3D
+HomeBase/World/moisture_meter2/moisture_meter .mesh=R12
+HomeBase/World/moisture_meter2/moisture_meter .surface_material_override/0=R9
+HomeBase/World/moisture_meter2/moisture_meter .surface_material_override/1=R10
+HomeBase/World/moisture_meter2/moisture_meter .surface_material_override/2=R13
+node HomeBase/World/#110 Node3D
+HomeBase/World/#110 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,4.75,0.0,5.2)
+HomeBase/World/#110 .metadata/kind="equipment"
+node HomeBase/World/#110/dehumidifier MeshInstance3D
+HomeBase/World/#110/dehumidifier .mesh=R11
+HomeBase/World/#110/dehumidifier .surface_material_override/0=R9
+HomeBase/World/#110/dehumidifier .surface_material_override/1=R10
+node HomeBase/World/#111 Node3D
+HomeBase/World/#111 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.45,0.0,5.2)
+HomeBase/World/#111 .metadata/kind="equipment"
+node HomeBase/World/#111/dehumidifier MeshInstance3D
+HomeBase/World/#111/dehumidifier .mesh=R11
+HomeBase/World/#111/dehumidifier .surface_material_override/0=R9
+HomeBase/World/#111/dehumidifier .surface_material_override/1=R10
+node HomeBase/World/#112 Node3D
+HomeBase/World/#112 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,7.2,0.0,5.0)
+HomeBase/World/#112 .metadata/kind="equipment"
+node HomeBase/World/#112/air_mover MeshInstance3D
+HomeBase/World/#112/air_mover .mesh=R8
+HomeBase/World/#112/air_mover .surface_material_override/0=R9
+HomeBase/World/#112/air_mover .surface_material_override/1=R10
+node HomeBase/World/van2 Node3D
+HomeBase/World/van2 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,11.6,0.0,1.6)
+HomeBase/World/van2 .metadata/kind="equipment"
+node HomeBase/World/van2/van MeshInstance3D
+HomeBase/World/van2/van .mesh=R14
+HomeBase/World/van2/van .surface_material_override/0=R15
+HomeBase/World/van2/van .surface_material_override/1=R10
+HomeBase/World/van2/van .surface_material_override/2=R13
+node HomeBase/World/window_22 Node3D
+HomeBase/World/window_22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,6.0)
+HomeBase/World/window_22 .metadata/kind="window"
+node HomeBase/World/window_22/window_2 MeshInstance3D
+HomeBase/World/window_22/window_2 .mesh=R16
+HomeBase/World/window_22/window_2 .surface_material_override/0=R10
+HomeBase/World/window_22/window_2 .surface_material_override/1=R17
+node HomeBase/World/#115 Node3D
+HomeBase/World/#115 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,6.0)
+HomeBase/World/#115 .metadata/kind="window"
+node HomeBase/World/#115/window_2 MeshInstance3D
+HomeBase/World/#115/window_2 .mesh=R16
+HomeBase/World/#115/window_2 .surface_material_override/0=R10
+HomeBase/World/#115/window_2 .surface_material_override/1=R17
+node HomeBase/World/#116 Node3D
+HomeBase/World/#116 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0)
+HomeBase/World/#116 .metadata/kind="window"
+node HomeBase/World/#116/window_2 MeshInstance3D
+HomeBase/World/#116/window_2 .mesh=R16
+HomeBase/World/#116/window_2 .surface_material_override/0=R10
+HomeBase/World/#116/window_2 .surface_material_override/1=R17
+node HomeBase/World/#117 Node3D
+HomeBase/World/#117 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,3.0)
+HomeBase/World/#117 .metadata/kind="window"
+node HomeBase/World/#117/window_2 MeshInstance3D
+HomeBase/World/#117/window_2 .mesh=R16
+HomeBase/World/#117/window_2 .surface_material_override/0=R10
+HomeBase/World/#117/window_2 .surface_material_override/1=R17
+node HomeBase/World/#118 Node3D
+HomeBase/World/#118 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,8.0,0.0,3.0)
+HomeBase/World/#118 .metadata/kind="window"
+node HomeBase/World/#118/window_2 MeshInstance3D
+HomeBase/World/#118/window_2 .mesh=R16
+HomeBase/World/#118/window_2 .surface_material_override/0=R10
+HomeBase/World/#118/window_2 .surface_material_override/1=R17
+node HomeBase/World/ceiling_2x22 Node3D
+HomeBase/World/ceiling_2x22 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,1.0)
+HomeBase/World/ceiling_2x22 .visible=false
+HomeBase/World/ceiling_2x22 .metadata/kind="ceiling"
+node HomeBase/World/ceiling_2x22/ceiling_2x2 MeshInstance3D
+HomeBase/World/ceiling_2x22/ceiling_2x2 .mesh=R18
+HomeBase/World/ceiling_2x22/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#120 Node3D
+HomeBase/World/#120 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,1.0)
+HomeBase/World/#120 .visible=false
+HomeBase/World/#120 .metadata/kind="ceiling"
+node HomeBase/World/#120/ceiling_2x2 MeshInstance3D
+HomeBase/World/#120/ceiling_2x2 .mesh=R18
+HomeBase/World/#120/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#121 Node3D
+HomeBase/World/#121 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,1.0)
+HomeBase/World/#121 .visible=false
+HomeBase/World/#121 .metadata/kind="ceiling"
+node HomeBase/World/#121/ceiling_2x2 MeshInstance3D
+HomeBase/World/#121/ceiling_2x2 .mesh=R18
+HomeBase/World/#121/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#122 Node3D
+HomeBase/World/#122 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,1.0)
+HomeBase/World/#122 .visible=false
+HomeBase/World/#122 .metadata/kind="ceiling"
+node HomeBase/World/#122/ceiling_2x2 MeshInstance3D
+HomeBase/World/#122/ceiling_2x2 .mesh=R18
+HomeBase/World/#122/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#123 Node3D
+HomeBase/World/#123 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,3.0)
+HomeBase/World/#123 .visible=false
+HomeBase/World/#123 .metadata/kind="ceiling"
+node HomeBase/World/#123/ceiling_2x2 MeshInstance3D
+HomeBase/World/#123/ceiling_2x2 .mesh=R18
+HomeBase/World/#123/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#124 Node3D
+HomeBase/World/#124 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,3.0)
+HomeBase/World/#124 .visible=false
+HomeBase/World/#124 .metadata/kind="ceiling"
+node HomeBase/World/#124/ceiling_2x2 MeshInstance3D
+HomeBase/World/#124/ceiling_2x2 .mesh=R18
+HomeBase/World/#124/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#125 Node3D
+HomeBase/World/#125 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,3.0)
+HomeBase/World/#125 .visible=false
+HomeBase/World/#125 .metadata/kind="ceiling"
+node HomeBase/World/#125/ceiling_2x2 MeshInstance3D
+HomeBase/World/#125/ceiling_2x2 .mesh=R18
+HomeBase/World/#125/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#126 Node3D
+HomeBase/World/#126 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,3.0)
+HomeBase/World/#126 .visible=false
+HomeBase/World/#126 .metadata/kind="ceiling"
+node HomeBase/World/#126/ceiling_2x2 MeshInstance3D
+HomeBase/World/#126/ceiling_2x2 .mesh=R18
+HomeBase/World/#126/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#127 Node3D
+HomeBase/World/#127 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,0.0,5.0)
+HomeBase/World/#127 .visible=false
+HomeBase/World/#127 .metadata/kind="ceiling"
+node HomeBase/World/#127/ceiling_2x2 MeshInstance3D
+HomeBase/World/#127/ceiling_2x2 .mesh=R18
+HomeBase/World/#127/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#128 Node3D
+HomeBase/World/#128 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,5.0)
+HomeBase/World/#128 .visible=false
+HomeBase/World/#128 .metadata/kind="ceiling"
+node HomeBase/World/#128/ceiling_2x2 MeshInstance3D
+HomeBase/World/#128/ceiling_2x2 .mesh=R18
+HomeBase/World/#128/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#129 Node3D
+HomeBase/World/#129 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,5.0,0.0,5.0)
+HomeBase/World/#129 .visible=false
+HomeBase/World/#129 .metadata/kind="ceiling"
+node HomeBase/World/#129/ceiling_2x2 MeshInstance3D
+HomeBase/World/#129/ceiling_2x2 .mesh=R18
+HomeBase/World/#129/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/#130 Node3D
+HomeBase/World/#130 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,7.0,0.0,5.0)
+HomeBase/World/#130 .visible=false
+HomeBase/World/#130 .metadata/kind="ceiling"
+node HomeBase/World/#130/ceiling_2x2 MeshInstance3D
+HomeBase/World/#130/ceiling_2x2 .mesh=R18
+HomeBase/World/#130/ceiling_2x2 .surface_material_override/0=R4
+node HomeBase/World/roof_gable_22 Node3D
+HomeBase/World/roof_gable_22 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.0,3.0)
+HomeBase/World/roof_gable_22 .visible=false
+HomeBase/World/roof_gable_22 .metadata/kind="roof"
+node HomeBase/World/roof_gable_22/roof_gable_2 MeshInstance3D
+HomeBase/World/roof_gable_22/roof_gable_2 .mesh=R19
+HomeBase/World/roof_gable_22/roof_gable_2 .surface_material_override/0=R20
+node HomeBase/World/#132 Node3D
+HomeBase/World/#132 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,3.0,0.0,3.0)
+HomeBase/World/#132 .visible=false
+HomeBase/World/#132 .metadata/kind="roof"
+node HomeBase/World/#132/roof_gable_2 MeshInstance3D
+HomeBase/World/#132/roof_gable_2 .mesh=R19
+HomeBase/World/#132/roof_gable_2 .surface_material_override/0=R20
+node HomeBase/World/#133 Node3D
+HomeBase/World/#133 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,5.0,0.0,3.0)
+HomeBase/World/#133 .visible=false
+HomeBase/World/#133 .metadata/kind="roof"
+node HomeBase/World/#133/roof_gable_2 MeshInstance3D
+HomeBase/World/#133/roof_gable_2 .mesh=R19
+HomeBase/World/#133/roof_gable_2 .surface_material_override/0=R20
+node HomeBase/World/#134 Node3D
+HomeBase/World/#134 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,7.0,0.0,3.0)
+HomeBase/World/#134 .visible=false
+HomeBase/World/#134 .metadata/kind="roof"
+node HomeBase/World/#134/roof_gable_2 MeshInstance3D
+HomeBase/World/#134/roof_gable_2 .mesh=R19
+HomeBase/World/#134/roof_gable_2 .surface_material_override/0=R20
+node HomeBase/World/gable_end_62 Node3D
+HomeBase/World/gable_end_62 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,3.0)
+HomeBase/World/gable_end_62 .visible=false
+HomeBase/World/gable_end_62 .metadata/kind="gable"
+node HomeBase/World/gable_end_62/gable_end_6 MeshInstance3D
+HomeBase/World/gable_end_62/gable_end_6 .mesh=R21
+HomeBase/World/gable_end_62/gable_end_6 .surface_material_override/0=R4
+node HomeBase/World/#136 Node3D
+HomeBase/World/#136 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,8.0,0.0,3.0)
+HomeBase/World/#136 .visible=false
+HomeBase/World/#136 .metadata/kind="gable"
+node HomeBase/World/#136/gable_end_6 MeshInstance3D
+HomeBase/World/#136/gable_end_6 .mesh=R21
+HomeBase/World/#136/gable_end_6 .surface_material_override/0=R4
+node HomeBase/World/ground_2002 Node3D
+HomeBase/World/ground_2002 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,9.0,0.0,4.0)
+HomeBase/World/ground_2002 .metadata/kind="lawn"
+node HomeBase/World/ground_2002/ground_200 MeshInstance3D
+HomeBase/World/ground_2002/ground_200 .mesh=R22
+HomeBase/World/ground_2002/ground_200 .surface_material_override/0=R23
+node HomeBase/World/furn_0 Node3D
+HomeBase/World/furn_0 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.6,0.0,0.35)
+HomeBase/World/furn_0 .metadata/kind="furniture"
+node HomeBase/World/furn_0/modern_wooden_cabinet_body MeshInstance3D
+HomeBase/World/furn_0/modern_wooden_cabinet_body .mesh=R24
+HomeBase/World/furn_0/modern_wooden_cabinet_body .surface_material_override/0=null
+node HomeBase/World/furn_0/modern_wooden_cabinet_door_l MeshInstance3D
+HomeBase/World/furn_0/modern_wooden_cabinet_door_l .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.18999,0.164,0.22995)
+HomeBase/World/furn_0/modern_wooden_cabinet_door_l .mesh=R25
+HomeBase/World/furn_0/modern_wooden_cabinet_door_l .surface_material_override/0=null
+node HomeBase/World/furn_0/modern_wooden_cabinet_door_r MeshInstance3D
+HomeBase/World/furn_0/modern_wooden_cabinet_door_r .transform=(-1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,-1.0,1.18999,0.164,0.22995)
+HomeBase/World/furn_0/modern_wooden_cabinet_door_r .mesh=R26
+HomeBase/World/furn_0/modern_wooden_cabinet_door_r .surface_material_override/0=null
+node HomeBase/World/furn_0/modern_wooden_cabinet_path_l Node3D
+HomeBase/World/furn_0/modern_wooden_cabinet_path_l .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,-1.18999,0.164,0.22995)
+node HomeBase/World/furn_0/modern_wooden_cabinet_path_r Node3D
+HomeBase/World/furn_0/modern_wooden_cabinet_path_r .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,1.18999,0.164,0.22995)
+node HomeBase/World/furn_0/AnimationPlayer AnimationPlayer
+HomeBase/World/furn_0/AnimationPlayer .libraries/=R27
+HomeBase/World/furn_0/AnimationPlayer .blend_times=[]
+node HomeBase/World/furn_1 Node3D
+HomeBase/World/furn_1 .transform=(0.70711,0.0,-0.70711,0.0,1.0,0.0,0.70711,0.0,0.70711,1.0,0.0,1.3)
+HomeBase/World/furn_1 .metadata/kind="furniture"
+node HomeBase/World/furn_1/mid_century_lounge_chair MeshInstance3D
+HomeBase/World/furn_1/mid_century_lounge_chair .mesh=R28
+HomeBase/World/furn_1/mid_century_lounge_chair .surface_material_override/0=null
+node HomeBase/World/furn_2 Node3D
+HomeBase/World/furn_2 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,2.0,0.0,2.3)
+HomeBase/World/furn_2 .metadata/kind="furniture"
+node HomeBase/World/furn_2/coffee_table_round_01 MeshInstance3D
+HomeBase/World/furn_2/coffee_table_round_01 .mesh=R29
+HomeBase/World/furn_2/coffee_table_round_01 .surface_material_override/0=null
+node HomeBase/World/furn_3 Node3D
+HomeBase/World/furn_3 .transform=(0.0,0.0,-1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.4,0.0,2.0)
+HomeBase/World/furn_3 .metadata/kind="furniture"
+node HomeBase/World/furn_3/side_table_01 MeshInstance3D
+HomeBase/World/furn_3/side_table_01 .mesh=R30
+HomeBase/World/furn_3/side_table_01 .surface_material_override/0=null
+node HomeBase/World/furn_4 Node3D
+HomeBase/World/furn_4 .transform=(1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,3.0,0.0,4.5)
+HomeBase/World/furn_4 .metadata/kind="furniture"
+node HomeBase/World/furn_4/Sofa_01 MeshInstance3D
+HomeBase/World/furn_4/Sofa_01 .mesh=R31
+HomeBase/World/furn_4/Sofa_01 .surface_material_override/0=null
+node HomeBase/Environment WorldEnvironment
+HomeBase/Environment .environment=R32
+node HomeBase/Sun DirectionalLight3D
+HomeBase/Sun .transform=(0.81915,0.0,-0.57358,-0.36869,0.76604,-0.52654,0.43939,0.64279,0.62751,0.0,0.0,0.0)
+HomeBase/Sun .light_color=(1.0,0.9,0.78,1.0)
+HomeBase/Sun .light_energy=1.5
+HomeBase/Sun .light_angular_distance=0.5
+HomeBase/Sun .shadow_enabled=true
+HomeBase/Sun .directional_shadow_max_distance=60.0
+node HomeBase/Camera Camera3D
+HomeBase/Camera .transform=(1.0,0.0,0.0,0.0,0.81153,-0.5843,0.0,0.5843,0.81153,7.0,18.0,28.0)
+HomeBase/Camera .current=true
+HomeBase/Camera .fov=70.0
+node HomeBase/#4 CanvasLayer
+HomeBase/#4 .layer=10
+HomeBase/#4 .script=script(res://ui/hud.gd)
+node HomeBase/#4/#0 PanelContainer
+HomeBase/#4/#0 .anchors_preset=10
+HomeBase/#4/#0 .anchor_right=1.0
+HomeBase/#4/#0 .offset_bottom=96.0
+HomeBase/#4/#0 .theme=R33
+node HomeBase/#4/#0/#0 VBoxContainer
+HomeBase/#4/#0/#0 .layout_mode=2
+node HomeBase/#4/#0/#0/#0 HBoxContainer
+HomeBase/#4/#0/#0/#0 .layout_mode=2
+HomeBase/#4/#0/#0/#0 .theme_override_constants/separation=8
+node HomeBase/#4/#0/#0/#0/#0 Button
+HomeBase/#4/#0/#0/#0/#0 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#0 .text="Home Base"
+node HomeBase/#4/#0/#0/#0/#1 Button
+HomeBase/#4/#0/#0/#0/#1 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#1 .text="Missions"
+node HomeBase/#4/#0/#0/#0/#2 Button
+HomeBase/#4/#0/#0/#0/#2 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#2 .text="Training"
+node HomeBase/#4/#0/#0/#0/#3 Button
+HomeBase/#4/#0/#0/#0/#3 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#3 .text="Business"
+node HomeBase/#4/#0/#0/#0/#4 Button
+HomeBase/#4/#0/#0/#0/#4 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#4 .text="Community"
+node HomeBase/#4/#0/#0/#0/#5 Button
+HomeBase/#4/#0/#0/#0/#5 .layout_mode=2
+HomeBase/#4/#0/#0/#0/#5 .text="Opportunities"
+node HomeBase/#4/#0/#0/#1 HBoxContainer
+HomeBase/#4/#0/#0/#1 .layout_mode=2
+HomeBase/#4/#0/#0/#1 .theme_override_constants/separation=24
+node HomeBase/#4/#0/#0/#1/#0 Label
+HomeBase/#4/#0/#0/#1/#0 .layout_mode=2
+HomeBase/#4/#0/#0/#1/#0 .text="Reputation: -"
+node HomeBase/#4/#0/#0/#1/#1 Label
+HomeBase/#4/#0/#0/#1/#1 .layout_mode=2
+HomeBase/#4/#0/#0/#1/#1 .text="Business Credits: -"
+node HomeBase/#4/#0/#0/#1/#2 Label
+HomeBase/#4/#0/#0/#1/#2 .layout_mode=2
+HomeBase/#4/#0/#0/#1/#2 .text="Capability: -"
+node HomeBase/#4/#0/#0/#1/#3 Label
+HomeBase/#4/#0/#0/#1/#3 .layout_mode=2
+HomeBase/#4/#0/#0/#1/#3 .text="Industry Contribution: -"
+node HomeBase/#4/#0/#0/#1/#4 Label
+HomeBase/#4/#0/#0/#1/#4 .layout_mode=2
+HomeBase/#4/#0/#0/#1/#4 .text="(simulation)"
+node HomeBase/#4/#1 PanelContainer
+HomeBase/#4/#1 .visible=false
+HomeBase/#4/#1 .custom_minimum_size=(560.0,0.0)
+HomeBase/#4/#1 .offset_left=16.0
+HomeBase/#4/#1 .offset_top=104.0
+HomeBase/#4/#1 .offset_right=16.0
+HomeBase/#4/#1 .offset_bottom=104.0
+HomeBase/#4/#1 .theme=R33
+node HomeBase/#4/#1/#0 VBoxContainer
+HomeBase/#4/#1/#0 .layout_mode=2
+node HomeBase/#4/#1/#0/#0 Label
+HomeBase/#4/#1/#0/#0 .layout_mode=2
+node HomeBase/#4/#1/#0/#1 Label
+HomeBase/#4/#1/#0/#1 .custom_minimum_size=(528.0,0.0)
+HomeBase/#4/#1/#0/#1 .layout_mode=2
+HomeBase/#4/#1/#0/#1 .autowrap_mode=3
+node HomeBase/#4/#1/#0/#2 Button
+HomeBase/#4/#1/#0/#2 .layout_mode=2
+HomeBase/#4/#1/#0/#2 .text="Close"
+node HomeBase/#4/#2 PanelContainer
+HomeBase/#4/#2 .anchors_preset=2
+HomeBase/#4/#2 .anchor_top=1.0
+HomeBase/#4/#2 .anchor_bottom=1.0
+HomeBase/#4/#2 .offset_left=16.0
+HomeBase/#4/#2 .offset_top=-236.0
+HomeBase/#4/#2 .offset_right=720.0
+HomeBase/#4/#2 .offset_bottom=-16.0
+HomeBase/#4/#2 .theme=R33
+node HomeBase/#4/#2/#0 GridContainer
+HomeBase/#4/#2/#0 .layout_mode=2
+HomeBase/#4/#2/#0 .theme_override_constants/h_separation=12
+HomeBase/#4/#2/#0 .columns=2
+node HomeBase/#4/#2/#0/#0 Label
+HomeBase/#4/#2/#0/#0 .layout_mode=2
+HomeBase/#4/#2/#0/#0 .text="Business:"
+node HomeBase/#4/#2/#0/#1 Label
+HomeBase/#4/#2/#0/#1 .layout_mode=2
+HomeBase/#4/#2/#0/#1 .text="-"
+node HomeBase/#4/#2/#0/#2 Label
+HomeBase/#4/#2/#0/#2 .layout_mode=2
+HomeBase/#4/#2/#0/#2 .text="Address:"
+node HomeBase/#4/#2/#0/#3 Label
+HomeBase/#4/#2/#0/#3 .layout_mode=2
+HomeBase/#4/#2/#0/#3 .text="-"
+node HomeBase/#4/#2/#0/#4 Label
+HomeBase/#4/#2/#0/#4 .layout_mode=2
+HomeBase/#4/#2/#0/#4 .text="Currency:"
+node HomeBase/#4/#2/#0/#5 Label
+HomeBase/#4/#2/#0/#5 .layout_mode=2
+HomeBase/#4/#2/#0/#5 .text="-"
+node HomeBase/#4/#2/#0/#6 Label
+HomeBase/#4/#2/#0/#6 .layout_mode=2
+HomeBase/#4/#2/#0/#6 .text="Time zone:"
+node HomeBase/#4/#2/#0/#7 Label
+HomeBase/#4/#2/#0/#7 .layout_mode=2
+HomeBase/#4/#2/#0/#7 .text="-"
+node HomeBase/#4/#2/#0/#8 Label
+HomeBase/#4/#2/#0/#8 .layout_mode=2
+HomeBase/#4/#2/#0/#8 .text="Stage:"
+node HomeBase/#4/#2/#0/#9 Label
+HomeBase/#4/#2/#0/#9 .layout_mode=2
+HomeBase/#4/#2/#0/#9 .text="-"
+node HomeBase/#4/#2/#0/#10 Label
+HomeBase/#4/#2/#0/#10 .layout_mode=2
+HomeBase/#4/#2/#0/#10 .text="Revision:"
+node HomeBase/#4/#2/#0/#11 Label
+HomeBase/#4/#2/#0/#11 .layout_mode=2
+HomeBase/#4/#2/#0/#11 .text="-"
+node HomeBase/#4/#2/#0/#12 Label
+HomeBase/#4/#2/#0/#12 .layout_mode=2
+HomeBase/#4/#2/#0/#12 .text="(simulation; source: service)"
+node HomeBase/#5 Node
+HomeBase/#5 .script=script(res://core/service_client.gd)
+node HomeBase/#5/#0 HTTPRequest
+HomeBase/#5/#0 .timeout=10.0
+node HomeBase/#5/#0/#0 Timer
+HomeBase/#5/#0/#0 .wait_time=10.0
+HomeBase/#5/#0/#0 .one_shot=true
+HomeBase/#5/#0/#0 .ignore_time_scale=true
+node HomeBase/#6 Timer
+node DebugConsole CanvasLayer
+DebugConsole .layer=100
+DebugConsole .script=script(res://debug/debug_console.gd)
+node DebugConsole/#0 Label
+DebugConsole/#0 .visible=false
+DebugConsole/#0 .text="DEBUG CONSOLE (test service only)"
+resource R0 World3D ""
+R0 .environment=R32
+resource R1 ArrayMesh "res://assets/kit/floor_2x2.glb::ArrayMesh_ioikt" file=2400f39fc767477c
+R1 .resource_name="floor_2x2_floor"
+R1 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=96 sha=60bac8c0acb5c3d0), "aabb": (-1.0,-0.15,-1.0,2.0,0.15,2.0), "uv_scale": (2.0,4.0,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R34}]
+R1 .blend_shape_mode=0
+R1 .shadow_mesh=R35
+resource R2 ORMMaterial3D "res://assets/materials/concrete_floor.tres" file=e9082434648fd6fb
+R2 .resource_name="concrete_floor"
+R2 .albedo_texture=R36
+R2 .orm_texture=R37
+R2 .normal_enabled=true
+R2 .normal_texture=R38
+R2 .uv1_scale=(0.4,0.4,0.4)
+resource R3 ArrayMesh "res://assets/kit/wall_2.glb::ArrayMesh_53520" file=9c768c0469556689
+R3 .resource_name="wall_2_wall"
+R3 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=96 sha=bf4a7a9999072b75), "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (2.0,4.0,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R39}]
+R3 .blend_shape_mode=0
+R3 .shadow_mesh=R40
+resource R4 ORMMaterial3D "res://assets/materials/plaster_wall.tres" file=16a9e083f2be7206
+R4 .resource_name="plaster_wall"
+R4 .albedo_texture=R41
+R4 .orm_texture=R42
+R4 .normal_enabled=true
+R4 .normal_texture=R43
+R4 .uv1_scale=(0.50047,0.50047,0.50047)
+resource R5 ArrayMesh "res://assets/kit/wall_door_2.glb::ArrayMesh_b7wb4" file=5f48e73664c78619
+R5 .resource_name="wall_door_2_jamb_l"
+R5 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 64, "attribute_data": bytes(n=256 sha=b430e4911c2fe370), "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (2.0,4.0,0.0,0.0), "index_data": bytes(n=216 sha=4286bbab09832cb4), "index_count": 108, "material": R44}]
+R5 .blend_shape_mode=0
+R5 .shadow_mesh=R45
+resource R6 ArrayMesh "res://assets/kit/wall_window_2.glb::ArrayMesh_dd228" file=d7af9862abbabab6
+R6 .resource_name="wall_window_2_jamb_l_001"
+R6 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 80, "attribute_data": bytes(n=320 sha=22cb6d0f670de0c1), "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (2.0,4.0,0.0,0.0), "index_data": bytes(n=288 sha=5458edf1bdf431a0), "index_count": 144, "material": R46}]
+R6 .blend_shape_mode=0
+R6 .shadow_mesh=R47
+resource R7 ArrayMesh "res://assets/kit/corner_post.glb::ArrayMesh_cc2x6" file=e64dc93f6da305ef
+R7 .resource_name="corner_post_post"
+R7 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=96 sha=a50f32400752cb8f), "aabb": (-0.15,0.0,-0.15,0.3,3.0,0.3), "uv_scale": (0.3,4.0,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R48}]
+R7 .blend_shape_mode=0
+R7 .shadow_mesh=R49
+resource R8 ArrayMesh "res://assets/equipment/air_mover.glb::ArrayMesh_likxl" file=c83ea79049e4fb8f
+R8 .resource_name="air_mover_air_mover"
+R8 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 302, "attribute_data": bytes(n=1208 sha=482cbd4107d860e7), "aabb": (-0.20325,0.04,-0.13,0.40625,0.36003,0.26), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=720 sha=4e025cdf81b19469), "index_count": 360, "material": R50, "name": "paint"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1076, "attribute_data": bytes(n=4304 sha=28d67b2f14f9d786), "aabb": (-0.17,0.0,-0.2025,0.34,0.495,0.405), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=2544 sha=f01158bc332593ea), "index_count": 1272, "lods": [0.1114, bytes(n=936 sha=ac12703fd9a325c2)], "material": R51, "name": "trim"}]
+R8 .blend_shape_mode=0
+R8 .shadow_mesh=R52
+resource R9 ORMMaterial3D "res://assets/materials/equipment_paint.tres" file=113db38ec024f2a6
+R9 .resource_name="equipment_paint"
+R9 .albedo_color=(0.82,0.62,0.16,1.0)
+resource R10 ORMMaterial3D "res://assets/materials/trim.tres" file=a39ccfd5480b4537
+R10 .resource_name="trim"
+R10 .albedo_color=(0.06,0.06,0.065,1.0)
+resource R11 ArrayMesh "res://assets/equipment/dehumidifier.glb::ArrayMesh_28qqu" file=b1be72ecb7942dd1
+R11 .resource_name="dehumidifier_dehumidifier"
+R11 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 114, "attribute_data": bytes(n=456 sha=42a2f2d8c083c72c), "aabb": (-0.27,0.07,-0.25,0.54,0.86,0.5), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=264 sha=419097f01fddc49a), "index_count": 132, "material": R53, "name": "paint"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1394, "attribute_data": bytes(n=5576 sha=ce2c3dd3c24f5418), "aabb": (-0.305,0.0,-0.286,0.61,1.029,0.571), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=3288 sha=525f2cb91d677068), "index_count": 1644, "lods": [0.22773, bytes(n=744 sha=41272d50333aa011), 0.34159, bytes(n=264 sha=419097f01fddc49a)], "material": R54, "name": "trim"}]
+R11 .blend_shape_mode=0
+R11 .shadow_mesh=R55
+resource R12 ArrayMesh "res://assets/equipment/moisture_meter.glb::ArrayMesh_xmrad" file=86fefe8e2e9f7556
+R12 .resource_name="moisture_meter_moisture_meter"
+R12 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 114, "attribute_data": bytes(n=456 sha=31302a841bac09a2), "aabb": (-0.0245,0.0,-0.09,0.049,0.024,0.155), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=264 sha=419097f01fddc49a), "index_count": 132, "material": R56, "name": "paint"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 204, "attribute_data": bytes(n=816 sha=779d516195855175), "aabb": (-0.014,0.004,-0.072,0.028,0.023,0.162), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=480 sha=ebe875c58e4ab11a), "index_count": 240, "lods": [0.00821, bytes(n=72 sha=0f60a4de4b6ba45e)], "material": R57, "name": "trim"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 30, "attribute_data": bytes(n=120 sha=eb225cbcb1066763), "aabb": (-0.016,0.024,-0.05,0.032,0.004,0.05), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=0f60a4de4b6ba45e), "index_count": 36, "material": R58, "name": "glass"}]
+R12 .blend_shape_mode=0
+R12 .shadow_mesh=R59
+resource R13 ORMMaterial3D "res://assets/materials/glass.tres" file=d4537c48bb768ad5
+R13 .resource_name="glass"
+R13 .albedo_color=(0.1,0.13,0.16,1.0)
+resource R14 ArrayMesh "res://assets/equipment/van.glb::ArrayMesh_nntbe" file=a68d9d25a400a195
+R14 .resource_name="van_van"
+R14 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 165, "attribute_data": bytes(n=660 sha=de0b0365fa63db59), "aabb": (-0.965,0.42,-2.9575,1.93,1.86,5.915), "uv_scale": (9.58488,6.875,0.0,0.0), "index_data": bytes(n=384 sha=a0facdf88e1fb76b), "index_count": 192, "material": R60, "name": "white_paint"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1270, "attribute_data": bytes(n=5080 sha=c720e7de2287aea3), "aabb": (-0.95,0.0,-2.9575,1.9,1.02,5.915), "uv_scale": (3.75084,2.0,0.0,0.0), "index_data": bytes(n=3000 sha=2c5280eb76c265e4), "index_count": 1500, "lods": [0.37513, bytes(n=792 sha=be95e749e5486b37)], "material": R61, "name": "trim"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 90, "attribute_data": bytes(n=360 sha=26a23aba7290c678), "aabb": (-0.975,1.25,-1.5,1.95,0.90186,4.01038), "uv_scale": (5.68859,2.0,0.0,0.0), "index_data": bytes(n=216 sha=4551233a164b1dc5), "index_count": 108, "material": R62, "name": "glass"}]
+R14 .blend_shape_mode=0
+R14 .shadow_mesh=R63
+resource R15 ORMMaterial3D "res://assets/materials/van_paint.tres" file=c21afa14ef6483c7
+R15 .resource_name="van_paint"
+R15 .albedo_color=(0.88,0.89,0.9,1.0)
+resource R16 ArrayMesh "res://assets/kit/window_2.glb::ArrayMesh_jrvry" file=c1b5c91547fc6669
+R16 .resource_name="window_2_frame_l"
+R16 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 104, "attribute_data": bytes(n=416 sha=85b43e53a49e152f), "aabb": (-0.8,0.6,-0.03,1.6,1.8,0.06), "uv_scale": (1.6,2.8,0.0,0.0), "index_data": bytes(n=360 sha=0869cb222020a38b), "index_count": 180, "material": R64, "name": "frame"}, {"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=96 sha=6199169763783e1a), "aabb": (-0.75,0.65,-0.004,1.5,1.7,0.008), "uv_scale": (1.5,2.7,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R65, "name": "glass"}]
+R16 .blend_shape_mode=0
+R16 .shadow_mesh=R66
+resource R17 ORMMaterial3D "res://assets/materials/window_glass.tres" file=6ffb9f4cb2884613
+R17 .resource_name="window_glass"
+R17 .transparency=1
+R17 .albedo_color=(0.82,0.88,0.9,0.12)
+resource R18 ArrayMesh "res://assets/kit/ceiling_2x2.glb::ArrayMesh_38nyj" file=2d179fd96f0a99f5
+R18 .resource_name="ceiling_2x2_ceiling"
+R18 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=96 sha=0cfbbb4d84452b1c), "aabb": (-1.0,3.0,-1.0,2.0,0.15,2.0), "uv_scale": (2.0,4.3,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R67}]
+R18 .blend_shape_mode=0
+R18 .shadow_mesh=R68
+resource R19 ArrayMesh "res://assets/kit/roof_gable_2.glb::ArrayMesh_1jhoe" file=4cbdb837a4f105c7
+R19 .resource_name="roof_gable_2_sheet_r"
+R19 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 70, "attribute_data": bytes(n=280 sha=aae34812dc8842e2), "aabb": (-3.5171,2.99531,-1.0,7.0342,1.3639,2.0), "uv_scale": (7.0342,6.71842,0.0,0.0), "index_data": bytes(n=216 sha=d58e1662c4529218), "index_count": 108, "material": R69}]
+R19 .blend_shape_mode=0
+R19 .shadow_mesh=R70
+resource R20 ORMMaterial3D "res://assets/materials/roof.tres" file=667028872fa223e7
+R20 .resource_name="roof"
+R20 .albedo_texture=R71
+R20 .orm_texture=R72
+R20 .normal_enabled=true
+R20 .normal_texture=R73
+R20 .uv1_scale=(0.89286,0.89286,0.89286)
+resource R21 ArrayMesh "res://assets/kit/gable_end_6.glb::ArrayMesh_c2pld" file=af145b0953d3975c
+R21 .resource_name="gable_end_6_gable"
+R21 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 30, "attribute_data": bytes(n=120 sha=a7ab7bab7d250421), "aabb": (-3.075,3.0,-0.075,6.15,1.26921,0.15), "uv_scale": (6.15,6.53842,0.0,0.0), "index_data": bytes(n=96 sha=dac6005825591761), "index_count": 48, "material": R74}]
+R21 .blend_shape_mode=0
+R21 .shadow_mesh=R75
+resource R22 ArrayMesh "res://assets/kit/ground_200.glb::ArrayMesh_wrs23" file=d718a7ac01436e18
+R22 .resource_name="ground_200_ground"
+R22 ._surfaces=[{"format": 34359742487, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "attribute_data": bytes(n=192 sha=6ccb4e3950969fea), "aabb": (-100.0,-0.2,-100.0,200.0,0.1,200.0), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=111344a69a3f4c9c), "index_count": 36, "material": R76}]
+R22 .blend_shape_mode=0
+R22 .shadow_mesh=R77
+resource R23 ORMMaterial3D "res://assets/materials/lawn.tres" file=0b5198c5768f682c
+R23 .resource_name="lawn"
+R23 .albedo_color=(0.5,0.62,0.36,1.0)
+R23 .albedo_texture=R78
+R23 .orm_texture=R79
+R23 .normal_enabled=true
+R23 .normal_texture=R80
+R23 .uv1_scale=(0.5,0.5,0.5)
+resource R24 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_s26d1" file=9c0765063297018e
+R24 .resource_name="modern_wooden_cabinet_1k_modern_wooden_cabinet_body"
+R24 ._surfaces=[{"format": 34359742487, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 17383, "attribute_data": bytes(n=139064 sha=c3f88894da0a959b), "aabb": (-1.22,0.00002,-0.27,2.44,0.68014,0.52), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=110400 sha=e7380c4a0f7f8184), "index_count": 55200, "lods": [0.00218, bytes(n=55200 sha=b1bd8dac68a14327), 0.02486, bytes(n=27600 sha=ed857696edf6d092), 2.3767, bytes(n=13368 sha=94a662fdd75a42e8)], "material": R81, "name": "modern_wooden_cabinet"}]
+R24 .blend_shape_mode=0
+R24 .shadow_mesh=R82
+resource R25 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_7v4xk" file=9c0765063297018e
+R25 .resource_name="modern_wooden_cabinet_1k_modern_wooden_cabinet_door_l"
+R25 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 7076, "attribute_data": bytes(n=28304 sha=696c75364a434255), "aabb": (-0.01,0.0,-0.34221,1.18972,0.47632,0.35243), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=19728 sha=3dc560b18d5e216e), "index_count": 9864, "material": R81, "name": "modern_wooden_cabinet"}]
+R25 .blend_shape_mode=0
+R25 .shadow_mesh=R83
+resource R26 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_hpbmm" file=9c0765063297018e
+R26 .resource_name="modern_wooden_cabinet_1k_modern_wooden_cabinet_door_r"
+R26 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 7076, "attribute_data": bytes(n=28304 sha=c373ba9c623229d2), "aabb": (-0.01,0.0,-0.01,1.18933,0.47632,0.35221), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=19728 sha=b9cb4ad46097c9da), "index_count": 9864, "material": R81, "name": "modern_wooden_cabinet"}]
+R26 .blend_shape_mode=0
+R26 .shadow_mesh=R84
+resource R27 AnimationLibrary "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::AnimationLibrary_38fjv" file=9c0765063297018e
+R27 ._data={"modern_wooden_cabinet_body": R85, "modern_wooden_cabinet_path_l": R86, "modern_wooden_cabinet_path_r": R87}
+resource R28 ArrayMesh "res://assets/props/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf::ArrayMesh_f4rvy" file=47c5769ee4dfa350
+R28 .resource_name="mid_century_lounge_chair_1k_lounge_chair"
+R28 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 4203, "attribute_data": bytes(n=16812 sha=c9e21c6b71a6d1a1), "aabb": (-0.50431,0.0,-0.66136,1.00861,1.16908,1.19031), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=36888 sha=354b3d9dcbbc09e8), "index_count": 18444, "lods": [0.00697, bytes(n=18444 sha=2f802fcfa7f1255a), 0.02129, bytes(n=9216 sha=8af988bc75c4e12f), 0.07262, bytes(n=4596 sha=20140ed5edaa175e), 0.26052, bytes(n=2292 sha=2700021be053cb6c), 1.18276, bytes(n=228 sha=e6c19dba2818887c)], "material": R88, "name": "mid_century_lounge_chair"}]
+R28 .blend_shape_mode=0
+R28 .shadow_mesh=R89
+resource R29 ArrayMesh "res://assets/props/coffee_table_round_01/coffee_table_round_01_1k.gltf::ArrayMesh_8q8if" file=58fe785584f8999f
+R29 .resource_name="coffee_table_round_01_1k_Plane_001"
+R29 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 3339, "attribute_data": bytes(n=13356 sha=db38434318cf5fa1), "aabb": (-0.65065,-0.00138,-0.65065,1.3013,0.49101,1.3013), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=24264 sha=bc93ed89e19d10f0), "index_count": 12132, "lods": [0.01134, bytes(n=10764 sha=d335680bcb5166a5), 0.03278, bytes(n=5376 sha=17e1584e1616fd54), 0.08846, bytes(n=2688 sha=2adc2c5b05bf6aff), 0.72102, bytes(n=1344 sha=b48447aa1bd65e3f), 1.29272, bytes(n=876 sha=12636ba0275f5399)], "material": R90, "name": "coffee_table_round_01"}]
+R29 .blend_shape_mode=0
+R29 .shadow_mesh=R91
+resource R30 ArrayMesh "res://assets/props/side_table_01/side_table_01_1k.gltf::ArrayMesh_hmcjn" file=a441125a4f660a23
+R30 .resource_name="side_table_01_1k_Cube_011"
+R30 ._surfaces=[{"format": 34896613399, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 3164, "attribute_data": bytes(n=12656 sha=9d2dc57a6b6bc565), "aabb": (-0.275,-0.00236,-0.225,0.55,0.55066,0.45), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=16536 sha=bf332eb6a3e4e91d), "index_count": 8268, "lods": [0.08853, bytes(n=8268 sha=093c53da6c4f9efa), 0.47431, bytes(n=1944 sha=ead4f82d98ae871f)], "material": R92, "name": "side_table_01"}]
+R30 .blend_shape_mode=0
+R30 .shadow_mesh=R93
+resource R31 ArrayMesh "res://assets/props/Sofa_01/Sofa_01_1k.gltf::ArrayMesh_iv7ll" file=dc9d331a24fc8994
+R31 .resource_name="Sofa_01_1k_Line1789534131_002"
+R31 ._surfaces=[{"format": 34359742487, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 2708, "attribute_data": bytes(n=21664 sha=98cc2301e80eb3ad), "aabb": (-0.77811,-0.00059,-0.3612,1.57147,0.79652,0.65801), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=24606 sha=2ffe063d9b14d916), "index_count": 12303, "lods": [0.01729, bytes(n=12294 sha=aa54c3de8d9782c2), 0.06718, bytes(n=6138 sha=0d12d810ef23f325), 0.97541, bytes(n=3066 sha=4d22085df8da2c3c)], "material": R94, "name": "Sofa_01"}]
+R31 .blend_shape_mode=0
+R31 .shadow_mesh=R95
+resource R32 Environment "res://assets/environment/training_room_env.tres" file=06093537d02572c0
+R32 .background_mode=2
+R32 .sky=R96
+R32 .ambient_light_source=3
+R32 .reflected_light_source=2
+R32 .tonemap_mode=2
+R32 .tonemap_white=6.0
+R32 .ssao_enabled=true
+R32 .sdfgi_enabled=true
+R32 .sdfgi_use_occlusion=true
+R32 .sdfgi_bounce_feedback=1.0
+R32 .sdfgi_energy=1.5
+R32 .glow_enabled=true
+R32 .glow_intensity=0.4
+R32 .glow_bloom=0.05
+R32 .fog_enabled=true
+R32 .fog_light_color=(0.86,0.84,0.8,1.0)
+R32 .fog_density=0.004
+R32 .fog_sky_affect=0.1
+resource R33 Theme "res://assets/theme/hud_theme.tres" file=617614f94cb13926
+R33 .default_font_size=18
+R33 .Button/colors/font_color=(1.0,1.0,1.0,1.0)
+R33 .Button/styles/normal=R97
+R33 .Label/colors/font_color=(0.92,0.95,0.98,1.0)
+R33 .PanelContainer/styles/panel=R98
+resource R34 StandardMaterial3D "res://assets/kit/floor_2x2.glb::StandardMaterial3D_4jtju" file=2400f39fc767477c
+resource R35 ArrayMesh "res://assets/kit/floor_2x2.glb::ArrayMesh_incmn" file=2400f39fc767477c
+R35 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-1.0,-0.15,-1.0,2.0,0.15,2.0), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36}]
+R35 .blend_shape_mode=0
+resource R36 CompressedTexture2D "res://assets/textures/anti_slip_concrete_diff_1k.jpg" file=d3ec34d5eea2fe9c
+R36 .load_path="res://.godot/imported/anti_slip_concrete_diff_1k.jpg-ad41605f708776cb4b15b8b8c909f4f3.s3tc.ctex"
+resource R37 CompressedTexture2D "res://assets/textures/anti_slip_concrete_arm_1k.jpg" file=478e222f9e83d36f
+R37 .load_path="res://.godot/imported/anti_slip_concrete_arm_1k.jpg-ae7a83464066b8fe4648e75465900a80.s3tc.ctex"
+resource R38 CompressedTexture2D "res://assets/textures/anti_slip_concrete_nor_gl_1k.jpg" file=ec6cf4d4535c873b
+R38 .load_path="res://.godot/imported/anti_slip_concrete_nor_gl_1k.jpg-4abaea8f084eaf6f12dec65c188059bd.s3tc.ctex"
+resource R39 StandardMaterial3D "res://assets/kit/wall_2.glb::StandardMaterial3D_ypvgr" file=9c768c0469556689
+resource R40 ArrayMesh "res://assets/kit/wall_2.glb::ArrayMesh_ahei4" file=9c768c0469556689
+R40 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36}]
+R40 .blend_shape_mode=0
+resource R41 CompressedTexture2D "res://assets/textures/white_stucco_diff_1k.jpg" file=5f2d11f5675ffe67
+R41 .load_path="res://.godot/imported/white_stucco_diff_1k.jpg-b85c05da44ad2a892fe63a8a57f69ffd.s3tc.ctex"
+resource R42 CompressedTexture2D "res://assets/textures/white_stucco_arm_1k.jpg" file=f072f12ac50d667f
+R42 .load_path="res://.godot/imported/white_stucco_arm_1k.jpg-ad71b9393724bf3f2062d29ff74693aa.s3tc.ctex"
+resource R43 CompressedTexture2D "res://assets/textures/white_stucco_nor_gl_1k.jpg" file=f0d4f34b30093cec
+R43 .load_path="res://.godot/imported/white_stucco_nor_gl_1k.jpg-f22cda89906bc6473269fbe3ae27120d.s3tc.ctex"
+resource R44 StandardMaterial3D "res://assets/kit/wall_door_2.glb::StandardMaterial3D_xllbd" file=5f48e73664c78619
+resource R45 ArrayMesh "res://assets/kit/wall_door_2.glb::ArrayMesh_messe" file=5f48e73664c78619
+R45 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 20, "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=216 sha=4c4d34478357b930), "index_count": 108}]
+R45 .blend_shape_mode=0
+resource R46 StandardMaterial3D "res://assets/kit/wall_window_2.glb::StandardMaterial3D_16gbe" file=d7af9862abbabab6
+resource R47 ArrayMesh "res://assets/kit/wall_window_2.glb::ArrayMesh_bsbgu" file=d7af9862abbabab6
+R47 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "aabb": (-1.0,0.0,-0.075,2.0,3.0,0.15), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=288 sha=6265dbfac9a4ba97), "index_count": 144}]
+R47 .blend_shape_mode=0
+resource R48 StandardMaterial3D "res://assets/kit/corner_post.glb::StandardMaterial3D_ihtrm" file=e64dc93f6da305ef
+resource R49 ArrayMesh "res://assets/kit/corner_post.glb::ArrayMesh_gx3er" file=e64dc93f6da305ef
+R49 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-0.15,0.0,-0.15,0.3,3.0,0.3), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36}]
+R49 .blend_shape_mode=0
+resource R50 StandardMaterial3D "res://assets/equipment/air_mover.glb::StandardMaterial3D_yhly6" file=c83ea79049e4fb8f
+R50 .resource_name="paint"
+R50 .cull_mode=2
+R50 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R50 .roughness=0.4
+resource R51 StandardMaterial3D "res://assets/equipment/air_mover.glb::StandardMaterial3D_6om3w" file=c83ea79049e4fb8f
+R51 .resource_name="trim"
+R51 .cull_mode=2
+R51 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R51 .roughness=0.4
+resource R52 ArrayMesh "res://assets/equipment/air_mover.glb::ArrayMesh_r82tl" file=c83ea79049e4fb8f
+R52 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 62, "aabb": (-0.20325,0.04,-0.13,0.40625,0.36003,0.26), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=720 sha=9c47f48c88022e26), "index_count": 360, "name": "paint"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 232, "aabb": (-0.17,0.0,-0.2025,0.34,0.495,0.405), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=2544 sha=c72d8a1121f32f31), "index_count": 1272, "lods": [0.1114, bytes(n=936 sha=5e71cdd8bd03d763)], "name": "trim"}]
+R52 .blend_shape_mode=0
+resource R53 StandardMaterial3D "res://assets/equipment/dehumidifier.glb::StandardMaterial3D_j2wge" file=b1be72ecb7942dd1
+R53 .resource_name="paint"
+R53 .cull_mode=2
+R53 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R53 .roughness=0.4
+resource R54 StandardMaterial3D "res://assets/equipment/dehumidifier.glb::StandardMaterial3D_6slhl" file=b1be72ecb7942dd1
+R54 .resource_name="trim"
+R54 .cull_mode=2
+R54 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R54 .roughness=0.4
+resource R55 ArrayMesh "res://assets/equipment/dehumidifier.glb::ArrayMesh_eymh2" file=b1be72ecb7942dd1
+R55 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "aabb": (-0.27,0.07,-0.25,0.54,0.86,0.5), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=264 sha=f72a2718ef14763b), "index_count": 132, "name": "paint"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 308, "aabb": (-0.305,0.0,-0.286,0.61,1.029,0.571), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=3288 sha=3530ed1e32e512c8), "index_count": 1644, "lods": [0.22773, bytes(n=744 sha=38723f121ebedc79), 0.34159, bytes(n=264 sha=d71afc6cbec4e03d)], "name": "trim"}]
+R55 .blend_shape_mode=0
+resource R56 StandardMaterial3D "res://assets/equipment/moisture_meter.glb::StandardMaterial3D_7t8vs" file=86fefe8e2e9f7556
+R56 .resource_name="paint"
+R56 .cull_mode=2
+R56 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R56 .roughness=0.4
+resource R57 StandardMaterial3D "res://assets/equipment/moisture_meter.glb::StandardMaterial3D_6ffq1" file=86fefe8e2e9f7556
+R57 .resource_name="trim"
+R57 .cull_mode=2
+R57 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R57 .roughness=0.4
+resource R58 StandardMaterial3D "res://assets/equipment/moisture_meter.glb::StandardMaterial3D_pugcl" file=86fefe8e2e9f7556
+R58 .resource_name="glass"
+R58 .cull_mode=2
+R58 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R58 .roughness=0.4
+resource R59 ArrayMesh "res://assets/equipment/moisture_meter.glb::ArrayMesh_k2tg8" file=86fefe8e2e9f7556
+R59 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "aabb": (-0.0245,0.0,-0.09,0.049,0.024,0.155), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=264 sha=f72a2718ef14763b), "index_count": 132, "name": "paint"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 48, "aabb": (-0.014,0.004,-0.072,0.028,0.023,0.162), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=480 sha=19fd41732ddc2b71), "index_count": 240, "lods": [0.00821, bytes(n=72 sha=f01065c9e8111f44)], "name": "trim"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-0.016,0.024,-0.05,0.032,0.004,0.05), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=6aead56746b7867b), "index_count": 36, "name": "glass"}]
+R59 .blend_shape_mode=0
+resource R60 StandardMaterial3D "res://assets/equipment/van.glb::StandardMaterial3D_b1or1" file=a68d9d25a400a195
+R60 .resource_name="white_paint"
+R60 .cull_mode=2
+R60 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R60 .roughness=0.4
+resource R61 StandardMaterial3D "res://assets/equipment/van.glb::StandardMaterial3D_jrdxf" file=a68d9d25a400a195
+R61 .resource_name="trim"
+R61 .cull_mode=2
+R61 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R61 .roughness=0.4
+resource R62 StandardMaterial3D "res://assets/equipment/van.glb::StandardMaterial3D_71ktr" file=a68d9d25a400a195
+R62 .resource_name="glass"
+R62 .cull_mode=2
+R62 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R62 .roughness=0.4
+resource R63 ArrayMesh "res://assets/equipment/van.glb::ArrayMesh_tg1i2" file=a68d9d25a400a195
+R63 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 36, "aabb": (-0.965,0.42,-2.9575,1.93,1.86,5.915), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=384 sha=99418aa040895bf2), "index_count": 192, "name": "white_paint"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 264, "aabb": (-0.95,0.0,-2.9575,1.9,1.02,5.915), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=3000 sha=0fd374782ffb63f7), "index_count": 1500, "lods": [0.37513, bytes(n=792 sha=6d0eca06793014eb)], "name": "trim"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 24, "aabb": (-0.975,1.25,-1.5,1.95,0.90186,4.01038), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=216 sha=e53e17af61047cbc), "index_count": 108, "name": "glass"}]
+R63 .blend_shape_mode=0
+resource R64 StandardMaterial3D "res://assets/kit/window_2.glb::StandardMaterial3D_wkcnc" file=c1b5c91547fc6669
+R64 .resource_name="frame"
+R64 .cull_mode=2
+R64 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R64 .roughness=0.4
+resource R65 StandardMaterial3D "res://assets/kit/window_2.glb::StandardMaterial3D_wqtei" file=c1b5c91547fc6669
+R65 .resource_name="glass"
+R65 .cull_mode=2
+R65 .albedo_color=(0.90633,0.90633,0.90633,1.0)
+R65 .roughness=0.4
+resource R66 ArrayMesh "res://assets/kit/window_2.glb::ArrayMesh_1xrsf" file=c1b5c91547fc6669
+R66 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 32, "aabb": (-0.8,0.6,-0.03,1.6,1.8,0.06), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=360 sha=6e6fed76d03bdc85), "index_count": 180, "name": "frame"}, {"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-0.75,0.65,-0.004,1.5,1.7,0.008), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36, "name": "glass"}]
+R66 .blend_shape_mode=0
+resource R67 StandardMaterial3D "res://assets/kit/ceiling_2x2.glb::StandardMaterial3D_nqk57" file=2d179fd96f0a99f5
+resource R68 ArrayMesh "res://assets/kit/ceiling_2x2.glb::ArrayMesh_tb3p6" file=2d179fd96f0a99f5
+R68 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-1.0,3.0,-1.0,2.0,0.15,2.0), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36}]
+R68 .blend_shape_mode=0
+resource R69 StandardMaterial3D "res://assets/kit/roof_gable_2.glb::StandardMaterial3D_pxsb8" file=4cbdb837a4f105c7
+resource R70 ArrayMesh "res://assets/kit/roof_gable_2.glb::ArrayMesh_ttq17" file=4cbdb837a4f105c7
+R70 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 22, "aabb": (-3.5171,2.99531,-1.0,7.0342,1.3639,2.0), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=216 sha=bc20cfa18f38877b), "index_count": 108}]
+R70 .blend_shape_mode=0
+resource R71 CompressedTexture2D "res://assets/textures/corrugated_iron_diff_1k.jpg" file=7f3649dd0d056a55
+R71 .load_path="res://.godot/imported/corrugated_iron_diff_1k.jpg-d9b7157e1e4cfe8bee32e38b409e6bcf.s3tc.ctex"
+resource R72 CompressedTexture2D "res://assets/textures/corrugated_iron_arm_1k.jpg" file=5502fae08a0b530c
+R72 .load_path="res://.godot/imported/corrugated_iron_arm_1k.jpg-2ffe5d12b8d16f060e765b55d51f2e3e.s3tc.ctex"
+resource R73 CompressedTexture2D "res://assets/textures/corrugated_iron_nor_gl_1k.jpg" file=e98b839ae681ba92
+R73 .load_path="res://.godot/imported/corrugated_iron_nor_gl_1k.jpg-6b1667d3ba7cd218c09326c831a55621.s3tc.ctex"
+resource R74 StandardMaterial3D "res://assets/kit/gable_end_6.glb::StandardMaterial3D_xgsmt" file=af145b0953d3975c
+resource R75 ArrayMesh "res://assets/kit/gable_end_6.glb::ArrayMesh_iwji4" file=af145b0953d3975c
+R75 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 10, "aabb": (-3.075,3.0,-0.075,6.15,1.26921,0.15), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=96 sha=0975126f2d93912c), "index_count": 48}]
+R75 .blend_shape_mode=0
+resource R76 StandardMaterial3D "res://assets/kit/ground_200.glb::StandardMaterial3D_lnbx0" file=d718a7ac01436e18
+resource R77 ArrayMesh "res://assets/kit/ground_200.glb::ArrayMesh_1smce" file=d718a7ac01436e18
+R77 ._surfaces=[{"format": 34359742465, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 8, "aabb": (-100.0,-0.2,-100.0,200.0,0.1,200.0), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=72 sha=f01065c9e8111f44), "index_count": 36}]
+R77 .blend_shape_mode=0
+resource R78 CompressedTexture2D "res://assets/textures/leafy_grass_diff_1k.jpg" file=cfa40bc9d9417d18
+R78 .load_path="res://.godot/imported/leafy_grass_diff_1k.jpg-357b7be5e308ea0b316ba6846db4e6a2.s3tc.ctex"
+resource R79 CompressedTexture2D "res://assets/textures/leafy_grass_arm_1k.jpg" file=95432451cb269379
+R79 .load_path="res://.godot/imported/leafy_grass_arm_1k.jpg-7acfef8be2c1ff737f25a0e4f972c1a6.s3tc.ctex"
+resource R80 CompressedTexture2D "res://assets/textures/leafy_grass_nor_gl_1k.jpg" file=832328216adc0a7e
+R80 .load_path="res://.godot/imported/leafy_grass_nor_gl_1k.jpg-313bd0d8b1fbb860ad613c55e2e76c9b.s3tc.ctex"
+resource R81 StandardMaterial3D "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::StandardMaterial3D_m6ynm" file=9c0765063297018e
+R81 .resource_name="modern_wooden_cabinet"
+R81 .cull_mode=2
+R81 .albedo_texture=R99
+R81 .metallic_texture=R100
+R81 .metallic_texture_channel=2
+R81 .roughness_texture=R100
+R81 .roughness_texture_channel=1
+R81 .normal_enabled=true
+R81 .normal_texture=R101
+R81 .metadata/_gltf_primary_texture_coord=0
+resource R82 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_evgtc" file=9c0765063297018e
+R82 ._surfaces=[{"format": 34359742465, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 9452, "aabb": (-1.22,0.00002,-0.27,2.44,0.68014,0.52), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=110400 sha=2bc32b70308256b5), "index_count": 55200, "lods": [0.00218, bytes(n=55200 sha=6c64e69f398fc625), 0.02486, bytes(n=27600 sha=42389be41fa079ec), 2.3767, bytes(n=13368 sha=ec43049d2595cc77)], "name": "modern_wooden_cabinet"}]
+R82 .blend_shape_mode=0
+resource R83 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_qgorc" file=9c0765063297018e
+R83 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1788, "aabb": (-0.01,0.0,-0.34221,1.18972,0.47632,0.35243), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=19728 sha=7eb4f8ab973e3850), "index_count": 9864, "name": "modern_wooden_cabinet"}]
+R83 .blend_shape_mode=0
+resource R84 ArrayMesh "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::ArrayMesh_1qjna" file=9c0765063297018e
+R84 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1788, "aabb": (-0.01,0.0,-0.01,1.18933,0.47632,0.35221), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=19728 sha=cfc064120a373c4c), "index_count": 9864, "name": "modern_wooden_cabinet"}]
+R84 .blend_shape_mode=0
+resource R85 Animation "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::Animation_b01m3" file=9c0765063297018e
+R85 .resource_name="modern_wooden_cabinet_body"
+R85 .length=3.75
+R85 .markers=[]
+resource R86 Animation "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::Animation_jx56r" file=9c0765063297018e
+R86 .resource_name="modern_wooden_cabinet_path_l"
+R86 .length=3.75
+R86 .markers=[]
+resource R87 Animation "res://assets/props/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf::Animation_5t4a3" file=9c0765063297018e
+R87 .resource_name="modern_wooden_cabinet_path_r"
+R87 .length=3.75
+R87 .markers=[]
+resource R88 StandardMaterial3D "res://assets/props/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf::StandardMaterial3D_o6pn3" file=47c5769ee4dfa350
+R88 .resource_name="mid_century_lounge_chair"
+R88 .cull_mode=2
+R88 .albedo_texture=R102
+R88 .metallic=1.0
+R88 .metallic_texture=R103
+R88 .metallic_texture_channel=2
+R88 .roughness_texture=R103
+R88 .roughness_texture_channel=1
+R88 .normal_enabled=true
+R88 .normal_texture=R104
+R88 .metadata/_gltf_primary_texture_coord=0
+resource R89 ArrayMesh "res://assets/props/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf::ArrayMesh_v3jhl" file=47c5769ee4dfa350
+R89 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 3086, "aabb": (-0.50431,0.0,-0.66136,1.00861,1.16908,1.19031), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=36888 sha=6a46171a818244c4), "index_count": 18444, "lods": [0.00697, bytes(n=18444 sha=e50b38a274396871), 0.02129, bytes(n=9216 sha=8ab0c91edc1ae9a4), 0.07262, bytes(n=4596 sha=23243d62fe54d36b), 0.26052, bytes(n=2292 sha=2de649f3159ddd4f), 1.18276, bytes(n=228 sha=de14951143aea3e2)], "name": "mid_century_lounge_chair"}]
+R89 .blend_shape_mode=0
+resource R90 StandardMaterial3D "res://assets/props/coffee_table_round_01/coffee_table_round_01_1k.gltf::StandardMaterial3D_7fovx" file=58fe785584f8999f
+R90 .resource_name="coffee_table_round_01"
+R90 .cull_mode=2
+R90 .albedo_texture=R105
+R90 .metallic=1.0
+R90 .metallic_texture=R106
+R90 .metallic_texture_channel=2
+R90 .roughness_texture=R106
+R90 .roughness_texture_channel=1
+R90 .normal_enabled=true
+R90 .normal_texture=R107
+R90 .metadata/_gltf_primary_texture_coord=0
+resource R91 ArrayMesh "res://assets/props/coffee_table_round_01/coffee_table_round_01_1k.gltf::ArrayMesh_20jaj" file=58fe785584f8999f
+R91 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 2124, "aabb": (-0.65065,-0.00138,-0.65065,1.3013,0.49101,1.3013), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=24264 sha=1642639f1449e35d), "index_count": 12132, "lods": [0.01134, bytes(n=10764 sha=17d9765124176f5e), 0.03278, bytes(n=5376 sha=06d6692d121797f1), 0.08846, bytes(n=2688 sha=46b29cd60b0cccb6), 0.72102, bytes(n=1344 sha=6d8b327c7f3eb729), 1.29272, bytes(n=876 sha=f67eb6993e16ac07)], "name": "coffee_table_round_01"}]
+R91 .blend_shape_mode=0
+resource R92 StandardMaterial3D "res://assets/props/side_table_01/side_table_01_1k.gltf::StandardMaterial3D_1a38g" file=a441125a4f660a23
+R92 .resource_name="side_table_01"
+R92 .cull_mode=2
+R92 .albedo_texture=R108
+R92 .metallic=1.0
+R92 .metallic_texture=R109
+R92 .metallic_texture_channel=2
+R92 .roughness_texture=R109
+R92 .roughness_texture_channel=1
+R92 .normal_enabled=true
+R92 .normal_texture=R110
+R92 .metadata/_gltf_primary_texture_coord=0
+resource R93 ArrayMesh "res://assets/props/side_table_01/side_table_01_1k.gltf::ArrayMesh_x53gc" file=a441125a4f660a23
+R93 ._surfaces=[{"format": 34896613377, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 1708, "aabb": (-0.275,-0.00236,-0.225,0.55,0.55066,0.45), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=16536 sha=4cec549ff345ec3e), "index_count": 8268, "lods": [0.08853, bytes(n=8268 sha=ad6a792aa34f0fa9), 0.47431, bytes(n=1944 sha=c185d20cee696d62)], "name": "side_table_01"}]
+R93 .blend_shape_mode=0
+resource R94 StandardMaterial3D "res://assets/props/Sofa_01/Sofa_01_1k.gltf::StandardMaterial3D_qjnnk" file=dc9d331a24fc8994
+R94 .resource_name="Sofa_01"
+R94 .cull_mode=2
+R94 .albedo_texture=R111
+R94 .metallic=1.0
+R94 .metallic_texture=R112
+R94 .metallic_texture_channel=2
+R94 .roughness_texture=R112
+R94 .roughness_texture_channel=1
+R94 .normal_enabled=true
+R94 .normal_texture=R113
+R94 .metadata/_gltf_primary_texture_coord=0
+resource R95 ArrayMesh "res://assets/props/Sofa_01/Sofa_01_1k.gltf::ArrayMesh_k4kwx" file=dc9d331a24fc8994
+R95 ._surfaces=[{"format": 34359742465, "primitive": 3, "vertex_data": "as-imported", "vertex_count": 2298, "aabb": (-0.77811,-0.00059,-0.3612,1.57147,0.79652,0.65801), "uv_scale": (0.0,0.0,0.0,0.0), "index_data": bytes(n=24606 sha=26e7a382ab74690a), "index_count": 12303, "lods": [0.01729, bytes(n=12294 sha=141585a7d512dc88), 0.06718, bytes(n=6138 sha=8f1d558ed155bbf3), 0.97541, bytes(n=3066 sha=c0416cd708fbf611)], "name": "Sofa_01"}]
+R95 .blend_shape_mode=0
+resource R96 Sky "res://assets/environment/training_room_env.tres::sky" file=06093537d02572c0
+R96 .sky_material=R114
+resource R97 StyleBoxFlat "res://assets/theme/hud_theme.tres::button" file=617614f94cb13926
+R97 .content_margin_left=14.0
+R97 .content_margin_top=6.0
+R97 .content_margin_right=14.0
+R97 .content_margin_bottom=6.0
+R97 .bg_color=(0.16,0.38,0.55,1.0)
+R97 .corner_radius_top_left=4
+R97 .corner_radius_top_right=4
+R97 .corner_radius_bottom_right=4
+R97 .corner_radius_bottom_left=4
+resource R98 StyleBoxFlat "res://assets/theme/hud_theme.tres::panel" file=617614f94cb13926
+R98 .content_margin_left=12.0
+R98 .content_margin_top=8.0
+R98 .content_margin_right=12.0
+R98 .content_margin_bottom=8.0
+R98 .bg_color=(0.09,0.11,0.14,0.92)
+R98 .border_width_left=2
+R98 .border_width_top=2
+R98 .border_width_right=2
+R98 .border_width_bottom=2
+R98 .border_color=(0.25,0.55,0.75,1.0)
+R98 .corner_radius_top_left=4
+R98 .corner_radius_top_right=4
+R98 .corner_radius_bottom_right=4
+R98 .corner_radius_bottom_left=4
+resource R99 CompressedTexture2D "res://assets/props/modern_wooden_cabinet/textures/modern_wooden_cabinet_diff_1k.jpg" file=e494b67439da7377
+R99 .load_path="res://.godot/imported/modern_wooden_cabinet_diff_1k.jpg-bf29c67cdb140582ed34496134c8f65e.s3tc.ctex"
+resource R100 CompressedTexture2D "res://assets/props/modern_wooden_cabinet/textures/modern_wooden_cabinet_arm_1k.jpg" file=fad6df227ec6d431
+R100 .load_path="res://.godot/imported/modern_wooden_cabinet_arm_1k.jpg-09b540673ff8175f65dd9882062233b8.s3tc.ctex"
+resource R101 CompressedTexture2D "res://assets/props/modern_wooden_cabinet/textures/modern_wooden_cabinet_nor_gl_1k.jpg" file=f08b3d0619a60e2e
+R101 .load_path="res://.godot/imported/modern_wooden_cabinet_nor_gl_1k.jpg-6c51bbce8e8869124df5952f1116ed18.s3tc.ctex"
+resource R102 CompressedTexture2D "res://assets/props/mid_century_lounge_chair/textures/mid_century_lounge_chair_diff_1k.jpg" file=ae1f80e964426b49
+R102 .load_path="res://.godot/imported/mid_century_lounge_chair_diff_1k.jpg-5fb6c8dcf35fae3ec933a48710ca4857.s3tc.ctex"
+resource R103 CompressedTexture2D "res://assets/props/mid_century_lounge_chair/textures/mid_century_lounge_chair_arm_1k.jpg" file=9fa5fa4af5306576
+R103 .load_path="res://.godot/imported/mid_century_lounge_chair_arm_1k.jpg-bb9e6dcc9c3dfdb04ef1b683b1855f56.s3tc.ctex"
+resource R104 CompressedTexture2D "res://assets/props/mid_century_lounge_chair/textures/mid_century_lounge_chair_nor_gl_1k.jpg" file=4bb4b325e4478f5d
+R104 .load_path="res://.godot/imported/mid_century_lounge_chair_nor_gl_1k.jpg-8ce9f8a9373f9d756ebb1170bdf62386.s3tc.ctex"
+resource R105 CompressedTexture2D "res://assets/props/coffee_table_round_01/textures/coffee_table_round_01_diff_1k.jpg" file=422b4a24a4459e1f
+R105 .load_path="res://.godot/imported/coffee_table_round_01_diff_1k.jpg-6ae51ac5dcb743a266c2abdad01bf053.s3tc.ctex"
+resource R106 CompressedTexture2D "res://assets/props/coffee_table_round_01/textures/coffee_table_round_01_arm_1k.jpg" file=7221b03af4755550
+R106 .load_path="res://.godot/imported/coffee_table_round_01_arm_1k.jpg-7f1c8e87e2baf5229a09ed8f433bd0ff.s3tc.ctex"
+resource R107 CompressedTexture2D "res://assets/props/coffee_table_round_01/textures/coffee_table_round_01_nor_gl_1k.jpg" file=a5912db1918b1ec9
+R107 .load_path="res://.godot/imported/coffee_table_round_01_nor_gl_1k.jpg-6abbb516677be9219ceaf8eef90cd28d.s3tc.ctex"
+resource R108 CompressedTexture2D "res://assets/props/side_table_01/textures/side_table_01_diff_1k.jpg" file=e0d9f2f91bede592
+R108 .load_path="res://.godot/imported/side_table_01_diff_1k.jpg-84313833339c3ced186d0ec4c3b2459c.s3tc.ctex"
+resource R109 CompressedTexture2D "res://assets/props/side_table_01/textures/side_table_01_arm_1k.jpg" file=ebaef894800faa2e
+R109 .load_path="res://.godot/imported/side_table_01_arm_1k.jpg-1faaf38599e7094cba4101568fd615dd.s3tc.ctex"
+resource R110 CompressedTexture2D "res://assets/props/side_table_01/textures/side_table_01_nor_gl_1k.jpg" file=14850c49ae1e06cf
+R110 .load_path="res://.godot/imported/side_table_01_nor_gl_1k.jpg-49bc5eabc62e2e75bdf6af3e6c09f75f.s3tc.ctex"
+resource R111 CompressedTexture2D "res://assets/props/Sofa_01/textures/Sofa_01_diff_1k.jpg" file=1772047e7887a9ec
+R111 .load_path="res://.godot/imported/Sofa_01_diff_1k.jpg-afc702bd2720f56931405df09595c8ee.s3tc.ctex"
+resource R112 CompressedTexture2D "res://assets/props/Sofa_01/textures/Sofa_01_arm_1k.jpg" file=fc5db69e4cf5cf9f
+R112 .load_path="res://.godot/imported/Sofa_01_arm_1k.jpg-889fbe964b8b0058aa673064acd8a393.s3tc.ctex"
+resource R113 CompressedTexture2D "res://assets/props/Sofa_01/textures/Sofa_01_nor_gl_1k.jpg" file=1d89009f9fba3b69
+R113 .load_path="res://.godot/imported/Sofa_01_nor_gl_1k.jpg-c6af98d6f8b9f65bfa611e42f1a9c026.s3tc.ctex"
+resource R114 PanoramaSkyMaterial "res://assets/environment/training_room_env.tres::sky_material" file=06093537d02572c0
+R114 .panorama=R115
+resource R115 CompressedTexture2D "res://assets/environment/hdri/qwantani_afternoon_puresky_2k.hdr" file=a8924a59217b2cdc
+R115 .load_path="res://.godot/imported/qwantani_afternoon_puresky_2k.hdr-70d8a1561374897e5a3e32f2e28e2d66.ctex"

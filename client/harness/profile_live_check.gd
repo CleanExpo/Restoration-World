@@ -7,13 +7,14 @@ extends SceneTree
 ##   1. the engine runs the profile's own renderer: RenderingServer's method equals the profile's rendering_method,
 ##      exactly (release review of 0f47964, P1: a mapping of "anything but Forward+" let Compatibility pass as mobile);
 ##   2. RWRenderProfile.live_findings: what _ready attached against the profile's feature list;
-##   3. the closed world: RWRenderProfile.manifest of the whole home base, byte for byte against the committed
-##      harness/expected/render_manifest_<profile>.txt. Every render-affecting node anywhere in the tree is in it, so a
-##      node the profile does not list fails (release review of 0f47964, P1: a nested second environment had passed).
-##      It also names every switched-off node and every node above a render node (release review of 9048b9a, P1:
-##      hiding the world had passed). Named limit: where visible meshes sit; the scene audit owns that.
+##   3. the full state: RWRenderProfile.state_dump of the whole running scene tree (the root window, the autoloads and
+##      the home base: every stored property of every node and of every resource they reach), byte for byte against the
+##      committed harness/expected/render_state_<profile>.txt. Nothing is picked, so a value the profile does not name
+##      fails too (release reviews of 0f47964, 9048b9a and 8b4ba47, P1: a nested environment, a hidden world, fog density
+##      and 3D scaling had each passed a hand-picked manifest).
 ## --control then plants faults in the live tree, one at a time, and each must fail check 3 (and check 1 or 2 where
-## named); the tree is restored after each, and the manifest must match again at the end.
+## named); the tree is restored after each, and the dump must match again at the end.
+## --dump-to=<file> writes the live dump to that file (to review a new snapshot); it never writes the committed one.
 ## Exit 0 = pass, 1 = a check failed or a control was not caught, 2 = could not run.
 
 const HOME_SCENE := "res://levels/l1_home_base/home_base.tscn"
@@ -26,20 +27,23 @@ func _initialize() -> void:
 func _run() -> void:
 	var expect := ""
 	var control := false
+	var dump_to := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--expect="):
 			expect = a.trim_prefix("--expect=")
 		elif a == "--control":
 			control = true
+		elif a.begins_with("--dump-to="):
+			dump_to = a.trim_prefix("--dump-to=")
 	if not RWRenderProfile.PROFILES.has(expect):
 		printerr("usage: ... --script res://harness/profile_live_check.gd -- --expect=<",
-			"|".join(PackedStringArray(RWRenderProfile.PROFILES.keys())), "> [--control]")
+			"|".join(PackedStringArray(RWRenderProfile.PROFILES.keys())), "> [--control] [--dump-to=<file>]")
 		quit(2)
 		return
 	var spec: Dictionary = RWRenderProfile.PROFILES[expect]
-	var want_path := RWRenderProfile.expected_manifest_path(expect)
+	var want_path := RWRenderProfile.expected_state_path(expect)
 	if not FileAccess.file_exists(want_path):
-		printerr("the expected render manifest %s is missing" % want_path)
+		printerr("the expected state dump %s is missing" % want_path)
 		quit(2)
 		return
 	var want := FileAccess.get_file_as_string(want_path)
@@ -53,13 +57,16 @@ func _run() -> void:
 		return
 	var vp := home.get_viewport()
 	var renderer := RenderingServer.get_current_rendering_method()
+	if dump_to != "":
+		var f := FileAccess.open(dump_to, FileAccess.WRITE)
+		f.store_string(RWRenderProfile.state_dump(root, renderer))
+		f.close()
+		print("live state dump written to ", dump_to)
 	var fails := _check(home, vp, renderer, spec, want, expect)
 	var live := RWRenderProfile.live_setup(home, vp)
 	print("profile %s on the live home base: %d environment, %d reflection probes, 3D MSAA %d (renderer %s)" % [expect,
 		(live["environments"] as Array).size(), (live["probes"] as Array).size(), live["msaa_3d"], renderer])
-	if not fails.is_empty():
-		print("live render manifest:\n", RWRenderProfile.manifest(home, vp, renderer), "(end)")
-	elif control:
+	if fails.is_empty() and control:
 		fails.append_array(_controls(home, vp, renderer, spec, want, expect))
 	for f in fails:
 		printerr("FAIL: ", f)
@@ -77,21 +84,24 @@ func _check(home: Node, vp: Viewport, renderer: String, spec: Dictionary, want: 
 	if renderer != String(spec["rendering_method"]):
 		out.append("%s: the engine runs renderer %s, the profile is for %s" % [label, renderer, spec["rendering_method"]])
 	out.append_array(RWRenderProfile.live_findings(RWRenderProfile.live_setup(home, vp), spec, RWHomeBase.roofed_rooms(), label))
-	var got := RWRenderProfile.manifest(home, vp, renderer)
+	var got := RWRenderProfile.state_dump(home.get_tree().root, renderer)
 	if got != want:
-		var diff := RWRenderProfile.manifest_diff(want, got)
-		out.append("%s: the live render manifest differs from %s%s" % [label, RWRenderProfile.expected_manifest_path(label),
-			(":\n  " + "\n  ".join(PackedStringArray(diff))) if not diff.is_empty() else " (same lines, different order or count)"])
+		var diff := RWRenderProfile.state_diff(want, got)
+		var shown := diff.slice(0, 40)
+		out.append("%s: the live state dump differs from %s%s%s" % [label, RWRenderProfile.expected_state_path(label),
+			(":\n  " + "\n  ".join(PackedStringArray(shown))) if not diff.is_empty() else " (same lines, different order or count)",
+			("\n  ... %d more lines" % (diff.size() - shown.size())) if diff.size() > shown.size() else ""])
 	return out
 
 
 ## Each control: a name, a function that plants one fault in the live tree and returns a function that removes it, an
 ## optional renderer to stand in, and optional text one of the failures must contain (so a control aimed at check 1 or 2
-## proves that check fires, not only the manifest). Every control must fail the manifest comparison.
+## proves that check fires, not only the dump). Every control must fail the state dump comparison.
 func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, want: String, label: String) -> Array[String]:
 	var out: Array[String] = []
 	var world := home.get_node("World")
 	var deep: Node = world.get_child(world.get_child_count() - 1)  # a placed model, inside the world
+	var wall := _first_wall(world)
 	var other := RWRenderProfile.MOBILE if label == RWRenderProfile.DESKTOP else RWRenderProfile.DESKTOP
 	var controls := [
 		["second environment nested inside the world", func() -> Callable:
@@ -103,7 +113,7 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 		["a VoxelGI nested inside the world", func() -> Callable: return _add(deep, VoxelGI.new())],
 		["a volumetric FogVolume nested inside the world", func() -> Callable: return _add(deep, FogVolume.new())],
 		["an extra OmniLight3D nested inside the world", func() -> Callable: return _add(deep, OmniLight3D.new())],
-		["a node of a class the manifest has no property list for (GPUParticles3D)", func() -> Callable: return _add(deep, GPUParticles3D.new())],
+		["a GPUParticles3D nested inside the world", func() -> Callable: return _add(deep, GPUParticles3D.new())],
 		["a reflection probe nested inside the world", func() -> Callable:
 			var p := ReflectionProbe.new()
 			p.interior = true
@@ -135,8 +145,9 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 			(home as Node3D).visible = false
 			return func() -> void: (home as Node3D).visible = true],
 		["the home base moved 1 m", func() -> Callable:
+			var was := (home as Node3D).position
 			(home as Node3D).position.x += 1.0
-			return func() -> void: (home as Node3D).position.x -= 1.0],
+			return func() -> void: (home as Node3D).position = was],
 		["the sun hidden", func() -> Callable:
 			var sun := home.get_node("Sun") as Node3D
 			sun.visible = false
@@ -150,14 +161,45 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 			var was := sun.light_energy
 			sun.light_energy = was + 0.5
 			return func() -> void: sun.light_energy = was],
+		# Values no hand-picked list held (release review of 8b4ba47, P1: fog density and 3D scaling had passed).
+		["the live environment's fog density changed", func() -> Callable:
+			var env := (home.get_node("Environment") as WorldEnvironment).environment
+			var was := env.fog_density
+			env.fog_density = 0.0 if was != 0.0 else 0.01
+			return func() -> void: env.fog_density = was],
+		["the viewport's 3D scaling changed", func() -> Callable:
+			var was := vp.scaling_3d_scale
+			vp.scaling_3d_scale = 0.25 if was != 0.25 else 0.5
+			return func() -> void: vp.scaling_3d_scale = was],
+		["a wall material's colour changed", func() -> Callable:
+			var mat := wall.get_surface_override_material(0) as BaseMaterial3D
+			var was := mat.albedo_color
+			mat.albedo_color = Color(1, 0, 1)
+			return func() -> void: mat.albedo_color = was],
+		["a wall moved 1 cm", func() -> Callable:
+			var was := wall.position
+			wall.position.x += 0.01
+			return func() -> void: wall.position = was],
+		["a mesh's normals changed in place", func() -> Callable: return _flip_normals(wall.mesh as ArrayMesh),
+			renderer, '"vertex_data": "bytes('],
+		["an environment added outside the home base", func() -> Callable:
+			var we := WorldEnvironment.new()
+			we.environment = Environment.new()
+			return _add(home.get_tree().root, we)],
+		["a fallback environment set on the world", func() -> Callable:
+			var world3d := vp.world_3d
+			var was := world3d.fallback_environment
+			world3d.fallback_environment = Environment.new()
+			return func() -> void: world3d.fallback_environment = was],
 	]
 	var probes: Array = RWRenderProfile.live_setup(home, vp)["probes"]
 	if not probes.is_empty():
 		var p0 := probes[0] as ReflectionProbe
 		controls.append(["a reflection probe taken away", func() -> Callable: return _detach(p0)])
 		controls.append(["a reflection probe moved 1 m", func() -> Callable:
+			var was := p0.position
 			p0.position.x += 1.0
-			return func() -> void: p0.position.x -= 1.0])
+			return func() -> void: p0.position = was])
 		controls.append(["a reflection probe at half its room's size", func() -> Callable:
 			var was := p0.size
 			p0.size = was * 0.5
@@ -178,11 +220,10 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 		var cname: String = c[0]
 		var as_renderer: String = c[2] if c.size() > 2 else renderer
 		var undo: Callable = (c[1] as Callable).call()
-		var got := RWRenderProfile.manifest(home, vp, as_renderer)
+		var got := RWRenderProfile.state_dump(home.get_tree().root, as_renderer)
 		var found := _check(home, vp, as_renderer, spec, want, label)
 		var must: String = c[3] if c.size() > 3 else ""
-		if got == want or found.is_empty() or (must != "" and not "
-".join(PackedStringArray(found)).contains(must)):
+		if got == want or found.is_empty() or (must != "" and not "\n".join(PackedStringArray(found)).contains(must)):
 			out.append("%s: control not caught: %s" % [label, cname])
 		else:
 			caught += 1
@@ -194,6 +235,35 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 		out.append("%s: the live tree did not match again after the controls: %s" % [label, "; ".join(PackedStringArray(after))])
 	print("%s: %d of %d controls caught" % [label, caught, controls.size()])
 	return out
+
+
+## The first wall piece in the world: a MeshInstance3D named wall_2 with a material override, from the room kit.
+func _first_wall(world: Node) -> MeshInstance3D:
+	for n in RWRenderProfile.tree_nodes(world):
+		if n is MeshInstance3D and n.name == "wall_2" and (n as MeshInstance3D).get_surface_override_material(0) is BaseMaterial3D:
+			return n as MeshInstance3D
+	push_error("no wall_2 piece with a material override in the world")
+	return null
+
+
+## Turns the normals of a mesh's first surface around, keeping its positions and every other field, so only the packed
+## vertex bytes change. Returns the undo.
+func _flip_normals(mesh: ArrayMesh) -> Callable:
+	var saved: Array = mesh.get("_surfaces")
+	var arrays := mesh.surface_get_arrays(0)
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for k in normals.size():
+		normals[k] = -normals[k]
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var tmp := ArrayMesh.new()
+	tmp.add_surface_from_arrays(mesh.surface_get_primitive_type(0), arrays, [], {}, mesh.surface_get_format(0))
+	var changed: Array = saved.duplicate(true)
+	(changed[0] as Dictionary)["vertex_data"] = (tmp.get("_surfaces")[0] as Dictionary)["vertex_data"]
+	mesh.clear_surfaces()
+	mesh.set("_surfaces", changed)
+	return func() -> void:
+		mesh.clear_surfaces()
+		mesh.set("_surfaces", saved)
 
 
 func _add(parent: Node, n: Node) -> Callable:

@@ -24,10 +24,9 @@ var _play: RWPlayControls
 ## A1: the job board, the service's scenario library on the home base.
 var _board: RWJobBoard
 var _views := {HOME: "wide", SITE: "claim-wide", JOB: "house-wide"}
-## Counts play commands sent, so only the newest one's result is shown.
-var _play_seq := 0
-## The revision the play message belongs to: a message is about the screen it was shown on.
-var _play_rev := -1
+## The screen's one send gate (UNI-3390). The play bar, the job board and the claim card all get this one: while any
+## command is out no control on the screen takes another, and the gate owns what became of the last one.
+var _gate := RWSendGate.new()
 
 
 func _ready() -> void:
@@ -35,6 +34,7 @@ func _ready() -> void:
 	add_child(_home)
 	_site = CLAIM_SITE.instantiate()
 	add_child(_site)
+	_site.use_gate(_gate)
 	_job = RWJobSite.new()
 	add_child(_job)
 	_show_level(HOME)
@@ -61,6 +61,7 @@ func _ready() -> void:
 	add_child(timer)
 	_play = RWPlayControls.new()
 	add_child(_play)
+	_play.use_gate(_gate)
 	_play.create_requested.connect(func(n: String, a: Dictionary) -> void:
 		send_play(RWTypes.create_business("ui-create-%d" % _client.revision(), _client.revision(), n, a)))
 	_play.enter_requested.connect(func() -> void:
@@ -73,19 +74,20 @@ func _ready() -> void:
 	_play.meter_requested.connect(use_meter)
 	_board = RWJobBoard.new()
 	add_child(_board)
+	_board.use_gate(_gate)
 	_board.start_requested.connect(func(scenario_id: String, house_type: String) -> void:
-		_send_board(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
+		send_play(RWTypes.start_job("ui-start-%d" % _client.revision(), _client.revision(),
 			scenario_id, house_type)))
 	_board.stops_called.connect(func(stops: Array) -> void:
-		_send_board(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops)))
+		send_play(RWTypes.call_stops("ui-stops-%d" % _client.revision(), _client.revision(), stops)))
 	_board.water_called.connect(func(category: int, water_class: Variant) -> void:
-		_send_board(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
+		send_play(RWTypes.call_water("ui-water-%d" % _client.revision(), _client.revision(),
 			category, water_class)))
 	_board.decision_called.connect(func(decision_id: String, option_id: String) -> void:
-		_send_board(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
+		send_play(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
 			decision_id, option_id)))
 	_board.finish_requested.connect(func() -> void:
-		_send_board(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision())))
+		send_play(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision())))
 	_client.refresh()
 
 
@@ -103,49 +105,30 @@ static func level_for(state: Dictionary) -> String:
 ## Every state the world reads shows the level it names and is drawn on that level, so ordinary polling keeps the site
 ## current without a scripted refresh (gate review of 80ad87d, P1-L2-STALE-NORMAL-PLAY: the claim site has no poll of its
 ## own and showed an empty card after the world switched to it).
-## A new revision on screen clears the play message, which described the screen before it (gate review of 0baab55,
-## P1-POLL-LEAVES-FALSE-ACTION-FAILURE: a Finish with no answer still said it failed after a poll showed it done).
+## The gate hears the revision first: a new revision on screen ends the request made on the old one and clears the
+## play message, which described the screen before it (gate review of 0baab55, P1-POLL-LEAVES-FALSE-ACTION-FAILURE: a
+## Finish with no answer still said it failed after a poll showed it done).
 func _on_state(state: Dictionary) -> void:
+	_gate.shown(int(state.get("revision", 0)))
 	_show_level(level_for(state))
 	_active()._show(state)
-	if int(state.get("revision", 0)) != _play_rev:
-		_play_rev = int(state.get("revision", 0))
-		_play.show_refusal("", "")
 	_play.show_state(state, _views[shown_level()])
 	_board.show_state(state)
 
 
-## Sends one job-board command and hands the answer back to the board with the token of the request that asked for
-## it, so an answer that arrives out of order cannot unlock a newer request (review of 83e2f21).
-func _send_board(command: Dictionary) -> void:
-	var token := _board.sent_token()
-	_board.show_send_result(token, await send_play(command))
-
-
-## Sends one command a play control asked for, at the revision on screen. The service decides; a refusal shows its code
-## and reason, and no answer or any other status outside 2xx says the command did not go through (gate review of
-## a7d9d27, P1-HTTP500-ACTION-FAILURE-SILENT: a 500 with no refusal body cleared the message). A result arriving after a
-## newer play command was sent is not shown, and one arriving after the screen moved past the revision it was sent at
-## clears the message instead: it describes a screen no longer shown (gate review of 9b16d8c, delayed or double sends).
+## Sends one command the play bar or the job board asked for, at the revision on screen. This is the world's only
+## sender, and it sends only with a token from the screen's gate: while a command is out it sends nothing and returns
+## RWSendGate.NOT_SENT. The service decides. The answer goes to the gate with the token of the request that asked for
+## it, and the gate owns what it means: a refusal shows its code and reason, and no answer or any other status outside
+## 2xx says the command did not go through (gate review of a7d9d27, P1-HTTP500-ACTION-FAILURE-SILENT); an answer that
+## arrives after the screen moved past the revision it was sent at, or after a newer request, changes nothing (gate
+## review of 9b16d8c, delayed or double sends; review of 83e2f21).
 func send_play(command: Dictionary) -> Dictionary:
-	_play_seq += 1
-	var seq := _play_seq
+	var token := _gate.take(RWSendGate.SCREEN)
+	if token == 0:
+		return RWSendGate.NOT_SENT
 	var r: Dictionary = await _client.send(command)
-	if seq != _play_seq:
-		return r
-	if _client.revision() != int(command.get("expectedRevision", -1)):
-		_play.show_refusal("", "")
-		return r
-	var body: Variant = r.get("body")
-	var status := int(r.get("status", 0))
-	if typeof(body) == TYPE_DICTIONARY and body.get("ok") == false:
-		_play.show_refusal(String(body.get("code", "refused")), String(body.get("reason", "")))
-	elif status == 0:
-		_play.show_failure("no answer from the service")
-	elif not r.get("ok", false):
-		_play.show_failure("HTTP %d" % status)
-	else:
-		_play.show_refusal("", "")
+	_gate.end(token, r)
 	return r
 
 

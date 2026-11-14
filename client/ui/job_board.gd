@@ -52,8 +52,9 @@ var _library: Dictionary = {}
 var _job: Variant = null
 ## The completed job the person has closed; the board shows again until the next job starts.
 var _closed := ""
-## One command at a time: set when a command is sent, cleared by a new state or a failed send.
-var _gate := RWSendGate.new()
+## The screen's one send gate (the world gives it: use_gate); its own until then. While a command is out, from this
+## board or from any other widget on the screen, the board takes no command (UNI-3390).
+var _gate: RWSendGate
 
 
 func _init() -> void:
@@ -148,6 +149,7 @@ func _init() -> void:
 	card.add_child(back_button)
 	card.add_child(_label(INDICATIVE, true))
 	panel.visible = false
+	use_gate(RWSendGate.new())
 
 
 func _label(text: String, wrap := false) -> Label:
@@ -189,20 +191,32 @@ func show_state(state: Dictionary) -> void:
 	_apply_sent()
 
 
-## A failed send lets the person try again; a successful one waits for the new state. `token` names the request the
-## answer belongs to (sent_token() when it was made): an answer to an older request, or one that arrives after a new
-## job state cleared the gate, changes nothing (review of 83e2f21: an older failed reply unlocked a newer request).
+## Hands the answer to request `token` to the gate, which owns what it means: a failed send lets the person try
+## again, a successful one waits for the new state, and an answer to an older request changes nothing (review of
+## 83e2f21: an older failed reply unlocked a newer request).
 func show_send_result(token: int, r: Dictionary) -> void:
-	if not _gate.is_current(token):
-		return
-	if not r.get("ok", false):
-		_gate.clear()
-		_apply_sent()
+	_gate.end(token, r)
 
 
-## The token of the request this board has out, or 0. The sender reads it when the request is made.
+## The token of the request that is out on the screen, or 0.
 func sent_token() -> int:
 	return _gate.active()
+
+
+## The world hands over the screen's one send gate, shared with the play bar and the claim card.
+func use_gate(gate: RWSendGate) -> void:
+	if _gate != null:
+		_gate.changed.disconnect(_apply_sent)
+	_gate = gate
+	_gate.changed.connect(_apply_sent)
+	_apply_sent()
+
+
+## The buttons that send a command, as they are now (the decision buttons change with the job).
+func command_buttons() -> Array[Button]:
+	var out: Array[Button] = [start_button, stops_button, water_button, finish_button]
+	out.append_array(decision_buttons)
+	return out
 
 
 func _key(job: Dictionary) -> String:
@@ -373,8 +387,7 @@ func _on_start() -> void:
 	var x := _scenario()
 	if x.is_empty():
 		return
-	_gate.begin()
-	_apply_sent()
+	_gate.begin(RWSendGate.SCREEN)
 	start_requested.emit(String(x.get("id")), String(house_pick.get_item_metadata(house_pick.selected)))
 
 
@@ -385,16 +398,14 @@ func _on_stops() -> void:
 	for id in stop_boxes:
 		if (stop_boxes[id] as CheckBox).button_pressed:
 			called.append(id)
-	_gate.begin()
-	_apply_sent()
+	_gate.begin(RWSendGate.SCREEN)
 	stops_called.emit(called)
 
 
 func _on_water() -> void:
 	if _gate.is_out():
 		return
-	_gate.begin()
-	_apply_sent()
+	_gate.begin(RWSendGate.SCREEN)
 	var water_class: Variant = int(class_pick.get_item_metadata(class_pick.selected)) if class_pick.visible else null
 	water_called.emit(int(category_pick.get_item_metadata(category_pick.selected)), water_class)
 
@@ -402,16 +413,14 @@ func _on_water() -> void:
 func _on_decision(decision_id: String, option_id: String) -> void:
 	if _gate.is_out():
 		return
-	_gate.begin()
-	_apply_sent()
+	_gate.begin(RWSendGate.SCREEN)
 	decision_called.emit(decision_id, option_id)
 
 
 func _on_finish() -> void:
 	if _gate.is_out():
 		return
-	_gate.begin()
-	_apply_sent()
+	_gate.begin(RWSendGate.SCREEN)
 	finish_requested.emit()
 
 

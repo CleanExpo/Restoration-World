@@ -41,16 +41,17 @@ var _focus_due := false
 var _options_box: VBoxContainer
 var _heading: Label
 var _drying_note: Label
-## What became of the last choice sent; "" unless the service did not take it (release review of 044fa91,
-## P1-FAILED-CLAIM-DECISION-SILENT).
+## What became of the last choice or call the card sent; "" unless the service did not take it (release review of
+## 044fa91, P1-FAILED-CLAIM-DECISION-SILENT). Drawn from the send gate, which owns it (_apply_gate).
 var _notice: Label
 var _rows: Array = []
 ## B1: true while the claim is a built job whose Category is not yet called. The plan rows wait for the call.
 var _needs_call := false
-## The one request this card has out, a choice or the Category call. While it is out the card takes no other choice
-## or call; an answer applies only to it; a newer state on screen ends it and clears its notice (Codex reviews of
-## 83e2f21 and b211bc0).
-var _gate := RWSendGate.new()
+## The screen's one send gate (the world gives it: use_gate); its own until then. While a command is out, from this
+## card or from any other widget on the screen, the card takes no choice or call; an answer applies only to the request
+## that asked for it; a newer state on screen ends the request and clears the notice (Codex reviews of 83e2f21 and
+## b211bc0; UNI-3390).
+var _gate: RWSendGate
 ## The claim the card last drew, to tell a newer state from a repeat of the same one.
 var _claim_shown := ""
 var _call_box: VBoxContainer
@@ -112,6 +113,7 @@ func _init() -> void:
 	column.add_child(_options_box)
 	for field in ["chosen", "consequence", "learning_outcome"]:
 		_fields[field] = _label(column)
+	use_gate(RWSendGate.new())
 	show_claim({})
 
 
@@ -142,7 +144,7 @@ func show_claim(claim: Dictionary) -> void:
 	var drawn := var_to_str(claim)
 	if drawn != _claim_shown:
 		_claim_shown = drawn
-		_end_request("")
+		_gate.clear()
 	_fields.title.text = String(claim.get("title", NONE))
 	_fields.site.text = "Site: " + String(claim.get("site", NONE))
 	_fields.technician.text = "Technician: " + String(claim.get("technician", NONE))
@@ -186,34 +188,41 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.learning_outcome.text = "Learning outcome: " + String(claim.get("learningOutcome", NONE))
 
 
-## Shows what became of the card's request. No answer or a server error reads differently from a refusal (the service
-## names its code). `token` names the request the answer belongs to: an answer to an older request, or one that arrives
-## after a newer state was drawn, changes nothing. A request the service did not take is over and may be made again; one
-## it took stays out until the state the service made of it is on screen.
+## Hands the answer to request `token` to the gate, which owns what it means: an answer to an older request, or one
+## that arrives after a newer state was drawn, changes nothing. A request the service did not take is over and may be
+## made again; one it took stays out until the state the service made of it is on screen.
 func show_send_result(token: int, r: Dictionary) -> void:
-	if not _gate.is_current(token):
-		return
-	var status := int(r.get("status", 0))
-	var body: Variant = r.get("body")
-	var code := String(body.get("code", "")) if typeof(body) == TYPE_DICTIONARY else ""
-	if r.get("ok", false) and not (typeof(body) == TYPE_DICTIONARY and body.get("ok") == false):
-		_notice.text = ""
-		return
-	if status == 0 or status >= 500:
-		_request_over("Your choice did not reach the service (%s). Choose again when it answers." % (
-			"no answer" if status == 0 else "HTTP %d" % status))
-	else:
-		_request_over("The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
-			status, (", " + code) if code != "" else ""])
+	_gate.end(token, r)
 
 
-## Starts the card's one request and returns its token; the sender passes it back with the answer. The rows and the
-## Category buttons are unavailable until it is over, and an earlier notice is cleared.
+## Starts a request for the card and returns its token; the sender passes it back with the answer. Every command
+## control on the screen is unavailable until it is over, and an earlier notice is cleared.
 func begin_send() -> int:
-	var token := _gate.begin()
-	_notice.text = ""
+	return _gate.begin(RWSendGate.CARD)
+
+
+## The world hands over the screen's one send gate, shared with the play bar and the job board.
+func use_gate(gate: RWSendGate) -> void:
+	if _gate != null:
+		_gate.changed.disconnect(_apply_gate)
+	_gate = gate
+	_gate.changed.connect(_apply_gate)
+	_apply_gate()
+
+
+## Drawn from the gate each time it changes: the notice, and whether the card takes a choice or a call. No answer or a
+## server error reads differently from a refusal (the service names its code).
+func _apply_gate() -> void:
+	var said := _gate.outcome(RWSendGate.CARD)
+	if said.is_empty():
+		_notice.text = ""
+	elif said.status == 0 or said.status >= 500:
+		_notice.text = "Your choice did not reach the service (%s). Choose again when it answers." % (
+			"no answer" if said.status == 0 else "HTTP %d" % said.status)
+	else:
+		_notice.text = "The service refused the choice (HTTP %d%s). The card shows its latest state; choose again." % [
+			said.status, (", " + said.code) if said.code != "" else ""]
 	_apply_choosable()
-	return token
 
 
 ## Whether a plan can be chosen now: the decision is open and the card has no request out. The plans keep their
@@ -222,32 +231,22 @@ func takes_choice() -> bool:
 	return _choosable and not _gate.is_out()
 
 
-## The token of the request that is out, or of a new one when none is (a sender called directly, not from a press).
+## The token a sender sends with: the request a press just began, or a new one when nothing is out (a sender called
+## directly, not from a press). 0 when the request that is out was already sent: nothing more may be sent.
 func request_token() -> int:
-	return _gate.active() if _gate.is_out() else begin_send()
+	return _gate.take(RWSendGate.CARD)
 
 
-## The token of the request this card has out, or 0.
+## The token of the request that is out on the screen, or 0.
 func sent_token() -> int:
 	return _gate.active()
 
 
-## The screen shows a newer state: an answer to a request made before it no longer applies, its notice no longer
+## The screen shows revision `revision` (the claim site says so for every state it draws). The gate decides whether
+## that is a newer screen. If it is, an answer to a request made before it no longer applies, its notice no longer
 ## describes the screen, and the card takes choices and calls again.
-func state_moved() -> void:
-	_request_over("")
-
-
-## Ends the card's request, if any, and says what became of it ("" for nothing to say).
-func _request_over(notice: String) -> void:
-	_end_request(notice)
-	_apply_choosable()
-
-
-## The one place the card's request ends: the gate is cleared and the notice is the one given.
-func _end_request(notice: String) -> void:
-	_gate.clear()
-	_notice.text = notice
+func revision_shown(revision: int) -> void:
+	_gate.shown(revision)
 
 
 ## Whether the service answers. While it does not, the card keeps the last state and takes no choice.

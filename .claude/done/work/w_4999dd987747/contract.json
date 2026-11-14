@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_4999dd987747",
+  "version": 2,
+  "supersedes": "w_06de27c887d2",
+  "goal": "The founder's 13 Nov 2026 decision to keep the iPhone and iPad App Store pitch is recorded as DR-006, the research file points to it and still holds the report word for word, and the commit touches only those two files",
+  "created_at_utc": "2026-11-13T09:13:46Z",
+  "identity_key": "rw/research-screens-first@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-research",
+  "baseline_observed": {
+    "head": "6c69624d17b7340b3451e5363024a5a8f1154b87",
+    "branch": "rw/research-screens-first",
+    "dirty_count": 3
+  },
+  "criteria": [
+    {
+      "id": "D1",
+      "text": "DECISION_REGISTER.md has a DR-006 section quoting the founder's \"Keep iPhone pitch\", dated 13 November 2026, naming Apple in-app purchase and what is still open, with status APPROVED.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check2.py\" dr006",
+      "timeout": 60
+    },
+    {
+      "id": "D2",
+      "text": "The research file's check section refers to DR-006.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check2.py\" linked",
+      "timeout": 60
+    },
+    {
+      "id": "D3",
+      "text": "The research file still contains the founder's report byte for byte.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" verbatim",
+      "timeout": 60
+    },
+    {
+      "id": "D4",
+      "text": "The research file contains no emoji.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check.py\" noemoji",
+      "timeout": 60
+    },
+    {
+      "id": "D5",
+      "text": "The commit that adds DR-006 changes only DECISION_REGISTER.md and the research file.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\df2a121b-1dee-45d8-ad73-b64fa5bc2abe\\scratchpad\\check2.py\" onlymine",
+      "timeout": 60
+    }
+  ]
+}

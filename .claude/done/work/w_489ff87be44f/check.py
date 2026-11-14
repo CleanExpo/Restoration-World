@@ -48,10 +48,13 @@ def godot(client, *args, timeout=600):
     return p.returncode, re.sub(r"\x1b\[[0-9;]*m", "", (p.stdout or "") + (p.stderr or ""))
 
 
-def gdunit(client, what, every_test=False):
-    """As CI runs it. The runner stops a suite at its first failing test; every_test adds -c so each test is reported."""
+def gdunit(client, what, every_test=False, debugger=True):
+    """As CI runs it (-s -d). The runner stops a suite at its first failing test; every_test adds -c so each test is
+    reported. debugger=False leaves out -d: with -d a file that does not compile stops in the engine's debugger, which
+    waits for a key and never exits; without it the runner prints the parse errors and exits non-zero."""
+    flags = ["-s", "-d"] if debugger else ["-s"]
     more = ["-c"] if every_test else []
-    return godot(client, "-s", "-d", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode", "-a", what, *more)
+    return godot(client, *flags, "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode", "-a", what, *more)
 
 
 def audit(client, *args):
@@ -116,13 +119,18 @@ def without(root):
                 fail("git show %s:%s exited %d" % (BASE, path, p.returncode))
             with open(os.path.join(tmp, *path.split("/")), "wb") as f:
                 f.write(p.stdout)
-        code, out = gdunit(os.path.join(tmp, "client"), SUITE)
+        # The new tests name what the old code does not have (RWSendGate.SCREEN, use_gate), so the file does not compile
+        # there. Run without -d so that this ends as a failed run and not as a debugger waiting for a key.
+        code, out = gdunit(os.path.join(tmp, "client"), SUITE, debugger=False)
         if code == 0:
             fail("the send gate tests pass on the code as it was before the change\n%s" % short(out))
         if result(out, NEW_TESTS[1]) == "PASSED":
             fail("the two-widgets test passed on the code as it was before the change")
+        errors = [l.strip()[:200] for l in out.splitlines() if "Parse Error" in l]
         print("with the six changed files as at %s and the new tests: gdUnit exit %d; %s: %s" % (
-            BASE[:7], code, NEW_TESTS[1], result(out, NEW_TESTS[1]) or "did not finish"))
+            BASE[:7], code, NEW_TESTS[1], result(out, NEW_TESTS[1]) or "did not run"))
+        if errors:
+            print("the test file does not compile on that code: %d parse errors, the first: %s" % (len(errors), errors[0]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("C3 PASS")

@@ -10,8 +10,10 @@ extends RefCounted
 ##    range, both ends. Heat raises surfaceTC and so lowers rhS: above the upper bound the guard steps heat up, below the
 ##    lower bound it steps heat down. If no heat from 0 to the cap reaches the range the job is refused naming the input
 ##    (D9). There is no baseline fallback. The bounds are read from rw_physics.gd, never typed here.
-## G8 Every result carries conditions_requested, conditions_applied and guard_steps, and airRh_source ("weather" or the
-##    tier id that set airRh) at top level, never inside the conditions passed to dry_step.
+## G8 Every result carries conditions_requested, guard_steps and airRh_source ("weather" or the tier id that set airRh)
+##    at top level, never inside the conditions passed to dry_step; a result that ran also carries conditions_applied.
+##    An input refusal (airTC, airRh, heat, movers, dehumidifier) comes before any conditions can be formed, so there
+##    conditions_requested and airRh_source are null. Every result is made by _result(), so no return path can drop a key.
 ##
 ## Results: {ok: true, outcome: "ok" | "guard_adjusted", conditions_requested, conditions_applied, airRh_source, guard_steps}
 ##       or {ok: false, outcome: "guard_refused", refused: {input, reason, value}, conditions_requested, airRh_source, guard_steps}.
@@ -46,12 +48,11 @@ static func resolve(rig: Dictionary, room: Dictionary, materials: Array) -> Dict
 	var h_max := minf(HEAT_CAP_C, _Phys.SURFACE_C_MAX - air_tc)
 	var guarded := _guard(air_tc, air_rh, h0, h_max, materials)
 	if not guarded["ok"]:
-		return {"ok": false, "outcome": "guard_refused", "refused": guarded["refused"], "conditions_requested": cond,
-				"airRh_source": asked["airRh_source"], "guard_steps": guarded["steps"]}
+		return _result("guard_refused", cond, asked["airRh_source"], guarded["steps"], {"refused": guarded["refused"]})
 	var applied := cond.duplicate()
 	applied["surfaceTC"] = air_tc + float(guarded["heat"])
-	return {"ok": true, "outcome": "ok" if guarded["steps"] == 0 else "guard_adjusted", "conditions_requested": cond,
-			"conditions_applied": applied, "airRh_source": asked["airRh_source"], "guard_steps": guarded["steps"]}
+	return _result("ok" if guarded["steps"] == 0 else "guard_adjusted", cond, asked["airRh_source"], guarded["steps"],
+			{"conditions_applied": applied})
 
 
 ## Resolve, then run dry_step for each {material, mcPct} state. The library is never called with a condition the guard
@@ -118,9 +119,16 @@ static func _requested(rig: Dictionary, room: Dictionary) -> Dictionary:
 			"conditions": {"airTC": air_tc, "airRh": air_rh, "surfaceTC": air_tc + h0, "airflow": airflow}}
 
 
+## G8: the one place a resolver result is made. requested and source are null only for an input refusal.
+static func _result(outcome: String, requested: Variant, source: Variant, steps: int, extra: Dictionary) -> Dictionary:
+	var out := {"ok": outcome != "guard_refused", "outcome": outcome, "conditions_requested": requested,
+			"airRh_source": source, "guard_steps": steps}
+	out.merge(extra)
+	return out
+
+
 static func _refusal(input: String, reason: String, value: float) -> Dictionary:
-	return {"ok": false, "outcome": "guard_refused", "refused": {"input": input, "reason": reason, "value": value},
-			"guard_steps": 0}
+	return _result("guard_refused", null, null, 0, {"refused": {"input": input, "reason": reason, "value": value}})
 
 
 ## Which side of a material's declared rhS range the surface is on, across every material in the job.

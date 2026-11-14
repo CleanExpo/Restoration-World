@@ -39,12 +39,17 @@ UID_DIRS = ["client/economy", "client/physics", "client/tests"]
 CRITERIA = {
     "ac1": {
         "suites": ["test_p3a_gear_sweep.gd"],
-        "min_tests": 6,
+        "min_tests": 7,
         "mutants": [
             ("delete_G3", RESOLVER,
              "var guarded := _guard(air_tc, air_rh, h0, h_max, materials)",
              'var guarded := {"ok": true, "heat": h0, "steps": 0}'),
             ("invert_G3_comparison", RESOLVER, "if rh_s > r[1]:", "if rh_s < r[1]:"),
+            # the 08ea9c5 shape (Codex review 1, P1): an input refusal made outside _result() drops two G8 keys
+            ("input_refusal_skips_the_result_builder", RESOLVER,
+             '\treturn _result("guard_refused", null, null, 0, {"refused": {"input": input, "reason": reason, "value": value}})',
+             '\treturn {"ok": false, "outcome": "guard_refused", "refused": {"input": input, "reason": reason, "value": value},'
+             ' "guard_steps": 0}'),
         ],
     },
     "ac1b": {

@@ -229,3 +229,45 @@ func test_out_of_range_inputs_are_refused_by_name() -> void:
 	assert_str(res["refused"]["input"]).is_equal("airTC")
 	var res2 := _Gear.run_job(_rig("none", 0.0), {"airTC": 25.0, "weather_airRh": 1.2}, _states(SET_BOTH), HOURS)
 	assert_str(res2["refused"]["input"]).is_equal("airRh")
+
+
+## G8 (Codex review of 08ea9c5, P1): every resolver result has the same keys, whatever path made it. A result that ran
+## adds conditions_applied; a refusal adds refused. An input refusal comes before conditions exist, so it carries
+## conditions_requested and airRh_source as null; a G3 refusal carries both filled in.
+func test_every_resolver_outcome_has_the_g8_keys() -> void:
+	var common := ["airRh_source", "conditions_requested", "guard_steps", "ok", "outcome"]
+	var ran := common + ["conditions_applied"]
+	var refused := common + ["refused"]
+	ran.sort()
+	refused.sort()
+	var room := {"airTC": 25.0, "weather_airRh": 0.5}
+	# [label, rig, room, materials, outcome, the key set, refused input or "" when it ran, conditions formed]
+	var cases := [
+		["ok", _rig("none", 0.0), room, SET_BOTH, "ok", ran, "", true],
+		["guard_adjusted", _rig("none", 0.0), {"airTC": 25.0, "weather_airRh": 1.0}, SET_BOTH, "guard_adjusted", ran, "", true],
+		["G3 refusal", _rig("none", 0.0), {"airTC": 25.0, "weather_airRh": 0.112}, ["plasterboard"], "guard_refused", refused, "airRh", true],
+		["airTC input", _rig("none", 0.0), {"airTC": 60.0, "weather_airRh": 0.5}, SET_BOTH, "guard_refused", refused, "airTC", false],
+		["airRh input", _rig("none", 0.0), {"airTC": 25.0, "weather_airRh": 1.2}, SET_BOTH, "guard_refused", refused, "airRh", false],
+		["heat input", _rig("none", -1.0), room, SET_BOTH, "guard_refused", refused, "heat", false],
+		["unknown mover", {"movers": {"fan": 1}}, room, SET_BOTH, "guard_refused", refused, "movers", false],
+		["negative mover", {"movers": {"pro": -1}}, room, SET_BOTH, "guard_refused", refused, "movers", false],
+		["unknown tier", {"dehumidifiers": ["giant"]}, room, SET_BOTH, "guard_refused", refused, "dehumidifier", false],
+	]
+	for c in cases:
+		var res := _Gear.resolve(c[1], c[2], c[3])
+		var keys := res.keys()
+		keys.sort()
+		assert_str(str(res["outcome"])).override_failure_message("%s: outcome %s" % [c[0], res["outcome"]]).is_equal(c[4])
+		assert_array(keys).override_failure_message("%s: keys %s, want %s" % [c[0], keys, c[5]]).is_equal(c[5])
+		# Read with get(), so a missing key fails an assertion here instead of stopping the test with a script error.
+		if c[6] != "":
+			var why: Dictionary = res.get("refused", {})
+			assert_str(str(why.get("input", ""))).override_failure_message("%s: refused %s" % [c[0], why]).is_equal(c[6])
+		var asked: Variant = res.get("conditions_requested", "missing")
+		var source: Variant = res.get("airRh_source", "missing")
+		if c[7]:
+			assert_bool(asked is Dictionary).override_failure_message("%s: conditions_requested %s" % [c[0], asked]).is_true()
+			assert_bool(source is String and source != "missing").override_failure_message("%s: airRh_source %s" % [c[0], source]).is_true()
+		else:
+			assert_bool(asked == null).override_failure_message("%s: conditions_requested %s, want null" % [c[0], asked]).is_true()
+			assert_bool(source == null).override_failure_message("%s: airRh_source %s, want null" % [c[0], source]).is_true()

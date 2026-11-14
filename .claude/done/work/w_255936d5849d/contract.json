@@ -1,0 +1,34 @@
+{
+  "schema": "done/1",
+  "work_id": "w_255936d5849d",
+  "version": 3,
+  "supersedes": "w_a5fa41e48ee5",
+  "goal": "UNI-3392 round 3, after Codex round 2 of 0dd1285 found the same kind as round 1 (K1: a way to break the A1 comparison that --control does not notice). Design change: the decided claim and A1 files are checked as text, file text equal to the one writer's text for the service's value, so no code of ours sits between the two sides. --control runs the normal check on copies with planted text changes, and an unchanged copy must pass. Named limit: a checker rewritten to tidy both sides before comparing; a reviewer reads the one comparison line.",
+  "created_at_utc": "2026-11-14T21:58:47Z",
+  "identity_key": "uni-3392-l2-a1-control@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-send-gate",
+  "baseline_observed": {
+    "head": "6e28aa9c9cf37ba9c35ab4a5caebd718b8b06610",
+    "branch": "uni-3392-l2-a1-control",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "The normal run (python tools/check_l2_values.py, no --control) on the real files exits 0, ends 'L2 VALUES: PASS' and prints no DRIFT line. On copies (the real files are never changed; a copy keeps the files' bytes): an unchanged copy exits 0 with PASS; it exits 1 with a 'DRIFT A1 library job:' line when the A1 file has one changed value, two list members swapped (Codex round 2 P1), a true or false written as 1 or 0, or Windows line endings; with 'DRIFT decided claim:' when the decided claim has the old title; and with 'DRIFT after:' when one drying value is changed.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_255936d5849d/check.py\" normal",
+      "timeout": 600
+    },
+    {
+      "id": "C2",
+      "text": "The control run (--control) on the real files exits 0, ends 'L2 VALUES: PASS', prints no 'NOT CAUGHT' and no 'DOES NOT PASS', and prints exactly these nine control lines, each once and no other control line: 'control unchanged copy: passes'; then ': caught' for one changed drying value; decided claim with the old title; A1 library job, one value changed; two list members swapped; one space added; Windows line endings; last newline removed; one letter's case changed.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_255936d5849d/check.py\" control",
+      "timeout": 600
+    },
+    {
+      "id": "C3",
+      "text": "The control run fails when the comparison is weakened. On a copy of the checker, each of 8 planted code faults leaves the normal run passing (exit 0) and makes --control exit 1 with the named controls no longer holding, and the unchanged copy passes with every control holding. The 8: the text comparison ignores line order (the kind of Codex round 2 P1); ignores spacing and line endings; ignores letter case; the A1 file is never compared; the decided claim is never compared; the zone values comparison removed; the planted copies plant nothing; the copy step changes every copy. Each fault's text must be in the checker exactly once, or the recipe fails.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_255936d5849d/check.py\" mutants",
+      "timeout": 2400
+    }
+  ]
+}

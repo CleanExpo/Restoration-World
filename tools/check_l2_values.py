@@ -6,17 +6,26 @@ claim after dry-in-place, title included (Burst Hose R1), and when client/harnes
 the largest library job card the UI audit lays out, A1) is not what the service sends.
 
 tools/l2_values.ts replays ordinary commands through the service's scenario.ts with the service's tsx and prints the
-zones on arrival and each option's drying progress; the file must equal that output exactly.
+zones on arrival and each option's drying progress; the zone values file must equal that output exactly.
+
+The decided claim and A1 files are only ever written by written() (--write-decided), so they are checked as text: the
+file's text must be the text written() makes for the service's value, byte for byte (UNI-3392, review round 3). No code
+of ours reads either side into values before the one comparison in text_drift, so there is no comparison to weaken.
+Named limit: a checker rewritten to tidy both sides before that line. A reviewer reads the line.
 
 Usage: python tools/check_l2_values.py [--values FILE] [--control] [--write-decided]
-  --control        also checks that a copy of the values file with one changed value, and a copy of the decided claim
-                   with a changed title, are each rejected.
+  --control        also runs the normal check, as a person starts it (no arguments), on copies of tools/ and the three
+                   files. The copies keep the files' bytes. An unchanged copy must pass; each copy with one planted
+                   change must exit 1 with the DRIFT line for that file. Planted: one changed drying value; the decided
+                   claim with an old title; and in the A1 file one changed value, two list members swapped, one space
+                   added, Windows line endings, the last newline removed, and one letter's case changed.
   --write-decided  rewrites l2_decided_claim.json and a1_library_job.json from the service (the only way those files
                    change), then checks.
 Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +40,9 @@ TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.m
 VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
 DECIDED = os.path.join(ROOT, "client", "harness", "l2_decided_claim.json")
 A1 = os.path.join(ROOT, "client", "harness", "a1_library_job.json")
+FILES = {"values": VALUES, "decided": DECIDED, "a1": A1}
+OLD_TITLE = "Burst washing machine hose: laundry and lounge"
+ABSENT = object()
 
 
 def service_values():
@@ -51,66 +63,148 @@ def service_values():
     return json.loads(r.stdout)
 
 
-def drift(path, want):
+def load(path):
     with open(path, encoding="utf-8") as f:
-        have = json.load(f)
-    if have == want:
-        return []
+        return json.load(f)
+
+
+def read_text(path):
+    """A file's text exactly as stored: no line-ending translation."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def written(value):
+    """The one text the decided claim and A1 files may hold: what --write-decided writes for the service's value."""
+    return json.dumps(value, indent=1, ensure_ascii=False) + "\n"
+
+
+def exact(value):
+    """A value as text, for an exact comparison: Python calls 1, 1.0 and true equal, and JSON does not."""
+    return "no such key" if value is ABSENT else json.dumps(value, sort_keys=True)
+
+
+def value_drift(have, want):
+    """The zone values file against the service: a line for each top-level key that differs. A key only one side has
+    is a difference, whatever its value."""
     out = []
     for key in sorted(set(have) | set(want)):
-        if have.get(key) != want.get(key):
-            out.append(f"{key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}")
+        file_text, service_text = exact(have.get(key, ABSENT)), exact(want.get(key, ABSENT))
+        if file_text != service_text:
+            out.append(f"{key}: file has {file_text}, service computes {service_text}")
     return out
 
 
-def decided_drift(path, want):
-    with open(path, encoding="utf-8") as f:
-        have = json.load(f)
+def text_drift(name, path, value):
+    """The decided claim or A1 file against the service, as text. The one comparison is the line below."""
+    have, want = read_text(path), written(value)
     if have == want:
         return []
-    return [f"decided claim {key}: file has {json.dumps(have.get(key))}, service computes {json.dumps(want.get(key))}"
-            for key in sorted(set(have) | set(want)) if have.get(key) != want.get(key)]
+    have_lines, want_lines = have.split("\n"), want.split("\n")
+    line = next((i for i in range(min(len(have_lines), len(want_lines))) if have_lines[i] != want_lines[i]),
+                min(len(have_lines), len(want_lines))) + 1
+    return [f"{name}: the file's text is not the text written for the service's value (first difference on line {line})"]
+
+
+def first_list_swapped(node):
+    """Swaps the first two different members of the first list that has them. True when it swapped."""
+    if isinstance(node, list):
+        for i in range(len(node) - 1):
+            if exact(node[i]) != exact(node[i + 1]):
+                node[i], node[i + 1] = node[i + 1], node[i]
+                return True
+    items = node.values() if isinstance(node, dict) else node if isinstance(node, list) else []
+    return any(first_list_swapped(v) for v in items)
+
+
+def by_value(change):
+    """A text plant made by changing the parsed value and writing it with written()."""
+    def plant(text):
+        data = json.loads(text)
+        change(data)
+        return written(data)
+    return plant
+
+
+def nudge(data):
+    data["after"]["replace-flooring"][2] += 1
+
+
+def old_title(data):
+    data["title"] = OLD_TITLE
+
+
+def label_changed(data):
+    data["library"]["families"][0]["label"] += " (changed)"
+
+
+def label_case(data):
+    label = data["library"]["families"][0]["label"]
+    data["library"]["families"][0]["label"] = label[0].swapcase() + label[1:]
+
+
+# (control line, file, plant as text in -> text out, the DRIFT line it must cause). The first is the unchanged copy.
+PLANTS = [
+    ("unchanged copy", "a1", lambda text: text, None),
+    ("one changed drying value", "values", by_value(nudge), "DRIFT after:"),
+    ("decided claim with the old title", "decided", by_value(old_title), "DRIFT decided claim:"),
+    ("A1 library job, one value changed", "a1", by_value(label_changed), "DRIFT A1 library job:"),
+    ("A1 library job, two list members swapped", "a1", by_value(first_list_swapped), "DRIFT A1 library job:"),
+    ("A1 library job, one space added", "a1", lambda text: text.replace("\n", " \n", 1), "DRIFT A1 library job:"),
+    ("A1 library job, Windows line endings", "a1", lambda text: text.replace("\n", "\r\n"), "DRIFT A1 library job:"),
+    ("A1 library job, last newline removed", "a1", lambda text: text[:-1], "DRIFT A1 library job:"),
+    ("A1 library job, one letter's case changed", "a1", by_value(label_case), "DRIFT A1 library job:"),
+]
+
+
+def planted_run(name, plant):
+    """The normal check as a person runs it, on a copy of tools/ and the three files with `plant` applied to the copy's
+    `name` file. Returns its exit code, output lines, and whether the plant changed the file's text."""
+    root = tempfile.mkdtemp(prefix="rw-l2-control-")
+    try:
+        shutil.copytree(os.path.join(ROOT, "tools"), os.path.join(root, "tools"), ignore=shutil.ignore_patterns("__pycache__"))
+        os.makedirs(os.path.join(root, "client", "harness"))
+        for path in FILES.values():
+            shutil.copyfile(path, os.path.join(root, "client", "harness", os.path.basename(path)))
+        target = os.path.join(root, "client", "harness", os.path.basename(FILES[name]))
+        text = read_text(target)
+        with open(target, "w", encoding="utf-8", newline="") as f:
+            f.write(plant(text))
+        changed = read_text(target) != text
+        r = subprocess.run([sys.executable, os.path.join(root, "tools", "check_l2_values.py")], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=300)
+        return r.returncode, (r.stdout or "").splitlines(), changed
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def control_line(label, name, plant, drift):
+    code, lines, changed = planted_run(name, plant)
+    if drift is None:
+        ok = code == 0 and lines[-1:] == ["L2 VALUES: PASS"] and not any(line.startswith("DRIFT") for line in lines)
+        return f"control {label}: " + ("passes" if ok else "DOES NOT PASS"), ok
+    ok = changed and code == 1 and lines[-1:] == ["L2 VALUES: FAIL"] and any(line.startswith(drift) for line in lines)
+    return f"control {label}: " + ("caught" if ok else "NOT CAUGHT"), ok
 
 
 def main():
     values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
     want = service_values()
-    decided = want.pop("decided")
-    a1 = want.pop("a1")
+    decided, a1 = want.pop("decided"), want.pop("a1")
     if "--write-decided" in sys.argv:
         for path, value in [(DECIDED, decided), (A1, a1)]:
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(written(value))
             print("wrote", path, "from the service")
-    problems = drift(values, want) + decided_drift(DECIDED, decided) + [p.replace("decided claim", "A1 library job", 1)
-                                                                        for p in decided_drift(A1, a1)]
-    for p in problems:
-        print("DRIFT", p)
-    ok = not problems
+    drift = value_drift(load(values), want) + text_drift("decided claim", DECIDED, decided) + text_drift("A1 library job", A1, a1)
+    for line in drift:
+        print("DRIFT", line)
+    ok = not drift
     if "--control" in sys.argv:
-        with open(values, encoding="utf-8") as f:
-            forged = json.load(f)
-        forged["after"]["replace-flooring"][2] += 1
-        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-values-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(forged, f)
-        try:
-            caught = any(p.startswith("after:") for p in drift(tmp, want))
-        finally:
-            os.remove(tmp)
-        print("control one changed drying value:", "caught" if caught else "NOT CAUGHT")
-        with open(DECIDED, encoding="utf-8") as f:
-            forged = json.load(f)
-        forged["title"] = "Burst washing machine hose: laundry and lounge"
-        fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rw-l2-decided-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(forged, f)
-        try:
-            title_caught = any(p.startswith("decided claim title:") for p in decided_drift(tmp, decided))
-        finally:
-            os.remove(tmp)
-        print("control decided claim with the old title:", "caught" if title_caught else "NOT CAUGHT")
-        ok = ok and caught and title_caught
+        for label, name, plant, expect in PLANTS:
+            line, caught = control_line(label, name, plant, expect)
+            print(line)
+            ok = ok and caught
     print("L2 VALUES:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

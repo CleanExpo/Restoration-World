@@ -9,6 +9,8 @@ extends SceneTree
 ##   - on the claim site, a click on a row sends one decide-claim command with that option id and the revision on screen.
 ## The live service is not used: the claim site's service client is replaced by a recorder. The click against the live
 ## service is the live click test (gap G53).
+##   - on the world's screen, while a command is out, every command control is unavailable and a click on another
+##     widget's control sends nothing (UNI-3390: one send gate for the play bar, the job board and the claim card).
 ## `--control` plants single defects and fails unless each raises its own named finding.
 ## Exit 0 = pass, 1 = a check failed.
 
@@ -42,6 +44,16 @@ class Recorder extends RWServiceClient:
 
 	func refresh() -> Dictionary:
 		return {}
+
+
+## A planted defect (--control): a send gate that ends the request at a new revision and keeps what it said about it.
+class KeepsOutcome extends RWSendGate:
+	func shown(revision: int) -> void:
+		if revision == _revision:
+			return
+		_revision = revision
+		_active = 0
+		changed.emit()
 
 
 func _initialize() -> void:
@@ -178,6 +190,7 @@ func audit_panel(plant: Callable, label: String) -> bool:
 	var panel := RWClaimPanel.new()
 	root.add_child(panel)
 	var got: Array = []
+	var revision := 0
 	panel.option_chosen.connect(func(id: String) -> void: got.append(id))
 	panel.show_claim(_claim(RWTypes.CLAIMSTAGE_ON_SITE))
 	if plant.is_valid():
@@ -192,9 +205,10 @@ func audit_panel(plant: Callable, label: String) -> bool:
 			await _press(r.box, how)
 			if got != [r.id]:
 				_fail("%s: %s on option %s chose %s" % [label, how, r.id, got])
-			# One press is one request; a newer state ends it, as the service's answer does in play. The card redraws its
-			# rows then, so the planted defect is planted again, as after show_claim.
-			panel.state_moved()
+			# One press is one request; a newer revision ends it, as the service's answer does in play. The card redraws
+			# its rows then, so the planted defect is planted again, as after show_claim.
+			revision += 1
+			panel.revision_shown(revision)
 			if plant.is_valid():
 				plant.call(panel, RWTypes.CLAIMSTAGE_ON_SITE)
 	panel.show_claim(_claim(RWTypes.CLAIMSTAGE_DECIDED))
@@ -320,6 +334,11 @@ func audit_play(plant: Callable, label: String) -> bool:
 					JSON.stringify(play.view_label.text)])
 			if world._site._world.get_node_or_null("meter") == null:
 				_fail("%s: Use the meter put no meter on the hidden wall" % label)
+	# The recorder took that Finish and sent no new state, so the command is still out (UNI-3390: one command at a time
+	# on the screen). A newer revision ends it, as the service's answer does in play; then the decided screen again.
+	rec._accept(completed_state)
+	rec._accept(states[3][1])
+	await _settle()
 	# Still decided: a refused Finish (stale revision) and a Finish answered with HTTP 500 and no body.
 	rec.reply = {"status": 409, "ok": false, "body": {"ok": false, "code": "stale-revision", "reason": "expected-3"}}
 	await _click(play.finish_button)
@@ -346,9 +365,9 @@ func audit_play(plant: Callable, label: String) -> bool:
 	rec._accept(states[3][1])
 	await _settle()
 	rec.reply = Recorder.new().reply
-	# Delayed and double sends: Finish clicked twice at revision 3, the screen moves to the completed revision 4, then
-	# both replies arrive as stale-revision refusals. The message must not describe the screen that is gone.
-	play.show_refusal("", "")
+	# Delayed and double sends: Finish clicked twice at revision 3 sends one command (the second click finds the button
+	# unavailable), the screen moves to the completed revision 4, then the reply arrives as a stale-revision refusal.
+	# The message must not describe the screen that is gone.
 	rec.hold = true
 	rec.sent.clear()
 	await _click(play.finish_button)
@@ -359,8 +378,8 @@ func audit_play(plant: Callable, label: String) -> bool:
 	rec.released.emit()
 	rec.hold = false
 	await _settle()
-	if rec.sent.size() != 2:
-		_fail("%s: a double click on Finish sent %d commands, expected 2" % [label, rec.sent.size()])
+	if rec.sent.size() != 1:
+		_fail("%s: a double click on Finish sent %d commands, expected 1" % [label, rec.sent.size()])
 	if play.message.visible:
 		_fail("%s: a Finish refused after the screen moved on shows %s" % [label, JSON.stringify(play.message.text)])
 	# The completed home base: the service keeps the completed claim and refuses enter-claim while any claim exists, so
@@ -440,12 +459,47 @@ func audit_play(plant: Callable, label: String) -> bool:
 			for x in a1.library.scenarios:
 				if x.family == family and first.is_empty():
 					first = x
-			rec.sent.clear()
-			await _click(board.start_button)
-			await _settle()
+			# UNI-3390, one send gate for the screen: this screen shows two widgets that send commands, the play bar (Build
+			# this job) and the job board (Start this job). While a command from one is out, every command control on the
+			# screen is unavailable and a click on the other sends nothing. First a play-bar command that gets no answer,
+			# which ends it; then the board's Start, which the recorder takes.
 			var want := RWTypes.start_job("ui-start-7", 7, String(first.id), String(first.houses[0]))
-			if rec.sent != [want]:
-				_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], board.start_button.text, rec.sent, [want]])
+			for pair in [[play.build_button, board.start_button, {"status": 0, "ok": false, "body": null}],
+					[board.start_button, play.build_button, Recorder.new().reply]]:
+				var pressed: Button = pair[0]
+				var other: Button = pair[1]
+				rec.sent.clear()
+				rec.hold = true
+				await _click(pressed)
+				await _settle()
+				var sent_first := rec.sent.duplicate()
+				for b in _command_buttons(world):
+					if _shown(b) and not b.disabled:
+						_fail("%s: in state %s, while the command from %s is out, %s is available" % [label, s[0],
+							pressed.text, b.text])
+				await _click(other)
+				await _settle()
+				if rec.sent.size() > sent_first.size():
+					_fail("%s: in state %s a click on %s sent a second command while the one from %s was out" % [label, s[0],
+						other.text, pressed.text])
+				rec.reply = pair[2]
+				rec.hold = false
+				rec.released.emit()
+				await _settle()
+				rec.reply = Recorder.new().reply
+				if pressed == board.start_button and sent_first != [want]:
+					_fail("%s: in state %s a click on %s sent %s, expected %s" % [label, s[0], board.start_button.text,
+						sent_first, [want]])
+				if pressed == play.build_button:
+					if sent_first.size() != 1:
+						_fail("%s: in state %s a click on %s sent %s, expected one command" % [label, s[0], pressed.text, sent_first])
+					if not (play.message.visible and play.message.text.contains("no answer")):
+						_fail("%s: in state %s a %s with no answer shows %s" % [label, s[0], pressed.text,
+							JSON.stringify(play.message.text) if play.message.visible else "nothing"])
+					for b: Button in [pressed, other]:
+						if b.disabled:
+							_fail("%s: in state %s %s is still unavailable after the command from %s got no answer" % [label,
+								s[0], b.text, pressed.text])
 	rec._accept(states[0][1])
 	await _settle()
 	rec.reply = {"status": 400, "ok": false, "body": {"ok": false, "code": "invalid-address", "reason": "postcode-invalid"}}
@@ -455,6 +509,16 @@ func audit_play(plant: Callable, label: String) -> bool:
 		_fail("%s: a refused create-business shows %s" % [label, JSON.stringify(play.message.text) if play.message.visible else "nothing"])
 	world.free()
 	return true
+
+
+## Every button on the world's screen that sends a command: the play bar's, the job board's and the claim card's
+## Category calls. (The card's plan rows are not buttons; RWClaimPanel.takes_choice() says whether they take a choice.)
+func _command_buttons(world: RWWorld) -> Array[Button]:
+	var out: Array[Button] = []
+	out.append_array(world._play.command_buttons())
+	out.append_array(world._board.command_buttons())
+	out.append_array(world._site._panel.call_buttons())
+	return out
 
 
 ## Fails when the play bar, the start form, the debrief or the A1 job board, while shown, covers any other shown panel or
@@ -606,7 +670,7 @@ func _controls() -> void:
 					w._play.complete_requested.disconnect(c.callable)
 				w._play.complete_requested.connect(func() -> void:
 					await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
-					w._play.show_refusal("", "")), "<control>"))
+					w._gate.clear()), "<control>"))
 	# Gate review of 9b16d8c: Take the job offered after the claim is complete, and a late refusal shown anyway.
 	await _control("Take the job offered after completion", "in state complete the job control is shown", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
@@ -623,16 +687,34 @@ func _controls() -> void:
 					var r: Dictionary = await w._client.send(RWTypes.complete_claim("ui-complete-3", 3))
 					var b: Variant = r.get("body")
 					if typeof(b) == TYPE_DICTIONARY and b.get("ok") == false:
-						w._play.show_refusal(String(b.get("code")), String(b.get("reason")))), "<control>"))
+						w._play.message.text = "The service refused this: %s" % String(b.get("code"))
+						w._play.message.visible = true), "<control>"))
 	# Gate review of 0baab55: a play message kept after the screen moved to a new revision.
 	await _control("play message kept across a new revision", "after a poll showed the claim complete the message shows", func() -> void:
 		await audit_play(func(w: RWWorld, s: String) -> void:
-			if s == "decided":
-				w._client.state_changed.disconnect(w._on_state)
-				w._client.state_changed.connect(func(st: Dictionary) -> void:
-					w._show_level(RWWorld.level_for(st))
-					w._active()._show(st)
-					w._play.show_state(st, w._views[w.shown_level()])), "<control>"))
+			if s == "no business":
+				var g := KeepsOutcome.new()
+				w._gate = g
+				w._play.use_gate(g)
+				w._board.use_gate(g)
+				w._site.use_gate(g), "<control>"))
+	# UNI-3390: a widget that keeps a send gate of its own (the play bar, then the job board), and a button that sends
+	# past the gate.
+	await _control("play bar on its own send gate", "is still unavailable after the command from", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				w._play.use_gate(RWSendGate.new()), "<control>"))
+	await _control("job board on its own send gate", "is out, Start this job is available", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				w._board.use_gate(RWSendGate.new()), "<control>"))
+	await _control("a button that sends past the gate", "sent a second command while the one from", func() -> void:
+		await audit_play(func(w: RWWorld, s: String) -> void:
+			if s == "home base with the job board":
+				for c in w._play.build_button.pressed.get_connections():
+					w._play.build_button.pressed.disconnect(c.callable)
+				w._play.build_button.pressed.connect(func() -> void:
+					w._client.send(RWTypes.enter_job("ui-job-7", 7, "drain-hose", "four-warm-days"))), "<control>"))
 	# Aftermath: the untouched UI is clean again after every control.
 	var before := fails.size()
 	await _all("<aftermath> ")

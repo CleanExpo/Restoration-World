@@ -1,0 +1,40 @@
+{
+  "schema": "done/1",
+  "work_id": "w_489ff87be44f",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3390: one send gate per screen. The world makes one RWSendGate and gives it to the play bar, the job board and the claim card. While any command is out, every command control on the screen is unavailable and no second command is sent. The gate owns what became of the last command: the play message and the claim card's notice are drawn from it.",
+  "created_at_utc": "2026-11-14T14:07:30Z",
+  "identity_key": "uni-3390-one-send-gate@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-one-gate",
+  "baseline_observed": {
+    "head": "4a8cbce902a6f5475a90392f909eff4598455e0a",
+    "branch": "uni-3390-one-send-gate",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Every client test passes: gdUnit on res://tests exits 0 with '0 errors | 0 failures' in its Overall Summary, and these three new tests in client/tests/test_send_gate.gd ran and passed: test_the_gate_owns_what_became_of_the_last_command, test_two_widgets_at_one_revision_send_one_command (the play bar, the job board and the claim card on one gate: a command from one makes every command button unavailable, a press on another sends nothing, the play message and the card's notice each speak only for their own asker), test_the_world_gives_every_widget_its_one_gate_and_sends_one_command (the real world scene: the three widgets hold the world's gate, and while a command is out neither the world's sender nor the claim site's senders send).",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-one-gate/.claude/done/work/w_489ff87be44f/check.py\" tests",
+      "timeout": 1200
+    },
+    {
+      "id": "C2",
+      "text": "The UI audit with its planted defects (ui_audit.gd -- --control, as CI runs it) exits 0 and prints 'UI AUDIT: PASS', no 'control not caught', at least 27 'control ...: caught' lines, 'control aftermath after all controls: clean', and these four: 'control play message kept across a new revision: caught', 'control play bar on its own send gate: caught', 'control job board on its own send gate: caught', 'control a button that sends past the gate: caught'.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-one-gate/.claude/done/work/w_489ff87be44f/check.py\" audit",
+      "timeout": 1200
+    },
+    {
+      "id": "C3",
+      "text": "client/tests/test_send_gate.gd fails without the change: on a copy of client/ with the six changed production files put back as at 4a8cbce (rw_send_gate.gd, play_controls.gd, job_board.gd, claim_panel.gd, world.gd, claim_site.gd) and the new tests kept, gdUnit on that file exits non-zero and the two-widgets test does not pass.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-one-gate/.claude/done/work/w_489ff87be44f/check.py\" without",
+      "timeout": 900
+    },
+    {
+      "id": "C4",
+      "text": "The tests and the audit catch the design being undone. On a copy of client/, the unchanged copy passes the send gate tests and the plain UI audit, and each of 15 planted code faults makes the send gate tests exit non-zero with the tests named for it reported FAILED (and the plain UI audit exit 1 where named): each of the three widgets keeping a gate of its own; the world not giving its gate to the play bar, the job board or the claim site; the world's sender, and the claim site's senders, sending while a command is out; the gate letting one request be sent twice; an answer to an older request ending the newer one; a repeat of the same revision ending the request; the play bar's buttons staying available; a play bar press going out while a command is out; the play message, and the card's notice, not read from the gate. Each fault's text must be in its file the stated number of times, or the recipe fails.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-one-gate/.claude/done/work/w_489ff87be44f/check.py\" mutants",
+      "timeout": 3000
+    }
+  ]
+}

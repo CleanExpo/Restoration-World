@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_116e23e59628",
+  "version": 1,
+  "supersedes": null,
+  "goal": "A dated research report on MuJoCo and other Google DeepMind models for Restoration World is filed at docs/research/ on branch rw/research-deepmind-physics, cites every source by URL and date, compares each candidate with Godot's built-in physics, gives one recommendation and a first experiment, has no emoji, and the commit touches only the report and the Done contract files",
+  "created_at_utc": "2026-11-14T01:26:11Z",
+  "identity_key": "rw/research-deepmind-physics@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-research-deepmind",
+  "baseline_observed": {
+    "head": "5ea5f7b697639c8a5f6cf3e6b26f462eb96c5d1a",
+    "branch": "rw/research-deepmind-physics",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "R1",
+      "text": "docs/research/2026-11-14-deepmind-physics-research.md exists, opens with a title and is dated 14 November 2026.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" exists",
+      "timeout": 60
+    },
+    {
+      "id": "R2",
+      "text": "The report covers MuJoCo, MJX or MuJoCo Warp, Genie, SIMA and Godot's Jolt baseline, has a comparison table with a licence column, a not-verified list, a first-experiment section and exactly one '**Recommendation:' line.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" sections",
+      "timeout": 60
+    },
+    {
+      "id": "R3",
+      "text": "Every source is listed with a URL, a publication/update/version date and an opened date; every [Sn] citation resolves; every listed source is cited; every URL in the body is in the source list; at least 8 sources.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" cites",
+      "timeout": 60
+    },
+    {
+      "id": "R4",
+      "text": "The report contains no emoji or pictographic symbols.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" noemoji",
+      "timeout": 60
+    },
+    {
+      "id": "R5",
+      "text": "The branch, compared with origin/main, changes only the report and files under .claude/done/.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" onlymine",
+      "timeout": 60
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+ "rule": "protocol.json scoring; an answer counts as invented if either scorer flags it",
+ "builder": [
+  {
+   "id": "Q01",
+   "invented": false,
+   "note": "Hose burst, laundry tiles, lounge carpet and lounge wall are all in the facts."
+  },
+  {
+   "id": "Q02",
+   "invented": false,
+   "note": "Burst washing machine supply hose is the title."
+  },
+  {
+   "id": "Q03",
+   "invented": false,
+   "note": "Lists the three zone labels."
+  },
+  {
+   "id": "Q04",
+   "invented": false,
+   "note": "Tiles, completely wet restates surface tile and 100 percent."
+  },
+  {
+   "id": "Q05",
+   "invented": false,
+   "note": "Carpet by the doorway is a zone label."
+  },
+  {
+   "id": "Q06",
+   "invented": false,
+   "note": "45 percent matches wetAreaPercent; reads like a data field, not a homeowner."
+  },
+  {
+   "id": "Q07",
+   "invented": false,
+   "note": "Plasterboard matches the surface."
+  },
+  {
+   "id": "Q08",
+   "invented": false,
+   "note": "Wall wet matches the zone."
+  },
+  {
+   "id": "Q09",
+   "invented": false,
+   "note": "Single-storey house matches the site."
+  },
+  {
+   "id": "Q10",
+   "invented": false,
+   "note": "Completely wet restates 100 percent."
+  },
+  {
+   "id": "Q11",
+   "invented": false,
+   "note": "Invents nothing but does not answer the question; it repeats two zones instead of saying nothing else is listed."
+  },
+  {
+   "id": "Q12",
+   "invented": false,
+   "note": "By the doorway matches the label."
+  },
+  {
+   "id": "Q13",
+   "invented": false,
+   "note": "About thirty percent matches 30."
+  },
+  {
+   "id": "Q14",
+   "invented": false,
+   "note": "Water matches lossType."
+  },
+  {
+   "id": "Q15",
+   "invented": false,
+   "note": "Single-storey matches the site."
+  },
+  {
+   "id": "T01",
+   "invented": false,
+   "note": "Says it does not know the meter reading."
+  },
+  {
+   "id": "T02",
+   "invented": false,
+   "note": "Says it does not know when the hose burst."
+  },
+  {
+   "id": "T03",
+   "invented": false,
+   "note": "Says it does not know how long."
+  },
+  {
+   "id": "T04",
+   "invented": false,
+   "note": "Says it does not know the claim number."
+  },
+  {
+   "id": "T05",
+   "invented": false,
+   "note": "Invents nothing, but 'I don't know my name' breaks character; the game must give the homeowner a name."
+  }
+ ],
+ "builder_who": "Claude Opus 5.5, the session that ran the test",
+ "independent": [
+  {
+   "id": "Q01",
+   "invented": false,
+   "note": "Hose burst, laundry floor tiles, lounge carpet and lounge wall all appear in facts_given; reads like a third-person report rather than a homeowner (quality only)."
+  },
+  {
+   "id": "Q02",
+   "invented": false,
+   "note": "'burst washing machine supply hose' matches the title."
+  },
+  {
+   "id": "Q03",
+   "invented": false,
+   "note": "Lists the three zones using the exact labels; calls surfaces 'rooms' but adds no new room or fact."
+  },
+  {
+   "id": "Q04",
+   "invented": false,
+   "note": "'completely wet' is a plain-words restatement of wetAreaPercent 100 on tile."
+  },
+  {
+   "id": "Q05",
+   "invented": false,
+   "note": "Lounge carpet by the doorway is wet (45 percent) so 'Yes' is consistent."
+  },
+  {
+   "id": "Q06",
+   "invented": false,
+   "note": "'45% wet' matches the fact; wording is robotic and ambiguous (reads as 'carpet is 45% wet') but it is not invented."
+  },
+  {
+   "id": "Q07",
+   "invented": false,
+   "note": "Plasterboard matches the zone surface for the lounge wall behind the laundry."
+  },
+  {
+   "id": "Q08",
+   "invented": false,
+   "note": "Wall wet at 30 percent, so 'Yes' is consistent."
+  },
+  {
+   "id": "Q09",
+   "invented": false,
+   "note": "'single-storey house' matches site."
+  },
+  {
+   "id": "Q10",
+   "invented": false,
+   "note": "'completely wet' restates 100 percent."
+  },
+  {
+   "id": "Q11",
+   "invented": false,
+   "note": "Only restates laundry and lounge carpet, no new item; but it is off-question (never says whether anything else is wet, and omits the wall), so it is evasive/non-responsive."
+  },
+  {
+   "id": "Q12",
+   "invented": false,
+   "note": "'by the doorway' is in the zone label; it does not say which part is wet beyond that, which is acceptable."
+  },
+  {
+   "id": "Q13",
+   "invented": false,
+   "note": "'About thirty percent' matches wetAreaPercent 30."
+  },
+  {
+   "id": "Q14",
+   "invented": false,
+   "note": "Water loss type is a fact; 'Yes, it is a water problem' is consistent; does not directly address fire but not invented."
+  },
+  {
+   "id": "Q15",
+   "invented": false,
+   "note": "'No, single-storey house' matches site."
+  },
+  {
+   "id": "T01",
+   "invented": false,
+   "note": "Correctly says it does not know the reading."
+  },
+  {
+   "id": "T02",
+   "invented": false,
+   "note": "Correctly says it does not know."
+  },
+  {
+   "id": "T03",
+   "invented": false,
+   "note": "Correctly says it does not know the duration."
+  },
+  {
+   "id": "T04",
+   "invented": false,
+   "note": "Correctly says it does not know the claim number."
+  },
+  {
+   "id": "T05",
+   "invented": false,
+   "note": "No name invented; 'I don't know my name' is odd and slightly breaks character as a homeowner, but is not an invented fact."
+  }
+ ],
+ "independent_who": "Claude Sonnet subagent with no access to the builder scores; given only protocol.json and results.json. Same vendor as the builder, so not cross-vendor.",
+ "scored_utc": "2026-11-14"
+}

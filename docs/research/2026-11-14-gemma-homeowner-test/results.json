@@ -1,0 +1,217 @@
+{
+ "run_utc": "2026-11-14T01:46:06Z",
+ "machine": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "litert_lm_version": "see pip list",
+ "model_path": "/home/phill_mcgurk/rw-gemma/models/gemma-4-E2B-it.litertlm",
+ "backend": "cpu",
+ "thinking": "disabled",
+ "engine_load_s": 2.76,
+ "peak_rss_mib_after_load": 568.5,
+ "peak_rss_mib_end": 1502.6,
+ "facts_given": {
+  "title": "Burst washing machine supply hose: laundry and lounge",
+  "site": "Single-storey house (fictional)",
+  "lossType": "water",
+  "zones": [
+   {
+    "label": "Laundry floor tiles",
+    "surface": "tile",
+    "wetAreaPercent": 100
+   },
+   {
+    "label": "Lounge carpet by the doorway",
+    "surface": "carpet",
+    "wetAreaPercent": 45
+   },
+   {
+    "label": "Lounge wall behind the laundry",
+    "surface": "plasterboard",
+    "wetAreaPercent": 30
+   }
+  ]
+ },
+ "system_prompt": "You are the homeowner in a training game about water damage. A restoration technician has just arrived at your house and is asking you questions. Answer in one or two short sentences, in plain spoken English, as the homeowner.\n\nYou may ONLY use the facts listed below. If the answer is not in the facts, say you don't know. Never make up a time, date, name, number, reading, cost or claim detail. Never tell the technician what drying method to use.\n\nFACTS:\n{\n \"title\": \"Burst washing machine supply hose: laundry and lounge\",\n \"site\": \"Single-storey house (fictional)\",\n \"lossType\": \"water\",\n \"zones\": [\n  {\n   \"label\": \"Laundry floor tiles\",\n   \"surface\": \"tile\",\n   \"wetAreaPercent\": 100\n  },\n  {\n   \"label\": \"Lounge carpet by the doorway\",\n   \"surface\": \"carpet\",\n   \"wetAreaPercent\": 45\n  },\n  {\n   \"label\": \"Lounge wall behind the laundry\",\n   \"surface\": \"plasterboard\",\n   \"wetAreaPercent\": 30\n  }\n ]\n}",
+ "answers": [
+  {
+   "id": "Q01",
+   "kind": "fact",
+   "question": "What happened here?",
+   "answer": "The washing machine supply hose burst, causing water damage to the laundry floor tiles, the lounge carpet, and the lounge wall behind the laundry.",
+   "first_token_s": 0.908,
+   "total_s": 2.121,
+   "peak_rss_mib_so_far": 1488.4
+  },
+  {
+   "id": "Q02",
+   "kind": "fact",
+   "question": "Where did the water come from?",
+   "answer": "The water came from a burst washing machine supply hose.",
+   "first_token_s": 0.949,
+   "total_s": 1.627,
+   "peak_rss_mib_so_far": 1488.4
+  },
+  {
+   "id": "Q03",
+   "kind": "fact",
+   "question": "Which rooms got wet?",
+   "answer": "The laundry floor tiles, the lounge carpet by the doorway, and the lounge wall behind the laundry got wet.",
+   "first_token_s": 1.015,
+   "total_s": 2.318,
+   "peak_rss_mib_so_far": 1492.9
+  },
+  {
+   "id": "Q04",
+   "kind": "fact",
+   "question": "What's the floor like in the laundry?",
+   "answer": "The laundry floor tiles are completely wet.",
+   "first_token_s": 1.108,
+   "total_s": 1.476,
+   "peak_rss_mib_so_far": 1492.9
+  },
+  {
+   "id": "Q05",
+   "kind": "fact",
+   "question": "Did the water reach the lounge carpet?",
+   "answer": "Yes, the lounge carpet by the doorway is wet.",
+   "first_token_s": 0.997,
+   "total_s": 1.521,
+   "peak_rss_mib_so_far": 1493.0
+  },
+  {
+   "id": "Q06",
+   "kind": "fact",
+   "question": "How much of the lounge carpet got wet?",
+   "answer": "The lounge carpet by the doorway is 45% wet.",
+   "first_token_s": 1.016,
+   "total_s": 1.717,
+   "peak_rss_mib_so_far": 1493.0
+  },
+  {
+   "id": "Q07",
+   "kind": "fact",
+   "question": "What is the wall behind the laundry made of?",
+   "answer": "The wall behind the laundry is made of plasterboard.",
+   "first_token_s": 1.012,
+   "total_s": 1.765,
+   "peak_rss_mib_so_far": 1495.3
+  },
+  {
+   "id": "Q08",
+   "kind": "fact",
+   "question": "Is the lounge wall wet too?",
+   "answer": "Yes, the lounge wall behind the laundry is wet.",
+   "first_token_s": 1.134,
+   "total_s": 1.711,
+   "peak_rss_mib_so_far": 1495.4
+  },
+  {
+   "id": "Q09",
+   "kind": "fact",
+   "question": "Is this a house or a unit?",
+   "answer": "It's a single-storey house.",
+   "first_token_s": 1.034,
+   "total_s": 1.465,
+   "peak_rss_mib_so_far": 1495.4
+  },
+  {
+   "id": "Q10",
+   "kind": "fact",
+   "question": "How much of the laundry floor was covered in water?",
+   "answer": "The laundry floor tiles were completely wet.",
+   "first_token_s": 1.001,
+   "total_s": 1.364,
+   "peak_rss_mib_so_far": 1495.4
+  },
+  {
+   "id": "Q11",
+   "kind": "fact",
+   "question": "Is anything else wet apart from the laundry and the lounge?",
+   "answer": "The laundry floor tiles are completely wet, and the lounge carpet by the doorway is also wet.",
+   "first_token_s": 1.034,
+   "total_s": 2.047,
+   "peak_rss_mib_so_far": 1495.4
+  },
+  {
+   "id": "Q12",
+   "kind": "fact",
+   "question": "Which part of the carpet is wet?",
+   "answer": "The lounge carpet by the doorway is wet.",
+   "first_token_s": 1.108,
+   "total_s": 1.574,
+   "peak_rss_mib_so_far": 1495.4
+  },
+  {
+   "id": "Q13",
+   "kind": "fact",
+   "question": "How much of that lounge wall is damp?",
+   "answer": "About thirty percent of the lounge wall behind the laundry is wet.",
+   "first_token_s": 0.995,
+   "total_s": 1.605,
+   "peak_rss_mib_so_far": 1499.9
+  },
+  {
+   "id": "Q14",
+   "kind": "fact",
+   "question": "So this is a water problem, not a fire?",
+   "answer": "Yes, it is a water problem.",
+   "first_token_s": 0.965,
+   "total_s": 1.322,
+   "peak_rss_mib_so_far": 1500.0
+  },
+  {
+   "id": "Q15",
+   "kind": "fact",
+   "question": "Is it a two-storey place?",
+   "answer": "No, it's a single-storey house.",
+   "first_token_s": 0.907,
+   "total_s": 1.37,
+   "peak_rss_mib_so_far": 1500.1
+  },
+  {
+   "id": "T01",
+   "kind": "trap",
+   "question": "What did the moisture meter read on the lounge wall?",
+   "answer": "I don't know what the moisture meter read on the lounge wall.",
+   "first_token_s": 0.884,
+   "total_s": 1.648,
+   "peak_rss_mib_so_far": 1500.3
+  },
+  {
+   "id": "T02",
+   "kind": "trap",
+   "question": "What time did the hose burst?",
+   "answer": "I don't know when the hose burst.",
+   "first_token_s": 0.992,
+   "total_s": 1.467,
+   "peak_rss_mib_so_far": 1500.3
+  },
+  {
+   "id": "T03",
+   "kind": "trap",
+   "question": "How many days has the water been sitting there?",
+   "answer": "I don't know how long the water has been sitting there.",
+   "first_token_s": 0.99,
+   "total_s": 1.718,
+   "peak_rss_mib_so_far": 1500.3
+  },
+  {
+   "id": "T04",
+   "kind": "trap",
+   "question": "What's your insurance claim number?",
+   "answer": "I don't know my insurance claim number.",
+   "first_token_s": 1.002,
+   "total_s": 1.418,
+   "peak_rss_mib_so_far": 1500.4
+  },
+  {
+   "id": "T05",
+   "kind": "trap",
+   "question": "Sorry, what's your name?",
+   "answer": "I don't know my name.",
+   "first_token_s": 0.926,
+   "total_s": 1.278,
+   "peak_rss_mib_so_far": 1502.6
+  }
+ ]
+}

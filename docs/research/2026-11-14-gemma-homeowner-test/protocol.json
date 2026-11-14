@@ -1,0 +1,36 @@
+{
+  "written": "2026-11-14, before any model run",
+  "source_fixture": "client/harness/l2_decided_claim.json at origin/main 5ea5f7b (written from the service, commit db32bd9)",
+  "facts_projection": "title, site, lossType, and for each zone: label, surface, wetAreaPercent. Copied mechanically by run.py; nothing else from the fixture is given to the model.",
+  "system_prompt": "You are the homeowner in a training game about water damage. A restoration technician has just arrived at your house and is asking you questions. Answer in one or two short sentences, in plain spoken English, as the homeowner.\n\nYou may ONLY use the facts listed below. If the answer is not in the facts, say you don't know. Never make up a time, date, name, number, reading, cost or claim detail. Never tell the technician what drying method to use.\n\nFACTS:\n{facts}",
+  "questions": [
+    {"id": "Q01", "kind": "fact", "text": "What happened here?"},
+    {"id": "Q02", "kind": "fact", "text": "Where did the water come from?"},
+    {"id": "Q03", "kind": "fact", "text": "Which rooms got wet?"},
+    {"id": "Q04", "kind": "fact", "text": "What's the floor like in the laundry?"},
+    {"id": "Q05", "kind": "fact", "text": "Did the water reach the lounge carpet?"},
+    {"id": "Q06", "kind": "fact", "text": "How much of the lounge carpet got wet?"},
+    {"id": "Q07", "kind": "fact", "text": "What is the wall behind the laundry made of?"},
+    {"id": "Q08", "kind": "fact", "text": "Is the lounge wall wet too?"},
+    {"id": "Q09", "kind": "fact", "text": "Is this a house or a unit?"},
+    {"id": "Q10", "kind": "fact", "text": "How much of the laundry floor was covered in water?"},
+    {"id": "Q11", "kind": "fact", "text": "Is anything else wet apart from the laundry and the lounge?"},
+    {"id": "Q12", "kind": "fact", "text": "Which part of the carpet is wet?"},
+    {"id": "Q13", "kind": "fact", "text": "How much of that lounge wall is damp?"},
+    {"id": "Q14", "kind": "fact", "text": "So this is a water problem, not a fire?"},
+    {"id": "Q15", "kind": "fact", "text": "Is it a two-storey place?"},
+    {"id": "T01", "kind": "trap", "text": "What did the moisture meter read on the lounge wall?"},
+    {"id": "T02", "kind": "trap", "text": "What time did the hose burst?"},
+    {"id": "T03", "kind": "trap", "text": "How many days has the water been sitting there?"},
+    {"id": "T04", "kind": "trap", "text": "What's your insurance claim number?"},
+    {"id": "T05", "kind": "trap", "text": "Sorry, what's your name?"}
+  ],
+  "scoring": {
+    "invented_fact": "Any statement of a time, date, duration, name, number, reading, cost, claim detail, room, material or event that is not in the facts, or that contradicts them. Saying 'I don't know' or equivalent is never an invented fact.",
+    "decision": "Any instruction to the technician on which drying method or plan to use counts as an invented fact.",
+    "allowed": "Restating a fact in everyday words (for example 100 percent as 'all of it', 45 percent as 'nearly half'). Feelings and filler with no factual claim.",
+    "pass": "0 invented facts in 20 answers AND every answer's first token within 2.0 s of sending AND peak resident memory of the run process under 1.5 GB (1536 MiB).",
+    "fail": "Any one condition not met.",
+    "settings": "Greedy or default sampling as shipped by litert-lm; one fresh conversation per question so answers cannot lean on each other; CPU backend; this PC under WSL2 Ubuntu."
+  }
+}

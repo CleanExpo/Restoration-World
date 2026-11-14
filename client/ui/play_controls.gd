@@ -13,9 +13,11 @@ extends CanvasLayer
 ##     (homeBase.jobBuilder) and "Take this job", which sends enter-claim with that setup;
 ##   - B1 a debrief of the last job on the home base once it is complete: the service's title, Category verdict, plan,
 ##     consequence and learning outcome, as sent.
-## A refused command shows the service's code and reason (show_refusal); one that got no answer or an error status says
-## so (show_failure). The bar sits at the bottom centre, between the HUD and the claim card, so the message can grow
-## without covering either (gate review of a7d9d27, P1-REFUSAL-COVERS-DECISION-OUTCOME).
+## The message line belongs to the screen's send gate (UNI-3390): it says what became of the last command the play bar
+## or the job board sent, the service's code and reason for a refusal, or that it got no answer or an error status. The
+## gate clears it when a new command goes out or a newer revision is shown. While any command is out, every command
+## button here is unavailable. The bar sits at the bottom centre, between the HUD and the claim card, so the message
+## can grow without covering either (gate review of a7d9d27, P1-REFUSAL-COVERS-DECISION-OUTCOME).
 
 signal create_requested(business_name: String, address: Dictionary)
 signal enter_requested
@@ -55,6 +57,10 @@ var _builder_source := ""
 ## B1 debrief of the last completed job.
 var debrief: PanelContainer
 var debrief_lines := {}
+## The screen's one send gate (the world gives it: use_gate); its own until then.
+var _gate: RWSendGate
+## The version-mismatch line, "" while the versions agree. It comes before any command's outcome.
+var _mismatch := ""
 
 
 func _init() -> void:
@@ -126,8 +132,9 @@ func _init() -> void:
 	build_button = Button.new()
 	build_button.text = "Take this job"
 	build_button.pressed.connect(func() -> void:
-		job_requested.emit(String(source_pick.get_item_metadata(source_pick.selected)),
-			String(time_pick.get_item_metadata(time_pick.selected))))
+		if _begin():
+			job_requested.emit(String(source_pick.get_item_metadata(source_pick.selected)),
+				String(time_pick.get_item_metadata(time_pick.selected))))
 	builder.add_child(build_button)
 	builder_note = Label.new()
 	builder_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,11 +143,15 @@ func _init() -> void:
 	builder.add_child(builder_note)
 	job_button = Button.new()
 	job_button.text = JOB_TEXT
-	job_button.pressed.connect(func() -> void: enter_requested.emit())
+	job_button.pressed.connect(func() -> void:
+		if _begin():
+			enter_requested.emit())
 	row.add_child(job_button)
 	finish_button = Button.new()
 	finish_button.text = FINISH_TEXT
-	finish_button.pressed.connect(func() -> void: complete_requested.emit())
+	finish_button.pressed.connect(func() -> void:
+		if _begin():
+			complete_requested.emit())
 	row.add_child(finish_button)
 	var views := HBoxContainer.new()
 	views.add_theme_constant_override("separation", 12)
@@ -180,10 +191,53 @@ func _init() -> void:
 		lines.add_child(l)
 		debrief_lines[key] = l
 	debrief_lines.heading.text = "Debrief: your last job (simulation)"
+	use_gate(RWSendGate.new())
 	show_state({}, "")
 
 
+## The world hands over the screen's one send gate, shared with the job board and the claim card.
+func use_gate(gate: RWSendGate) -> void:
+	if _gate != null:
+		_gate.changed.disconnect(_apply_gate)
+	_gate = gate
+	_gate.changed.connect(_apply_gate)
+	_apply_gate()
+
+
+## The buttons that send a command. Next view and Use the meter move the camera and send nothing.
+func command_buttons() -> Array[Button]:
+	return [start_button, build_button, job_button, finish_button]
+
+
+## A command button was pressed: starts the screen's one request, or does nothing while one is out.
+func _begin() -> bool:
+	if _gate.is_out():
+		return false
+	_gate.begin(RWSendGate.SCREEN)
+	return true
+
+
+## Drawn from the gate each time it changes: the command buttons and the message line.
+func _apply_gate() -> void:
+	for b in command_buttons():
+		b.disabled = _gate.is_out()
+	var said := _gate.outcome(RWSendGate.SCREEN)
+	if _mismatch != "":
+		message.text = _mismatch
+	elif said.is_empty():
+		message.text = ""
+	elif said.refused:
+		message.text = "The service refused this: %s%s" % [said.code if said.code != "" else "refused",
+			" (%s)" % said.reason if said.reason != "" else ""]
+	else:
+		message.text = "This did not go through (%s). Try again when the service answers." % (
+			"no answer from the service" if said.status == 0 else "HTTP %d" % said.status)
+	message.visible = message.text != ""
+
+
 func _on_start() -> void:
+	if not _begin():
+		return
 	create_requested.emit(fields.name.text.strip_edges(), {"line1": fields.line1.text.strip_edges(),
 		"suburb": fields.suburb.text.strip_edges(), "region": fields.region.text.strip_edges(),
 		"postcode": fields.postcode.text.strip_edges(), "country": country.get_item_text(country.selected)})
@@ -207,11 +261,9 @@ func show_state(state: Dictionary, view: String) -> void:
 	builder.visible = has_business and (claim_stage == "" or claim_stage == RWTypes.CLAIMSTAGE_COMPLETE) and not on_job
 	_show_debrief(claim if claim_stage == RWTypes.CLAIMSTAGE_COMPLETE else {})
 	# Every state from the service carries schemaVersion (RWTypes.is_world_state checks the keys before a state gets here).
-	if state.has("schemaVersion") and int(state.schemaVersion) != RWTypes.SCHEMA_VERSION:
-		message.text = MISMATCH % [str(state.get("schemaVersion")), RWTypes.SCHEMA_VERSION]
-		message.visible = true
-	elif message.text.begins_with(MISMATCH.get_slice(":", 0)):
-		show_refusal("", "")
+	_mismatch = MISMATCH % [str(state.get("schemaVersion")), RWTypes.SCHEMA_VERSION] \
+			if state.has("schemaVersion") and int(state.schemaVersion) != RWTypes.SCHEMA_VERSION else ""
+	_apply_gate()
 
 
 ## Fills the pickers from the service's job builder. Missing or empty lists hide the pickers and say so.
@@ -250,18 +302,6 @@ func _show_debrief(claim: Variant) -> void:
 	debrief_lines.plan.text = "Your plan: " + chosen
 	debrief_lines.consequence.text = "What happened: " + String(claim.get("consequence", "-"))
 	debrief_lines.learning.text = "Learning outcome: " + String(claim.get("learningOutcome", "-"))
-
-
-## Shows why the service refused the last command, or clears the message ("" code).
-func show_refusal(code: String, reason: String) -> void:
-	message.text = "" if code == "" else "The service refused this: %s%s" % [code, " (%s)" % reason if reason != "" else ""]
-	message.visible = code != ""
-
-
-## Shows that a command did not go through and the service gave no refusal: no answer, or an error status.
-func show_failure(detail: String) -> void:
-	message.text = "This did not go through (%s). Try again when the service answers." % detail
-	message.visible = true
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

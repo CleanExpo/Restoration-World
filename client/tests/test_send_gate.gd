@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
-## The send gate: one owner for "which request from a widget is out" (Codex review of 83e2f21, P1: an older failed
-## reply unlocked a newer job-board request). An answer applies only to the request that asked for it, on the job board
-## and on the claim card, and only the named senders reach the service client.
+## The send gate: one owner for "which command is out" on a screen (Codex review of 83e2f21, P1: an older failed reply
+## unlocked a newer job-board request; UNI-3390: one gate for the play bar, the job board and the claim card). An answer
+## applies only to the request that asked for it, no second command goes out while one is out, the gate owns what
+## became of the last command, and only the named senders reach the service client.
 
 const A1 := "res://harness/a1_library_job.json"
 const B1 := preload("res://tests/test_b1_job.gd")
@@ -9,6 +10,21 @@ const NO_ANSWER := {"ok": false, "status": 0}
 
 var _size_before: Vector2i
 var _a1: Dictionary
+
+
+## Stands in for the world's service client: records each command and answers it with `reply` when `released` fires.
+class Held extends RWServiceClient:
+	signal released
+	var sent: Array = []
+	var reply: Dictionary = {"status": 0, "ok": false, "body": null}
+
+	func send(command: Dictionary, _as_actor: Variant = null) -> Dictionary:
+		sent.append(command)
+		await released
+		return reply
+
+	func refresh() -> Dictionary:
+		return {}
 
 
 func before_test() -> void:
@@ -112,8 +128,8 @@ func test_an_older_failed_reply_does_not_unlock_a_newer_call_on_the_claim_card()
 	panel.category_called.connect(func(c: int) -> void: calls.append(c))
 	panel.call_buttons()[1].pressed.emit()
 	var older := panel.sent_token()
-	# A newer state is drawn and the person calls again before the first answer arrives.
-	panel.state_moved()
+	# A newer revision is drawn and the person calls again before the first answer arrives.
+	panel.revision_shown(2)
 	panel.call_buttons()[2].pressed.emit()
 	var newer := panel.sent_token()
 	assert_array(calls).is_equal([2, 3])
@@ -137,7 +153,7 @@ func test_a_reply_after_the_screen_moved_on_is_not_shown_on_the_claim_card() -> 
 	var token := panel.sent_token()
 	assert_bool(panel.call_buttons()[0].disabled).is_true()
 	# A newer revision is on screen before the answer arrives: the answer describes a screen no longer shown.
-	panel.state_moved()
+	panel.revision_shown(2)
 	assert_bool(panel.call_buttons()[0].disabled).override_failure_message("the call stayed locked after the screen moved on").is_false()
 	panel.show_send_result(token, NO_ANSWER)
 	assert_str(panel._notice.text).override_failure_message("a reply for an older screen was shown").is_empty()
@@ -160,7 +176,7 @@ func test_a_refusal_notice_does_not_survive_a_newer_claim_state() -> void:
 	# Nor does a newer revision that leaves the claim as it was.
 	panel.show_claim(B1.built(B1.VERDICT))
 	panel.show_send_result(panel.request_token(), {"ok": false, "status": 503})
-	panel.state_moved()
+	panel.revision_shown(2)
 	assert_str(panel._notice.text).override_failure_message("a notice survived a newer revision").is_empty()
 	# And a new request clears the notice of the one before it.
 	panel.show_send_result(panel.request_token(), {"ok": false, "status": 503})
@@ -195,3 +211,152 @@ func test_a_second_plan_cannot_be_chosen_while_the_first_is_out() -> void:
 	panel._on_row_input(click, rows[1].id)
 	assert_array(chosen).is_equal([rows[0].id, rows[1].id])
 	panel.free()
+
+
+func test_the_gate_owns_what_became_of_the_last_command() -> void:
+	var g := RWSendGate.new()
+	g.shown(3)
+	var token := g.take(RWSendGate.SCREEN)
+	assert_int(token).is_not_equal(0)
+	assert_int(g.take(RWSendGate.SCREEN)).override_failure_message("one request could be sent twice").is_equal(0)
+	assert_int(g.take(RWSendGate.CARD)).override_failure_message("another widget could send while one was out").is_equal(0)
+	# The service took it: it stays out until the screen shows the state the service made of it.
+	g.end(token, {"ok": true, "status": 200, "body": {"ok": true}})
+	assert_bool(g.is_out()).override_failure_message("a taken command was over before its state was shown").is_true()
+	g.shown(3)
+	assert_bool(g.is_out()).override_failure_message("a repeat of the same revision ended the request").is_true()
+	g.shown(4)
+	assert_bool(g.is_out()).is_false()
+	# The service refused the next one: it is over, and the outcome is the asker's to show.
+	token = g.take(RWSendGate.SCREEN)
+	g.end(token, {"ok": false, "status": 409, "body": {"ok": false, "code": "stale-revision", "reason": "expected-4"}})
+	assert_bool(g.is_out()).is_false()
+	assert_str(g.outcome(RWSendGate.SCREEN).get("code", "")).is_equal("stale-revision")
+	assert_str(g.outcome(RWSendGate.SCREEN).get("reason", "")).is_equal("expected-4")
+	assert_bool(g.outcome(RWSendGate.SCREEN).get("refused", false)).is_true()
+	assert_dict(g.outcome(RWSendGate.CARD)).override_failure_message("the card was told about the play bar's command").is_empty()
+	g.shown(4)
+	assert_dict(g.outcome(RWSendGate.SCREEN)).override_failure_message("a repeat of the same revision cleared the outcome").is_not_empty()
+	g.shown(5)
+	assert_dict(g.outcome(RWSendGate.SCREEN)).override_failure_message("an outcome outlived its screen").is_empty()
+	# A press begins the request and the sender takes that same request, once.
+	var pressed := g.begin(RWSendGate.CARD)
+	assert_int(g.take(RWSendGate.CARD)).is_equal(pressed)
+	assert_int(g.take(RWSendGate.CARD)).is_equal(0)
+	# An answer to an older request changes nothing.
+	g.shown(6)
+	var newer := g.begin(RWSendGate.SCREEN)
+	g.end(pressed, NO_ANSWER)
+	assert_bool(g.is_current(newer)).override_failure_message("an older answer ended a newer request").is_true()
+	assert_dict(g.outcome(RWSendGate.CARD)).override_failure_message("an older answer wrote an outcome").is_empty()
+	g.end(newer, NO_ANSWER)
+	assert_int(g.outcome(RWSendGate.SCREEN).get("status", -1)).is_equal(0)
+	assert_bool(g.outcome(RWSendGate.SCREEN).get("refused", true)).is_false()
+
+
+func test_two_widgets_at_one_revision_send_one_command() -> void:
+	# UNI-3390: the play bar and the job board are on screen together at one revision, and the claim card shares the
+	# screen's gate. With a gate each, a command from each went out before either answer.
+	var gate := RWSendGate.new()
+	var play := RWPlayControls.new()
+	add_child(play)
+	play.use_gate(gate)
+	var board := RWJobBoard.new()
+	add_child(board)
+	board.use_gate(gate)
+	var panel := RWClaimPanel.new()
+	add_child(panel)
+	panel.use_gate(gate)
+	gate.shown(1)
+	play.show_state(_state(null), "wide")
+	board.show_state(_state(null))
+	panel.show_claim(B1.built())
+	await await_idle_frame()
+	var sent := []
+	play.enter_requested.connect(func() -> void: sent.append("play"))
+	board.start_requested.connect(func(_scenario: String, _house: String) -> void: sent.append("board"))
+	panel.category_called.connect(func(_category: int) -> void: sent.append("card"))
+	var buttons: Array[Button] = []
+	buttons.append_array(play.command_buttons())
+	buttons.append_array(board.command_buttons())
+	buttons.append_array(panel.call_buttons())
+	var first: Array[Button] = [play.job_button, board.start_button, panel.call_buttons()[0]]
+	for b in first:
+		assert_bool(b.disabled).override_failure_message("%s is unavailable with nothing out" % b.text).is_false()
+	board.start_button.pressed.emit()
+	assert_array(sent).is_equal(["board"])
+	for b in buttons:
+		assert_bool(b.disabled).override_failure_message("%s is available while a command is out" % b.text).is_true()
+	assert_bool(panel.takes_choice()).is_false()
+	play.job_button.pressed.emit()
+	panel.call_buttons()[0].pressed.emit()
+	board.start_button.pressed.emit()
+	assert_array(sent).override_failure_message("a second command went out at the same revision: %s" % [sent]).is_equal(["board"])
+	# The same revision drawn again by a poll reopens nothing.
+	gate.shown(1)
+	play.show_state(_state(null), "wide")
+	board.show_state(_state(null))
+	assert_bool(play.job_button.disabled).override_failure_message("a repeat of the same state reopened the play bar").is_true()
+	# No answer: the request is over, every control is back, and the play bar's line says what became of it.
+	gate.end(gate.active(), NO_ANSWER)
+	for b in first:
+		assert_bool(b.disabled).override_failure_message("%s stayed unavailable after the answer" % b.text).is_false()
+	assert_str(play.message.text).contains("no answer from the service")
+	assert_bool(play.message.visible).is_true()
+	assert_str(panel._notice.text).override_failure_message("the card's notice spoke for the board's command").is_empty()
+	# The other way round: a play-bar command locks the board and the card, and a new revision ends it and its message.
+	play.job_button.pressed.emit()
+	assert_array(sent).is_equal(["board", "play"])
+	assert_str(play.message.text).override_failure_message("a new command kept the old message").is_empty()
+	board.start_button.pressed.emit()
+	panel.call_buttons()[1].pressed.emit()
+	assert_array(sent).is_equal(["board", "play"])
+	assert_bool(board.start_button.disabled and panel.call_buttons()[0].disabled).is_true()
+	gate.shown(2)
+	for b in first:
+		assert_bool(b.disabled).override_failure_message("%s stayed unavailable after a new revision" % b.text).is_false()
+	# A card command locks the play bar and the board, and its failure is said on the card, not on the play bar.
+	panel.call_buttons()[1].pressed.emit()
+	assert_array(sent).is_equal(["board", "play", "card"])
+	assert_bool(play.job_button.disabled and board.start_button.disabled).is_true()
+	gate.end(gate.active(), {"ok": false, "status": 503})
+	assert_str(panel._notice.text).contains("did not reach the service (HTTP 503)")
+	assert_str(play.message.text).override_failure_message("the play bar spoke for the card's command").is_empty()
+	play.free()
+	board.free()
+	panel.free()
+
+
+func test_the_world_gives_every_widget_its_one_gate_and_sends_one_command() -> void:
+	var world := (load("res://levels/world/world.tscn") as PackedScene).instantiate() as RWWorld
+	add_child(world)
+	for held in [world._play._gate, world._board._gate, world._site._panel._gate]:
+		assert_bool(is_same(held, world._gate)).override_failure_message("a widget holds a send gate of its own").is_true()
+	var rec := Held.new()
+	world._client = rec
+	world.add_child(rec)
+	rec.state_changed.connect(world._on_state)
+	rec._accept(_state(null))
+	await await_idle_frame()
+	# The board's Start goes out and is held. Nothing else is sent at this revision: not by the play bar's button, not by
+	# the world's sender called directly, not by the claim site's senders.
+	world._board.start_button.pressed.emit()
+	world._play.job_button.pressed.emit()
+	assert_int(rec.sent.size()).override_failure_message("two commands went out at one revision: %s" % [rec.sent]).is_equal(1)
+	assert_str(String(rec.sent[0].get("id")) if not rec.sent.is_empty() else "").is_equal("ui-start-1")
+	assert_bool(world._play.job_button.disabled).is_true()
+	assert_dict(await world.send_play(RWTypes.enter_claim("ui-enter-1", 1))).is_equal(RWSendGate.NOT_SENT)
+	assert_dict(await world._site.choose(RWTypes.OPTIONID_DRY_IN_PLACE)).is_equal(RWSendGate.NOT_SENT)
+	assert_dict(await world._site.call_category(2)).is_equal(RWSendGate.NOT_SENT)
+	assert_int(rec.sent.size()).is_equal(1)
+	# No answer: the play bar's line says so, and the screen takes a command again.
+	rec.released.emit()
+	await await_idle_frame()
+	assert_str(world._play.message.text).contains("no answer from the service")
+	assert_bool(world._play.job_button.disabled or world._board.start_button.disabled).is_false()
+	world._play.job_button.pressed.emit()
+	assert_int(rec.sent.size()).is_equal(2)
+	rec.released.emit()
+	# The awaited send resumes inside the signal; free the world after the emission ends (see test_l2_claim).
+	await await_idle_frame()
+	world.free()

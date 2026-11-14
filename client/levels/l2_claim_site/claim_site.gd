@@ -194,6 +194,11 @@ func set_link_ok(ok: bool) -> void:
 	_panel.set_link_ok(ok)
 
 
+## The world hands over the screen's one send gate (UNI-3390); the decision card uses it.
+func use_gate(gate: RWSendGate) -> void:
+	_panel.use_gate(gate)
+
+
 ## Builds the house and one label per zone. Deterministic; needs no scene tree or service. Every piece starts dry.
 static func build_world() -> Node3D:
 	var world := Node3D.new()
@@ -494,6 +499,8 @@ func refresh() -> Dictionary:
 ## A choice the service does not take is said on the card (release review of 044fa91, P1-FAILED-CLAIM-DECISION-SILENT).
 func choose(option_id: String) -> Dictionary:
 	var token := _panel.request_token()
+	if token == 0:
+		return RWSendGate.NOT_SENT
 	var r: Dictionary = await _client.send(decision_command(option_id, _shown_revision))
 	_panel.show_send_result(token, r)
 	return r
@@ -507,6 +514,8 @@ static func decision_command(option_id: String, revision: int) -> Dictionary:
 ## B1: a person called the water's Category on a built job. The service judges the call; the card shows its verdict.
 func call_category(category: int) -> Dictionary:
 	var token := _panel.request_token()
+	if token == 0:
+		return RWSendGate.NOT_SENT
 	var r: Dictionary = await _client.send(RWTypes.call_category("ui-call-%d-%d" % [_shown_revision, category], _shown_revision, category))
 	_panel.show_send_result(token, r)
 	return r
@@ -514,8 +523,7 @@ func call_category(category: int) -> Dictionary:
 
 func _show(state: Dictionary) -> void:
 	var revision := int(state.get("revision", 0))
-	if revision != _shown_revision:
-		_panel.state_moved()
+	_panel.revision_shown(revision)
 	_shown_revision = revision
 	_hud.show_state(state)
 	var claim: Variant = state.get("claim")

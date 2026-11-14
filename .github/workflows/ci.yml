@@ -47,16 +47,17 @@ jobs:
         run: '"$GODOT" --headless --path client --script res://harness/look_audit.gd -- --control'
 
       # The home base's own _ready under each renderer, compared exactly with its render profile and with a committed
-      # dump of the whole scene tree's stored state (docs/PLAN.md); --control plants faults that must each fail.
+      # dump of every readable value (scene tree, resources, singletons, settings; docs/PLAN.md); --control plants faults
+      # that must each fail. --rw-service=offline: keeps the start-up off the network, so the dump is the same everywhere.
       - name: Render profile on the live home base (Forward+)
-        run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control'
+        run: '"$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control --rw-service=offline:'
 
       - name: Render profile on the live home base (Mobile renderer)
-        run: '"$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control'
+        run: '"$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control --rw-service=offline:'
 
       # The live check must refuse a renderer that is not the profile's own: Compatibility must not pass as mobile.
       - name: Render profile live check refuses the Compatibility renderer as mobile
-        run: 'set +e; "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile; test $? -eq 1'
+        run: 'set +e; "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile --rw-service=offline:; test $? -eq 1'
 
       - name: UI audit (buttons, decision card, play controls)
         run: '"$GODOT" --headless --path client --script res://harness/ui_audit.gd -- --control'

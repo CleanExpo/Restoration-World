@@ -1,9 +1,11 @@
 """Render-write guard for the game code (docs/PLAN.md, "Render profiles").
 
-harness/profile_live_check.gd compares RWRenderProfile.state_dump, every stored property of every node and resource in
-the running scene tree, with a committed snapshot. Godot also lets code change the render below those objects, where
-no dump can see it: calls straight to the RenderingServer or a RenderingDevice, project settings changed at run time,
-and in-place vertex buffer updates. This check refuses those in game code, so the dump stays the whole story.
+harness/profile_live_check.gd compares RWRenderState.state_dump (harness/render_state.gd), every readable property of
+every node, resource and engine singleton and every project setting, with a committed snapshot. Godot also lets code
+change the render where no property shows it: calls straight to the RenderingServer or a RenderingDevice, in-place
+vertex buffer updates, and custom drawing (a _draw function, draw_* calls, a resource drawn into a canvas item). This
+check refuses those in game code, so the dump stays the whole story. Project settings changed at run time are refused
+here too, although the dump now reads them.
 
 Scope: every .gd file under client/, except client/addons (the gdUnit4 test framework), client/tests and
 client/harness (checks and tools that never ship in a player build).
@@ -13,10 +15,12 @@ The rule is an allow-list, not a list of bad calls:
     assigned (RenderingServer.<name> = ...);
   - ProjectSettings only as ProjectSettings.<name> with <name> in PROJECT_SETTINGS_READS;
   - RenderingDevice, get_rendering_device, Engine.get_singleton (which hands out any server by its name) and the
-    ArrayMesh in-place updates (surface_update_vertex_region and the other two) may not appear at all.
+    ArrayMesh in-place updates (surface_update_vertex_region and the other two) may not appear at all;
+  - no custom drawing: no _draw, no draw_*( call, no .draw( call, no draw method named in a string, no
+    get_canvas_item (DRAW below).
 Comments are skipped; text inside strings is checked, so "RenderingServer" passed by name is refused too.
 
-Exit 0 pass, 1 fail. `--control` also runs in-memory planted samples (eight forbidden, four allowed) and fails unless
+Exit 0 pass, 1 fail. `--control` also runs in-memory planted samples (twelve forbidden, six allowed) and fails unless
 every forbidden one is refused and every allowed one passes.
 """
 import os
@@ -34,6 +38,11 @@ GATED = {"RenderingServer": RENDERING_SERVER_READS, "ProjectSettings": PROJECT_S
 FORBIDDEN = ["RenderingDevice", "get_rendering_device", "get_singleton", "surface_update_vertex_region",
              "surface_update_attribute_region", "surface_update_skin_region"]
 WORD = re.compile(r"\b(RenderingServer|ProjectSettings|" + "|".join(FORBIDDEN) + r")\b")
+# Custom drawing: a _draw function, a draw_* call (CanvasItem, Font, TextLine and the rest), a resource's draw() into a
+# canvas item, a draw method named in a string, and the canvas item handle those draw into. What they draw is held by
+# no property, so the state dump cannot see it. A property that merely starts with draw_ (StyleBoxFlat.draw_center) is
+# not a call and passes.
+DRAW = re.compile(r"\b_draw\b|\bdraw_[A-Za-z0-9_]+\s*\(|\.\s*draw\s*\(|[\"']_?draw_[A-Za-z0-9_]*[\"']|\bget_canvas_item\b")
 ACCESS = re.compile(r"\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)(\s*=(?!=))?")
 
 
@@ -89,6 +98,9 @@ def findings(src, label):
                 out.append("%s:%d: %s.%s is assigned" % (label, line, word, a.group(1)))
         else:
             out.append("%s:%d: %s is not allowed in game code" % (label, line, word))
+    for m in DRAW.finditer(code):
+        line = code.count("\n", 0, m.start()) + 1
+        out.append("%s:%d: custom drawing (%s) is not allowed in game code" % (label, line, m.group(0).strip()))
     return out
 
 
@@ -112,12 +124,18 @@ CONTROLS_FORBIDDEN = [
     ("a rendering device", "var rd := RenderingServer.create_local_rendering_device()\nvar d: RenderingDevice = rd\n"),
     ("a vertex buffer updated in place", "mesh.surface_update_vertex_region(0, 0, bytes)\n"),
     ("a server named in a string", 'var name := "RenderingServer"\n'),
+    ("a custom draw function (func _draw)", "func _draw() -> void:\n\tpass\n"),
+    ("a CanvasItem draw call (draw_rect)", "draw_rect(Rect2(0, 0, 10, 10), Color.RED)\n"),
+    ("a texture drawn into a canvas item", "tex.draw(get_canvas_item(), Vector2.ZERO)\n"),
+    ("a draw method called by name", 'call("draw_line", Vector2.ZERO, Vector2.ONE, Color.RED)\n'),
 ]
 CONTROLS_ALLOWED = [
     ("the renderer read", "var m := RenderingServer.get_current_rendering_method()\n"),
     ("a comment naming a write", "# RenderingServer.environment_set_fog is refused here\nvar x := 1\n"),
     ("a constant read", "z = clampi(z, RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)\n"),
     ("an allowed name compared", "if RenderingServer.render_loop_enabled == true:\n\tpass\n"),
+    ("a StyleBoxFlat property named draw_center", "s.draw_center = false\n"),
+    ("a function whose name only contains draw", "func _draws(sb: StyleBox) -> bool:\n\treturn may_draw_over(a, b)\n"),
 ]
 
 

@@ -1,23 +1,32 @@
 extends SceneTree
 ## The home base's own _ready applies the running renderer's render profile, exactly (docs/PLAN.md, "Render profiles").
 ## Run once per renderer, as CI does:
-##   <godot> --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control
-##   <godot> --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control
-## It starts the real home base scene in the tree (so its _ready runs), then checks three things:
+##   <godot> --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control --rw-service=offline:
+##   <godot> --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control --rw-service=offline:
+## --rw-service=offline: is required (exit 2 without it): every request the home base makes then fails before a socket
+## opens, so its start-up does not depend on the network (release review of a743387: in a sandbox with HTTP blocked the
+## dump differed). It starts the real home base scene in the tree (so its _ready runs), waits until the start-up has
+## finished (the opening camera move has arrived), then checks three things:
 ##   1. the engine runs the profile's own renderer: RenderingServer's method equals the profile's rendering_method,
 ##      exactly (release review of 0f47964, P1: a mapping of "anything but Forward+" let Compatibility pass as mobile);
 ##   2. RWRenderProfile.live_findings: what _ready attached against the profile's feature list;
-##   3. the full state: RWRenderProfile.state_dump of the whole running scene tree (the root window, the autoloads and
-##      the home base: every stored property of every node and of every resource they reach), byte for byte against the
-##      committed harness/expected/render_state_<profile>.txt. Nothing is picked, so a value the profile does not name
-##      fails too (release reviews of 0f47964, 9048b9a and 8b4ba47, P1: a nested environment, a hidden world, fog density
-##      and 3D scaling had each passed a hand-picked manifest).
+##   3. the full state: RWRenderState.state_dump (harness/render_state.gd), every readable property of every node in the
+##      whole running scene tree (the root window, the autoloads and the home base), of every resource they reach, of
+##      every engine singleton, and every project setting, byte for byte against the committed
+##      harness/expected/render_state_<profile>.txt. Nothing is picked and nothing is filtered by usage, so a value the
+##      profile does not name fails too (release reviews of 0f47964, 9048b9a and 8b4ba47, P1: a nested environment, a
+##      hidden world, fog density and 3D scaling had each passed a hand-picked manifest; a743387, P1: a value Godot does
+##      not save, the root viewport's global canvas transform, had passed a dump of saved values).
 ## --control then plants faults in the live tree, one at a time, and each must fail check 3 (and check 1 or 2 where
 ## named); the tree is restored after each, and the dump must match again at the end.
 ## --dump-to=<file> writes the live dump to that file (to review a new snapshot); it never writes the committed one.
 ## Exit 0 = pass, 1 = a check failed or a control was not caught, 2 = could not run.
 
 const HOME_SCENE := "res://levels/l1_home_base/home_base.tscn"
+## The service address the check requires: not http or https, so every request fails inside HTTPRequest.request before
+## a socket opens, the same way on every machine and in a sandbox without a network.
+const OFFLINE_SERVICE := "offline:"
+const START_LIMIT_MS := 20000
 
 
 func _initialize() -> void:
@@ -41,13 +50,22 @@ func _run() -> void:
 		quit(2)
 		return
 	var spec: Dictionary = RWRenderProfile.PROFILES[expect]
-	var want_path := RWRenderProfile.expected_state_path(expect)
+	var want_path := RWRenderState.expected_state_path(expect)
 	if not FileAccess.file_exists(want_path):
 		printerr("the expected state dump %s is missing" % want_path)
 		quit(2)
 		return
+	if load("res://core/boot.gd").user_arg("--rw-service=") != OFFLINE_SERVICE:
+		printerr("run with --rw-service=%s: the home base then makes no network call (its requests fail before any " % OFFLINE_SERVICE,
+			"socket opens), so the state it reaches does not depend on the network")
+		quit(2)
+		return
 	var want := FileAccess.get_file_as_string(want_path)
 	var home := (load(HOME_SCENE) as PackedScene).instantiate() as RWHomeBase
+	# The start-up ends when the opening tilt-and-zoom arrives (home_base.gd _ready: refresh, then show_view). Its
+	# camera_arrived is the first one; nothing else moves the camera before it.
+	var started := [false]
+	home.camera_arrived.connect(func() -> void: started[0] = true, CONNECT_ONE_SHOT)
 	root.add_child(home)
 	# The root joins the tree after _initialize returns; one frame later the home base is in it and its _ready has run.
 	await process_frame
@@ -55,11 +73,21 @@ func _run() -> void:
 		printerr("the home base did not enter the scene tree, so its _ready did not run")
 		quit(2)
 		return
+	var deadline := Time.get_ticks_msec() + START_LIMIT_MS
+	while not started[0]:
+		if Time.get_ticks_msec() > deadline:
+			printerr("the home base start-up (refresh, then the opening camera move) did not finish within %d ms" % START_LIMIT_MS)
+			quit(2)
+			return
+		await process_frame
+	# One more frame: a node freed during the frame that ended the start-up (the refresh timer's request) is gone by the
+	# start of the next, so the dump never sees a node on its way out.
+	await process_frame
 	var vp := home.get_viewport()
 	var renderer := RenderingServer.get_current_rendering_method()
 	if dump_to != "":
 		var f := FileAccess.open(dump_to, FileAccess.WRITE)
-		f.store_string(RWRenderProfile.state_dump(root, renderer))
+		f.store_string(RWRenderState.state_dump(root, renderer))
 		f.close()
 		print("live state dump written to ", dump_to)
 	var fails := _check(home, vp, renderer, spec, want, expect)
@@ -84,11 +112,11 @@ func _check(home: Node, vp: Viewport, renderer: String, spec: Dictionary, want: 
 	if renderer != String(spec["rendering_method"]):
 		out.append("%s: the engine runs renderer %s, the profile is for %s" % [label, renderer, spec["rendering_method"]])
 	out.append_array(RWRenderProfile.live_findings(RWRenderProfile.live_setup(home, vp), spec, RWHomeBase.roofed_rooms(), label))
-	var got := RWRenderProfile.state_dump(home.get_tree().root, renderer)
+	var got := RWRenderState.state_dump(home.get_tree().root, renderer)
 	if got != want:
-		var diff := RWRenderProfile.state_diff(want, got)
+		var diff := RWRenderState.state_diff(want, got)
 		var shown := diff.slice(0, 40)
-		out.append("%s: the live state dump differs from %s%s%s" % [label, RWRenderProfile.expected_state_path(label),
+		out.append("%s: the live state dump differs from %s%s%s" % [label, RWRenderState.expected_state_path(label),
 			(":\n  " + "\n  ".join(PackedStringArray(shown))) if not diff.is_empty() else " (same lines, different order or count)",
 			("\n  ... %d more lines" % (diff.size() - shown.size())) if diff.size() > shown.size() else ""])
 	return out
@@ -191,6 +219,22 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 			var was := world3d.fallback_environment
 			world3d.fallback_environment = Environment.new()
 			return func() -> void: world3d.fallback_environment = was],
+		# Values no saved-property dump held (release review of a743387, P1: a usage-0 property had passed), a project
+		# setting and an engine singleton.
+		["the root viewport's global canvas transform moved", func() -> Callable:
+			var top := home.get_tree().root
+			var was := top.global_canvas_transform
+			top.global_canvas_transform = Transform2D(0.0, Vector2(100.0, 0.0))
+			return func() -> void: top.global_canvas_transform = was],
+		["a project setting changed at run time", func() -> Callable:
+			var key := "rendering/environment/defaults/default_clear_color"
+			var was: Variant = ProjectSettings.get_setting(key)
+			ProjectSettings.set_setting(key, Color(1, 0, 1))
+			return func() -> void: ProjectSettings.set_setting(key, was)],
+		["an engine singleton value changed", func() -> Callable:
+			var was := ThemeDB.fallback_font_size
+			ThemeDB.fallback_font_size = was + 4
+			return func() -> void: ThemeDB.fallback_font_size = was],
 	]
 	var probes: Array = RWRenderProfile.live_setup(home, vp)["probes"]
 	if not probes.is_empty():
@@ -220,7 +264,7 @@ func _controls(home: Node, vp: Viewport, renderer: String, spec: Dictionary, wan
 		var cname: String = c[0]
 		var as_renderer: String = c[2] if c.size() > 2 else renderer
 		var undo: Callable = (c[1] as Callable).call()
-		var got := RWRenderProfile.state_dump(home.get_tree().root, as_renderer)
+		var got := RWRenderState.state_dump(home.get_tree().root, as_renderer)
 		var found := _check(home, vp, as_renderer, spec, want, label)
 		var must: String = c[3] if c.size() > 3 else ""
 		if got == want or found.is_empty() or (must != "" and not "\n".join(PackedStringArray(found)).contains(must)):

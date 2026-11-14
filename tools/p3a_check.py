@@ -1,4 +1,5 @@
-"""P3-A slice S2 criteria runner (drying step and gear): python tools/p3a_check.py ac1|ac1b|ac2|uid
+"""P3-A criteria runner: python tools/p3a_check.py ac1|ac1b|ac2|uid (slice S2, drying step and gear)
+                                                  ac7|ac8|ac9|k3|k4t (slice S3, tax engine)
 
 For one criterion it (1) runs the clean gdUnit suites, which must exit 0 with the expected test count, then for each
 planted mutant (2) edits one source file, runs the same suites and requires the run to FAIL ON AN ASSERTION (failures >= 1,
@@ -11,7 +12,11 @@ pinned commit gives now (reads git objects of rw-physics, never its working tree
 uid runs no suite: it reads git's index and requires a tracked .gd.uid beside every tracked .gd in the Godot project
 folders, with a planted-list control.
 
-The economy save (S1) and tax engine (S3) criteria come with those slices (UNI-3393).
+k4t also scans client/economy and client/physics for is_valid_int( and is_valid_float( (zero allowed: both accept a
+leading sign, so a format check built on them is not a full match; text_format.gd digits() owns digit formats) and
+proves the scan can fail on a planted file.
+
+The economy save (S1) criteria, and the 1,000-year soak that needs S1, come with that slice (UNI-3393).
 """
 import hashlib
 import os
@@ -33,6 +38,12 @@ RUN_TIMEOUT = 300
 
 RESOLVER = "client/economy/gear_resolver.gd"
 PHYSICS = "client/physics/rw_physics.gd"
+TAX = "client/economy/tax_engine.gd"
+TAX_RULES = "client/economy/tax_rules.gd"
+TAX_DATES = "client/economy/tax_dates.gd"
+TAX_JSON = "client/economy/tax_rules.json"
+PLANTED_VALID_INT = "tools/fixtures/p3a/planted_valid_int.gd"
+FULL_MATCH_DIRS = ["client/economy", "client/physics"]
 UID_DIRS = ["client/economy", "client/physics", "client/tests"]
 
 # name, file, exact text to replace (must occur once), replacement
@@ -77,6 +88,95 @@ CRITERIA = {
             ("gear_value_out_of_range", RESOLVER, '"desiccant": 0.25', '"desiccant": 1.25'),
             ("drifted_rhS_bound", PHYSICS, "const RHS_TIMBER_MAX := TIMBER_MAX_RH", "const RHS_TIMBER_MAX := 0.985"),
             ("changed_drying_constant", PHYSICS, "const TIMBER_KC := 9e-5", "const TIMBER_KC := 9.9e-5"),
+        ],
+    },
+    "ac7": {
+        "suites": ["test_p3a_tax_rules.gd"],
+        "min_tests": 15,
+        "mutants": [
+            ("stale_check_disabled", TAX_RULES, '> int(rules["stale_after_days"])', "> 99999"),
+            ("T2_threshold_off_by_one", TAX, 'if sum >= int(p["gst_threshold_cents"]):', 'if sum > int(p["gst_threshold_cents"]):'),
+            ("T3_unlodged_bas_ignored", TAX,
+             'var met: bool = b != null and b["lodged"] != NONE and (b["paid"] != NONE or owing <= 0)', "var met: bool = true"),
+            ("T4_unpaid_withholding_ignored", TAX, 'if r["wh"] <= 0 or r["wp"] != NONE:', "if true:"),
+            ("T6_lapsed_registration_ignored", TAX,
+             'return v["until"] != NONE and v["until"] >= today and v["ctp"] and', 'return v["until"] != NONE and v["ctp"] and'),
+            ("T1_abn_not_required", TAX, 'return _bad(null, "no ABN recorded")', "pass"),
+            ("T8_figure_mismatch_ignored", TAX, 'if int(b["fig"][k]) != f[k]:', "if false:"),
+            ("rule_file_T7_marked_law", TAX_JSON,
+             '"kind": "game_rule",\n\t\t\t"source_url": null,\n\t\t\t"fetched_on": "2026-10-23",\n\t\t\t"source_text": "Game rule, not law.',
+             '"kind": "law",\n\t\t\t"source_url": "https://www.nsw.gov.au/driving-boating-and-transport/vehicle-registration",\n'
+             '\t\t\t"fetched_on": "2026-10-23",\n\t\t\t"source_text": "Game rule, not law.'),
+            ("rule_file_T1_source_blank", TAX_JSON,
+             '"source_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",\n'
+             '\t\t\t"fetched_on": "2026-10-23",\n\t\t\t"source_text": "you need',
+             '"source_url": "",\n\t\t\t"fetched_on": "2026-10-23",\n\t\t\t"source_text": "you need'),
+            ("rule_file_T3_fetched_on_old", TAX_JSON,
+             '"fetched_on": "2026-10-23",\n\t\t\t"source_text": "quarterly if GST',
+             '"fetched_on": "2026-02-01",\n\t\t\t"source_text": "quarterly if GST'),
+        ],
+    },
+    "ac8": {
+        "suites": ["test_p3a_tax_gate.gd"],
+        "min_tests": 9,
+        "mutants": [
+            ("gate_names_no_codes", TAX, 'msg = "Blocked by %s. %s" % [", ".join(failing), rs["label"]]',
+             'msg = "Blocked. %s" % rs["label"]'),
+            ("gate_ignores_T3_for_hire", TAX, 'if not (action in rec["blocks"]):',
+             'if not (action in rec["blocks"]) or (c == "T3" and action == "hire"):'),
+            ("vehicle_purchase_not_gated", TAX, 'if not (action in rec["blocks"]):',
+             'if not (action in rec["blocks"]) or action == "buy_vehicle":'),
+            ("engine_error_fails_open", TAX, 'return {"ok": false, "allowed": false, "outcome": "engine_error", "failing": [], "message": err["message"],',
+             'return {"ok": false, "allowed": true, "outcome": "engine_error", "failing": [], "message": err["message"],'),
+        ],
+    },
+    "ac9": {
+        "suites": ["test_p3a_tax_super.gd"],
+        "min_tests": 12,
+        "mutants": [
+            ("super_deadline_off_by_one", TAX_JSON, '"super_business_days": 7,', '"super_business_days": 8,'),
+            ("weekend_counted_as_business_day", TAX_DATES, "return weekday(days) < 5", "return true"),
+            ("late_paid_super_passes", TAX,
+             'var late: bool = (r["sr"] == NONE and today > deadline) or (r["sr"] != NONE and r["sr"] > deadline)',
+             'var late: bool = (r["sr"] == NONE and today > deadline)'),
+            ("super_rate_wrong", TAX_JSON, '{"from": "2025-07-01", "to": "2026-06-30", "rate_bp": 1200,',
+             '{"from": "2025-07-01", "to": "2026-06-30", "rate_bp": 1150,'),
+            ("super_rate_1150_row_changed", TAX_JSON, '{"from": "2024-07-01", "to": "2025-06-30", "rate_bp": 1150,',
+             '{"from": "2024-07-01", "to": "2025-06-30", "rate_bp": 1200,'),
+            ("super_rate_boundary_shifted_a_day", TAX, 'if day >= _Dates.parse(row["from"]) and', 'if day > _Dates.parse(row["from"]) and'),
+            ("super_rate_before_first_row_guessed", TAX,
+             'return {"ok": false, "code": SUPER_NO_ROW, "message": "no super guarantee rate row covers %s" % _Dates.format(day)}',
+             'return {"ok": true, "bp": int(table[table.size() - 1]["rate_bp"])}'),
+        ],
+    },
+    "k3": {
+        "suites": ["test_p3a_k3_start_date.gd"],
+        "min_tests": 8,
+        "mutants": [
+            ("payday_start_check_removed", TAX, 'if payday_from != _Dates.BAD and r["d"] < payday_from:', "if false:"),
+            ("payday_start_boundary_shifted_a_day", TAX, 'if payday_from != _Dates.BAD and r["d"] < payday_from:',
+             'if payday_from != _Dates.BAD and r["d"] <= payday_from:'),
+            ("applies_from_not_required", TAX_RULES, 'if not r.has("applies_from"):', "if false:"),
+            ("rule_file_T5_applies_from_null", TAX_JSON, '"applies_from": "2026-07-01",', '"applies_from": null,'),
+        ],
+    },
+    "k4t": {
+        "suites": ["test_p3a_tax_guards.gd"],
+        "min_tests": 4,
+        "full_match": True,
+        "mutants": [
+            # the round 1 behaviour: the vehicle check only runs when some rule blocks the action
+            ("vehicle_check_behind_the_blocks_list", TAX,
+             'if action == "assign_vehicle" and not (ev["per_vehicle"] as Dictionary).has(vid):',
+             'if action == "assign_vehicle" and not (ev["per_vehicle"] as Dictionary).has(vid) '
+             'and (rs["rules"] as Array).any(func(x): return action in x["blocks"]):'),
+            # the round 2 shape: a sign passes an is_valid_int check
+            ("abn_check_uses_is_valid_int", TAX, 'if not _Text.digits(abn, int(p["abn_digits"])) or w["abn_on"] == NONE:',
+             'if typeof(abn) != TYPE_STRING or (abn as String).length() != int(p["abn_digits"]) '
+             'or not (abn as String).is_valid_int() or w["abn_on"] == NONE:'),
+            ("date_parts_use_is_valid_int", TAX_DATES,
+             "if not (_Text.digits(ys, 4) and _Text.digits(ms, 2) and _Text.digits(ds, 2)):",
+             "if not (ys.is_valid_int() and ms.is_valid_int() and ds.is_valid_int()):"),
         ],
     },
     "uid": {"suites": [], "min_tests": 0, "mutants": []},
@@ -182,6 +282,44 @@ def mutant_run(name, rel, old, new, spec):
     return clean_run(f"clean re-run after {name}", spec) and ok
 
 
+VALID_NUMBER_CALL = re.compile(r"\.is_valid_(int|float)\s*\(")
+
+
+def gd_sources(rel_dirs):
+    out = []
+    for rel in rel_dirs:
+        for base, _dirs, files in os.walk(os.path.join(ROOT, rel)):
+            out += [os.path.join(base, f) for f in sorted(files) if f.endswith(".gd")]
+    return out
+
+
+def scan_valid_number(paths):
+    """Lines that call is_valid_int( or is_valid_float( outside a comment. Both accept a leading sign (and the float one
+    more forms), so a format check built on them is not a full match. Formats go through text_format.gd digits()."""
+    found = []
+    for path in paths:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for n, line in enumerate(f.read().split("\n"), 1):
+                if VALID_NUMBER_CALL.search(line.split("#", 1)[0]):
+                    found.append(f"{os.path.relpath(path, ROOT).replace(os.sep, '/')}:{n}: {line.strip()[:120]}")
+    return found
+
+
+def full_match_checks():
+    paths = gd_sources(FULL_MATCH_DIRS)
+    real = scan_valid_number(paths)
+    ok = step("scan of client/economy and client/physics finds no is_valid_int( or is_valid_float(", bool(paths) and not real,
+              f"{len(paths)} files scanned, {len(real)} call(s)")
+    for ln in real:
+        print("    " + ln)
+    control = scan_valid_number([os.path.join(ROOT, PLANTED_VALID_INT)])
+    ok = step("planted file control: the scan flags both calls", len(control) >= 2,
+              f"{len(control)} call(s) in {PLANTED_VALID_INT}") and ok
+    for ln in control[:2]:
+        print("    " + ln)
+    return ok
+
+
 def uid_problems(tracked):
     """Tracked .gd files with no tracked .gd.uid beside them."""
     have = set(tracked)
@@ -241,6 +379,8 @@ def main():
         return 1
     if crit == "ac2":
         ok = generator_check() and ok
+    if spec.get("full_match"):
+        ok = full_match_checks() and ok
     for name, rel, old, new in spec["mutants"]:
         ok = mutant_run(name, rel, old, new, spec) and ok
     print(f"p3a_check {crit}: {'PASS' if ok else 'FAIL'}")

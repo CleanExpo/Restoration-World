@@ -1,0 +1,58 @@
+{
+  "schema": "done/1",
+  "work_id": "w_221235e94fa4",
+  "version": 2,
+  "supersedes": "w_116e23e59628",
+  "goal": "The Gemma 4 E2B homeowner experiment is run with the 20 questions fixed in advance; its protocol, script, raw answers and two independent scorings are committed under docs/research/2026-11-14-gemma-homeowner-test/; the research report gains a results section whose numbers and PASS or FAIL verdict match that evidence; the earlier report criteria still hold; and the branch touches only the report, that folder and Done files",
+  "created_at_utc": "2026-11-14T01:43:09Z",
+  "identity_key": "rw/research-deepmind-physics@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-research-deepmind",
+  "baseline_observed": {
+    "head": "f7c387636eb17ccafa268d16d370085e4ab3d809",
+    "branch": "rw/research-deepmind-physics",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "R1",
+      "text": "The research report exists, opens with a title and is dated 14 November 2026.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" exists",
+      "timeout": 60
+    },
+    {
+      "id": "R2",
+      "text": "The report covers MuJoCo, MJX or MuJoCo Warp, Genie, SIMA and Jolt, has a licence comparison table, a not-verified list, a first-experiment section and exactly one '**Recommendation:' line.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" sections",
+      "timeout": 60
+    },
+    {
+      "id": "R3",
+      "text": "Every source has a URL, a publication/update/version date and an opened date; every citation resolves both ways; every URL in the body is listed; at least 8 sources.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" cites",
+      "timeout": 60
+    },
+    {
+      "id": "R4",
+      "text": "The report contains no emoji or pictographic symbols.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck.py\" noemoji",
+      "timeout": 60
+    },
+    {
+      "id": "E1",
+      "text": "The evidence folder holds protocol.json, run.py, results.json and scores.json; results has 20 non-empty answers matching the protocol questions in order and text; the facts given to the model equal the projection of client/harness/l2_decided_claim.json; scores.json has a builder and an independent boolean score for each of the 20.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck2.py\" evidence",
+      "timeout": 60
+    },
+    {
+      "id": "E2",
+      "text": "The report has a '## First experiment: results' section whose single '**Result: PASS|FAIL**' line equals the verdict computed from the evidence (0 flagged answers by either scorer, slowest first token at most 2.0 s, peak memory under 1536 MiB), states the peak memory, slowest first-token time and flagged count, and names every flagged answer and every scorer disagreement.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck2.py\" report",
+      "timeout": 60
+    },
+    {
+      "id": "E3",
+      "text": "The branch, compared with origin/main, changes only the report, files in the evidence folder and files under .claude/done/, and the four evidence files are committed.",
+      "recipe": "\"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe\" -I \"C:\\Users\\Disaster Recovery 4\\AppData\\Local\\Temp\\claude\\d58f264d0ba49bc9\\82c9f5ce-dddd-4fff-b34b-a22ecd08c621\\scratchpad\\rwcheck2.py\" onlymine",
+      "timeout": 60
+    }
+  ]
+}

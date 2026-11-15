@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_9bbe749090b3",
+  "version": 2,
+  "supersedes": "w_a209ae726eea",
+  "goal": "UNI-3416 v2, same finish line as w_a209ae726eea: ACTIVE.json is machine-local and untracked, so two branches that each lock a Done contract merge in either order with no conflict; tools/done_rebind.py rebuilds a deleted binding; check_report.py names an absent ACTIVE.json. Changed from v1 only in the proof script: its donectl, done_rebind and check_report children get git's folder on PATH, because donectl verify runs recipes with a system-only PATH and the v1 proof's child donectl could not find git (MERGE, REBIND, REPORT failed with 'not a repository' at 6d9740c, before reaching any check).",
+  "created_at_utc": "2026-11-15T12:01:17Z",
+  "identity_key": "uni-3416-active-json-local@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s1",
+  "baseline_observed": {
+    "head": "6d9740ceed41ac32e0d849b8ae429efe5749f625",
+    "branch": "uni-3416-active-json-local",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "MERGE",
+      "timeout": 900,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_9bbe749090b3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='709c37b2a8daf8b2c10c37ead4f177943bf05c6079280f09c7336c88eca472ed' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.argv=[p,'merge'];runpy.run_path(p,run_name='__main__')\"",
+      "text": "In throwaway clones with the real donectl start and lock: two branches that each lock a Done contract merge into the base in both orders with no conflict, neither branch commit holds ACTIVE.json, and the gate on branch b still reads LOCKED with b's contract afterwards. Control: the same trial on e6573e7 (main before this change) conflicts in .claude/done/ACTIVE.json in both orders."
+    },
+    {
+      "id": "REBIND",
+      "timeout": 900,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_9bbe749090b3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='709c37b2a8daf8b2c10c37ead4f177943bf05c6079280f09c7336c88eca472ed' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.argv=[p,'rebind'];runpy.run_path(p,run_name='__main__')\"",
+      "text": "With ACTIVE.json deleted the gate reads ABSENT; tools/done_rebind.py brings back LOCKED with the same work id. Controls: on a branch with no contract it exits non-zero and binds nothing; with two unsuperseded contracts for one identity it refuses."
+    },
+    {
+      "id": "REPORT",
+      "timeout": 600,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_9bbe749090b3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='709c37b2a8daf8b2c10c37ead4f177943bf05c6079280f09c7336c88eca472ed' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.argv=[p,'report'];runpy.run_path(p,run_name='__main__')\"",
+      "text": "tools/check_report.py tags a bound contract ACTIVE, and with no ACTIVE.json prints a line saying it is absent. Control: the e6573e7 version prints no such line."
+    },
+    {
+      "id": "TRACKED",
+      "timeout": 300,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_9bbe749090b3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='709c37b2a8daf8b2c10c37ead4f177943bf05c6079280f09c7336c88eca472ed' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.argv=[p,'tracked'];runpy.run_path(p,run_name='__main__')\"",
+      "text": "At HEAD .claude/done/ACTIVE.json is not in git and is ignored; every .claude/done/work/ file tracked on e6573e7 is still tracked."
+    },
+    {
+      "id": "SCOPE",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_9bbe749090b3/scope.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('scope.py sha256',h);h=='3f085ebd7b00f2ef9c24744dfaad794ddc528ec363d09931a16063969be0b83a' or sys.exit('FAIL: scope.py bytes differ from the locked hash');sys.argv=[p];runpy.run_path(p,run_name='__main__')\"",
+      "text": "Product files that differ from merge-base(HEAD, origin/main), outside .claude/done/work/, equal exactly .gitignore, .claude/done/ACTIVE.json (removed), tools/check_report.py and tools/done_rebind.py; three planted-commit controls are each flagged."
+    }
+  ]
+}

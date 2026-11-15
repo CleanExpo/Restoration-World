@@ -11,3 +11,8 @@ receipts/**/run.avi
 
 # donectl rewrites this on every verify; the contract stays tracked, the runtime state does not
 .claude/done/work/*/state.json
+# Which contract this branch and worktree use. Its keys are this machine's git folder paths (branch@git_dir), so it
+# means nothing on another machine, and tracked it made every two open branches conflict (UNI-3416). If git deletes
+# it during a merge, tools/done_rebind.py rebuilds this worktree's entry from its own contract.
+.claude/done/ACTIVE.json
+.claude/done/ACTIVE.json.tmp

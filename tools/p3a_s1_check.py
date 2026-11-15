@@ -82,8 +82,8 @@ CRITERIA = {
             ("replay_credits_twice", STATE, 'if (doc["settlements"] as Dictionary).has(sid):', "if false:"),
             ("purchase_debit_without_item", STATE, '\tout["inventory"].append(e)\n\tvar res := {"purchase_id"',
              '\tpass\n\tvar res := {"purchase_id"'),
-            ("pending_cleared_before_commit", STORE, '\tvar s := _State.settle(l["doc"], req)\n',
-             '\t_save_pending(_without(queued, req))\n\tvar s := _State.settle(l["doc"], req)\n'),
+            ("pending_cleared_before_commit", STORE, '\tif fault == "after_pending":\n',
+             '\t_save_pending([])\n\tif fault == "after_pending":\n'),
         ],
     },
     "ac13": {
@@ -119,6 +119,10 @@ CRITERIA = {
              'return JSON.stringify(doc.merged({"inventory": []}, true), "", true)'),
             ("records_copied_from_the_save", STATE, '\treturn {"ok": true, "doc": out}\n',
              '\tout["settlements"] = d["settlements"]\n\tout["purchases"] = d["purchases"]\n\treturn {"ok": true, "doc": out}\n'),
+            # Codex S1 round 1: an int had no bound, so an accepted amount could not survive the JSON round trip
+            ("whole_limit_not_applied_to_int", STATE, "return v > -WHOLE_LIMIT and v < WHOLE_LIMIT", "return true"),
+            ("a_used_id_with_another_request_replays", STATE,
+             'return _fail("refused", "settlement %s was already applied with a different amount or gear" % sid)', "pass"),
         ],
     },
     "k2": {
@@ -132,6 +136,8 @@ CRITERIA = {
             ("failed_queue_clear_reported_ok", STORE, "if not _save_pending([]):", "_save_pending([])\n\tif false:"),
             ("damaged_pending_reads_as_empty", STORE, "\tif typeof(raw) != TYPE_ARRAY:\n",
              '\tif typeof(raw) != TYPE_ARRAY:\n\t\treturn {"ok": true, "list": []}\n\tif false:\n'),
+            # Codex S1 round 1: a new settlement replaced the queue without finishing the request already on it
+            ("settle_does_not_finish_the_queue_first", STORE, 'if not (q["list"] as Array).is_empty():', "if false:"),
         ],
     },
     "k4": {

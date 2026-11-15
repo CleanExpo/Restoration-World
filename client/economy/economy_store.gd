@@ -183,8 +183,11 @@ func wallet_view() -> Dictionary:
 			"rejected": (rj["list"] as Array).size()}
 
 
-## A request that fails request_problem() is refused here and never queued. -> the state result, with queue_cleared
-## false when the applied request could not be taken off the queue (replay then finds it already applied).
+## The queue holds at most the one request in flight: an earlier queued request is replayed first, and if that replay
+## does not finish, nothing new is accepted. The request is then judged by the real settle() on the current document,
+## so one the rules refuse (a bad request, or another request under a used id) is refused here and never queued.
+## -> the state result, with queue_cleared false when the request could not be taken off the queue afterwards (replay
+## then finds it already applied).
 func settle(req: Dictionary) -> Dictionary:
 	var l := load_doc()
 	if not l["ok"]:
@@ -192,36 +195,28 @@ func settle(req: Dictionary) -> Dictionary:
 	var q := pending()
 	if not q["ok"]:
 		return q
-	var why := _State.request_problem(req)
-	if why != "":
-		return {"ok": false, "outcome": "refused", "message": why}
-	var queued: Array = q["list"]
-	queued.append(req)
-	if not _save_pending(queued):
+	if not (q["list"] as Array).is_empty():
+		var r := replay_pending()
+		if not r["ok"]:
+			return {"ok": false, "outcome": "settlement_pending",
+					"message": "an earlier settlement is still pending and could not be finished; nothing new was accepted"}
+		l = load_doc()
+		if not l["ok"]:
+			return l
+	var s := _State.settle(l["doc"], req)
+	if not s["ok"]:
+		return s
+	if not _save_pending([req]):
 		return {"ok": false, "outcome": "settlement_pending", "message": "could not record the settlement; nothing changed"}
 	if fault == "after_pending":
 		return {"ok": false, "outcome": "crashed"}
-	var s := _State.settle(l["doc"], req)
-	if not s["ok"]:
-		return s  # left on the queue: replay moves it to the rejected file with its reason
 	if not _save_doc(s["doc"]):
 		return {"ok": false, "outcome": "settlement_pending", "message": "saved as pending; it will be applied on next launch"}
 	if fault == "after_commit":
 		return {"ok": false, "outcome": "crashed"}
-	s["queue_cleared"] = _save_pending(_without(queued, req))
+	s["queue_cleared"] = _save_pending([])
 	s["outcome"] = "settlement_replayed" if s["result"]["replayed"] else "ok"
 	return s
-
-
-func _without(list: Array, req: Dictionary) -> Array:
-	var out := []
-	var dropped := false
-	for r in list:
-		if not dropped and typeof(r) == TYPE_DICTIONARY and r.get("settlement_id") == req.get("settlement_id"):
-			dropped = true
-		else:
-			out.append(r)
-	return out
 
 
 ## Next launch: apply every pending request (idempotent by settlement_id). A request request_problem() refuses moves to the

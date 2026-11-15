@@ -57,8 +57,16 @@ static func _fail(outcome: String, message: String) -> Dictionary:
 	return {"ok": false, "outcome": outcome, "message": message}
 
 
+## The one rule for a whole number the save may hold: an int or a whole float below 9e15 in size, for both types. JSON
+## gives every number back as a float, which is exact only up to 2^53, so an amount an operation accepts must stay
+## inside this bound or the save it writes could not be read back.
+const WHOLE_LIMIT := 9000000000000000
+
+
 static func _is_whole(v: Variant) -> bool:
-	return typeof(v) == TYPE_INT or (typeof(v) == TYPE_FLOAT and v == floorf(v) and absf(v) < 9e15)
+	if typeof(v) == TYPE_INT:
+		return v > -WHOLE_LIMIT and v < WHOLE_LIMIT
+	return typeof(v) == TYPE_FLOAT and v == floorf(v) and absf(v) < float(WHOLE_LIMIT)
 
 
 static func _clean_text(v: Variant) -> bool:
@@ -115,11 +123,15 @@ static func _settle(doc: Dictionary, req: Variant, ids: Dictionary) -> Dictionar
 	if why != "":
 		return _fail("refused", why)
 	var sid: String = req["settlement_id"]
+	var gear: Array = req["earned_gear"]
+	# An id names one request. The same request again is a replay and changes nothing; a different one under a used id
+	# is refused, so it can never be mistaken for the first.
 	if (doc["settlements"] as Dictionary).has(sid):
 		var again: Dictionary = (doc["settlements"][sid] as Dictionary).duplicate(true)
+		if again.get("credited_cents") != int(req["invoice_cents"]) or again.get("earned_gear") != gear:
+			return _fail("refused", "settlement %s was already applied with a different amount or gear" % sid)
 		again["replayed"] = true
 		return {"ok": true, "doc": doc, "result": again}
-	var gear: Array = req["earned_gear"]
 	var entry_ids: Array = ids.get("entry_ids", [])
 	var at: String = req["at"]
 	var out := doc.duplicate(true)
@@ -129,7 +141,8 @@ static func _settle(doc: Dictionary, req: Variant, ids: Dictionary) -> Dictionar
 		var e := _entry(gear[i], "earned", at, "settlement", sid, str(entry_ids[i]) if i < entry_ids.size() else "")
 		out["inventory"].append(e)
 		made.append(e["entry_id"])
-	var res := {"settlement_id": sid, "credited_cents": int(req["invoice_cents"]), "entry_ids": made, "replayed": false}
+	var res := {"settlement_id": sid, "credited_cents": int(req["invoice_cents"]), "earned_gear": gear.duplicate(),
+			"entry_ids": made, "replayed": false}
 	out["settlements"][sid] = res
 	return {"ok": true, "doc": out, "result": res.duplicate(true)}
 
@@ -145,6 +158,8 @@ static func _purchase(doc: Dictionary, req: Dictionary, ids: Dictionary) -> Dict
 		return _fail("refused", "purchase needs a purchase_id, a gear_type and a positive whole number of cents")
 	if (doc["purchases"] as Dictionary).has(pid):
 		var again: Dictionary = (doc["purchases"][pid] as Dictionary).duplicate(true)
+		if again.get("debited_cents") != int(req["price_cents"]) or again.get("gear_type") != req["gear_type"]:
+			return _fail("refused", "purchase %s was already made with a different price or gear" % pid)
 		again["replayed"] = true
 		return {"ok": true, "doc": doc, "result": again}
 	var price := int(req["price_cents"])
@@ -156,7 +171,8 @@ static func _purchase(doc: Dictionary, req: Dictionary, ids: Dictionary) -> Dict
 	out["transactions"].append(_tx(KIND_DEBIT, price, pid, at, str(ids.get("tx_id", ""))))
 	var e := _entry(req["gear_type"], "bought_with_game_money", at, "purchase", pid, str(ids.get("entry_id", "")))
 	out["inventory"].append(e)
-	var res := {"purchase_id": pid, "debited_cents": price, "entry_id": e["entry_id"], "replayed": false}
+	var res := {"purchase_id": pid, "debited_cents": price, "gear_type": req["gear_type"], "entry_id": e["entry_id"],
+			"replayed": false}
 	out["purchases"][pid] = res
 	return {"ok": true, "doc": out, "result": res.duplicate(true)}
 

@@ -132,6 +132,38 @@ func test_a_spend_below_zero_is_refused_by_the_one_balance_check() -> void:
 	assert_bool(_refused(doc, "below zero")).is_true()
 
 
+func test_the_largest_amount_an_operation_accepts_still_loads_and_one_more_is_refused() -> void:
+	# Codex S1 round 1, K1: settle took 9e15 as an int, but the JSON round trip could not give it back, so load refused a
+	# save the real operation wrote. One whole-number rule now bounds both int and float.
+	var top := 8999999999999999
+	var s := _State.settle(_State.new_document(), {"settlement_id": "big", "invoice_cents": top, "earned_gear": [], "at": "d"})
+	assert_bool(s["ok"]).is_true()
+	if s["ok"]:
+		var v := _State.validate(JSON.parse_string(JSON.stringify(s["doc"])))
+		assert_bool(v["ok"]).is_true()
+		if v["ok"]:
+			assert_int(_State.balance(v["doc"])).is_equal(top)
+	for over in [9000000000000000, 9223372036854775807, -1]:
+		var r := _State.settle(_State.new_document(), {"settlement_id": "big", "invoice_cents": over, "earned_gear": [], "at": "d"})
+		assert_bool(r["ok"]).is_false()
+		var p := _State.purchase(_good(), {"purchase_id": "big", "gear_type": "lgr", "price_cents": over, "at": "d"})
+		assert_bool(p["ok"]).is_false()
+
+
+func test_an_id_names_one_request() -> void:
+	var doc := _good()
+	var same := _State.settle(doc, {"settlement_id": "s1", "invoice_cents": 100, "earned_gear": ["uniform"], "at": "later"})
+	assert_bool(same["ok"]).is_true()
+	assert_bool(same["result"]["replayed"]).is_true()
+	for other in [{"invoice_cents": 200, "earned_gear": ["uniform"]}, {"invoice_cents": 100, "earned_gear": []}]:
+		var s := _State.settle(doc, {"settlement_id": "s1", "invoice_cents": other["invoice_cents"], "earned_gear": other["earned_gear"], "at": "d"})
+		assert_bool(s["ok"]).is_false()
+		assert_str(str(s.get("message", ""))).contains("already applied with a different")
+	assert_bool(_State.purchase(doc, {"purchase_id": "p1", "gear_type": "lgr", "price_cents": 40, "at": "x"})["result"]["replayed"]).is_true()
+	assert_bool(_State.purchase(doc, {"purchase_id": "p1", "gear_type": "axial", "price_cents": 40, "at": "d"})["ok"]).is_false()
+	assert_bool(_State.purchase(doc, {"purchase_id": "p1", "gear_type": "lgr", "price_cents": 41, "at": "d"})["ok"]).is_false()
+
+
 func test_repeated_ids_are_refused_before_the_replay() -> void:
 	var tx := _good()
 	tx["transactions"][1]["tx_id"] = tx["transactions"][0]["tx_id"]

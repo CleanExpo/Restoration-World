@@ -104,6 +104,43 @@ func test_a_request_whose_earned_gear_is_a_number_is_refused_with_an_outcome() -
 	assert_int(_rejected_list().size()).is_equal(1)
 
 
+func test_a_later_request_with_the_same_id_never_drops_the_queued_one() -> void:
+	# Codex S1 round 1, K2: settle(B) under A's id used to take A off the queue by id and apply B instead.
+	var a := {"settlement_id": "s", "invoice_cents": 100, "earned_gear": [], "at": "d"}
+	var b := {"settlement_id": "s", "invoice_cents": 200, "earned_gear": [], "at": "d"}
+	var s := _new()
+	s.fault = "after_pending"
+	s.settle(a)
+	var out := _new().settle(b)
+	assert_bool(out["ok"]).is_false()
+	assert_str(str(out.get("message", ""))).contains("already applied with a different")
+	assert_int(_State.balance(_new().load_doc()["doc"])).is_equal(100)
+	assert_array(_new().pending()["list"]).is_empty()
+	assert_array(_rejected_list()).is_empty()
+
+
+func test_a_new_settlement_first_finishes_the_one_already_queued() -> void:
+	var s := _new()
+	s.fault = "after_pending"
+	s.settle(REQ)
+	var job2 := {"settlement_id": "job-2", "invoice_cents": 5, "earned_gear": [], "at": "d"}
+	var out := _new().settle(job2)
+	assert_bool(out["ok"]).is_true()
+	assert_int(_State.balance(_new().load_doc()["doc"])).is_equal(250005)
+	assert_array(_new().pending()["list"]).is_empty()
+	# when the queued one cannot be finished, nothing new is accepted
+	var t := _new()
+	t.fault = "after_pending"
+	t.settle({"settlement_id": "job-3", "invoice_cents": 7, "earned_gear": [], "at": "d"})
+	var blocked := _new()
+	blocked.fault = "write_fails"
+	var refused := blocked.settle({"settlement_id": "job-4", "invoice_cents": 9, "earned_gear": [], "at": "d"})
+	assert_bool(refused["ok"]).is_false()
+	assert_str(str(refused.get("message", ""))).contains("still pending")
+	assert_int(_State.balance(_new().load_doc()["doc"])).is_equal(250005)
+	assert_int(_new().pending()["list"].size()).is_equal(1)
+
+
 func test_list_members_that_are_not_requests_are_moved_not_lost() -> void:
 	_put(PENDING, "[1, \"x\", {\"settlement_id\": \"a\"}]")
 	var r := _new().replay_pending()

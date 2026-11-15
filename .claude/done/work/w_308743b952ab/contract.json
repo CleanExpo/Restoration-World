@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_308743b952ab",
+  "version": 2,
+  "supersedes": "w_9a2ac8a6e5e1",
+  "goal": "UNI-3393 slice S2 round 2, after Codex review 1 of 08ea9c5 found P1: early input refusals in gear_resolver.gd omit conditions_requested and airRh_source, which the G8 header says every result carries. Design change: one builder makes every resolver result, so the key set cannot differ by return path; an input refusal that cannot form conditions carries both keys as null, and G8 says so. New test pins the exact key set for every outcome; new ac1 mutant routes the input refusal around the builder.",
+  "created_at_utc": "2026-11-14T22:37:18Z",
+  "identity_key": "uni-3393-s2-dry-gear@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s2",
+  "baseline_observed": {
+    "head": "08ea9c59d9f20074e2243ff4f6e115b4e574f90c",
+    "branch": "uni-3393-s2-dry-gear",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "text": "The gear sweep suite (test_p3a_gear_sweep.gd) passes clean with at least 7 tests, including one that pins the exact G8 key set of every resolver outcome (ok, guard_adjusted, G3 refusal, and each input refusal: airTC, airRh, heat, unknown mover, negative mover, unknown tier). Each of 3 planted faults (G3 guard deleted; G3 comparison inverted; the input refusal built around the one result builder) makes it fail on an assertion; each file is restored byte for byte and the clean run passes again.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1",
+      "timeout": 1800
+    },
+    {
+      "id": "AC1B",
+      "text": "The gear effect suite (test_p3a_gear_effect.gd) passes clean with at least 7 tests, and 4 planted resolver faults (constant resolver; mover adds taken as a max; G2 first tier not lowest; G2 weather cap removed) each make it fail on an assertion, with byte-for-byte restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1b",
+      "timeout": 1800
+    },
+    {
+      "id": "AC2",
+      "text": "The gear ranges and dry step golden suites pass clean with at least 7 tests; tools/p3a_gen_goldens.mjs --check finds the committed golden equal to the TypeScript at the pinned rw-physics commit; and 3 planted faults (a gear value out of range; a drifted rhS bound; a changed drying constant) each make the suites fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac2",
+      "timeout": 1800
+    },
+    {
+      "id": "UID",
+      "text": "Every tracked .gd in client/economy, client/physics and client/tests has a tracked .gd.uid beside it, and a planted list with one uid taken out is flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "timeout": 300
+    },
+    {
+      "id": "SCOPE",
+      "text": "The committed change from origin/main touches exactly the 16 S2 product files (plus .claude/done/); tools/p3a_check.py offers exactly ac1, ac1b, ac2 and uid and names no economy save or tax file; no S2 source or test loads the economy save or tax code. Each part has a planted control that must be flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-p3a-s2/.claude/done/work/w_308743b952ab/scope.py\"",
+      "timeout": 120
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+	"rules_version": 1,
+	"label": "Training rule. Not tax advice.",
+	"stale_after_days": 120,
+	"sources": [
+		"https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",
+		"https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas",
+		"https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/paying-and-reporting-withheld-amounts",
+		"https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee",
+		"https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/paying-super-on-payday/making-super-payments",
+		"https://www.nsw.gov.au/driving-boating-and-transport/vehicle-registration"
+	],
+	"sources_note": "The GST, super guarantee and NSW URLs are the ones the spec's Sources list gives. The PAYG withholding URL and the Payday Super URL are not in the spec's list (it names the pages without a URL); the builder took them from a search result on 23/10/2026 and Phill or Rana are still to confirm them. On 23/10/2026 all three pages below were fetched (HTTP 200) and read, with the words recorded in s3a-ato-evidence.md of the 2026-10-23 session. PAYG withholding page (paying-and-reporting-withheld-amounts, last updated 21 November 2025): supports payg_quarterly_max_cents, A$25,000 or less is notified and paid quarterly and above that up to A$1 million monthly; it does not itself state the 21st. BAS due-dates page (last updated 17 September 2026): supports payg_monthly_due_day 21, the 21st day of the month following the end of the reporting period, and the quarterly dates 28 October, 28 February, 28 April and 28 July. Payday Super page (making-super-payments, last updated 20 October 2026): supports super_business_days 7, super received by the fund no more than 7 business days after the QE day, for earnings paid from 1 July 2026. Phill ruled on 14/11/2026 that a payday before 1 July 2026 is refused, so T5 carries applies_from 2026-07-01 and the engine returns SUPER_PAYDAY_BEFORE_START for an earlier payday; the quarterly due dates of the old law are not modelled. On 14/11/2026 the Payday Super URL in the Sources list redirected to https://www.ato.gov.au/businesses-and-organisations/super-for-employers/paying-super-on-payday/how-to-work-out-and-pay-super (last updated 20 October 2026), which reads: 'This information is only for employee earnings paid from 1 July 2026. For employee earnings paid up to 30 June 2026, the quarterly super guarantee rules apply.' Every law record carries applies_from: a date, or null where the date the rule starts has not been established from a source (T1, T2, T3, T4 and T6); null is a stated limit, not a claim that the rule applies on every date. Super guarantee page (last updated 17 April 2026): Table 21 is copied as printed into params.super_rate_table, one row per printed period, with printed_period and printed_percent kept beside the date range and rate_bp; the table's earliest row starts 1 July 2002 and an earlier payday is refused.",
+	"params": {
+		"gst_threshold_cents": 7500000,
+		"gst_register_days": 21,
+		"super_rate_table": [
+			{"from": "2027-07-01", "to": null, "rate_bp": 1200, "printed_period": "1\u00a0July 2027 onwards", "printed_percent": "12.00"},
+			{"from": "2026-07-01", "to": "2027-06-30", "rate_bp": 1200, "printed_period": "1\u00a0July 2026 \u2013 30\u00a0June 2027", "printed_percent": "12.00"},
+			{"from": "2025-07-01", "to": "2026-06-30", "rate_bp": 1200, "printed_period": "1\u00a0July 2025 \u2013 30\u00a0June 2026", "printed_percent": "12.00"},
+			{"from": "2024-07-01", "to": "2025-06-30", "rate_bp": 1150, "printed_period": "1\u00a0July 2024 \u2013 30\u00a0June 2025", "printed_percent": "11.50"},
+			{"from": "2023-07-01", "to": "2024-06-30", "rate_bp": 1100, "printed_period": "1\u00a0July 2023 \u2013 30\u00a0June 2024", "printed_percent": "11.00"},
+			{"from": "2022-07-01", "to": "2023-06-30", "rate_bp": 1050, "printed_period": "1\u00a0July 2022 \u2013 30\u00a0June 2023", "printed_percent": "10.50"},
+			{"from": "2021-07-01", "to": "2022-06-30", "rate_bp": 1000, "printed_period": "1\u00a0July 2021 \u2013 30\u00a0June 2022", "printed_percent": "10.00"},
+			{"from": "2020-07-01", "to": "2021-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2020 \u2013 30\u00a0June 2021", "printed_percent": "9.50"},
+			{"from": "2019-07-01", "to": "2020-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2019 \u2013 30\u00a0June 2020", "printed_percent": "9.50"},
+			{"from": "2018-07-01", "to": "2019-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2018 \u2013 30\u00a0June 2019", "printed_percent": "9.50"},
+			{"from": "2017-07-01", "to": "2018-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2017 \u2013 30\u00a0June 2018", "printed_percent": "9.50"},
+			{"from": "2016-07-01", "to": "2017-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2016 \u2013 30\u00a0June 2017", "printed_percent": "9.50"},
+			{"from": "2015-07-01", "to": "2016-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2015 \u2013 30\u00a0June 2016", "printed_percent": "9.50"},
+			{"from": "2014-07-01", "to": "2015-06-30", "rate_bp": 950, "printed_period": "1\u00a0July 2014 \u2013 30\u00a0June 2015", "printed_percent": "9.50"},
+			{"from": "2013-07-01", "to": "2014-06-30", "rate_bp": 925, "printed_period": "1\u00a0July 2013 \u2013 30\u00a0June 2014", "printed_percent": "9.25"},
+			{"from": "2002-07-01", "to": "2013-06-30", "rate_bp": 900, "printed_period": "1\u00a0July 2002 \u2013 30\u00a0June 2013", "printed_percent": "9.00"}
+		],
+		"super_business_days": 7,
+		"payg_quarterly_max_cents": 2500000,
+		"payg_monthly_due_day": 21,
+		"bas_due_day": 28,
+		"bas_due_by_quarter_end_month": {"9": [10, 0], "12": [2, 1], "3": [4, 0], "6": [7, 0]},
+		"abn_digits": 11
+	},
+	"design_defaults": [
+		"Quarter ends 30 Sep, 31 Dec, 31 Mar and 30 Jun are the periods for the due dates 28 Oct, 28 Feb, 28 Apr and 28 Jul. The spec gives the due dates only.",
+		"A BAS is required for a quarter when the business is registered for GST by quarter end or paid wages with tax withheld in it.",
+		"Once the GST threshold is reached the duty to register stays until the business registers, even if turnover later falls.",
+		"Trailing 12 months means the invoice dates after the same date one year earlier, up to and including the game date.",
+		"PAYG cycle is chosen per pay run from the tax withheld in the 12 months up to its payday: A$25,000 or less is quarterly, above is monthly. Above A$1 million is not modelled and is treated as monthly. Quarterly withheld tax is due on the BAS due date of its quarter; monthly on the 21st of the next month (21st taken from an ATO search result snippet, not in the spec).",
+		"The super rate is the general super guarantee rate for the pay run's payday, from params.super_rate_table. A payday before 1 July 2002, the first row, is refused with SUPER_RATE_NO_ROW; the rate is never guessed.",
+		"A payday before T5's applies_from (1 July 2026, when Payday Super starts) is refused with SUPER_PAYDAY_BEFORE_START; the 7 business day rule is never applied to it and the old quarterly due dates are not modelled (Phill, 14/11/2026).",
+		"Late super (received after the 7th business day, or unreceived after it) keeps T5 failing until the pay run's late-charge line is settled. No charge amount is modelled.",
+		"An ABN is eleven digits. The spec says only that an ABN is needed.",
+		"A vehicle needs a safety inspection unless its record says the state does not require one. The spec says 'where the state requires'.",
+		"Events dated after the game date are ignored.",
+		"T8 passes when every invoice's total equals subtotal plus GST and every lodged BAS repeats the figures computed from the invoices, costs and pay runs of its quarter.",
+		"Tax payments do not debit the wallet. They are dated records in the tax stores."
+	],
+	"rules": [
+		{
+			"code": "T1", "name": "ABN before invoicing", "kind": "law",
+			"source_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",
+			"fetched_on": "2026-10-23",
+			"source_text": "you need to have an Australian business number (ABN) (GST page, last updated 14 September 2026)",
+			"applies_from": null,
+			"blocks": ["issue_invoice"]
+		},
+		{
+			"code": "T2", "name": "GST registration", "kind": "law",
+			"source_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/registering-for-gst",
+			"fetched_on": "2026-10-23",
+			"source_text": "$75,000 or more (the GST threshold); Once you are required to register for GST, you need to do so within 21 days (GST page, last updated 14 September 2026)",
+			"applies_from": null,
+			"blocks": ["hire", "buy_vehicle"]
+		},
+		{
+			"code": "T3", "name": "BAS lodged and paid", "kind": "law",
+			"source_url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas",
+			"fetched_on": "2026-10-23",
+			"source_text": "quarterly if GST turnover under A$20 million; due 28 October, 28 February, 28 April, 28 July (BAS due-dates page, last updated 17 September 2026)",
+			"applies_from": null,
+			"blocks": ["hire", "buy_vehicle"]
+		},
+		{
+			"code": "T4", "name": "PAYG withholding paid", "kind": "law",
+			"source_url": "https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/paying-and-reporting-withheld-amounts",
+			"fetched_on": "2026-10-23",
+			"more_source_urls": ["https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/due-dates-for-lodging-and-paying-your-bas"],
+			"source_text": "A$25,000 or less = quarterly; up to A$1 million = monthly (PAYG withholding payments page, last updated 11 June 2025; paying page, last updated 21 November 2025); the monthly due day is the 21st day of the month following the period (BAS due-dates page, last updated 17 September 2026)",
+			"applies_from": null,
+			"blocks": ["hire", "buy_vehicle"]
+		},
+		{
+			"code": "T5", "name": "Super paid on time", "kind": "law",
+			"source_url": "https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-guarantee",
+			"more_source_urls": ["https://www.ato.gov.au/businesses-and-organisations/super-for-employers/payday-super/paying-super-on-payday/making-super-payments"],
+			"fetched_on": "2026-10-23",
+			"source_text": "general rate by period, Table 21: 12.00 from 1 July 2025, 11.50 for 1 July 2024 to 30 June 2025, 9.00 for 1 July 2002 to 30 June 2013 (super guarantee page, last updated 17 April 2026); on time if received within 7 business days after paying your employee (Payday Super deadlines page, last updated 29 September 2026)",
+			"applies_from": "2026-07-01",
+			"blocks": ["hire", "buy_vehicle"]
+		},
+		{
+			"code": "T6", "name": "Vehicle registered", "kind": "law",
+			"source_url": "https://www.nsw.gov.au/driving-boating-and-transport/vehicle-registration",
+			"fetched_on": "2026-10-23",
+			"source_text": "NSW Government vehicle registration page, fetched 23/10/2026. Other states UNVERIFIED.",
+			"applies_from": null,
+			"blocks": ["assign_vehicle"]
+		},
+		{
+			"code": "T7", "name": "Vehicle and business insurance", "kind": "game_rule",
+			"source_url": null,
+			"fetched_on": "2026-10-23",
+			"source_text": "Game rule, not law. No source fetched.",
+			"blocks": ["assign_vehicle"]
+		},
+		{
+			"code": "T8", "name": "Records match the tablet", "kind": "game_rule",
+			"source_url": null,
+			"fetched_on": "2026-10-23",
+			"source_text": "Game rule: the tablet is the book of record; BAS figures come from its invoices and costs (spec 9.3).",
+			"blocks": []
+		}
+	]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "done/1",
+  "work_id": "w_9a2ac8a6e5e1",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3393 slice S2: land the drying step (rw_physics.gd) and gear resolver (gear_resolver.gd) with their goldens and 4 test suites, split out of the 57-file A4 diff. S2 had 0 findings in two Codex rounds. p3a_check.py keeps only the S2 criteria (ac1, ac1b, ac2, uid); S1 economy save and S3 tax engine stay on rw/p3a-s3-tax for later PRs.",
+  "created_at_utc": "2026-11-14T22:26:48Z",
+  "identity_key": "uni-3393-s2-dry-gear@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s2",
+  "baseline_observed": {
+    "head": "9aa84fe1a05e5e443d9b2385eabd3ddbea3d45f4",
+    "branch": "uni-3393-s2-dry-gear",
+    "dirty_count": 16
+  },
+  "criteria": [
+    {
+      "id": "AC1",
+      "text": "The gear sweep suite (test_p3a_gear_sweep.gd) passes clean with at least 6 tests, and each planted fault in the gear resolver's G3 guard (guard deleted; comparison inverted) makes it fail on an assertion; each file is restored byte for byte and the clean run passes again.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1",
+      "timeout": 1800
+    },
+    {
+      "id": "AC1B",
+      "text": "The gear effect suite (test_p3a_gear_effect.gd) passes clean with at least 7 tests, and 4 planted resolver faults (constant resolver; mover adds taken as a max; G2 first tier not lowest; G2 weather cap removed) each make it fail on an assertion, with byte-for-byte restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1b",
+      "timeout": 1800
+    },
+    {
+      "id": "AC2",
+      "text": "The gear ranges and dry step golden suites pass clean with at least 7 tests; tools/p3a_gen_goldens.mjs --check finds the committed golden equal to the TypeScript at the pinned rw-physics commit; and 3 planted faults (a gear value out of range; a drifted rhS bound; a changed drying constant) each make the suites fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac2",
+      "timeout": 1800
+    },
+    {
+      "id": "UID",
+      "text": "Every tracked .gd in client/economy, client/physics and client/tests has a tracked .gd.uid beside it, and a planted list with one uid taken out is flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "timeout": 300
+    },
+    {
+      "id": "SCOPE",
+      "text": "The committed change from origin/main touches exactly the 16 S2 product files (plus .claude/done/); tools/p3a_check.py offers exactly ac1, ac1b, ac2 and uid and names no economy save or tax file; no S2 source or test loads the economy save or tax code. Each part has a planted control that must be flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-p3a-s2/.claude/done/work/w_9a2ac8a6e5e1/scope.py\"",
+      "timeout": 120
+    }
+  ]
+}

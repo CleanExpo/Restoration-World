@@ -1,0 +1,64 @@
+{
+  "schema": "done/1",
+  "work_id": "w_f1a0cdbec8d8",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3393 slice S3, stacked on S2 (43dfcce): the Australian tax rules engine (tax_dates.gd, tax_engine.gd, tax_rules.gd, tax_rules.json) with its suites, split from the A4 diff. Fix the one open S3 finding (Codex round 2 of 1f5502c: '+1234567890' passes the ABN check) at the design: one full-match text helper owns digit formats (ABN and date parts), and a scan with a planted control refuses is_valid_int / is_valid_float in client/economy and client/physics. The test fixture builds the three tax stores directly, so no S3 file loads the S1 economy save code. The 1,000-year soak (ac16) needs S1 settle and purchase, so it moves to S1.",
+  "created_at_utc": "2026-11-14T23:02:34Z",
+  "identity_key": "uni-3393-s3-tax-engine@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s3",
+  "baseline_observed": {
+    "head": "43dfccef23b2c98e92bc538adaa4bf60e77bd73b",
+    "branch": "uni-3393-s3-tax-engine",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "AC7",
+      "text": "The tax rules suite (test_p3a_tax_rules.gd) passes clean with at least 15 tests, and each of the 10 planted faults carried from 1f5502c (stale check off; T2 threshold off by one; T3 unlodged BAS ignored; T4 unpaid withholding ignored; T6 lapsed registration ignored; T1 ABN not required; T8 figure mismatch ignored; T7 marked law; T1 source blank; T3 fetched_on old) makes it fail on an assertion, with byte-for-byte restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac7",
+      "timeout": 2400
+    },
+    {
+      "id": "AC8",
+      "text": "The tax gate suite (test_p3a_tax_gate.gd) passes clean with at least 9 tests, and each of the 4 planted faults carried from 1f5502c (gate names no codes; T3 ignored for hire; vehicle purchase not gated; engine error fails open) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac8",
+      "timeout": 1800
+    },
+    {
+      "id": "AC9",
+      "text": "The super suite (test_p3a_tax_super.gd) passes clean with at least 12 tests, and each of the 7 planted faults carried from 1f5502c (deadline off by one; weekend counted; late-paid super passes; super rate wrong; 11.5% row changed; rate boundary shifted a day; rate before the first row guessed) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac9",
+      "timeout": 1800
+    },
+    {
+      "id": "K3",
+      "text": "The start-date suite (test_p3a_k3_start_date.gd) passes clean with at least 8 tests, and each of the 4 planted faults carried from 1f5502c (payday start check removed; boundary shifted a day; applies_from not required; T5 applies_from null) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k3",
+      "timeout": 1800
+    },
+    {
+      "id": "K4T",
+      "text": "The tax guards suite (test_p3a_tax_guards.gd) passes clean with at least 4 tests: an unknown vehicle is refused even when no rule blocks vehicles; a known vehicle is still judged by the rules; the ABN check accepts exactly 11 ASCII digits and refuses a sign, spaces, other digit forms and wrong lengths ('+1234567890', '-1234567890', ' 12345678901', '1234567890 ', '1234567890'); a date with a sign or space in any part is refused. Each of 3 planted faults (vehicle check behind the blocks list; the ABN check using is_valid_int; the date parts using is_valid_int) makes it fail on an assertion, with restore and a clean re-run. A scan finds no is_valid_int or is_valid_float in client/economy and client/physics, and flags the planted file tools/fixtures/p3a/planted_valid_int.gd.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k4t",
+      "timeout": 1800
+    },
+    {
+      "id": "S2",
+      "text": "The S2 criteria still hold on this head: tools/p3a_check.py ac1, ac1b and ac2 each exit 0.",
+      "recipe": "cmd /c \"\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1 && \"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1b && \"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac2\"",
+      "timeout": 3600
+    },
+    {
+      "id": "UID",
+      "text": "Every tracked .gd in client/economy, client/physics and client/tests has a tracked .gd.uid beside it, and a planted list with one uid taken out is flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "timeout": 300
+    },
+    {
+      "id": "SCOPE",
+      "text": "The committed change from the S2 head (43dfcce) touches exactly the S3 files (plus .claude/done/); tools/p3a_check.py offers exactly the S2 and S3 criteria and names no S1 file; no S3 .gd file loads economy_state.gd or economy_store.gd; the soak suite is not in the tree. Each part has a planted control.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-p3a-s3/.claude/done/work/w_f1a0cdbec8d8/scope.py\"",
+      "timeout": 120
+    }
+  ]
+}

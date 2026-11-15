@@ -2,9 +2,11 @@
                                                   ac7|ac8|ac9|k3|k4t (slice S3, tax engine)
 
 For one criterion it (1) runs the clean gdUnit suites, which must exit 0 with the expected test count, then for each
-planted mutant (2) edits one source file, runs the same suites and requires the run to FAIL ON AN ASSERTION (failures >= 1,
-errors 0, no script error / parse error text, no hang), (3) restores the file byte for byte (sha256 compared) and (4) runs
-the suites clean again. Exit 0 only if every step held. Every step prints its exit code.
+planted mutant (2) copies the client folder to a temporary folder, edits one source file IN THE COPY, runs the same
+suites on the copy and requires the run to FAIL ON AN ASSERTION (failures >= 1, errors 0, no script error / parse error
+text, no hang), (3) deletes the copy and (4) checks the real file is unchanged (sha256). The real files are only read,
+never written, so a run that is stopped or killed at any moment cannot leave a planted fault behind; at worst it leaves
+a temporary copy, which the next run deletes. Exit 0 only if every step held. Every step prints its exit code.
 
 ac2 also runs `tools/p3a_gen_goldens.mjs --check` first: the checked-in golden file must equal what the TypeScript at the
 pinned commit gives now (reads git objects of rw-physics, never its working tree).
@@ -192,9 +194,9 @@ def kill_tree(proc):
     subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
 
 
-def run_gdunit(suites):
-    """Run the suites; returns dict(code, text, timed_out, tests, errors, failures)."""
-    cmd = [GODOT, "--headless", "--path", CLIENT, "-s", "-d", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode"]
+def run_gdunit(suites, project=CLIENT):
+    """Run the suites in the Godot project folder `project`; returns dict(code, text, timed_out, tests, errors, failures)."""
+    cmd = [GODOT, "--headless", "--path", project, "-s", "-d", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode"]
     for s in suites:
         cmd += ["-a", "res://tests/" + s]
     env = dict(os.environ)
@@ -251,8 +253,65 @@ def clean_run(label, spec):
     return ok
 
 
-def mutant_run(name, rel, old, new, spec):
+COPIES = "p3a-mutant-copies"
+
+
+def copies_root():
+    """The folder that holds the fault copies: under the user's temp folder, never inside the repository. donectl runs
+    recipes with a stripped environment, so TEMP may be missing; tempfile would then fall back to the current folder,
+    which is the repository, so the fallbacks here are named instead."""
+    local = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
+    base = next((d for d in (os.environ.get("TEMP"), os.environ.get("TMP"), os.path.join(local, "Temp")) if d and os.path.isdir(d)),
+                os.path.join(local, "Temp"))
+    root = os.path.join(os.path.abspath(base), COPIES)
+    if os.path.normcase(root).startswith(os.path.normcase(os.path.abspath(ROOT)) + os.sep):
+        raise SystemExit(f"refusing fault copies inside the repository: {root}")
+    os.makedirs(root, exist_ok=True)
+    return root
+
+
+def pid_alive(pid):
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+    import ctypes
+    k = ctypes.windll.kernel32
+    h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    code = ctypes.c_ulong()
+    k.GetExitCodeProcess(h, ctypes.byref(code))
+    k.CloseHandle(h)
+    return code.value == 259  # STILL_ACTIVE
+
+
+def sweep_copies():
+    """Delete fault copies left by runs that are no longer alive (a stopped run cannot delete its own copy). A copy is
+    named <runner pid>-<random>; the copy of a run that is still going is kept."""
+    root = copies_root()
+    for name in os.listdir(root):
+        pid = name.split("-", 1)[0]
+        if pid.isdigit() and int(pid) != os.getpid() and not pid_alive(int(pid)):
+            shutil.rmtree(os.path.join(root, name), ignore_errors=True)
+
+
+def make_copy():
+    """A fresh copy of the client folder as <copy>/client, laid out like ROOT so a file keeps its relative path."""
+    copy = os.path.join(copies_root(), f"{os.getpid()}-{os.urandom(4).hex()}")
+    shutil.copytree(CLIENT, os.path.join(copy, "client"), ignore=shutil.ignore_patterns("reports"))
+    return copy
+
+
+def mutant_run(name, rel, old, new, spec, check_copy=None):
+    """Plant one fault in a temporary copy and require the suites, run on the copy, to fail on an assertion. The real
+    file is read, never written. check_copy(path of the planted file in the copy) -> bool is an extra check that must
+    hold too (p3a_s1_check.py ac5 uses it to require its scan to flag the fault)."""
     path = os.path.join(ROOT, rel)
+    if not rel.startswith("client/"):
+        return step(f"mutant {name}", False, f"{rel} is outside client/, the folder that is copied")
     with open(path, "rb") as f:
         original = f.read()
     before = hashlib.sha256(original).hexdigest()
@@ -260,10 +319,13 @@ def mutant_run(name, rel, old, new, spec):
     if src.count(old) != 1:
         return step(f"mutant {name}", False, f"target text occurs {src.count(old)} times in {rel}, need exactly 1")
     ok = False
+    copy = make_copy()
     try:
-        with open(path, "wb") as f:
+        planted = os.path.join(copy, rel)
+        with open(planted, "wb") as f:
             f.write(src.replace(old, new).encode("utf-8"))
-        r = run_gdunit(spec["suites"])
+        extra = check_copy(planted) if check_copy else True
+        r = run_gdunit(spec["suites"], os.path.join(copy, "client"))
         script_err = SCRIPT_ERROR.search(r["text"])
         on_assertion = (r["code"] != 0 and not r["timed_out"] and r["failures"] >= 1 and r["errors"] == 0 and not script_err)
         why = "FAILED ON AN ASSERTION" if on_assertion else (
@@ -274,12 +336,11 @@ def mutant_run(name, rel, old, new, spec):
                   f"exit {r['code']}, {r['tests']} tests, {r['errors']} errors, {r['failures']} failures: {why}")
         for ln in excerpt(r["text"]):
             print("    " + ln)
+        ok = ok and extra
     finally:
-        with open(path, "wb") as f:
-            f.write(original)
-    restored = sha(path) == before
-    ok = step(f"restore {rel}", restored, f"sha256 {'identical' if restored else 'DIFFERS'} ({before[:12]})") and ok
-    return clean_run(f"clean re-run after {name}", spec) and ok
+        shutil.rmtree(copy, ignore_errors=True)
+    untouched = sha(path) == before
+    return step(f"real {rel} unchanged", untouched, f"sha256 {'identical' if untouched else 'DIFFERS'} ({before[:12]})") and ok
 
 
 VALID_NUMBER_CALL = re.compile(r"\.is_valid_(int|float)\s*\(")
@@ -370,6 +431,7 @@ def main():
     crit = sys.argv[1]
     spec = CRITERIA[crit]
     print(f"p3a_check {crit}: suites {spec['suites']}, godot {GODOT}", flush=True)
+    sweep_copies()
     if crit == "uid":
         ok = uid_checks()
         print(f"p3a_check {crit}: {'PASS' if ok else 'FAIL'}")

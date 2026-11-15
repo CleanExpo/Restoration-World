@@ -1,0 +1,34 @@
+{
+  "schema": "done/1",
+  "work_id": "w_15f4badeaedd",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3392: tools/check_l2_values.py --control plants changes in the A1 library fixture and the checker must catch each one; the control run fails when the A1 comparison is removed or broken; the normal run still passes.",
+  "created_at_utc": "2026-11-14T13:14:16Z",
+  "identity_key": "uni-3392-l2-a1-control@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-send-gate",
+  "baseline_observed": {
+    "head": "4a8cbce902a6f5475a90392f909eff4598455e0a",
+    "branch": "uni-3392-l2-a1-control",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "The normal run (python tools/check_l2_values.py, no --control) on the real files exits 0 and ends 'L2 VALUES: PASS'. On a copy (the real files are never changed) it exits 1 with a 'DRIFT A1 library job <key>:' line when the A1 file has one changed value, when a null member is added to it, and when a true or false in it is written as 1 or 0.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_15f4badeaedd/check.py\" normal",
+      "timeout": 600
+    },
+    {
+      "id": "C2",
+      "text": "The control run (--control) on the real files exits 0, ends 'L2 VALUES: PASS', prints no 'NOT CAUGHT', keeps the two existing control lines ('control one changed drying value: caught', 'control decided claim with the old title: caught') and prints 'control A1 library job, N single changes planted one at a time: all caught', where N equals the number of single changes to the A1 file counted independently by the recipe (every value changed, every true/false/whole number also given another JSON type, every member removed, a null member added to every object and list), and N is at least 9000.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_15f4badeaedd/check.py\" control",
+      "timeout": 600
+    },
+    {
+      "id": "C3",
+      "text": "The control run fails when the A1 comparison is removed or broken. On a copy of the checker, each of these 7 planted code faults leaves the normal run passing (exit 0) and makes --control exit 1 with 'NOT CAUGHT' on the A1 control line, and the unchanged copy passes: the A1 comparison removed; the A1 file never read (the service's answer compared with itself); only key names compared; only the 'library' key compared; a key only one side has passes when its value is null; Python equality instead of exact JSON text (true equals 1); the A1 control plants nothing. Each fault's text must be in the checker exactly once, or the recipe fails.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I \"D:/Restoration World/rw-send-gate/.claude/done/work/w_15f4badeaedd/check.py\" mutants",
+      "timeout": 1200
+    }
+  ]
+}

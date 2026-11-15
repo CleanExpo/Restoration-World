@@ -1,10 +1,11 @@
 """P3-A slice S1 (economy save) criteria runner: python tools/p3a_s1_check.py ac3|ac5|ac6|ac12|ac13|ac16|k1|k2|k4
                                                  main_suites
 
-Same method as tools/p3a_check.py, whose helpers this file imports and never changes: for one criterion it (1) runs the
-clean gdUnit suites, which must exit 0 with the expected test count, then for each planted mutant (2) edits one source
-file, runs the same suites and requires the run to FAIL ON AN ASSERTION, (3) restores the file byte for byte (sha256
-compared) and (4) runs the suites clean again. Exit 0 only if every step held.
+Same method as tools/p3a_check.py, whose helpers this file imports: for one criterion it (1) runs the clean gdUnit
+suites, which must exit 0 with the expected test count, then for each planted mutant (2) copies the client folder to a
+temporary folder, edits one source file in the copy, runs the same suites on the copy and requires the run to FAIL ON AN
+ASSERTION, (3) deletes the copy and (4) checks the real file is unchanged (sha256). The real files are never written, so
+a stopped run cannot leave a fault behind. Exit 0 only if every step held.
 
 ac5 also scans the client source for a purchase or store callback that credits the wallet (zero found), proves the scan
 can fail on a planted file, and requires its flagged mutant to be caught by the scan as well. ac13 also checks the pinned
@@ -172,26 +173,19 @@ def godot_env():
 
 
 def mutant_run(name, rel, old, new, spec, static_flag):
-    """base.mutant_run, plus: when static_flag, the purchase-credit scan must flag the mutated file too."""
+    """base.mutant_run (the fault goes into a temporary copy), plus: when static_flag, the purchase-credit scan must flag
+    the planted file in that copy too."""
     if not static_flag:
         return base.mutant_run(name, rel, old, new, spec)
-    path = os.path.join(ROOT, rel)
-    with open(path, "rb") as f:
-        original = f.read()
-    src = original.decode("utf-8")
-    if src.count(old) != 1:
-        return base.step(f"mutant {name}", False, f"target text occurs {src.count(old)} times in {rel}, need exactly 1")
-    try:
-        with open(path, "wb") as f:
-            f.write(src.replace(old, new).encode("utf-8"))
-        found = scan_purchase_credit([path])
+
+    def scan_flags(planted):
+        found = scan_purchase_credit([planted])
         ok = base.step(f"mutant {name}: static scan flags it", len(found) >= 1, f"{len(found)} violation(s)")
         for ln in found[:3]:
             print("    " + ln)
-    finally:
-        with open(path, "wb") as f:
-            f.write(original)
-    return base.mutant_run(name, rel, old, new, spec) and ok
+        return ok
+
+    return base.mutant_run(name, rel, old, new, spec, check_copy=scan_flags)
 
 
 PURCHASE_NAME = re.compile(r"purchase|store_?kit|in_?app|\biap\b|transaction_?updated|receipt", re.I)
@@ -215,7 +209,10 @@ def scan_purchase_credit(paths):
     for path in paths:
         with open(path, encoding="utf-8", errors="replace") as f:
             lines = f.read().split("\n")
-        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        try:
+            rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        except ValueError:  # a fault copy on another drive than the repository
+            rel = path.replace("\\", "/")
         if SINGLETON.search("\n".join(lines)) and CREDIT.search("\n".join(lines)):
             found.append(f"{rel}: reaches a store plugin singleton and credits the wallet")
         i = 0
@@ -321,6 +318,7 @@ def main():
         return 2
     crit = sys.argv[1]
     godot_env()
+    base.sweep_copies()
     if crit == "main_suites":
         ok = base.clean_run("S2 and S3 suites on main, with S1 present", {"suites": MAIN_SUITES, "min_tests": 40})
         print(f"p3a_s1_check {crit}: {'PASS' if ok else 'FAIL'}")

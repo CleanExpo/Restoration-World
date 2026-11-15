@@ -1,0 +1,142 @@
+{
+  "schema": "done/1",
+  "work_id": "w_5b7ea6f97e48",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3393 follow-up: the P3-A fault runner (tools/p3a_check.py mutant_run, used by tools/p3a_s1_check.py) plants each fault in a temporary copy of the client folder and runs Godot on that copy, so a stopped or killed run can never leave a planted fault in the real files. Every existing P3-A criterion (S1, S2, S3) still passes and still catches every planted fault. Only tools/p3a_check.py, tools/p3a_s1_check.py and a new tools/p3a_stop_check.py change.",
+  "created_at_utc": "2026-11-15T10:55:29Z",
+  "identity_key": "uni-3393-faults-in-a-copy@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s1",
+  "baseline_observed": {
+    "head": "26cc3e174bc1a8bb616c8c593df596d96d338118",
+    "branch": "uni-3393-faults-in-a-copy",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "STOP",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_stop_check.py",
+      "text": "tools/p3a_stop_check.py copies the client and tools folders into a temporary folder, starts p3a_s1_check.py k1 there, waits until a planted-fault Godot run is in progress (the second Godot child of the runner is alive), kills the whole process tree, and compares every file of that copy (client/.godot and client/reports excepted) byte for byte with its state before the run. Control: the runner from origin/main 26cc3e1 run the same way must leave at least one file changed (flagged). Subject: the runner at HEAD must leave every file identical. Then one more start of the HEAD runner must remove the killed run's leftover temporary copy. The real worktree is never the target of either run."
+    },
+    {
+      "id": "S23_AC1",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1",
+      "text": "tools/p3a_check.py ac1 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_AC1B",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1b",
+      "text": "tools/p3a_check.py ac1b exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_AC2",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac2",
+      "text": "tools/p3a_check.py ac2 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_AC7",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac7",
+      "text": "tools/p3a_check.py ac7 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_AC8",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac8",
+      "text": "tools/p3a_check.py ac8 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_AC9",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac9",
+      "text": "tools/p3a_check.py ac9 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_K3",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k3",
+      "text": "tools/p3a_check.py k3 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_K4T",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k4t",
+      "text": "tools/p3a_check.py k4t exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S23_UID",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "text": "tools/p3a_check.py uid exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion; the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC3",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac3",
+      "text": "tools/p3a_s1_check.py ac3 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC5",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac5",
+      "text": "tools/p3a_s1_check.py ac5 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC6",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac6",
+      "text": "tools/p3a_s1_check.py ac6 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC12",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac12",
+      "text": "tools/p3a_s1_check.py ac12 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC13",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac13",
+      "text": "tools/p3a_s1_check.py ac13 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_AC16",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac16",
+      "text": "tools/p3a_s1_check.py ac16 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_K1",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k1",
+      "text": "tools/p3a_s1_check.py k1 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_K2",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k2",
+      "text": "tools/p3a_s1_check.py k2 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_K4",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k4",
+      "text": "tools/p3a_s1_check.py k4 exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "S1_MAIN_SUITES",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py main_suites",
+      "text": "tools/p3a_s1_check.py main_suites exits 0: the clean suite passes with its minimum test count and every planted fault, now planted in a temporary copy, fails the suite on an assertion (and the ac5 scan flags its flagged fault in the copy); the real file is unchanged after each fault (sha256)."
+    },
+    {
+      "id": "SCOPE",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_5b7ea6f97e48/scope.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('scope.py sha256',h);h=='e2755aea558b68ec9991103a25ba716640d09ab11c9bc043a4c7e90aa6a8160c' or sys.exit('FAIL: scope.py bytes differ from the locked hash');sys.argv=[p];runpy.run_path(p,run_name='__main__')\"",
+      "text": "The product files that differ from merge-base(HEAD, origin/main) equal exactly tools/p3a_check.py, tools/p3a_s1_check.py and tools/p3a_stop_check.py; three planted-commit controls are each flagged."
+    }
+  ]
+}

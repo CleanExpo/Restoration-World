@@ -1,0 +1,64 @@
+{
+  "schema": "done/1",
+  "work_id": "w_f6fb512dab7a",
+  "version": 4,
+  "supersedes": "w_dcce691deaaf",
+  "goal": "UNI-3393 slice S3, stacked on S2 (43dfcce): the Australian tax rules engine (tax_dates.gd, tax_engine.gd, tax_rules.gd, tax_rules.json) with its suites, split from the A4 diff. Fix the one open S3 finding (Codex round 2 of 1f5502c: '+1234567890' passes the ABN check) at the design: one full-match text helper owns digit formats (ABN and date parts), and a scan with a planted control refuses is_valid_int / is_valid_float in client/economy and client/physics. The test fixture builds the three tax stores directly, so no S3 file loads the S1 economy save code. The 1,000-year soak (ac16) needs S1 settle and purchase, so it moves to S1. Revision 2 (15/11/2026): origin/main (PR #10 merge, 5c7489f) is merged into this branch. Every criterion is unchanged except SCOPE, which now takes its base from git: the S3 change is every file that differs at HEAD from both the S2 head and merge-base(HEAD, origin/main), so main's own files are not counted, and a main file the merge changed is flagged. Revision 3 (15/11/2026): Codex failed 2bedff5 with one P1: the revision-2 SCOPE rule (files that differ from both the S2 head and main) missed a main file put back to its S2 bytes. SCOPE part 1 is now an allow-list over the range from main: every product file that differs from main is an S2 file (listed by git) or an S3 file, S2 files not on the S3 list equal the S2 head, and two real planted commits (the S2-bytes revert, an S2 edit) must be flagged. Every other criterion is unchanged. Revision 4 (15/11/2026): Codex round 2 on 2b3a126 found a second instance of the same kind (SCOPE judged a commit by inference and a crafted commit slipped past: a 'return 0' line in the exempt tools/p3a_check.py). Design change: SCOPE compares bytes. It pins the reviewed git blob id of every S2 and S3 file, keeps the allow-list against main, and the recipe pins scope.py's own sha256.",
+  "created_at_utc": "2026-11-15T00:26:21Z",
+  "identity_key": "uni-3393-s3-tax-engine@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s3",
+  "baseline_observed": {
+    "head": "2b3a1265be4a2a82e899cd6edbf0f1b419909650",
+    "branch": "uni-3393-s3-tax-engine",
+    "dirty_count": 0
+  },
+  "criteria": [
+    {
+      "id": "AC7",
+      "text": "The tax rules suite (test_p3a_tax_rules.gd) passes clean with at least 15 tests, and each of the 10 planted faults carried from 1f5502c (stale check off; T2 threshold off by one; T3 unlodged BAS ignored; T4 unpaid withholding ignored; T6 lapsed registration ignored; T1 ABN not required; T8 figure mismatch ignored; T7 marked law; T1 source blank; T3 fetched_on old) makes it fail on an assertion, with byte-for-byte restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac7",
+      "timeout": 2400
+    },
+    {
+      "id": "AC8",
+      "text": "The tax gate suite (test_p3a_tax_gate.gd) passes clean with at least 9 tests, and each of the 4 planted faults carried from 1f5502c (gate names no codes; T3 ignored for hire; vehicle purchase not gated; engine error fails open) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac8",
+      "timeout": 1800
+    },
+    {
+      "id": "AC9",
+      "text": "The super suite (test_p3a_tax_super.gd) passes clean with at least 12 tests, and each of the 7 planted faults carried from 1f5502c (deadline off by one; weekend counted; late-paid super passes; super rate wrong; 11.5% row changed; rate boundary shifted a day; rate before the first row guessed) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac9",
+      "timeout": 1800
+    },
+    {
+      "id": "K3",
+      "text": "The start-date suite (test_p3a_k3_start_date.gd) passes clean with at least 8 tests, and each of the 4 planted faults carried from 1f5502c (payday start check removed; boundary shifted a day; applies_from not required; T5 applies_from null) makes it fail on an assertion, with restore and a clean re-run.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k3",
+      "timeout": 1800
+    },
+    {
+      "id": "K4T",
+      "text": "The tax guards suite (test_p3a_tax_guards.gd) passes clean with at least 4 tests: an unknown vehicle is refused even when no rule blocks vehicles; a known vehicle is still judged by the rules; the ABN check accepts exactly 11 ASCII digits and refuses a sign, spaces, other digit forms and wrong lengths ('+1234567890', '-1234567890', ' 12345678901', '1234567890 ', '1234567890'); a date with a sign or space in any part is refused. Each of 3 planted faults (vehicle check behind the blocks list; the ABN check using is_valid_int; the date parts using is_valid_int) makes it fail on an assertion, with restore and a clean re-run. A scan finds no is_valid_int or is_valid_float in client/economy and client/physics, and flags the planted file tools/fixtures/p3a/planted_valid_int.gd.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py k4t",
+      "timeout": 1800
+    },
+    {
+      "id": "S2",
+      "text": "The S2 criteria still hold on this head: tools/p3a_check.py ac1, ac1b and ac2 each exit 0.",
+      "recipe": "cmd /c \"\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1 && \"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac1b && \"C:/Program Files/Python311/python.exe\" tools/p3a_check.py ac2\"",
+      "timeout": 3600
+    },
+    {
+      "id": "UID",
+      "text": "Every tracked .gd in client/economy, client/physics and client/tests has a tracked .gd.uid beside it, and a planted list with one uid taken out is flagged.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "timeout": 300
+    },
+    {
+      "id": "SCOPE",
+      "text": "Bytes match: every S2 and S3 product file has the git blob id Codex reviewed at b5b3f54 (pinned in scope.py, whose sha256 the recipe checks before running it); every product file that differs from merge-base(HEAD, origin/main) is an S2 or S3 file. Planted commits (main file reverted to S2 bytes; an S2 file edited; tools/p3a_check.py exiting 0 before any check) are flagged. tools/p3a_check.py offers exactly the S2 and S3 criteria and names no S1 file; no S3 .gd file loads economy_state.gd or economy_store.gd; the soak suite is not in the tree.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s3/.claude/done/work/w_f6fb512dab7a/scope.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('scope.py sha256',h);h=='8197d35719ec4b17488ddc682d1b1b2ad9372aad494db2e66c921cc77567d64b' or sys.exit('FAIL: scope.py bytes differ from the locked hash');sys.argv=[p];runpy.run_path(p,run_name='__main__')\"",
+      "timeout": 120
+    }
+  ]
+}

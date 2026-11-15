@@ -1,0 +1,88 @@
+{
+  "schema": "done/1",
+  "work_id": "w_cbb8fb13f966",
+  "version": 1,
+  "supersedes": null,
+  "goal": "UNI-3393 slice S1, the on-device economy save, rebuilt from A4 1f5502c with three design changes so Codex's repeated kinds cannot recur: K1 a save is accepted only when replaying its own records through the real settle, purchase and edit operations rebuilds the same document; K2 one request check in economy_state.gd used by settle, the store and replay, and a refused queued request moves to a rejected file with its reason instead of being deleted; K4 the store accepts only an allow-listed folder (user://economy, or user://test_p3a_* in tests) and refuses a folder that is a link, checked before every file operation. S1 criteria live in a new tools/p3a_s1_check.py; tools/p3a_check.py and every S2 and S3 file stay unchanged.",
+  "created_at_utc": "2026-11-15T06:45:48Z",
+  "identity_key": "uni-3393-s1-economy-save@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-p3a-s1",
+  "baseline_observed": {
+    "head": "5c0b0d808c264c81c8899752b0b5366b59f18d45",
+    "branch": "uni-3393-s1-economy-save",
+    "dirty_count": 2
+  },
+  "criteria": [
+    {
+      "id": "AC3",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac3",
+      "text": "The inventory suite (test_p3a_economy_inventory.gd) passes clean with at least 7 tests, and at least 3 planted faults in economy_state.gd (a cash value field added to an entry; acquired_via left unchecked; a uniform edit that mints a new entry) each make it fail on an assertion, with byte-for-byte restore and a clean re-run."
+    },
+    {
+      "id": "AC5",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac5",
+      "text": "The purchase suite passes clean with at least 6 tests; a static scan of client source finds no purchase or store callback that credits the wallet, and flags the planted fixture; at least 2 planted faults (a purchase that credits; a purchase that overdraws) each fail the suite on an assertion, and the crediting one is also flagged by the scan."
+    },
+    {
+      "id": "AC6",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac6",
+      "text": "The deletion suite passes clean with at least 3 tests: the deletion inventory names every document store plus the pending file and the rejected file, a seeded save shows a row in each before deletion, and none after. At least 3 planted faults (delete keeps invoices; the inventory misses a store; delete keeps the rejected file) each fail it on an assertion, with restore and a clean re-run."
+    },
+    {
+      "id": "AC12",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac12",
+      "text": "The settlement suite passes clean with at least 9 tests: replay by settlement_id is idempotent, a settlement killed after the pending write or after the commit is applied exactly once, an interrupted purchase leaves neither debit nor item. At least 3 planted faults (replay credits twice; a purchase debit without its item; the queue cleared before the commit) each fail it on an assertion, with restore and a clean re-run."
+    },
+    {
+      "id": "AC13",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac13",
+      "text": "The contract suite passes clean with at least 8 tests (own file and version, newer version gives update_required, unknown field and negative balance refused, damaged files left byte for byte); the pinned world schema (git object of rw-physics) has schemaVersion const 6 and no economy property, with a planted control; at least 4 planted faults (newer version accepted; the one balance check removed; a world key in the economy document; load repairs an unknown field) each fail it on an assertion."
+    },
+    {
+      "id": "AC16",
+      "timeout": 3600,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py ac16",
+      "text": "The soak suite (250 seeded businesses x 4 game years through the real S1 economy and the merged S3 tax engine) passes clean with at least 2 tests, every yearly document validates, and at least 4 planted faults (T5 never fails; T6 never fails; a block without codes; a purchase that overdraws) each fail it on an assertion."
+    },
+    {
+      "id": "K1",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k1",
+      "text": "Design change K1: validate accepts a save only when replaying its own transactions through the real settle and purchase operations, and its uniform attributes through edit_attributes, rebuilds a document identical to the loaded one (canonical text, sorted keys, whole numbers as integers). The K1 suite passes clean with at least 10 tests, including Codex round 2's case (one purchase debit with two bought items, refused) and round 1's case (one settlement credited twice, refused), and every refusal names the replay rule. At least 3 planted faults (the comparison skipped; the rebuilt inventory not compared; a record copied from the save instead of rebuilt) each fail it on an assertion, with restore and a clean re-run."
+    },
+    {
+      "id": "K2",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k2",
+      "text": "Design change K2: one request check, request_problem() in economy_state.gd, is the only settlement request check, used by settle, by the store before queueing, and by replay. A refused queued request is never deleted: replay moves it with its reason to economy_rejected.json, then clears the queue, and reports a failed queue or rejected-file write as not ok. The K2 suite passes clean with at least 10 tests, including Codex round 2's cases (a refused request survives replay in the rejected file; a request whose earned_gear is a number is refused with an outcome, no script error). At least 4 planted faults (replay drops refused requests; replay skips the request check; a failed queue clear reported as ok; a damaged pending file read as empty) each fail it on an assertion."
+    },
+    {
+      "id": "K4",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py k4",
+      "text": "Design change K4: the economy store accepts only an allow-listed folder, user://economy or a user://test_p3a_* name, compared as written (no case folding, no path cleaning), and refuses a folder that is a link or that cannot be checked; the check runs before every file operation, not only at open. The K4 suite passes clean with at least 6 tests, including every old spelling of user://save refused and a folder link (Codex round 2's alias case) refused, also when the link appears after the store opened. A scan of client/economy and client/physics finds no assert( and flags the planted fixture. At least 3 planted faults (the allow-list turned back into a user://save deny-list; the link check removed; the link check run only at open) each fail it on an assertion."
+    },
+    {
+      "id": "UID",
+      "timeout": 300,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_check.py uid",
+      "text": "Every tracked .gd in client/economy, client/physics and client/tests has a tracked .gd.uid beside it, and a planted list with one uid taken out is flagged."
+    },
+    {
+      "id": "MAIN_SUITES",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" tools/p3a_s1_check.py main_suites",
+      "text": "The S2 and S3 suites already on main (gear sweep, gear effect, gear ranges, dry step goldens, tax rules, tax gate, tax super, k3 start date, tax guards) still pass clean with the S1 files present: exit 0, 0 errors, 0 failures."
+    },
+    {
+      "id": "SCOPE",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,runpy,sys;p='D:/Restoration World/rw-p3a-s1/.claude/done/work/w_cbb8fb13f966/scope.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('scope.py sha256',h);h=='a8cfd6329a04ea369c940633256c063696b2a403151d8540a9818b961a9495ad' or sys.exit('FAIL: scope.py bytes differ from the locked hash');sys.argv=[p];runpy.run_path(p,run_name='__main__')\"",
+      "text": "The product files that differ from merge-base(HEAD, origin/main) equal exactly the 25 S1 files (tools/p3a_check.py and every S2 and S3 file unchanged); tools/p3a_s1_check.py offers exactly ac3, ac5, ac6, ac12, ac13, ac16, k1, k2 and k4. Planted commits built in a temporary index (shared checker edited; S3 file edited; extra file; S1 suite taken out; an S2 criterion added to the S1 runner) are each flagged. The recipe checks scope.py's sha256 first."
+    }
+  ]
+}

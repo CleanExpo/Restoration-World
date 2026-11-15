@@ -68,12 +68,18 @@ def main(argv):
         return 1
 
     before = contract_hashes(work)
+    # ACTIVE.json is this machine's local binding file, not in git (UNI-3416). A missing or unreadable file means the
+    # ACTIVE tags are unknown here, which the report says rather than showing no tags as if none were active.
     active = set()
-    try:
-        active = set(load(os.path.join(root, ".claude", "done", "ACTIVE.json"))
-                     .get("by_identity", {}).values())
-    except (OSError, ValueError):
-        pass
+    active_note = None
+    active_path = os.path.join(root, ".claude", "done", "ACTIVE.json")
+    if not os.path.exists(active_path):
+        active_note = "ACTIVE.json absent on this machine: ACTIVE tags unknown (it is local state, not in git)"
+    else:
+        try:
+            active = set(load(active_path).get("by_identity", {}).values())
+        except (OSError, ValueError) as e:
+            active_note = "ACTIVE.json unreadable (%s): ACTIVE tags unknown" % e.__class__.__name__
 
     goals = []
     for wid in sorted(os.listdir(work)):
@@ -98,6 +104,8 @@ def main(argv):
     print("RESTORATION-WORLD CHECK REPORT")
     print("goals dir: %s" % work)
     print("goals read: %d" % len(goals))
+    if active_note:
+        print("note: " + active_note)
     print()
     print("%-15s %-3s %-9s %-8s %-6s %-12s %-20s %s" % (
         "WORK ID", "V", "STATUS", "PROVEN", "LOCK", "VERIFIED", "UPDATED (UTC)", "GOAL"))

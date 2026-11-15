@@ -263,11 +263,31 @@ def copies_root():
     local = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
     base = next((d for d in (os.environ.get("TEMP"), os.environ.get("TMP"), os.path.join(local, "Temp")) if d and os.path.isdir(d)),
                 os.path.join(local, "Temp"))
-    root = os.path.join(os.path.abspath(base), COPIES)
-    if os.path.normcase(root).startswith(os.path.normcase(os.path.abspath(ROOT)) + os.sep):
-        raise SystemExit(f"refusing fault copies inside the repository: {root}")
+    root = outside_repo(os.path.join(os.path.abspath(base), COPIES))
     os.makedirs(root, exist_ok=True)
-    return root
+    return outside_repo(root)  # again, now that every part of the path exists and its links can be followed
+
+
+def _real(path):
+    return os.path.normcase(os.path.realpath(path))
+
+
+def _within(path, top):
+    """True when the real location of path (links and junctions followed) is top or inside it."""
+    p, t = _real(path), _real(top)
+    try:
+        return os.path.commonpath([p, t]) == t
+    except ValueError:  # different drives
+        return False
+
+
+def outside_repo(path):
+    """The one rule for where the fault runner may create, write or delete: the REAL location of the path, with links
+    and junctions followed, must not be the repository or inside it. A text comparison is not enough: a temp folder
+    that is a link into the repository passes one (Codex review of 7187ae5). Every copy operation calls this."""
+    if _within(path, ROOT):
+        raise SystemExit(f"refusing to write inside the repository: {path} is really {os.path.realpath(path)}")
+    return path
 
 
 def pid_alive(pid):
@@ -294,14 +314,22 @@ def sweep_copies():
     root = copies_root()
     for name in os.listdir(root):
         pid = name.split("-", 1)[0]
-        if pid.isdigit() and int(pid) != os.getpid() and not pid_alive(int(pid)):
-            shutil.rmtree(os.path.join(root, name), ignore_errors=True)
+        full = os.path.join(root, name)
+        if not (pid.isdigit() and int(pid) != os.getpid() and not pid_alive(int(pid))):
+            continue
+        # delete only a real folder that sits directly in the copies folder: never a link or junction, which could
+        # point anywhere, and never anything whose real location is in the repository
+        if os.path.dirname(_real(full)) != _real(root) or _within(full, ROOT):
+            print(f"[note] left {full} alone: it is a link or resolves elsewhere ({os.path.realpath(full)})", flush=True)
+            continue
+        shutil.rmtree(full, ignore_errors=True)
 
 
 def make_copy():
     """A fresh copy of the client folder as <copy>/client, laid out like ROOT so a file keeps its relative path."""
-    copy = os.path.join(copies_root(), f"{os.getpid()}-{os.urandom(4).hex()}")
+    copy = outside_repo(os.path.join(copies_root(), f"{os.getpid()}-{os.urandom(4).hex()}"))
     shutil.copytree(CLIENT, os.path.join(copy, "client"), ignore=shutil.ignore_patterns("reports"))
+    outside_repo(os.path.join(copy, "client"))
     return copy
 
 
@@ -321,7 +349,9 @@ def mutant_run(name, rel, old, new, spec, check_copy=None):
     ok = False
     copy = make_copy()
     try:
-        planted = os.path.join(copy, rel)
+        planted = outside_repo(os.path.join(copy, rel))
+        if not _within(planted, copy):
+            raise SystemExit(f"refusing to plant outside the copy: {planted} is really {os.path.realpath(planted)}")
         with open(planted, "wb") as f:
             f.write(src.replace(old, new).encode("utf-8"))
         extra = check_copy(planted) if check_copy else True

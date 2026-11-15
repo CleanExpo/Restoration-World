@@ -12,7 +12,11 @@ in its own temporary copy of the client and tools folders (the real worktree is 
 planted fault. The whole process tree is then killed (taskkill /T /F), as a stopped task would be.
 Files compared: everything under client/ and tools/ except client/.godot, client/reports and __pycache__ (the engine
 and Python write those). A file that is changed or deleted counts; a new file is printed but is not a planted fault.
-The real worktree's client/ and tools/ are hashed before and after too and must be identical. Windows only.
+The real worktree's client/ and tools/ are hashed before and after too and must be identical.
+
+It also checks the rule that keeps copies out of the repository follows links: with TEMP set to a junction that points
+into a test repository, copies_root() at HEAD must refuse, and the text-only version at 7187ae5 (the control) accepts.
+Windows only.
 """
 import ctypes
 import hashlib
@@ -29,6 +33,7 @@ import p3a_check as base  # noqa: E402
 
 ROOT, GIT = base.ROOT, base.GIT
 CONTROL_COMMIT = "26cc3e174bc1a8bb616c8c593df596d96d338118"
+LEXICAL_COMMIT = "7187ae5f70c9ccb83a4c6c893345e9f569b5f836"  # copies_root compared path text only
 RUNNER_FILES = ["tools/p3a_check.py", "tools/p3a_s1_check.py"]
 CRITERION = "k1"
 SKIP_DIRS = {".godot", "reports", "__pycache__"}
@@ -75,11 +80,57 @@ def changed(before, after):
     return sorted(p for p in before if after.get(p) != before[p])
 
 
-def git_show(path):
-    p = subprocess.run([GIT, "-C", ROOT, "show", f"{CONTROL_COMMIT}:{path}"], capture_output=True)
+def git_show(path, commit=CONTROL_COMMIT):
+    p = subprocess.run([GIT, "-C", ROOT, "show", f"{commit}:{path}"], capture_output=True)
     if p.returncode != 0:
-        raise SystemExit(f"FAIL: git show {CONTROL_COMMIT[:7]}:{path}: {p.stderr.decode(errors='replace').strip()[:200]}")
+        raise SystemExit(f"FAIL: git show {commit[:7]}:{path}: {p.stderr.decode(errors='replace').strip()[:200]}")
     return p.stdout
+
+
+def ask_copies_root(top, temp):
+    """Run copies_root() of top/tools/p3a_check.py (whose repository is top) with TEMP and TMP set to temp."""
+    env = dict(os.environ, TEMP=temp, TMP=temp)
+    p = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import p3a_check; "
+                        "print('copies at', p3a_check.copies_root())", os.path.join(top, "tools")],
+                       env=env, capture_output=True, text=True, timeout=60)
+    return p.returncode, (p.stdout + p.stderr).strip().splitlines()[-1:] or [""]
+
+
+def link_guard(work):
+    """A temp folder that is a junction into the repository must be refused (Codex review of 7187ae5, P1).
+    Control: the text-only guard at 7187ae5 accepts it. Subject: the HEAD guard refuses it, and accepts a plain folder."""
+    ok = True
+    plain = os.path.join(work, "plain-temp")
+    os.makedirs(plain)
+    for label, commit in (("link control (text-only guard at 7187ae5)", LEXICAL_COMMIT), ("link subject (guard at HEAD)", None)):
+        top = os.path.join(work, "link-control" if commit else "link-subject")
+        os.makedirs(os.path.join(top, "tools"))
+        os.makedirs(os.path.join(top, "client"))
+        # made in advance: on this machine a new folder cannot be created THROUGH a junction (WinError 183), which would
+        # make the control crash instead of showing the old guard accepting the path
+        os.makedirs(os.path.join(top, base.COPIES))
+        src = git_show("tools/p3a_check.py", commit) if commit else open(os.path.join(ROOT, "tools", "p3a_check.py"), "rb").read()
+        with open(os.path.join(top, "tools", "p3a_check.py"), "wb") as f:
+            f.write(src)
+        link = top + "-junction"
+        subprocess.run(["cmd", "/c", "mklink", "/J", link, top], capture_output=True)
+        if not os.path.isdir(link):
+            ok = base.step(f"{label}: junction made", False, link)
+            continue
+        try:
+            code, tail = ask_copies_root(top, link)
+        finally:
+            os.rmdir(link)  # removes the junction itself, never what it points to
+        refused = code != 0 and "refusing" in tail[0]
+        if commit:
+            accepted = code == 0 and tail[0].startswith("copies at") and tail[0].endswith(os.path.join("junction", base.COPIES))
+            ok = base.step(f"{label}: accepts a junction into the repository (control flagged)", accepted,
+                           f"exit {code}: {tail[0][:160]}") and ok
+        else:
+            ok = base.step(f"{label}: refuses a junction into the repository", refused, f"exit {code}: {tail[0][:160]}") and ok
+            code, tail = ask_copies_root(top, plain)
+            ok = base.step(f"{label}: accepts a plain temp folder", code == 0, f"exit {code}: {tail[0][:160]}") and ok
+    return ok
 
 
 def make_export(top, control):
@@ -154,6 +205,7 @@ def main():
                                f"{len(gone)} of {len(left)} still there") and ok
             if new:
                 print(f"    note, new files (not counted): {new[:5]}")
+        ok = link_guard(work) and ok
     finally:
         shutil.rmtree(work, ignore_errors=True)
     real_diff = changed(real_before, snapshot(ROOT))

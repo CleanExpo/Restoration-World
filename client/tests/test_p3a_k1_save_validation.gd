@@ -143,11 +143,38 @@ func test_the_largest_amount_an_operation_accepts_still_loads_and_one_more_is_re
 		assert_bool(v["ok"]).is_true()
 		if v["ok"]:
 			assert_int(_State.balance(v["doc"])).is_equal(top)
+	# The amount rule must answer, not the wallet rule, so each refusal is checked by its reason.
 	for over in [9000000000000000, 9223372036854775807, -1]:
 		var r := _State.settle(_State.new_document(), {"settlement_id": "big", "invoice_cents": over, "earned_gear": [], "at": "d"})
 		assert_bool(r["ok"]).is_false()
+		assert_str(str(r.get("message", ""))).contains("positive whole number")
 		var p := _State.purchase(_good(), {"purchase_id": "big", "gear_type": "lgr", "price_cents": over, "at": "d"})
 		assert_bool(p["ok"]).is_false()
+		assert_str(str(p.get("message", ""))).contains("positive whole number")
+
+
+func test_the_wallet_total_has_the_same_limit_live_and_on_load() -> void:
+	# Codex S1 round 2, K1: each amount was bounded but the total was not, so 1,025 credits of the largest amount
+	# overflowed the wallet to a negative number and the save still loaded. One wallet rule now bounds every change.
+	var top := 8999999999999999
+	var doc: Dictionary = _State.settle(_State.new_document(), {"settlement_id": "a", "invoice_cents": top, "earned_gear": [], "at": "d"})["doc"]
+	var over := _State.settle(doc, {"settlement_id": "b", "invoice_cents": 1, "earned_gear": [], "at": "d"})
+	assert_bool(over["ok"]).is_false()
+	assert_str(str(over.get("message", ""))).contains("above its limit")
+	assert_int(_State.balance(doc)).is_equal(top)
+	# spending makes room again, up to the same limit
+	doc = _State.purchase(doc, {"purchase_id": "p", "gear_type": "lgr", "price_cents": 5, "at": "d"})["doc"]
+	var fits := _State.settle(doc, {"settlement_id": "b", "invoice_cents": 5, "earned_gear": [], "at": "d"})
+	assert_bool(fits["ok"]).is_true()
+	if fits["ok"]:
+		assert_int(_State.balance(fits["doc"])).is_equal(top)
+		assert_bool(_State.validate(JSON.parse_string(JSON.stringify(fits["doc"])))["ok"]).is_true()
+	# a save that holds a second large credit, as a hand-edited file could, is refused by the same rule on load
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(doc))
+	saved["transactions"].append({"tx_id": _State.new_uuid(), "kind": _State.KIND_CREDIT, "amount_cents": top,
+			"source_id": "c", "at": "d"})
+	saved["settlements"]["c"] = {"settlement_id": "c", "credited_cents": top, "earned_gear": [], "entry_ids": [], "replayed": false}
+	assert_bool(_refused(saved, "above its limit")).is_true()
 
 
 func test_an_id_names_one_request() -> void:

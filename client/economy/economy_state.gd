@@ -69,6 +69,18 @@ static func _is_whole(v: Variant) -> bool:
 	return typeof(v) == TYPE_FLOAT and v == floorf(v) and absf(v) < float(WHOLE_LIMIT)
 
 
+## The one rule for the wallet. Every credit and every debit passes here, live or in the load replay, so the balance
+## stays a whole number from 0 to WHOLE_LIMIT - 1. Each amount is already below WHOLE_LIMIT, so the sum never
+## overflows. -> {} when the change may happen, otherwise the refusal.
+static func _wallet_problem(doc: Dictionary, delta: int) -> Dictionary:
+	var after := balance(doc) + delta
+	if after < 0:
+		return _fail("insufficient_funds", "not enough game money for this gear; the wallet would go below zero")
+	if after >= WHOLE_LIMIT:
+		return _fail("refused", "the wallet would go above its limit of %d cents" % (WHOLE_LIMIT - 1))
+	return {}
+
+
 static func _clean_text(v: Variant) -> bool:
 	return typeof(v) == TYPE_STRING and not (v as String).is_empty() and (v as String).length() <= 80
 
@@ -132,6 +144,9 @@ static func _settle(doc: Dictionary, req: Variant, ids: Dictionary) -> Dictionar
 			return _fail("refused", "settlement %s was already applied with a different amount or gear" % sid)
 		again["replayed"] = true
 		return {"ok": true, "doc": doc, "result": again}
+	var limit := _wallet_problem(doc, int(req["invoice_cents"]))
+	if not limit.is_empty():
+		return limit
 	var entry_ids: Array = ids.get("entry_ids", [])
 	var at: String = req["at"]
 	var out := doc.duplicate(true)
@@ -163,9 +178,9 @@ static func _purchase(doc: Dictionary, req: Dictionary, ids: Dictionary) -> Dict
 		again["replayed"] = true
 		return {"ok": true, "doc": doc, "result": again}
 	var price := int(req["price_cents"])
-	# The one balance check: a live purchase and the load replay both pass here, so the wallet never goes below zero.
-	if balance(doc) < price:
-		return _fail("insufficient_funds", "not enough game money for this gear; the wallet would go below zero")
+	var limit := _wallet_problem(doc, -price)
+	if not limit.is_empty():
+		return limit
 	var at := str(req.get("at", ""))
 	var out := doc.duplicate(true)
 	out["transactions"].append(_tx(KIND_DEBIT, price, pid, at, str(ids.get("tx_id", ""))))

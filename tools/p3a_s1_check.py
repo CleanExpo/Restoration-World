@@ -59,7 +59,7 @@ CRITERIA = {
         "mutants": [
             ("purchase_credits_wallet", STATE, 'out["transactions"].append(_tx(KIND_DEBIT, price, pid, at, str(ids.get("tx_id", ""))))',
              'out["transactions"].append(_tx(KIND_CREDIT, price, pid, at, str(ids.get("tx_id", ""))))', True),
-            ("purchase_overdraws", STATE, "if balance(doc) < price:", "if false:"),
+            ("purchase_overdraws", STATE, "\tif after < 0:\n", "\tif false:\n"),
         ],
     },
     "ac6": {
@@ -92,7 +92,7 @@ CRITERIA = {
         "world": True,
         "mutants": [
             ("newer_version_accepted", STATE, "if ver > VERSION:", "if ver > VERSION + 100:"),
-            ("the_one_balance_check_removed", STATE, "if balance(doc) < price:", "if false:"),
+            ("the_one_balance_check_removed", STATE, "\tif after < 0:\n", "\tif false:\n"),
             ("world_key_in_economy_document", STATE, 'var d := {"economy_schema_version": VERSION}',
              'var d := {"economy_schema_version": VERSION, "schemaVersion": 6}'),
             ("load_repairs_unknown_field", STATE,
@@ -107,7 +107,7 @@ CRITERIA = {
             ("T6_never_fails", TAX, 'return _bad(_ds(v["until"]), "vehicle %s is not registered" % v["id"])', "return _ok()"),
             ("gate_blocks_without_codes", TAX, '"action": action, "failing": failing, "message": msg, "blocked_by": by}',
              '"action": action, "failing": [], "message": msg, "blocked_by": by}'),
-            ("purchase_overdraws", STATE, "if balance(doc) < price:", "if false:"),
+            ("purchase_overdraws", STATE, "\tif after < 0:\n", "\tif false:\n"),
         ],
     },
     "k1": {
@@ -123,6 +123,10 @@ CRITERIA = {
             ("whole_limit_not_applied_to_int", STATE, "return v > -WHOLE_LIMIT and v < WHOLE_LIMIT", "return true"),
             ("a_used_id_with_another_request_replays", STATE,
              'return _fail("refused", "settlement %s was already applied with a different amount or gear" % sid)', "pass"),
+            # Codex S1 round 2: each amount was bounded but the wallet total was not, so 1,025 credits overflowed it
+            ("wallet_upper_limit_removed", STATE, "\tif after >= WHOLE_LIMIT:\n", "\tif false:\n"),
+            ("settle_skips_the_wallet_rule", STATE, "\tvar limit := _wallet_problem(doc, int(req[\"invoice_cents\"]))\n",
+             "\tvar limit := {}\n"),
         ],
     },
     "k2": {

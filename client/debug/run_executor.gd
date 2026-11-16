@@ -16,6 +16,8 @@ extends Node
 ## A checkpoint may name a camera view ("camera": "wide"). With --rw-checkpoints=<dir> (filmed level runs, not headless),
 ## each checkpoint moves the main scene's camera to that view, re-reads the service into the display, saves the frame as
 ## <dir>/<name>.png and records what the scene displayed under "display" (compared with the service state by tools/run_level.py).
+## A checkpoint with "use_meter": true presses Use the meter (M) first, as the player does on the claim site: the meter
+## goes on the hidden damage and the camera moves to the meter view. Display only; the service is not told.
 
 var _record := {}
 var _display := {}
@@ -202,14 +204,18 @@ func _checkpoint(checkpoints: Array, after: int, hit: Array) -> void:
 			var name := String(c.get("name", ""))
 			hit.append(name)
 			if _checkpoint_dir != "":
-				await _capture(name, String(c.get("camera", "")))
+				await _capture(name, String(c.get("camera", "")), c.get("use_meter", false) == true)
 
 
-## Film evidence for one checkpoint: camera to the named view, display re-read from the service, frame saved.
-func _capture(name: String, view: String) -> void:
+## Film evidence for one checkpoint: the meter used when asked, camera to the named view, display re-read from the
+## service, frame saved.
+func _capture(name: String, view: String, meter := false) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
+	if meter and scene.has_method("use_meter"):
+		_step("capture %s: use the meter" % name)
+		await scene.use_meter()
 	_step("capture %s: camera to %s" % [name, view])
 	if view != "" and scene.has_method("show_view"):
 		await scene.show_view(view)

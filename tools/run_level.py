@@ -405,8 +405,8 @@ def check_display(spec, rec, table=STAT_SOURCES):
         want = expected_display(state, table)
         got = display[name]
         for key in want:
-            if key == "area_labels":
-                problems += check_area_labels(name, cp, got.get(key), want[key])
+            if key in SCOPED_LABELS:
+                problems += check_scoped_labels(name, cp, got.get(key), want[key], key)
             elif check_completion._norm(got.get(key)) != check_completion._norm(want[key]):
                 problems.append(f"checkpoint {name}: display {key} = {json.dumps(got.get(key))}, service holds {json.dumps(want[key])}")
         for key in got:
@@ -416,19 +416,29 @@ def check_display(spec, rec, table=STAT_SOURCES):
     return problems
 
 
-def check_area_labels(name, cp, got, want):
-    """L1 area labels. RUL-1: a label on screen must read exactly what the service holds for that area. ACC-1b: a checkpoint
-    shows every area unless the run lists the labels its camera frames ("labels_in_view"), as a close-up does; those must
-    then be on screen. A label off screen reads as "" (RWScreenRead), which is not a value the service never held."""
+# The labels drawn in the 3D scene, which a camera view can leave out of its frame: display key -> (the checkpoint key
+# that lists the labels the view frames, the noun used in problems, the ids). One rule serves both (check_scoped_labels).
+SCOPED_LABELS = {
+    "area_labels": ("labels_in_view", "area label", AREAS),  # L1 home base areas
+    "zone_labels": ("zones_in_view", "zone label", ZONES),  # L2 claim site wet zones
+}
+
+
+def check_scoped_labels(name, cp, got, want, key):
+    """Scene labels (L1 areas, L2 zones). RUL-1: a label on screen must read exactly what the service holds for it.
+    ACC-1b: a checkpoint shows every label unless the run lists the labels its camera frames (labels_in_view for areas,
+    zones_in_view for zones), as a close-up or a view with the roof on does; those must then be on screen. A label off
+    screen reads as "" (RWScreenRead), which is not a value the service never held."""
+    scope, noun, _ids = SCOPED_LABELS[key]
     if not isinstance(got, dict) or sorted(got) != sorted(want):
-        return [f"checkpoint {name}: display area_labels = {json.dumps(got)}, service holds {json.dumps(want)}"]
+        return [f"checkpoint {name}: display {key} = {json.dumps(got)}, service holds {json.dumps(want)}"]
     problems = []
-    for area in want:
-        if got[area] != "" and got[area] != want[area]:
-            problems.append(f"checkpoint {name}: area label {area} shows {json.dumps(got[area])}, service holds {json.dumps(want[area])}")
-    for area in cp.get("labels_in_view", list(want)):
-        if area not in want or got.get(area) != want[area]:
-            problems.append(f"checkpoint {name}: area label {area} is not shown, service holds {json.dumps(want.get(area))}")
+    for lid in want:
+        if got[lid] != "" and got[lid] != want[lid]:
+            problems.append(f"checkpoint {name}: {noun} {lid} shows {json.dumps(got[lid])}, service holds {json.dumps(want[lid])}")
+    for lid in cp.get(scope, list(want)):
+        if lid not in want or got.get(lid) != want[lid]:
+            problems.append(f"checkpoint {name}: {noun} {lid} is not shown, service holds {json.dumps(want.get(lid))}")
     return problems
 
 
@@ -495,7 +505,8 @@ def controls(spec, rec, avi, cp_dir, tmp):
         forged = copy.deepcopy(rec)
         forged["display"][house_cp]["house"]["storeys"] += 1
         out.append(("job site shows a house the service's model does not describe", any("display house" in p for p in check_display(spec, forged))))
-    out += area_label_controls(spec, rec)
+    out += scoped_label_controls(spec, rec, "area")
+    out += scoped_label_controls(spec, rec, "zone")
     out += claim_controls(spec, rec)
     out += stat_source_controls(spec, rec)
 
@@ -549,27 +560,47 @@ def controls(spec, rec, avi, cp_dir, tmp):
     return out
 
 
-def area_label_controls(spec, rec):
-    """L1 area labels: a wrong label off the close-up's frame, a missing label in a full view, and a missing label in a
-    close-up's frame must each be rejected. Only for checkpoints whose display holds area labels."""
+# Control names per label kind. The area names are the ones L1 receipts already record.
+SCOPED_LABEL_CONTROLS = {
+    "area": ("area_labels", "full view missing an area label", "close-up showing a wrong label off its frame",
+             "close-up missing a label in its frame"),
+    "zone": ("zone_labels", "full view missing a zone label", "close-up showing a wrong zone label off its frame",
+             "close-up missing a zone label in its frame"),
+}
+
+
+def scoped_label_controls(spec, rec, kind):
+    """Scene labels (kind "area" for L1, "zone" for L2): a missing label in a full view, a wrong label off a scoped view's
+    frame, and a missing label in a scoped view's frame must each be rejected. Only for checkpoints whose display holds
+    those labels. Each control forges a label the service holds as non-empty, so blanking it is a real change (a view
+    taken before any label exists, such as the start form, cannot test anything)."""
+    key, full_name, off_name, in_name = SCOPED_LABEL_CONTROLS[kind]
+    scope, noun, ids = SCOPED_LABELS[key]
     out = []
-    held = [cp for cp in spec.get("checkpoints", []) if "area_labels" in rec["display"].get(str(cp.get("name", "")), {})]
-    full = [cp for cp in held if "labels_in_view" not in cp]
-    close = [cp for cp in held if "labels_in_view" in cp]
+    held = [cp for cp in spec.get("checkpoints", []) if key in rec["display"].get(str(cp.get("name", "")), {})]
+
+    def held_value(cp, lid):
+        return expected_display(rec["states"][int(cp.get("after_action", 0))]).get(key, {}).get(lid, "")
+
+    full = [(cp, lid) for cp in held if scope not in cp for lid in ids if held_value(cp, lid)]
     if full:
+        cp, lid = full[0]
         forged = copy.deepcopy(rec)
-        forged["display"][str(full[0]["name"])]["area_labels"][AREAS[0]] = ""
-        out.append(("full view missing an area label", any(f"area label {AREAS[0]} is not shown" in p for p in check_display(spec, forged))))
-    if close:
-        cp = close[0]
-        name = str(cp["name"])
-        outside = [a for a in AREAS if a not in cp["labels_in_view"]]
+        forged["display"][str(cp["name"])][key][lid] = ""
+        out.append((full_name, any(f"{noun} {lid} is not shown" in p for p in check_display(spec, forged))))
+    scoped = [cp for cp in held if scope in cp]
+    off = [(cp, lid) for cp in scoped for lid in ids if lid not in cp[scope]]
+    if off:
+        cp, lid = off[0]
         forged = copy.deepcopy(rec)
-        forged["display"][name]["area_labels"][outside[0]] = "A Label The Service Never Held"
-        out.append(("close-up showing a wrong label off its frame", any(f"area label {outside[0]} shows" in p for p in check_display(spec, forged))))
+        forged["display"][str(cp["name"])][key][lid] = "A Label The Service Never Held"
+        out.append((off_name, any(f"{noun} {lid} shows" in p for p in check_display(spec, forged))))
+    inside = [(cp, lid) for cp in scoped for lid in cp[scope] if held_value(cp, lid)]
+    if inside:
+        cp, lid = inside[0]
         forged = copy.deepcopy(rec)
-        forged["display"][name]["area_labels"][cp["labels_in_view"][0]] = ""
-        out.append(("close-up missing a label in its frame", any(f"area label {cp['labels_in_view'][0]} is not shown" in p for p in check_display(spec, forged))))
+        forged["display"][str(cp["name"])][key][lid] = ""
+        out.append((in_name, any(f"{noun} {lid} is not shown" in p for p in check_display(spec, forged))))
     return out
 
 

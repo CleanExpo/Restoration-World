@@ -268,6 +268,8 @@ def press_command(action, prior):
     that candidate from the vacancy the prior state holds. None for a key the tab has no control for."""
     key = str(action.get("press", ""))
     rev = prior.get("revision")
+    if isinstance(rev, float) and rev.is_integer():
+        rev = int(rev)  # the client's JSON writes whole numbers as 4.0; the id it builds says 4
     kind, _, arg = key.partition(":")
     if kind == "post":
         return {"id": f"ui-post-{rev}", "expectedRevision": rev, "type": "post-vacancy", "role": arg}

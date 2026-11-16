@@ -453,6 +453,9 @@ class PressCommandTests(unittest.TestCase):
         sent = dict(cc.press_command({"press": "hire:mia-tran"}, self.PRIOR), name="Made Up")
         self.assertFalse(cc._eq(sent, cc.press_command({"press": "hire:mia-tran"}, self.PRIOR)))
 
+    def test_a_revision_written_as_a_float(self):
+        self.assertEqual(cc.press_command({"press": "post:administrator"}, {"revision": 6.0})["id"], "ui-post-6")
+
     def test_unknown_key(self):
         self.assertIsNone(cc.press_command({"press": "fire:riley-okafor"}, self.PRIOR))
 

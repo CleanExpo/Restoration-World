@@ -99,8 +99,7 @@ and Use the meter (M) move the camera only and send nothing.
 | 15/11/2026 | ACTIVE.json is local state and no longer tracked in git (#15) |
 | 15/11/2026 | Checks plant each test fault in a temporary copy, never in the real file (#14) |
 | 15/11/2026 | Economy save kept on the device (#13) |
-| 15/11/2026 | Tax engine (#12) |
-| 15/11/2026 | Drying step and gear resolver (#11) |
+| 15/11/2026 | Tax engine, with the drying step and gear resolver it was built on (#12) |
 | 15/11/2026 | check_l2_values compares the decided claim and A1 files as text (#10) |
 | 15/11/2026 | One send gate per screen (#9) |
 | 14/11/2026 | Mobile profile: a real LightmapGI light bake for the Level 1 home base (#8) |

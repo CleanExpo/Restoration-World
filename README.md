@@ -13,8 +13,7 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 Three places to play: the Level 1 home base, the Level 2 claim house, and a job site that builds the house for a job
 you start from the job board (the scenario catalogue on ten Australian house types). All pictures are rendered by the
-game itself. Pictures marked (21/10) are from the earlier build; the rest were rendered
-from main on 16/11/2026.
+game itself. All pictures were rendered from main on 16/11/2026.
 
 The game shows whatever the service holds, and every play action only sends the service's own command: a Start your
 business form while there is no business, Take the job on the home base, the drying plan on the Level 2 decision
@@ -44,7 +43,7 @@ a drying plan on the decision card, and the house shows the consequence.
 
 ![The claim house with its decision card](docs/media/l2-claim-wide.jpg)
 
-| Lounge at eye height (21/10) | The house from the street (21/10) |
+| Lounge at eye height | The house from the street |
 |---|---|
 | ![Lounge](docs/media/l2-lounge-eye.jpg) | ![Claim house](docs/media/l2-exterior.jpg) |
 
@@ -55,13 +54,14 @@ After the decision: the card shows the chosen plan and its consequence, and ever
 The wet surfaces are sized from the service's readings: standing water on the laundry tiles, a damp patch on the
 lounge carpet, and a damp band with a tide line on the lounge wall. As the zones dry, the wet areas shrink.
 
-| Standing water in the laundry (21/10) | Carpet patch and wall tide line (21/10) |
+| Standing water in the laundry | The lounge with the roof cut away |
 |---|---|
-| ![Standing water on the laundry tiles](docs/media/l2-wet-laundry.jpg) | ![Damp carpet and wall tide line in the lounge](docs/media/l2-wet-lounge.jpg) |
+| ![Standing water on the laundry tiles](docs/media/l2-wet-laundry.jpg) | ![The lounge zones, the meter reading and the dry standard](docs/media/l2-wet-lounge.jpg) |
 
 The wall behind the laundry is hidden damage: it looks dry until you use the moisture meter (M). The meter goes on the
-plaster, the damp band rises, and the meter reads WET until the service says the wall is dry. The meter shows no number,
-because the service sends no reading. (Picture: 21/10.)
+plaster, the damp band rises, and the meter reads "over 10% above dry standard" until the service says the wall is
+fully dried, then "within 10% of dry standard". A second meter on an unaffected wall marks the dry standard. The game
+shows no meter number, because the service sends no reading.
 
 ![The moisture meter on the lounge wall](docs/media/l2-meter.jpg)
 

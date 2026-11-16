@@ -11,7 +11,10 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 ## Where it is now
 
-Two playable levels. All pictures are rendered by the game itself.
+Three places to play: the Level 1 home base, the Level 2 claim house, and a job site that builds the house for a job
+you start from the job board (the scenario catalogue on ten Australian house types). All pictures are rendered by the
+game itself. Pictures marked (21/10) are from the earlier build; the rest were rendered
+from main on 16/11/2026.
 
 The game shows whatever the service holds, and every play action only sends the service's own command: a Start your
 business form while there is no business, Take the job on the home base, the drying plan on the Level 2 decision
@@ -39,27 +42,48 @@ The overhead view the game opens on cuts the roof away so you can see every room
 A single-storey house with water in the laundry and the lounge. Each wet zone shows the service's readings. You choose
 a drying plan on the decision card, and the house shows the consequence.
 
-| Lounge at eye height | The house from the street |
+![The claim house with its decision card](docs/media/l2-claim-wide.jpg)
+
+| Lounge at eye height (21/10) | The house from the street (21/10) |
 |---|---|
 | ![Lounge](docs/media/l2-lounge-eye.jpg) | ![Claim house](docs/media/l2-exterior.jpg) |
 
-After the decision: the card shows the chosen plan and its consequence, and every zone reads dried. Left, the house
-before the windows, roof and lawn were added; right, the house now.
+After the decision: the card shows the chosen plan and its consequence, and every zone reads dried.
 
 ![Decision and consequence](docs/media/l2-consequence.jpg)
 
 The wet surfaces are sized from the service's readings: standing water on the laundry tiles, a damp patch on the
 lounge carpet, and a damp band with a tide line on the lounge wall. As the zones dry, the wet areas shrink.
 
-| Standing water in the laundry | Carpet patch and wall tide line |
+| Standing water in the laundry (21/10) | Carpet patch and wall tide line (21/10) |
 |---|---|
 | ![Standing water on the laundry tiles](docs/media/l2-wet-laundry.jpg) | ![Damp carpet and wall tide line in the lounge](docs/media/l2-wet-lounge.jpg) |
 
 The wall behind the laundry is hidden damage: it looks dry until you use the moisture meter (M). The meter goes on the
 plaster, the damp band rises, and the meter reads WET until the service says the wall is dry. The meter shows no number,
-because the service sends no reading.
+because the service sends no reading. (Picture: 21/10.)
 
 ![The moisture meter on the lounge wall](docs/media/l2-meter.jpg)
+
+### The job board and the house library
+
+On the home base, the job board lists the catalogue scenarios by group (water first). You pick a scenario, then one
+of the house types that suit it (ten in all), and the board shows how that house is built: era, storeys, floor, walls
+and roof. Start this job asks the service to start that job, and the game opens it at that house.
+
+![The job board on the home base](docs/media/job-board.jpg)
+
+Before you go in, you tick every safety stop the job needs and call them, then make the water call if the job needs
+one. The service marks each call right or wrong. The job card then asks the questions that matter for that job and
+house, and each answer comes back right or wrong with its source.
+
+| T1 slab-on-ground brick veneer project home | T3 Queenslander on stumps | T4 fibro cottage |
+|---|---|---|
+| ![T1 house](docs/media/house-t1.jpg) | ![T3 house](docs/media/house-t3.jpg) | ![T4 house](docs/media/house-t4.jpg) |
+
+| T7 Victorian terrace | T9 post-war weatherboard cottage | Debrief after a finished job |
+|---|---|---|
+| ![T7 house](docs/media/house-t7.jpg) | ![T9 house](docs/media/house-t9.jpg) | ![Debrief](docs/media/house-t3-debrief.jpg) |
 
 ### Playing it
 
@@ -74,6 +98,17 @@ and Use the meter (M) move the camera only and send nothing.
 
 | Date | Change |
 |---|---|
+| 15/11/2026 | ACTIVE.json is local state and no longer tracked in git (#15) |
+| 15/11/2026 | Checks plant each test fault in a temporary copy, never in the real file (#14) |
+| 15/11/2026 | Economy save kept on the device (#13) |
+| 15/11/2026 | Tax engine, with the drying step and gear resolver it was built on (#12) |
+| 15/11/2026 | check_l2_values compares the decided claim and A1 files as text (#10) |
+| 15/11/2026 | One send gate per screen (#9) |
+| 14/11/2026 | Mobile profile: a real LightmapGI light bake for the Level 1 home base (#8) |
+| 14/11/2026 | Mobile render profile for iPhone and iPad, with a full-state live check (#7) |
+| 14/11/2026 | Research: MuJoCo and DeepMind tools, and a homeowner test with Gemma 4 (#6) |
+| 14/11/2026 | Research: the screens-first platform report and decision DR-006 (#5) |
+| 13/11/2026 | Job board for the 49 catalogue scenarios, ten house types, and the finished burst-hose job (#4) |
 | 21/10/2026 | Moisture meter: Use the meter (M) finds the hidden damp in the lounge wall; the meter reads WET or DRY from the service |
 | 21/10/2026 | Wet look: standing water, carpet patch and wall tide line, sized from the service's wet area and drying numbers |
 | 21/10/2026 | Play controls: Start your business, Take the job, Finish the job and return to base, Next view (V) |

@@ -13,7 +13,7 @@ Private staging build. Release to paying clients needs founder sign-off. Everyth
 
 Three places to play: the Level 1 home base, the Level 2 claim house, and a job site that builds the house for a job
 you start from the job board (the scenario catalogue on ten Australian house types). All pictures are rendered by the
-game itself. All pictures were rendered from main on 16/11/2026.
+game itself, all on 16/11/2026.
 
 The game shows whatever the service holds, and every play action only sends the service's own command: a Start your
 business form while there is no business, Take the job on the home base, the drying plan on the Level 2 decision

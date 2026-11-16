@@ -1,5 +1,5 @@
 class_name RWBusinessPanel
-extends VBoxContainer
+extends RefCounted
 ## L3 Business tab (docs/checks/L3-exact-checks.md), shown inside the HUD's Business panel at the home base. It shows the
 ## people the service holds (name and roles), the vacancy and its candidates, who the screen is acting as, and only the
 ## actions GET /permissions returned for that identity. The client holds no permission rule and no person data: every
@@ -7,6 +7,8 @@ extends VBoxContainer
 ## send gate: Post a vacancy (one button per staff role) and Hire (one button per candidate of the open vacancy), each
 ## shown only while the service permits it. A refused reply shows its code and reason until the acting identity or the
 ## revision changes. displayed() reads it all back from the controls.
+## Not a Control itself: it owns `root`, a plain VBoxContainer the HUD shows. A scripted Control counts as painting the
+## whole screen to the label read-back (RWScreenRead.draws_itself), which would hide every area label behind it.
 
 signal post_requested(role: String)
 signal hire_requested(vacancy_id: String, candidate_id: String)
@@ -16,6 +18,8 @@ const ACTION_LABELS := {"add-person": "Add a person", "change-roles": "Change ro
 	"hire-candidate": "Hire", "read-people": "See the people list", "read-record-any": "Read any employment record",
 	"read-record-own": "Read your own employment record"}
 
+## The tab's controls, all unscripted; the HUD adds this to its Business panel.
+var root := VBoxContainer.new()
 var _acting: Label
 var _actions: Label
 var _people: VBoxContainer
@@ -33,31 +37,43 @@ var _gate: RWSendGate
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 6)
+	root.add_theme_constant_override("separation", 6)
 	_acting = Label.new()
-	add_child(_acting)
+	root.add_child(_acting)
 	_actions = Label.new()
 	_actions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_actions.custom_minimum_size.x = 528
-	add_child(_actions)
+	root.add_child(_actions)
 	var people_title := Label.new()
 	people_title.text = "People"
-	add_child(people_title)
+	root.add_child(people_title)
 	_people = VBoxContainer.new()
-	add_child(_people)
+	root.add_child(_people)
 	_vacancy = Label.new()
-	add_child(_vacancy)
+	root.add_child(_vacancy)
 	_candidates = VBoxContainer.new()
-	add_child(_candidates)
+	root.add_child(_candidates)
 	_post = HBoxContainer.new()
 	_post.add_theme_constant_override("separation", 8)
-	add_child(_post)
+	root.add_child(_post)
 	_notice = Label.new()
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notice.custom_minimum_size.x = 528
 	_notice.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
-	add_child(_notice)
+	root.add_child(_notice)
 	_render()
+
+
+## Whether the tab is shown.
+var visible: bool:
+	get:
+		return root.visible
+	set(on):
+		root.visible = on
+
+
+func is_visible_in_tree() -> bool:
+	return root.is_visible_in_tree()
 
 
 ## The world hands over the screen's one send gate: while a command is out, no control here takes another.

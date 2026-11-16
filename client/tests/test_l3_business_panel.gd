@@ -26,8 +26,8 @@ func _open_vacancy() -> Dictionary:
 
 
 func _panel() -> RWBusinessPanel:
-	var p: RWBusinessPanel = auto_free(RWBusinessPanel.new())
-	add_child(p)
+	var p := RWBusinessPanel.new()
+	add_child(auto_free(p.root))
 	return p
 
 
@@ -136,3 +136,14 @@ func test_other_levels_huds_have_no_business_tab() -> void:
 	hud.show_menu("Business")
 	assert_object(hud.business).is_null()
 	assert_dict(hud.displayed()).not_contains_keys(["business"])
+
+
+func test_the_tab_owns_no_scripted_control() -> void:
+	# A scripted Control reads as painting the whole screen (RWScreenRead.draws_itself) and would hide the area labels.
+	var hud: RWHud = auto_free(RWHud.new(true))
+	add_child(hud)
+	hud.show_state(_state(5, _open_vacancy()))
+	hud.business.show_permissions(OWNER_PERMS)
+	hud.show_menu("Business")
+	for n in hud.business.root.find_children("*", "Control", true, false) + [hud.business.root]:
+		assert_bool(RWScreenRead.draws_itself(n as CanvasItem)).override_failure_message("%s draws itself" % n).is_false()

@@ -72,7 +72,7 @@ func _init(with_business := false) -> void:
 	if with_business:
 		business = RWBusinessPanel.new()
 		business.visible = false
-		menu_column.add_child(business)
+		menu_column.add_child(business.root)
 	var close := Button.new()
 	close.text = "Close"
 	close.pressed.connect(close_menu)

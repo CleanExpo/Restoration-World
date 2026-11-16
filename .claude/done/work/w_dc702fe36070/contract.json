@@ -1,0 +1,52 @@
+{
+  "schema": "done/1",
+  "work_id": "w_dc702fe36070",
+  "version": 2,
+  "supersedes": "w_63d6a9e874e8",
+  "goal": "Zone labels scoped per view, two close-up views, a use_meter checkpoint option, and the last five README pictures re-rendered",
+  "created_at_utc": "2026-11-16T07:20:57Z",
+  "identity_key": "rw/zone-label-scope@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-zone-scope",
+  "baseline_observed": {
+    "head": "ff16832f679c6606db1685995bccac902de5c3ee",
+    "branch": "rw/zone-label-scope",
+    "dirty_count": 2
+  },
+  "criteria": [
+    {
+      "id": "CHECK",
+      "timeout": 300,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'check']).returncode)\"",
+      "text": "HEAD's tools/run_level.py scopes L2 zone labels by a checkpoint's zones_in_view as it scopes L1 area labels by labels_in_view, tested as pure functions on the recorded L1 and L2 runs: zones off a close-up's frame may read empty; an empty in-frame zone, a wrong label anywhere, a zone the service does not hold, and an empty zone in a full view are each flagged; L1 area-label results equal merge-base's run_level.py, clean and with 3 planted faults; HEAD's 3 zone-label controls all behave; HEAD's run executor uses the meter for a checkpoint with use_meter."
+    },
+    {
+      "id": "RUN",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'run']).returncode)\"",
+      "text": "The new L2 picture run (rw-media-20261116/out/zones-l2) has verdict PASS and a clean tree on a commit whose client/ and tools/run_level.py equal HEAD's, its own control list holds the 3 zone-label controls as passing, and it has the exterior, lounge-eye, meter, laundry-close and lounge-close checkpoints, and its meter checkpoint sets use_meter. Controls: a failed run, a run on merge-base, and a run missing a zone control are each flagged."
+    },
+    {
+      "id": "AUDIT",
+      "timeout": 1800,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'audit']).returncode)\"",
+      "text": "claim_audit.gd --control exits 0 in a clean checkout of HEAD and checks the cutaway in 9 camera views (the 7 existing plus laundry-close and lounge-close)."
+    },
+    {
+      "id": "PICS",
+      "timeout": 300,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'pics']).returncode)\"",
+      "text": "l2-exterior, l2-lounge-eye, l2-meter, l2-wet-laundry and l2-wet-lounge are each byte for byte the fixed ffmpeg conversion (1280x720 lanczos, -q:v 3) of their checkpoint in that run; every other picture in docs/media is unchanged from merge-base. Controls: a picture from the wrong frame and a changed unplanned picture are each flagged."
+    },
+    {
+      "id": "README",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'readme']).returncode)\"",
+      "text": "README.md references 21 pictures, each once and each present, and no (21/10) marker or picture note remains. Controls: a leftover marker, a duplicate reference and a missing file are each flagged."
+    },
+    {
+      "id": "SCOPE",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_dc702fe36070/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='cd339091969e37b7fe4bb1600c9013bb7dc7aee85e0d759d2675012a8e45c4d4' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'scope']).returncode)\"",
+      "text": "Files changed from merge-base, outside .claude/done/work/, are exactly tools/run_level.py, client/levels/l2_claim_site/claim_site.gd, client/debug/run_executor.gd, README.md and the 5 refreshed pictures. Controls: an extra file and an unchanged planned picture are each flagged."
+    }
+  ]
+}

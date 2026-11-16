@@ -1,0 +1,34 @@
+{
+  "schema": "done/1",
+  "work_id": "w_edde28d686c3",
+  "version": 3,
+  "supersedes": "w_bfe1e1979c6c",
+  "goal": "The Restoration World README shows the game as it is on main today: every refreshed picture is re-rendered from a passing filmed level run on the code on main, the job board and house library are shown, and the What changed table lists each PR merged into main since 21/10/2026. v3 supersedes w_bfe1e1979c6c after Codex r3 found the README check let a duplicate picture reference pass (v2 superseded w_1751bbfa3eee over the #11 row).",
+  "created_at_utc": "2026-11-16T06:37:06Z",
+  "identity_key": "rw/readme-pictures-20261116@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-look-now",
+  "baseline_observed": {
+    "head": "5fdf7cc9e3b50f15096f5ed2fcd3d229d16ee039",
+    "branch": "rw/readme-pictures-20261116",
+    "dirty_count": 1
+  },
+  "criteria": [
+    {
+      "id": "PICS",
+      "timeout": 600,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-look-now/.claude/done/work/w_edde28d686c3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='296e4479310245b0403abea1d23a1a8bf8c16d05d3b94a01131c71419ca20e24' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'pics']).returncode)\"",
+      "text": "Each of the 16 refreshed or new pictures in docs/media is byte for byte the fixed ffmpeg conversion (1280x720 lanczos, -q:v 3) of a named checkpoint PNG from a filmed level run whose level-run.json says verdict PASS, client_commit equal to merge-base(HEAD, origin/main) and a clean tree. The 5 kept pictures (l2-lounge-eye, l2-exterior, l2-wet-laundry, l2-wet-lounge, l2-meter) are byte-identical to the merge-base. Controls: a picture from the wrong frame, a failed source run, a source run on another commit, and a changed kept picture are each flagged."
+    },
+    {
+      "id": "README",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-look-now/.claude/done/work/w_edde28d686c3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='296e4479310245b0403abea1d23a1a8bf8c16d05d3b94a01131c71419ca20e24' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'readme']).returncode)\"",
+      "text": "README.md references each of the 21 planned pictures exactly once (no duplicates), each exists in docs/media, and the What changed table has a row dated in 11/2026 for each PR merged into main after #3, read from git's first-parent merges (so #11, which reached main inside #12, has no row of its own), and no row for a PR that was not merged into main. Controls: a missing reference, a missing picture file, a picture referenced twice (Codex r3), a missing table row and a row for an unmerged PR (Codex r1: #11) are each flagged."
+    },
+    {
+      "id": "SCOPE",
+      "timeout": 120,
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-look-now/.claude/done/work/w_edde28d686c3/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='296e4479310245b0403abea1d23a1a8bf8c16d05d3b94a01131c71419ca20e24' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'scope']).returncode)\"",
+      "text": "Files changed from merge-base(HEAD, origin/main), outside .claude/done/work/, are only README.md and the 16 planned pictures. Controls: a tool file, an unplanned picture, and an unchanged README are each flagged."
+    }
+  ]
+}

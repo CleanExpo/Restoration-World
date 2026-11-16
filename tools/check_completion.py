@@ -32,6 +32,8 @@ Rejects when ANY of these hold:
     of attempts after setup is not the number of actions; for any action, the command the client says it sent, the command the service received,
     the actor, the response (status, code, reason, replayed) and the state after it differ; a typed action
     (decide, reflect, complete) was not sent as that type, with the id and revision the client's own prior state implies
+  - an L3 Business tab press ("press": "post:<role>" | "hire:<candidate id>") did not send the command its key and the
+    prior state imply (press_command), or not as the identity it acted as ("act_as")
 
 Usage: python tools/check_completion.py <run.json> <record.json> <service-evidence.json> --attempts-before=N [--client-exit=N]
        python tools/check_completion.py <run.json> <record.json> --no-service-evidence   (record-only, not for acceptance)
@@ -234,6 +236,8 @@ def bind_attempts(spec, rec, ev, attempts_before):
         # What this action must have turned into, derived from the run file and the client's own prior state.
         if "raw" in action:
             expected = action["raw"]
+        elif "press" in action:
+            expected = press_command(action, prior)
         elif action.get("type") in TYPED:
             expected = {"id": f"{run_id}-{i + 1}", "expectedRevision": prior.get("revision"), "type": action["type"]}
             if action["type"] == "decide":
@@ -244,7 +248,7 @@ def bind_attempts(spec, rec, ev, attempts_before):
             problems.append(f"{label}: the command the record says was sent is not what the run file's action requires")
         if not _eq(att.get("input"), sent):
             problems.append(f"{label}: the service received a different command than the record says was sent")
-        who = action.get("actor")
+        who = action.get("act_as") if "press" in action else action.get("actor")
         want_actor = DEFAULT_ACTOR if who is None else (None if who == "" else who)
         if att.get("actor") != want_actor:
             problems.append(f"{label}: the service saw actor {att.get('actor')!r}, the run file requires {want_actor!r}")
@@ -256,6 +260,23 @@ def bind_attempts(spec, rec, ev, attempts_before):
         if not _eq(rec["states"][i + 1], att.get("state")):
             problems.append(f"{label}: recorded state after the action differs from the service's state after that attempt")
     return problems
+
+
+def press_command(action, prior):
+    """L3: the command a Business tab press must send (client/levels/world/world.gd): the ids the control names and the
+    revision on screen, nothing the client made up. "post:<role>" posts a vacancy for that role; "hire:<candidate id>" hires
+    that candidate from the vacancy the prior state holds. None for a key the tab has no control for."""
+    key = str(action.get("press", ""))
+    rev = prior.get("revision")
+    kind, _, arg = key.partition(":")
+    if kind == "post":
+        return {"id": f"ui-post-{rev}", "expectedRevision": rev, "type": "post-vacancy", "role": arg}
+    if kind == "hire":
+        business = prior.get("business") if isinstance(prior.get("business"), dict) else {}
+        vacancy = business.get("vacancy") if isinstance(business.get("vacancy"), dict) else {}
+        return {"id": f"ui-hire-{rev}", "expectedRevision": rev, "type": "hire-candidate", "vacancyId": vacancy.get("id"),
+                "candidateId": arg}
+    return None
 
 
 def check(*args, **kwargs):

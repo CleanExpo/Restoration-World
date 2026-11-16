@@ -434,5 +434,28 @@ class CheckCompletionTests(unittest.TestCase):
         self.assertTrue(cc.check(self.run, self.write(self.good), p))
 
 
+
+class PressCommandTests(unittest.TestCase):
+    """L3: the command a Business tab press must send is derived from its key and the prior state, never taken from the
+    record."""
+    PRIOR = {"revision": 5, "business": {"vacancy": {"id": "vacancy-5", "status": "open"}}}
+
+    def test_post(self):
+        self.assertEqual(cc.press_command({"press": "post:administrator"}, {"revision": 4}),
+                         {"id": "ui-post-4", "expectedRevision": 4, "type": "post-vacancy", "role": "administrator"})
+
+    def test_hire_uses_the_prior_vacancy(self):
+        self.assertEqual(cc.press_command({"press": "hire:mia-tran"}, self.PRIOR),
+                         {"id": "ui-hire-5", "expectedRevision": 5, "type": "hire-candidate", "vacancyId": "vacancy-5",
+                          "candidateId": "mia-tran"})
+
+    def test_a_hire_carrying_made_up_details_does_not_match(self):
+        sent = dict(cc.press_command({"press": "hire:mia-tran"}, self.PRIOR), name="Made Up")
+        self.assertFalse(cc._eq(sent, cc.press_command({"press": "hire:mia-tran"}, self.PRIOR)))
+
+    def test_unknown_key(self):
+        self.assertIsNone(cc.press_command({"press": "fire:riley-okafor"}, self.PRIOR))
+
+
 if __name__ == "__main__":
     unittest.main()

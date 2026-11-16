@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "9bd6986fcc377e7ce3a8ba71f93021cd4dfc88bf641ed29a47e1775b8296919d"
-const SCHEMA_VERSION := 6
+const SCHEMA_SHA256 := "be3c25220903e4098f80aeaa311cb2d35dc07be96915e13512527cb9dc7c9c96"
+const SCHEMA_VERSION := 7
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -31,7 +31,11 @@ const COMMANDTYPE_CALL_STOPS := "call-stops"
 const COMMANDTYPE_CALL_WATER := "call-water"
 const COMMANDTYPE_CALL_DECISION := "call-decision"
 const COMMANDTYPE_FINISH_JOB := "finish-job"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "call-decision", "finish-job"]
+const COMMANDTYPE_ADD_PERSON := "add-person"
+const COMMANDTYPE_CHANGE_ROLES := "change-roles"
+const COMMANDTYPE_POST_VACANCY := "post-vacancy"
+const COMMANDTYPE_HIRE_CANDIDATE := "hire-candidate"
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "call-decision", "finish-job", "add-person", "change-roles", "post-vacancy", "hire-candidate"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
@@ -47,14 +51,20 @@ const RESULTCODE_WATER_NOT_CALLED := "water-not-called"
 const RESULTCODE_WATER_ALREADY_CALLED := "water-already-called"
 const RESULTCODE_DECISION_ALREADY_CALLED := "decision-already-called"
 const RESULTCODE_DECISIONS_OPEN := "decisions-open"
-const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open"]
+const RESULTCODE_PERSON_UNKNOWN := "person-unknown"
+const RESULTCODE_PERSON_ALREADY_ADDED := "person-already-added"
+const RESULTCODE_VACANCY_ALREADY_OPEN := "vacancy-already-open"
+const RESULTCODE_VACANCY_NOT_OPEN := "vacancy-not-open"
+const RESULTCODE_NO_CANDIDATES := "no-candidates"
+const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open", "person-unknown", "person-already-added", "vacancy-already-open", "vacancy-not-open", "no-candidates"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
 const SERVICECODE_ALL: Array[String] = ["permission-denied"]
 
 const DENIALREASON_UNKNOWN_ACTOR := "unknown-actor"
 const DENIALREASON_MISSING_ROLE := "missing-role"
-const DENIALREASON_ALL: Array[String] = ["unknown-actor", "missing-role"]
+const DENIALREASON_NOT_PERMITTED := "not-permitted"
+const DENIALREASON_ALL: Array[String] = ["unknown-actor", "missing-role", "not-permitted"]
 
 const ADDRESSREASON_COUNTRY_OUTSIDE_AU_NZ := "country-outside-au-nz"
 const ADDRESSREASON_REGION_UNKNOWN := "region-unknown"
@@ -209,6 +219,28 @@ const WATERCALLKIND_CATEGORY := "category"
 const WATERCALLKIND_CATEGORY_AND_CLASS := "category-and-class"
 const WATERCALLKIND_ALL: Array[String] = ["none", "category", "category-and-class"]
 
+const ROLE_OWNER := "owner"
+const ROLE_SENIOR_TECHNICIAN := "senior-technician"
+const ROLE_ADMINISTRATOR := "administrator"
+const ROLE_ALL: Array[String] = ["owner", "senior-technician", "administrator"]
+
+const STAFFROLE_SENIOR_TECHNICIAN := "senior-technician"
+const STAFFROLE_ADMINISTRATOR := "administrator"
+const STAFFROLE_ALL: Array[String] = ["senior-technician", "administrator"]
+
+const L3ACTION_ADD_PERSON := "add-person"
+const L3ACTION_CHANGE_ROLES := "change-roles"
+const L3ACTION_POST_VACANCY := "post-vacancy"
+const L3ACTION_HIRE_CANDIDATE := "hire-candidate"
+const L3ACTION_READ_PEOPLE := "read-people"
+const L3ACTION_READ_RECORD_ANY := "read-record-any"
+const L3ACTION_READ_RECORD_OWN := "read-record-own"
+const L3ACTION_ALL: Array[String] = ["add-person", "change-roles", "post-vacancy", "hire-candidate", "read-people", "read-record-any", "read-record-own"]
+
+const VACANCYSTATUS_OPEN := "open"
+const VACANCYSTATUS_CLOSED := "closed"
+const VACANCYSTATUS_ALL: Array[String] = ["open", "closed"]
+
 const WATERCATEGORY_ALL: Array[int] = [1, 2, 3]
 const WATERCLASS_ALL: Array[int] = [1, 2, 3, 4]
 
@@ -273,6 +305,19 @@ static func call_decision(id: String, expected_revision: int, decision_id: Strin
 
 static func finish_job(id: String, expected_revision: int) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_FINISH_JOB}
+
+# L3: ids and role names only. The service holds every person, candidate and record.
+static func add_person(id: String, expected_revision: int, person_id: String, roles: Array) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_ADD_PERSON, "personId": person_id, "roles": roles.duplicate()}
+
+static func change_roles(id: String, expected_revision: int, person_id: String, roles: Array) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CHANGE_ROLES, "personId": person_id, "roles": roles.duplicate()}
+
+static func post_vacancy(id: String, expected_revision: int, role: String) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_POST_VACANCY, "role": role}
+
+static func hire_candidate(id: String, expected_revision: int, vacancy_id: String, candidate_id: String) -> Dictionary:
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_HIRE_CANDIDATE, "vacancyId": vacancy_id, "candidateId": candidate_id}
 
 ## True when a state dictionary from the service has exactly the schema keys.
 static func is_world_state(value: Variant) -> bool:

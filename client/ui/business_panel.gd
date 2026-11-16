@@ -7,6 +7,9 @@ extends RefCounted
 ## send gate: Post a vacancy (one button per staff role) and Hire (one button per candidate of the open vacancy), each
 ## shown only while the service permits it. A refused reply shows its code and reason until the acting identity or the
 ## revision changes. displayed() reads it all back from the controls.
+## A permissions answer holds only for the identity and the revision it was asked for: the tab shows no actions and no
+## send control while the answer on hand is for another revision, or after forget_permissions() (the world calls it
+## before it changes identity), so a stale answer can never send as someone else (gate review of 55e9877, P1).
 ## Not a Control itself: it owns `root`, a plain VBoxContainer the HUD shows. A scripted Control counts as painting the
 ## whole screen to the label read-back (RWScreenRead.draws_itself), which would hide every area label behind it.
 
@@ -32,6 +35,10 @@ var _buttons := {}
 var _state := {}
 ## The last GET /permissions answer for the acting identity: {"personId", "roles", "actions"}, or {} before one arrives.
 var _perms := {}
+## The revision _perms was asked at; actions show only while it is the revision on screen.
+var _perms_rev := -2
+## The identity the notice belongs to: a different identity's answer clears it.
+var _notice_actor: Variant = null
 var _revision := -1
 var _gate: RWSendGate
 
@@ -94,11 +101,24 @@ func show_state(state: Dictionary) -> void:
 	_render()
 
 
-## The service's answer to GET /permissions for the acting identity. A new identity clears the notice.
-func show_permissions(perms: Dictionary) -> void:
-	if perms.get("actor") != _perms.get("actor"):
+## The service's answer to GET /permissions for the acting identity, asked at `revision`. An answer for a revision that
+## is no longer on screen changes nothing. A new identity clears the notice.
+func show_permissions(perms: Dictionary, revision: int) -> void:
+	if revision != _revision:
+		return
+	if perms.get("actor") != _notice_actor:
 		_notice.text = ""
+	_notice_actor = perms.get("actor")
 	_perms = perms
+	_perms_rev = revision
+	_render()
+
+
+## Drops the permissions on hand: no actions and no send control until the next answer. The notice stays; the next
+## answer clears it if it is for another identity.
+func forget_permissions() -> void:
+	_perms = {}
+	_perms_rev = -2
 	_render()
 
 
@@ -125,8 +145,14 @@ func press(key: String) -> bool:
 	return true
 
 
+## The permissions answer for the revision on screen, or {} when the answer on hand is for another revision.
+func _current() -> Dictionary:
+	return _perms if _perms_rev == _revision else {}
+
+
 func _allowed(action: String) -> bool:
-	return typeof(_perms.get("actions")) == TYPE_ARRAY and (_perms.actions as Array).has(action)
+	var perms := _current()
+	return typeof(perms.get("actions")) == TYPE_ARRAY and (perms.actions as Array).has(action)
 
 
 static func _roles(roles: Variant) -> String:
@@ -157,14 +183,15 @@ func _render() -> void:
 			box.remove_child(c)
 			c.queue_free()
 	_buttons.clear()
-	if _perms.is_empty():
+	var perms := _current()
+	if perms.is_empty():
 		_acting.text = "Acting as: -"
 		_actions.text = "You may: -"
 	else:
-		var name := _name_of(_perms.get("personId"))
-		_acting.text = "Acting as: %s (%s)" % [name if name != "" else String(_perms.get("actor", "-")), _roles(_perms.get("roles"))]
+		var name := _name_of(perms.get("personId"))
+		_acting.text = "Acting as: %s (%s)" % [name if name != "" else String(perms.get("actor", "-")), _roles(perms.get("roles"))]
 		var labels: PackedStringArray = []
-		for a in _perms.get("actions", []):
+		for a in perms.get("actions", []):
 			labels.append(ACTION_LABELS.get(String(a), String(a)))
 		_actions.text = "You may: " + (", ".join(labels) if not labels.is_empty() else "-")
 	for p in _people_list():

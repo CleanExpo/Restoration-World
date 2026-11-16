@@ -160,6 +160,7 @@ func _send_business(command: Dictionary) -> void:
 ## L3: the identity this screen acts as (a test identity held by the service). Every command after this is sent as it,
 ## and the Business tab shows what the service says it may do.
 func act_as(identity: String) -> void:
+	_home.business_panel().forget_permissions()  # before the actor changes: nothing may send as the new identity on the old answer
 	_client.actor = identity
 	await refresh_permissions()
 
@@ -169,6 +170,7 @@ func act_as(identity: String) -> void:
 func refresh_permissions() -> void:
 	_perm_seq += 1
 	var seq := _perm_seq
+	var rev := _perm_rev
 	var headers := PackedStringArray(["%s: %s" % [RWTypes.ACTOR_HEADER, _client.actor]])
 	var r: Dictionary = await RWHttp.request(self, HTTPClient.METHOD_GET, _client.base_url + "/permissions", null, headers)
 	if seq != _perm_seq:
@@ -178,7 +180,7 @@ func refresh_permissions() -> void:
 			await permissions_shown
 		return
 	var ok: bool = r.ok and typeof(r.body) == TYPE_DICTIONARY and r.body.get("ok") == true
-	_home.business_panel().show_permissions(r.body if ok else {})
+	_home.business_panel().show_permissions(r.body if ok else {}, rev)
 	_perm_shown = seq
 	permissions_shown.emit()
 

@@ -121,6 +121,10 @@ const VIEWS := {
 	## Demo slice item 4: the lounge wall behind the laundry at standing height, where the meter goes on the plaster.
 	## Item 5 version 2: wide enough for both meters, the damaged wall ahead and the dry standard on the east wall.
 	"meter": [Vector3(1.0, 2.2, 7.6), Vector3(5.0, 0.9, 3.6), 62.0],
+	## Close-ups of the wet look (item 3a), roof cut away: the standing water on the laundry tiles, and the lounge carpet
+	## patch with the wall band behind it.
+	"laundry-close": [Vector3(4.9, 9.0, 4.2), Vector3(4.9, 0.0, 0.6), 45.0],
+	"lounge-close": [Vector3(6.2, 5.2, 10.0), Vector3(5.6, 0.4, 3.8), 62.0],
 }
 const VIEW_MOVE_S := 1.0
 ## Demo slice item 3a: the wet materials draw their wet look only inside a region this scene sizes from the service's

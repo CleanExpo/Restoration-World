@@ -28,6 +28,8 @@ import struct
 import subprocess
 import sys
 
+import urllib.error
+import urllib.request
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -388,6 +390,140 @@ def expected_display(state, table=STAT_SOURCES):
     return shown
 
 
+# L3 Business tab (client/ui/business_panel.gd): the words it puts around what the service returns. No permission rule
+# lives here: what an identity may do is asked of the service itself (service_permissions).
+ROLE_LABELS = {"owner": "Owner", "senior-technician": "Senior technician", "administrator": "Administrator"}
+ACTION_LABELS = {"add-person": "Add a person", "change-roles": "Change roles", "post-vacancy": "Post a vacancy",
+                 "hire-candidate": "Hire", "read-people": "See the people list", "read-record-any": "Read any employment record",
+                 "read-record-own": "Read your own employment record"}
+STAFF_ROLES = ["senior-technician", "administrator"]  # world.schema.json StaffRole, in schema order
+
+
+def role_text(roles):
+    return ", ".join(ROLE_LABELS.get(str(r), str(r)) for r in roles) if isinstance(roles, list) else ""
+
+
+def reply_notice(response):
+    """What the Business tab shows for a command reply (RWBusinessPanel.show_reply)."""
+    status, code, reason = int(response.get("status", 0)), str(response.get("code", "")), str(response.get("reason", ""))
+    if code:
+        return f"Refused: {code}" + (f" ({reason})" if reason else "")
+    if 200 <= status < 300:
+        return ""
+    return "Not sent: no answer from the service" if status == 0 else f"Not done: HTTP {status}"
+
+
+def expected_business(state, perms, notice):
+    """L3 ACC-3a, ACC-3c, ACC-3d: what the Business tab must show for a service state and the service's GET /permissions
+    answer for the acting identity. Every name, role, candidate and action comes from one of the two."""
+    business = state.get("business") if isinstance(state.get("business"), dict) else {}
+    people = [p for p in business.get("people", []) if isinstance(p, dict)] if isinstance(business.get("people"), list) else []
+    actions = [str(a) for a in perms.get("actions", [])]
+    name = next((str(p.get("name", "")) for p in people if p.get("id") == perms.get("personId")), "")
+    vacancy = business.get("vacancy") if isinstance(business.get("vacancy"), dict) else None
+    is_open = vacancy is not None and vacancy.get("status") == "open"
+    return {
+        "acting_as": f"Acting as: {name or perms.get('actor', NONE)} ({role_text(perms.get('roles'))})",
+        "actions": [ACTION_LABELS.get(a, a) for a in actions],
+        "people": [{"name": str(p.get("name", "")), "roles": role_text(p.get("roles"))} for p in people],
+        "vacancy": f"Vacancy: {ROLE_LABELS.get(str(vacancy.get('role', '')), str(vacancy.get('role', '')))} ({vacancy.get('status', '')})" if vacancy else "",
+        "candidates": [{"name": str(c.get("name", "")), "summary": str(c.get("summary", "")), "hire": "hire-candidate" in actions}
+                       for c in vacancy.get("candidates", []) if isinstance(c, dict)] if is_open else [],
+        "post": [f"Post a vacancy: {ROLE_LABELS[r]}" for r in STAFF_ROLES] if "post-vacancy" in actions and not is_open else [],
+        "notice": notice,
+    }
+
+
+def check_business(name, cp, rec, got):
+    """L3: a checkpoint that opens the Business tab must name the identity it acts as, and the tab must equal
+    expected_business for the service state and the service's own permissions answer (replayed by service_permissions)."""
+    if cp.get("open") != "Business":
+        return []
+    if "act_as" not in cp:
+        return [f"checkpoint {name}: opens the Business tab without naming the identity it acts as"]
+    perms = rec.get("service_permissions", {}).get(name)
+    if not isinstance(perms, dict) or "problem" in perms or perms.get("actor") != cp["act_as"]:
+        return [f"checkpoint {name}: no service permissions answer for {cp['act_as']} ({json.dumps(perms)})"]
+    after = int(cp.get("after_action", 0))
+    notice = reply_notice(rec["responses"][after - 1]) if cp.get("show_reply") is True and after >= 1 else ""
+    want = expected_business(rec["states"][after], perms, notice)
+    if check_completion._norm(got) != check_completion._norm(want):
+        return [f"checkpoint {name}: display business = {json.dumps(got)}, service holds {json.dumps(want)}"]
+    return []
+
+
+def _http(url, body=None, headers=None):
+    """(status, parsed JSON body) of one small request to the test service; a refusal status is returned, not raised."""
+    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), method="GET" if body is None else "POST",
+                                 headers={"content-type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"null")
+
+
+def service_permissions(url, spec, rec):
+    """L3: for each checkpoint that acts as an identity, the service's own GET /permissions answer for that identity in the
+    state of that checkpoint. The service is put in that state by replaying, as a fixture, the commands the run sent that
+    the service accepted up to the checkpoint; the replayed state must equal the recorded state, or the answer is marked
+    as a problem. Run after the film, on the same test service."""
+    out = {}
+    if not isinstance(rec.get("commands_sent"), list) or not isinstance(rec.get("responses"), list):
+        return out  # a failed run's record holds no commands; check_completion rejects it
+    for cp in spec.get("checkpoints", []):
+        if "act_as" not in cp:
+            continue
+        after = int(cp.get("after_action", 0))
+        accepted = [c for c, r in zip(rec["commands_sent"][:after], rec["responses"][:after])
+                    if 200 <= int(r.get("status", 0)) < 300 and not r.get("replayed")]
+        name = str(cp["name"])
+        try:
+            _http(url + "/test/reset", {})
+            status, _ = _http(url + "/test/fixture", {"commands": accepted})
+            _, world = _http(url + "/world")
+            if status != 200 or check_completion._norm(world.get("state")) != check_completion._norm(rec["states"][after]):
+                out[name] = {"problem": f"the replayed state (fixture HTTP {status}) differs from the recorded state"}
+                continue
+            status, body = _http(url + "/permissions", headers={"x-rw-actor": str(cp["act_as"])})
+            out[name] = body if status == 200 and isinstance(body, dict) else {"problem": f"GET /permissions HTTP {status}"}
+        except Exception as e:  # recorded as a problem for this checkpoint, never passed
+            out[name] = {"problem": f"{type(e).__name__}: {e}"}
+    return out
+
+
+def l3_controls(spec, rec):
+    """L3 (docs/checks/L3-exact-checks.md, controls that must go red): only for runs with Business tab checkpoints. Each
+    forges one display snapshot and must be reported."""
+    cps = {str(c["name"]): c for c in spec.get("checkpoints", []) if c.get("open") == "Business"}
+    if not cps:
+        return []
+    out = []
+    perms = rec.get("service_permissions", {})
+
+    def caught(label, cp_name, edit):
+        forged = copy.deepcopy(rec)
+        ok = cp_name is not None and edit(forged["display"][cp_name]["business"]) is not False
+        out.append((label, ok and any(f"checkpoint {cp_name}: display business" in p for p in check_display(spec, forged))))
+
+    senior = next((n for n, c in cps.items() if "hire-candidate" not in perms.get(n, {}).get("actions", ["hire-candidate"])
+                   and rec["display"][n]["business"]["candidates"]), None)
+
+    def show_hire(b):
+        for c in b["candidates"]:
+            c["hire"] = True
+    caught("Hire shown to the senior technician", senior, show_hire)
+    first = next(iter(cps))
+    caught("a person the service does not hold shown", first, lambda b: b["people"].append({"name": "Pat Nobody", "roles": "Owner"}))
+    caught("a role the service does not hold shown", first,
+           lambda b: False if len(b["people"]) < 2 else b["people"][1].update(roles="Owner"))
+    limited = next((n for n in cps if "hire-candidate" not in perms.get(n, {}).get("actions", ["hire-candidate"])), None)
+    caught("an action the service does not permit shown", limited, lambda b: b["actions"].append("Hire"))
+    refused = next((n for n, c in cps.items() if c.get("show_reply") is True and rec["display"][n]["business"]["notice"]), None)
+    caught("the refusal notice missing after NEG-3a", refused, lambda b: b.update(notice=""))
+    return out
+
+
 def check_display(spec, rec, table=STAT_SOURCES):
     """RUL-1: at every checkpoint the display equals the service state after that checkpoint's action, and every HUD stat's
     source record holds it. A HUD source missing problem while the HUD shows NONE for the same stat is intended."""
@@ -404,6 +540,11 @@ def check_display(spec, rec, table=STAT_SOURCES):
         state = rec["states"][after]
         want = expected_display(state, table)
         got = display[name]
+        if cp.get("open") == "Business":
+            problems += check_business(name, cp, rec, got.get("business"))
+            want["business"] = got.get("business")  # compared by check_business; a missing tab is reported there
+            if "business" not in got:
+                problems.append(f"checkpoint {name}: display business is missing, the run opened the Business tab")
         for key in want:
             if key in SCOPED_LABELS:
                 problems += check_scoped_labels(name, cp, got.get(key), want[key], key)
@@ -509,6 +650,7 @@ def controls(spec, rec, avi, cp_dir, tmp):
     out += scoped_label_controls(spec, rec, "zone")
     out += claim_controls(spec, rec)
     out += stat_source_controls(spec, rec)
+    out += l3_controls(spec, rec)
 
     ctl = os.path.join(tmp, "checkpoints")
     shutil.copytree(cp_dir, ctl)
@@ -687,8 +829,11 @@ def stat_source_controls(spec, rec):
     # A real filmed state and the HUD's real snapshot of it, then the person record nulled with the HUD showing NONE.
     cp = spec["checkpoints"][0]
     name = str(cp["name"])
-    s = {"checkpoints": [dict(cp, after_action=0)]}
-    filmed = {"states": [copy.deepcopy(rec["states"][int(cp["after_action"])])], "display": {name: copy.deepcopy(rec["display"][name])}}
+    # The HUD stats only: an L3 checkpoint's Business tab needs the run's replies and permissions, which this one-state
+    # record does not carry, so the tab and the keys that open it are left out.
+    s = {"checkpoints": [{k: v for k, v in dict(cp, after_action=0).items() if k not in ("open", "act_as", "show_reply")}]}
+    shown = {k: v for k, v in rec["display"][name].items() if k != "business"}
+    filmed = {"states": [copy.deepcopy(rec["states"][int(cp["after_action"])])], "display": {name: copy.deepcopy(shown)}}
     ok = check_display(s, filmed) == []
     expected = {f"checkpoint {name}: HUD source missing: Capability not in person",
                 f"checkpoint {name}: HUD source missing: Industry Contribution not in person"}
@@ -741,6 +886,7 @@ def main():
                "service_commit": rh.git_head(a.service_dir), "service_tree_clean": rh.tree_clean(a.service_dir), "run": name,
                "film": {"fps": FPS, "resolution": f"{WIDTH}x{HEIGHT}", "note": "Movie Maker recording; record-keeping only, never a performance measure"}}
 
+    perms = {}
     proc, url = rh.start_service(a.service_dir, "test", 8788)
     try:
         record = os.path.join(a.out, f"{name}.record.json")
@@ -751,12 +897,20 @@ def main():
         evidence = os.path.join(a.out, f"{name}.service-evidence.json")
         with open(evidence, "wb") as f:
             f.write(rh.fetch_evidence(url))
+        # L3: what the service itself says each acting identity may do, asked after the evidence is saved (the replay adds
+        # control attempts the completion check must not see).
+        perms = (service_permissions(url, spec, json.load(open(record, encoding="utf-8")))
+                 if os.path.exists(record) and any("act_as" in c for c in spec.get("checkpoints", [])) else {})
+        with open(os.path.join(a.out, f"{name}.service-permissions.json"), "w", encoding="utf-8") as f:
+            json.dump(perms, f, indent=2)
     finally:
         rh.stop(proc)
 
     problems = (check_completion.check(run_file, record, evidence, r.returncode, attempts_before=attempts_before)
                 if os.path.exists(record) else ["no record written"])
     rec = json.load(open(record, encoding="utf-8")) if os.path.exists(record) else {}
+    if rec:
+        rec["service_permissions"] = perms
     if not problems:
         problems += check_display(spec, rec)
     problems += check_film(spec, avi, cp_dir)

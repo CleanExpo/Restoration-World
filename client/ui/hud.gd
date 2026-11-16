@@ -8,12 +8,12 @@ extends CanvasLayer
 
 const NAV: Array[String] = ["Home Base", "Missions", "Training", "Business", "Community", "Opportunities"]
 ## What each nav item opens today (SP-01, gap G2): what the menu is for and which level of LEVEL_MANIFEST v0.5 brings it.
-## Only L1 and L2 are built.
+## L1, L2 and L3 are built.
 const NAV_INFO := {
 	"Home Base": "Your business and its home base: office, dispatch, equipment bay, drying storage and the van.\nBuilt (L1). You come back here when a claim is complete.",
 	"Missions": "Claims to attend.\nBuilt: one claim, the burst washing machine hose (L2).\nComing: claim management (L5) and twelve loss scenarios (L17).",
 	"Training": "Learning for you and your team.\nComing: team development and the trainer role (L9), NRPG onboarding modules (L18 and L19).",
-	"Business": "Running the business.\nComing: workforce and roles (L3), baseline and first resource decision (L4), growth and finances (L14).",
+	"Business": "Running the business.\nBuilt: your people, their roles and hiring (L3), at the home base office.\nComing: baseline and first resource decision (L4), growth and finances (L14).",
 	"Community": "The industry around you.\nComing: events and the Demo Day hall (L16). Community records (L24) wait on a founder decision.",
 	"Opportunities": "Work and partners beyond your own jobs.\nNot planned yet in the level manifest.",
 }
@@ -33,9 +33,11 @@ const FIELDS := {"business_name": "Business", "address": "Address", "currency": 
 var _menu: PanelContainer
 var _menu_title: Label
 var _menu_text: Label
+## L3: the Business tab (people, roles, vacancy), on the home base HUD only; null on the other levels' HUDs.
+var business: RWBusinessPanel
 
 
-func _init() -> void:
+func _init(with_business := false) -> void:
 	layer = 10
 	var top := PanelContainer.new()
 	top.theme = THEME
@@ -67,6 +69,10 @@ func _init() -> void:
 	_menu_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_menu_text.custom_minimum_size.x = 528
 	menu_column.add_child(_menu_text)
+	if with_business:
+		business = RWBusinessPanel.new()
+		business.visible = false
+		menu_column.add_child(business.root)
 	var close := Button.new()
 	close.text = "Close"
 	close.pressed.connect(close_menu)
@@ -111,8 +117,15 @@ func open_menu(item: String) -> void:
 	if _menu.visible and _menu_title.text == item:
 		close_menu()
 		return
+	show_menu(item)
+
+
+## Opens the information panel for one nav item, or keeps it open; never closes it.
+func show_menu(item: String) -> void:
 	_menu_title.text = item
 	_menu_text.text = NAV_INFO[item]
+	if business != null:
+		business.visible = item == "Business"
 	_menu.visible = true
 
 
@@ -149,6 +162,8 @@ func show_state(state: Dictionary) -> void:
 	_values.time_zone.text = String(business.get("timeZone", NONE)) if has else NONE
 	_values.stage.text = String(state.get("stage", NONE))
 	_values.revision.text = str(int(state.get("revision", 0))) if state.has("revision") else NONE
+	if self.business != null:  # the member panel; the local `business` above is the state's business record
+		self.business.show_state(state)
 
 
 ## Exactly what the HUD shows right now, read back from the controls' text (not from the state that was given to show_state).
@@ -162,6 +177,8 @@ func displayed() -> Dictionary:
 		var prefix: String = STATS[key] + ": "
 		stats[STATS[key]] = text.substr(prefix.length()) if text.begins_with(prefix) else text
 	var shown := {"nav": nav, "stats": stats}
+	if business != null and business.is_visible_in_tree():
+		shown["business"] = business.displayed()
 	for field in FIELDS:
 		shown[field] = _values[field].text
 	return shown

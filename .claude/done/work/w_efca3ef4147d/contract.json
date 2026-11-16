@@ -1,0 +1,41 @@
+{
+  "schema": "done/1",
+  "work_id": "w_efca3ef4147d",
+  "version": 2,
+  "supersedes": "w_754b224d3df0",
+  "goal": "L3 client: Business tab at the home base (people, roles, vacancy, candidates, only the actions the service permits, refusal notice), schema-7 types, the filmed L3 run with its display checks and controls (presses checked by check_completion), L1 and L2 still passing",
+  "created_at_utc": "2026-11-16T11:10:13Z",
+  "identity_key": "rw/l3-checks@D:\\Restoration World\\restoration-world-r0\\.git\\worktrees\\rw-zone-scope",
+  "baseline_observed": {
+    "head": "4d62eab45f0b7475a44b313d4efb92537720832d",
+    "branch": "rw/l3-checks",
+    "dirty_count": 17
+  },
+  "criteria": [
+    {
+      "id": "TYPES",
+      "text": "client/core/rw_types.gd at HEAD equals the generator output of rw-service da6607b67 (schema 7); a changed value is caught.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_efca3ef4147d/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='6814699b954fa30f93847acc8e44ecfbce0a1030cb6c02c8a91bdfe92407d5fd' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'types']).returncode)\""
+    },
+    {
+      "id": "CHECK",
+      "text": "HEAD's run_level.py finds no display problem on the recorded L3 run and reports each planted fault (Hire shown to the senior technician, a person or role not held, an action not permitted, the refusal notice missing, the Business tab missing); on the recorded L1 and L2 media runs it gives the same results as merge-base. HEAD's test_check_completion.py (with the press tests) passes.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_efca3ef4147d/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='6814699b954fa30f93847acc8e44ecfbce0a1030cb6c02c8a91bdfe92407d5fd' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'check']).returncode)\""
+    },
+    {
+      "id": "RUN",
+      "text": "The L3, L1 and L2 filmed runs passed on a commit with HEAD's client/, run_level.py and check_completion.py, clean trees, service da6607b67; the L3 run holds all five required controls and seven checkpoints.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_efca3ef4147d/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='6814699b954fa30f93847acc8e44ecfbce0a1030cb6c02c8a91bdfe92407d5fd' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'run']).returncode)\""
+    },
+    {
+      "id": "CI",
+      "text": "In a fresh worktree at HEAD: import, scene/claim/material/look/UI audits with --control, gdUnit tests, kit/staff/render-write checks all exit 0.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_efca3ef4147d/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='6814699b954fa30f93847acc8e44ecfbce0a1030cb6c02c8a91bdfe92407d5fd' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'ci']).returncode)\""
+    },
+    {
+      "id": "SCOPE",
+      "text": "Files changed from merge-base, outside .claude/done/work/, are exactly the planned files.",
+      "recipe": "\"C:/Program Files/Python311/python.exe\" -I -c \"import hashlib,subprocess,sys;p='D:/Restoration World/rw-zone-scope/.claude/done/work/w_efca3ef4147d/proof.py';h=hashlib.sha256(open(p,'rb').read()).hexdigest();print('proof.py sha256',h);h=='6814699b954fa30f93847acc8e44ecfbce0a1030cb6c02c8a91bdfe92407d5fd' or sys.exit('FAIL: proof.py bytes differ from the locked hash');sys.exit(subprocess.run(['C:/Program Files/Python311/python.exe','-I',p,'scope']).returncode)\""
+    }
+  ]
+}

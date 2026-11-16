@@ -18,12 +18,20 @@ extends Node
 ## <dir>/<name>.png and records what the scene displayed under "display" (compared with the service state by tools/run_level.py).
 ## A checkpoint with "use_meter": true presses Use the meter (M) first, as the player does on the claim site: the meter
 ## goes on the hidden damage and the camera moves to the meter view. Display only; the service is not told.
+## L3 (docs/checks/L3-exact-checks.md):
+##  - an action {"press": "post:<role>" | "hire:<candidate id>", "act_as": "<identity>"} presses that Business tab control
+##    on the main scene as a person would, acting as that identity; the scene builds and sends the command, and the run
+##    fails if the control is not shown (tools/check_completion.py derives the command the press must send);
+##  - a checkpoint may name "act_as" (the identity the screen acts as), "open" (a HUD nav panel to open, e.g. "Business")
+##    and "show_reply": true (the Business tab shows the reply to the action just run).
 
 var _record := {}
 var _display := {}
 var _checkpoint_dir := ""
 var _beat: Thread
 var _beat_stop := false
+## The reply to the last action, for a checkpoint with "show_reply".
+var _last_response := {}
 
 
 func run(run_file: String, record_path: String) -> void:
@@ -129,7 +137,21 @@ func _run(run_file: String, record_path: String) -> int:
 	for i in actions.size():
 		var action: Dictionary = actions[i]
 		var command: Dictionary
-		if action.has("raw"):
+		var response: Dictionary
+		var pressed := action.has("press")
+		if pressed:
+			if scene == null or not scene.has_method("press_business"):
+				return _fail(record_path, "action %d: the main scene has no Business tab" % (i + 1))
+			await scene.refresh()
+			if action.has("act_as"):
+				await scene.act_as(String(action.act_as))
+			_step("action %d: press %s" % [i + 1, action.press])
+			var done: Dictionary = await scene.press_business(String(action.press))
+			if done.is_empty():
+				return _fail(record_path, "action %d: Business tab control %s is not shown" % [i + 1, action.press])
+			command = done.command
+			response = done.response
+		elif action.has("raw"):
 			command = action.raw
 		else:
 			var id := "%s-%d" % [run_id, i + 1]
@@ -142,14 +164,16 @@ func _run(run_file: String, record_path: String) -> int:
 					command = RWTypes.complete(id, client.revision())
 				_:
 					command = action
-		_step("action %d: send start" % (i + 1))
-		var response: Dictionary = await client.send(command, action.get("actor", null))
-		_step("action %d: send done" % (i + 1))
-		var body: Variant = response.body
+		if not pressed:
+			_step("action %d: send start" % (i + 1))
+			response = await client.send(command, action.get("actor", null))
+			_step("action %d: send done" % (i + 1))
+		_last_response = response
+		var body: Variant = response.get("body")
 		var is_dict := typeof(body) == TYPE_DICTIONARY
 		commands_sent.append(command)
 		responses.append({
-			"status": response.status,
+			"status": int(response.get("status", 0)),
 			"code": String(body.get("code", "")) if is_dict else "",
 			"reason": String(body.get("reason", "")) if is_dict else "",
 			"replayed": bool(body.get("replayed", false)) if is_dict else false,
@@ -204,15 +228,22 @@ func _checkpoint(checkpoints: Array, after: int, hit: Array) -> void:
 			var name := String(c.get("name", ""))
 			hit.append(name)
 			if _checkpoint_dir != "":
-				await _capture(name, String(c.get("camera", "")), c.get("use_meter", false) == true)
+				await _capture(name, String(c.get("camera", "")), c.get("use_meter", false) == true, c)
 
 
 ## Film evidence for one checkpoint: the meter used when asked, camera to the named view, display re-read from the
 ## service, frame saved.
-func _capture(name: String, view: String, meter := false) -> void:
+func _capture(name: String, view: String, meter := false, c := {}) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
+	if c.has("act_as") and scene.has_method("act_as"):
+		_step("capture %s: act as %s" % [name, c.act_as])
+		await scene.act_as(String(c.act_as))
+	if c.has("open") and scene.has_method("show_menu"):
+		scene.show_menu(String(c.open))
+	if c.get("show_reply", false) == true and scene.has_method("show_reply"):
+		scene.show_reply(_last_response)
 	if meter and scene.has_method("use_meter"):
 		_step("capture %s: use the meter" % name)
 		await scene.use_meter()

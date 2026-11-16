@@ -27,6 +27,14 @@ var _views := {HOME: "wide", SITE: "claim-wide", JOB: "house-wide"}
 ## The screen's one send gate (UNI-3390). The play bar, the job board and the claim card all get this one: while any
 ## command is out no control on the screen takes another, and the gate owns what became of the last one.
 var _gate := RWSendGate.new()
+## L3: the Business tab sends through the same gate. A scripted press waits for business_sent and reads _last_business.
+signal business_sent
+var _last_business := {}
+## GET /permissions answers are numbered; an older answer that lands after a newer one is dropped.
+var _perm_seq := 0
+var _perm_rev := -1
+var _perm_shown := 0
+signal permissions_shown
 
 
 func _ready() -> void:
@@ -35,6 +43,12 @@ func _ready() -> void:
 	_site = CLAIM_SITE.instantiate()
 	add_child(_site)
 	_site.use_gate(_gate)
+	var panel := _home.business_panel()
+	panel.use_gate(_gate)
+	panel.post_requested.connect(func(role: String) -> void:
+		_send_business(RWTypes.post_vacancy("ui-post-%d" % _client.revision(), _client.revision(), role)))
+	panel.hire_requested.connect(func(vacancy_id: String, candidate_id: String) -> void:
+		_send_business(RWTypes.hire_candidate("ui-hire-%d" % _client.revision(), _client.revision(), vacancy_id, candidate_id)))
 	_job = RWJobSite.new()
 	add_child(_job)
 	_show_level(HOME)
@@ -114,6 +128,9 @@ func _on_state(state: Dictionary) -> void:
 	_active()._show(state)
 	_play.show_state(state, _views[shown_level()])
 	_board.show_state(state)
+	if int(state.get("revision", 0)) != _perm_rev:
+		_perm_rev = int(state.get("revision", 0))
+		refresh_permissions()  # a role change can change what the acting identity may do
 
 
 ## Sends one command the play bar or the job board asked for, at the revision on screen. This is the world's only
@@ -130,6 +147,63 @@ func send_play(command: Dictionary) -> Dictionary:
 	var r: Dictionary = await _client.send(command)
 	_gate.end(token, r)
 	return r
+
+
+## L3: sends a command the Business tab asked for, through the screen's gate, and shows a refusal on the tab.
+func _send_business(command: Dictionary) -> void:
+	var r: Dictionary = await send_play(command)
+	_home.business_panel().show_reply(r)
+	_last_business = {"command": command, "response": r}
+	business_sent.emit()
+
+
+## L3: the identity this screen acts as (a test identity held by the service). Every command after this is sent as it,
+## and the Business tab shows what the service says it may do.
+func act_as(identity: String) -> void:
+	_home.business_panel().forget_permissions()  # before the actor changes: nothing may send as the new identity on the old answer
+	_client.actor = identity
+	await refresh_permissions()
+
+
+## Asks the service what the acting identity may do (GET /permissions) and shows the answer on the Business tab. An
+## identity the service does not know shows no actions.
+func refresh_permissions() -> void:
+	_perm_seq += 1
+	var seq := _perm_seq
+	var rev := _perm_rev
+	var headers := PackedStringArray(["%s: %s" % [RWTypes.ACTOR_HEADER, _client.actor]])
+	var r: Dictionary = await RWHttp.request(self, HTTPClient.METHOD_GET, _client.base_url + "/permissions", null, headers)
+	if seq != _perm_seq:
+		# A newer request is out (a new revision or identity); return once that one is shown, so a caller that awaits this
+		# never reads the tab before the newest answer.
+		while _perm_shown < seq:
+			await permissions_shown
+		return
+	var ok: bool = r.ok and typeof(r.body) == TYPE_DICTIONARY and r.body.get("ok") == true
+	_home.business_panel().show_permissions(r.body if ok else {}, rev)
+	_perm_shown = seq
+	permissions_shown.emit()
+
+
+## L3 scripted runs: opens a HUD nav panel on the home base.
+func show_menu(item: String) -> void:
+	_home.show_menu(item)
+
+
+## L3 scripted runs: shows a reply the run received (a command it sent directly) on the Business tab.
+func show_reply(response: Dictionary) -> void:
+	_home.business_panel().show_reply(response)
+
+
+## L3 scripted runs: presses one Business tab control ("post:<role>" or "hire:<candidate id>") as a person would, and
+## returns {"command", "response"}, or {} when that control is not shown or not enabled.
+func press_business(key: String) -> Dictionary:
+	_last_business = {}
+	if not _home.business_panel().press(key):
+		return {}
+	if _last_business.is_empty():
+		await business_sent
+	return _last_business
 
 
 ## Steps the level on screen to its next camera view, in the order the level lists them.
@@ -192,6 +266,7 @@ func camera_ready() -> void:
 ## Reads the service, shows the level it names, then has that level re-read and render.
 func refresh() -> Dictionary:
 	var r: Dictionary = await _client.refresh()
+	await refresh_permissions()
 	await _active().refresh()
 	return r
 

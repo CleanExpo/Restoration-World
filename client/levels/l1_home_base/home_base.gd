@@ -176,7 +176,7 @@ func _ready() -> void:
 	_cam.make_current()
 	_set_pose(VIEWS["wide-start"])
 	apply_cutaway(get_node("World"), "wide-start")
-	_hud = RWHud.new()
+	_hud = RWHud.new(true)  # L3: the Business tab is played at the home base office
 	add_child(_hud)
 	var url: String = load("res://core/boot.gd").user_arg("--rw-service=")
 	_client = RWServiceClient.new(url)
@@ -389,6 +389,16 @@ func _show(state: Dictionary) -> void:
 		var label: Label3D = get_node_or_null("World/label_" + id)
 		if label != null:
 			label.text = text
+
+
+## L3: the Business tab of this level's HUD.
+func business_panel() -> RWBusinessPanel:
+	return _hud.business
+
+
+## Opens a HUD nav panel (scripted runs open the Business tab).
+func show_menu(item: String) -> void:
+	_hud.show_menu(item)
 
 
 ## Exactly what is on screen: HUD values plus the five area labels. A checker compares this with the service state.

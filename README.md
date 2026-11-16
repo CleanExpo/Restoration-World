@@ -66,14 +66,15 @@ because the service sends no reading. (Picture: 21/10.)
 
 ### The job board and the house library
 
-On the home base, the job board lists the catalogue scenarios by group (water first). You pick a scenario and one of
-ten Australian house types, and the board shows how that house is built: era, storeys, floor, walls and roof.
-Start this job builds the house on site.
+On the home base, the job board lists the catalogue scenarios by group (water first). You pick a scenario, then one
+of the house types that suit it (ten in all), and the board shows how that house is built: era, storeys, floor, walls
+and roof. Start this job asks the service to start that job, and the game opens it at that house.
 
 ![The job board on the home base](docs/media/job-board.jpg)
 
-Before you go in, you tick every safety stop the job needs and call them. The job card then asks the calls that
-matter for that job and house, and the service marks each one with its source.
+Before you go in, you tick every safety stop the job needs and call them, then make the water call if the job needs
+one. The service marks each call right or wrong. The job card then asks the questions that matter for that job and
+house, and each answer comes back right or wrong with its source.
 
 | T1 slab-on-ground brick veneer project home | T3 Queenslander on stumps | T4 fibro cottage |
 |---|---|---|

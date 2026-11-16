@@ -829,8 +829,11 @@ def stat_source_controls(spec, rec):
     # A real filmed state and the HUD's real snapshot of it, then the person record nulled with the HUD showing NONE.
     cp = spec["checkpoints"][0]
     name = str(cp["name"])
-    s = {"checkpoints": [dict(cp, after_action=0)]}
-    filmed = {"states": [copy.deepcopy(rec["states"][int(cp["after_action"])])], "display": {name: copy.deepcopy(rec["display"][name])}}
+    # The HUD stats only: an L3 checkpoint's Business tab needs the run's replies and permissions, which this one-state
+    # record does not carry, so the tab and the keys that open it are left out.
+    s = {"checkpoints": [{k: v for k, v in dict(cp, after_action=0).items() if k not in ("open", "act_as", "show_reply")}]}
+    shown = {k: v for k, v in rec["display"][name].items() if k != "business"}
+    filmed = {"states": [copy.deepcopy(rec["states"][int(cp["after_action"])])], "display": {name: copy.deepcopy(shown)}}
     ok = check_display(s, filmed) == []
     expected = {f"checkpoint {name}: HUD source missing: Capability not in person",
                 f"checkpoint {name}: HUD source missing: Industry Contribution not in person"}

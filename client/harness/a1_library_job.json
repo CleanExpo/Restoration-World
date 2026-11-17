@@ -1233,7 +1233,8 @@
   "waterCall": null,
   "decisions": [],
   "keyDecisions": null,
-  "evidenceLevel": "indicative"
+  "evidenceLevel": "indicative",
+  "investigation": null
  },
  "called": {
   "scenarioId": "WM5",
@@ -1334,7 +1335,8 @@
    }
   ],
   "keyDecisions": null,
-  "evidenceLevel": "indicative"
+  "evidenceLevel": "indicative",
+  "investigation": null
  },
  "complete": {
   "scenarioId": "WM5",
@@ -1435,7 +1437,8 @@
    }
   ],
   "keyDecisions": "Ventilation, timber moisture, termite risk",
-  "evidenceLevel": "indicative"
+  "evidenceLevel": "indicative",
+  "investigation": null
  },
  "w1": {
   "open": {
@@ -1500,7 +1503,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "next": {
    "scenarioId": "W1",
@@ -1589,7 +1593,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "complete": {
    "scenarioId": "W1",
@@ -1684,7 +1689,8 @@
     }
    ],
    "keyDecisions": "Isolate water, extract, set equipment, move contents",
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   }
  },
  "open": {
@@ -1775,7 +1781,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W2": {
    "scenarioId": "W2",
@@ -1860,7 +1867,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W3": {
    "scenarioId": "W3",
@@ -1943,7 +1951,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W4": {
    "scenarioId": "W4",
@@ -2029,7 +2038,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W5": {
    "scenarioId": "W5",
@@ -2109,7 +2119,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W6": {
    "scenarioId": "W6",
@@ -2191,7 +2202,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W7": {
    "scenarioId": "W7",
@@ -2281,7 +2293,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W8": {
    "scenarioId": "W8",
@@ -2363,7 +2376,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W9": {
    "scenarioId": "W9",
@@ -2442,7 +2456,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "W10": {
    "scenarioId": "W10",
@@ -2528,7 +2543,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM1": {
    "scenarioId": "WM1",
@@ -2614,7 +2630,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM2": {
    "scenarioId": "WM2",
@@ -2703,7 +2720,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM3": {
    "scenarioId": "WM3",
@@ -2790,7 +2808,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM4": {
    "scenarioId": "WM4",
@@ -2879,7 +2898,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM5": {
    "scenarioId": "WM5",
@@ -2974,7 +2994,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM6": {
    "scenarioId": "WM6",
@@ -3064,7 +3085,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM7": {
    "scenarioId": "WM7",
@@ -3153,7 +3175,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM8": {
    "scenarioId": "WM8",
@@ -3238,7 +3261,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM9": {
    "scenarioId": "WM9",
@@ -3330,7 +3354,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "WM10": {
    "scenarioId": "WM10",
@@ -3418,7 +3443,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "M1": {
    "scenarioId": "M1",
@@ -3494,7 +3520,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "M2": {
    "scenarioId": "M2",
@@ -3572,7 +3599,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "M3": {
    "scenarioId": "M3",
@@ -3648,7 +3676,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "M4": {
    "scenarioId": "M4",
@@ -3726,7 +3755,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "M5": {
    "scenarioId": "M5",
@@ -3804,7 +3834,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "F1": {
    "scenarioId": "F1",
@@ -3882,7 +3913,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "F2": {
    "scenarioId": "F2",
@@ -3962,7 +3994,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "F3": {
    "scenarioId": "F3",
@@ -4042,7 +4075,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "F4": {
    "scenarioId": "F4",
@@ -4120,7 +4154,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "F5": {
    "scenarioId": "F5",
@@ -4198,7 +4233,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "C1": {
    "scenarioId": "C1",
@@ -4280,7 +4316,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "C2": {
    "scenarioId": "C2",
@@ -4358,7 +4395,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "C3": {
    "scenarioId": "C3",
@@ -4434,7 +4472,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "B1": {
    "scenarioId": "B1",
@@ -4514,7 +4553,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "B2": {
    "scenarioId": "B2",
@@ -4592,7 +4632,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "B3": {
    "scenarioId": "B3",
@@ -4668,7 +4709,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "ST1": {
    "scenarioId": "ST1",
@@ -4751,7 +4793,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "ST2": {
    "scenarioId": "ST2",
@@ -4829,7 +4872,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "ST3": {
    "scenarioId": "ST3",
@@ -4905,7 +4949,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "ST4": {
    "scenarioId": "ST4",
@@ -4990,7 +5035,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "SW1": {
    "scenarioId": "SW1",
@@ -5077,7 +5123,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "SW2": {
    "scenarioId": "SW2",
@@ -5163,7 +5210,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "SW3": {
    "scenarioId": "SW3",
@@ -5248,7 +5296,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "HS1": {
    "scenarioId": "HS1",
@@ -5326,7 +5375,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "HS2": {
    "scenarioId": "HS2",
@@ -5404,7 +5454,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "CL1": {
    "scenarioId": "CL1",
@@ -5486,7 +5537,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "CL2": {
    "scenarioId": "CL2",
@@ -5562,7 +5614,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "AS1": {
    "scenarioId": "AS1",
@@ -5640,7 +5693,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   },
   "AS2": {
    "scenarioId": "AS2",
@@ -5718,7 +5772,8 @@
     }
    ],
    "keyDecisions": null,
-   "evidenceLevel": "indicative"
+   "evidenceLevel": "indicative",
+   "investigation": null
   }
  }
 }

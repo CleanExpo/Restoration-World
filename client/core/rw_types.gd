@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "8566d66c791bb5dcdf75a50badd9cc5b628bcb403e02542751368bb33fed716a"
-const SCHEMA_VERSION := 8
+const SCHEMA_SHA256 := "cd266fc5028f11bf74263f5f226ae7b03bef4a0aab6a266e99d1d5e6e0b2df8b"
+const SCHEMA_VERSION := 9
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -30,12 +30,14 @@ const COMMANDTYPE_START_JOB := "start-job"
 const COMMANDTYPE_CALL_STOPS := "call-stops"
 const COMMANDTYPE_CALL_WATER := "call-water"
 const COMMANDTYPE_CALL_DECISION := "call-decision"
+const COMMANDTYPE_CALL_STEP := "call-step"
+const COMMANDTYPE_CALL_CAUSE := "call-cause"
 const COMMANDTYPE_FINISH_JOB := "finish-job"
 const COMMANDTYPE_ADD_PERSON := "add-person"
 const COMMANDTYPE_CHANGE_ROLES := "change-roles"
 const COMMANDTYPE_POST_VACANCY := "post-vacancy"
 const COMMANDTYPE_HIRE_CANDIDATE := "hire-candidate"
-const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "call-decision", "finish-job", "add-person", "change-roles", "post-vacancy", "hire-candidate"]
+const COMMANDTYPE_ALL: Array[String] = ["decide", "reflect", "complete", "create-business", "enter-claim", "call-category", "decide-claim", "complete-claim", "start-job", "call-stops", "call-water", "call-decision", "call-step", "call-cause", "finish-job", "add-person", "change-roles", "post-vacancy", "hire-candidate"]
 
 const RESULTCODE_INVALID_COMMAND := "invalid-command"
 const RESULTCODE_ID_CONFLICT := "id-conflict"
@@ -56,7 +58,11 @@ const RESULTCODE_PERSON_ALREADY_ADDED := "person-already-added"
 const RESULTCODE_VACANCY_ALREADY_OPEN := "vacancy-already-open"
 const RESULTCODE_VACANCY_NOT_OPEN := "vacancy-not-open"
 const RESULTCODE_NO_CANDIDATES := "no-candidates"
-const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open", "person-unknown", "person-already-added", "vacancy-already-open", "vacancy-not-open", "no-candidates"]
+const RESULTCODE_STEP_ALREADY_CALLED := "step-already-called"
+const RESULTCODE_CAUSE_ALREADY_CALLED := "cause-already-called"
+const RESULTCODE_STEPS_NOT_DONE := "steps-not-done"
+const RESULTCODE_CAUSE_NOT_CALLED := "cause-not-called"
+const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open", "person-unknown", "person-already-added", "vacancy-already-open", "vacancy-not-open", "no-candidates", "step-already-called", "cause-already-called", "steps-not-done", "cause-not-called"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
 const SERVICECODE_NOT_FOUND := "not-found"
@@ -306,6 +312,16 @@ static func call_water(id: String, expected_revision: int, category: int, water_
 static func call_decision(id: String, expected_revision: int, decision_id: String, option_id: String) -> Dictionary:
 	assert(decision_id != "" and option_id != "")
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_DECISION, "decisionId": decision_id, "optionId": option_id}
+
+## UNI-3411: one investigation step. The ids come from the job the service sent; the service judges the call.
+static func call_step(id: String, expected_revision: int, step_id: String, option_id: String) -> Dictionary:
+	assert(step_id != "" and option_id != "")
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_STEP, "stepId": step_id, "optionId": option_id}
+
+## UNI-3411: the cause call, after the last step. The service judges it.
+static func call_cause(id: String, expected_revision: int, cause_id: String) -> Dictionary:
+	assert(cause_id != "")
+	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_CALL_CAUSE, "causeId": cause_id}
 
 static func finish_job(id: String, expected_revision: int) -> Dictionary:
 	return {"id": id, "expectedRevision": expected_revision, "type": COMMANDTYPE_FINISH_JOB}

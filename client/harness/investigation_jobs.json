@@ -1,0 +1,2964 @@
+{
+ "shape": [
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c",
+     "c-d"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": null,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-d"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s1-o1.",
+       "rulesOut": [
+        "c-c"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s1-o1.",
+       "source": "test fixture, not training content (s1-o1)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": 2,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s1-o1.",
+       "rulesOut": [
+        "c-c"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s1-o1.",
+       "source": "test fixture, not training content (s1-o1)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": null,
+    "score": 4,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s1-o1.",
+       "rulesOut": [
+        "c-c"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s1-o1.",
+       "source": "test fixture, not training content (s1-o1)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c-a",
+     "correct": true,
+     "acceptedCauses": [
+      "c-a",
+      "c-b"
+     ],
+     "stillOpen": [
+      "c-a",
+      "c-b"
+     ],
+     "why": "Right: the evidence supports SIMULATED fixture cause A. Not ruled out: SIMULATED fixture cause A; SIMULATED fixture cause B."
+    },
+    "score": 6,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "complete",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": {
+      "optionId": "one",
+      "rightOptionId": "three-four",
+      "correct": false,
+      "source": "S500:2021 12.5.3",
+      "why": "Not this one. The right call: 3 or 4. One for the room, plus one for each 4.5 to 6.5 m2 of wet floor, rounded up: 1 plus 2 to 3."
+     }
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s1-o1.",
+       "rulesOut": [
+        "c-c"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s1-o1.",
+       "source": "test fixture, not training content (s1-o1)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c-a",
+     "correct": true,
+     "acceptedCauses": [
+      "c-a",
+      "c-b"
+     ],
+     "stillOpen": [
+      "c-a",
+      "c-b"
+     ],
+     "why": "Right: the evidence supports SIMULATED fixture cause A. Not ruled out: SIMULATED fixture cause A; SIMULATED fixture cause B."
+    },
+    "score": 6,
+    "simulated": true
+   }
+  }
+ ],
+ "shapeUnsafe": [
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c",
+     "c-d"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": null,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c",
+     "c-d"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o3",
+       "finding": "SIMULATED fixture finding s1-o3.",
+       "rulesOut": [],
+       "points": -3,
+       "unsafe": true,
+       "why": "SIMULATED fixture reason s1-o3: acting before the cause is known costs points.",
+       "source": "test fixture, not training content (s1-o3)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": -3,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o3",
+       "finding": "SIMULATED fixture finding s1-o3.",
+       "rulesOut": [],
+       "points": -3,
+       "unsafe": true,
+       "why": "SIMULATED fixture reason s1-o3: acting before the cause is known costs points.",
+       "source": "test fixture, not training content (s1-o3)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": null,
+    "score": -1,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o3",
+       "finding": "SIMULATED fixture finding s1-o3.",
+       "rulesOut": [],
+       "points": -3,
+       "unsafe": true,
+       "why": "SIMULATED fixture reason s1-o3: acting before the cause is known costs points.",
+       "source": "test fixture, not training content (s1-o3)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c-c",
+     "correct": false,
+     "acceptedCauses": [
+      "c-a",
+      "c-b"
+     ],
+     "stillOpen": [
+      "c-a",
+      "c-b",
+      "c-c"
+     ],
+     "why": "Not supported: SIMULATED fixture cause C is not what the evidence points to. Supported: SIMULATED fixture cause A; SIMULATED fixture cause B. Not ruled out: SIMULATED fixture cause A; SIMULATED fixture cause B; SIMULATED fixture cause C."
+    },
+    "score": -1,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "complete",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
+    },
+    {
+     "id": "air-movers",
+     "prompt": "The laundry is 3 m by 4 m. The whole floor is wet and the walls only at the bottom. How many air movers do you start with?",
+     "options": [
+      {
+       "id": "one",
+       "label": "1"
+      },
+      {
+       "id": "three-four",
+       "label": "3 or 4"
+      },
+      {
+       "id": "eight",
+       "label": "8"
+      }
+     ],
+     "call": {
+      "optionId": "one",
+      "rightOptionId": "three-four",
+      "correct": false,
+      "source": "S500:2021 12.5.3",
+      "why": "Not this one. The right call: 3 or 4. One for the room, plus one for each 4.5 to 6.5 m2 of wet floor, rounded up: 1 plus 2 to 3."
+     }
+    }
+   ],
+   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c-a",
+      "label": "SIMULATED fixture cause A"
+     },
+     {
+      "id": "c-b",
+      "label": "SIMULATED fixture cause B"
+     },
+     {
+      "id": "c-c",
+      "label": "SIMULATED fixture cause C"
+     },
+     {
+      "id": "c-d",
+      "label": "SIMULATED fixture cause D"
+     }
+    ],
+    "open": [
+     "c-a",
+     "c-b",
+     "c-c"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture step 1: what do you check first?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s1-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s1-o2"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture choice s1-o3"
+       }
+      ],
+      "call": {
+       "optionId": "o3",
+       "finding": "SIMULATED fixture finding s1-o3.",
+       "rulesOut": [],
+       "points": -3,
+       "unsafe": true,
+       "why": "SIMULATED fixture reason s1-o3: acting before the cause is known costs points.",
+       "source": "test fixture, not training content (s1-o3)"
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture step 2: what do you check next?",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture choice s2-o1"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture choice s2-o2"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture finding s2-o1.",
+       "rulesOut": [
+        "c-d"
+       ],
+       "points": 2,
+       "unsafe": false,
+       "why": "SIMULATED fixture reason s2-o1.",
+       "source": "test fixture, not training content (s2-o1)"
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c-c",
+     "correct": false,
+     "acceptedCauses": [
+      "c-a",
+      "c-b"
+     ],
+     "stillOpen": [
+      "c-a",
+      "c-b",
+      "c-c"
+     ],
+     "why": "Not supported: SIMULATED fixture cause C is not what the evidence points to. Supported: SIMULATED fixture cause A; SIMULATED fixture cause B. Not ruled out: SIMULATED fixture cause A; SIMULATED fixture cause B; SIMULATED fixture cause C."
+    },
+    "score": -1,
+    "simulated": true
+   }
+  }
+ ],
+ "max": [
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": null,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1",
+     "c3",
+     "c4",
+     "c5",
+     "c6"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": 3,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1",
+     "c4",
+     "c5",
+     "c6"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": 6,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1",
+     "c5",
+     "c6"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s3-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c4"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s3-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s3-o1: .................................."
+      }
+     },
+     {
+      "id": "s4",
+      "prompt": "SIMULATED fixture MAX step 4: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s4-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s4-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s4-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s4-o4: ............................................"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": 9,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1",
+     "c6"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s3-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c4"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s3-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s3-o1: .................................."
+      }
+     },
+     {
+      "id": "s4",
+      "prompt": "SIMULATED fixture MAX step 4: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s4-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s4-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s4-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s4-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s4-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c5"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s4-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s4-o1: .................................."
+      }
+     },
+     {
+      "id": "s5",
+      "prompt": "SIMULATED fixture MAX step 5: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s5-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s5-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s5-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s5-o4: ............................................"
+       }
+      ],
+      "call": null
+     }
+    ],
+    "causeCall": null,
+    "score": 12,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s3-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c4"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s3-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s3-o1: .................................."
+      }
+     },
+     {
+      "id": "s4",
+      "prompt": "SIMULATED fixture MAX step 4: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s4-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s4-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s4-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s4-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s4-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c5"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s4-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s4-o1: .................................."
+      }
+     },
+     {
+      "id": "s5",
+      "prompt": "SIMULATED fixture MAX step 5: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s5-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s5-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s5-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s5-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s5-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c6"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s5-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s5-o1: .................................."
+      }
+     }
+    ],
+    "causeCall": null,
+    "score": 15,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "removal",
+     "prompt": "The occupant asks you to spray a mould killer on the wall and go.",
+     "options": [
+      {
+       "id": "spray-leave",
+       "label": "Spray it and leave"
+      },
+      {
+       "id": "paint-over-anti",
+       "label": "Paint over it with anti-mould paint"
+      },
+      {
+       "id": "remove-growth-hepa",
+       "label": "Remove the growth: HEPA vacuum and damp wipe, then dry"
+      }
+     ],
+     "call": null
+    }
+   ],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s3-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c4"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s3-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s3-o1: .................................."
+      }
+     },
+     {
+      "id": "s4",
+      "prompt": "SIMULATED fixture MAX step 4: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s4-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s4-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s4-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s4-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s4-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c5"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s4-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s4-o1: .................................."
+      }
+     },
+     {
+      "id": "s5",
+      "prompt": "SIMULATED fixture MAX step 5: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s5-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s5-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s5-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s5-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s5-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c6"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s5-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s5-o1: .................................."
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c2",
+     "correct": false,
+     "acceptedCauses": [
+      "c1"
+     ],
+     "stillOpen": [
+      "c1"
+     ],
+     "why": "Not supported: SIMULATED fixture MAX cause 2: ................................................. is not what the evidence points to. Supported: SIMULATED fixture MAX cause 1: .................................................. Not ruled out: SIMULATED fixture MAX cause 1: .................................................."
+    },
+    "score": 15,
+    "simulated": true
+   }
+  },
+  {
+   "scenarioId": "M1",
+   "houseType": "T1",
+   "title": "Chronic condensation in a poorly ventilated bedroom: Slab-on-ground brick veneer project home",
+   "family": "mould",
+   "stage": "complete",
+   "briefing": [
+    "The job: Chronic condensation in a poorly ventilated bedroom.",
+    "Affected: External walls, curtains, wardrobe.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": false,
+   "callsClass": false,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "PPE"
+    ],
+    "missed": [
+     "PPE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 1 of 1: PPE matched to the hazard. The respirator, gloves and suit must match the hazard on this job."
+   },
+   "waterCall": null,
+   "decisions": [
+    {
+     "id": "removal",
+     "prompt": "The occupant asks you to spray a mould killer on the wall and go.",
+     "options": [
+      {
+       "id": "spray-leave",
+       "label": "Spray it and leave"
+      },
+      {
+       "id": "paint-over-anti",
+       "label": "Paint over it with anti-mould paint"
+      },
+      {
+       "id": "remove-growth-hepa",
+       "label": "Remove the growth: HEPA vacuum and damp wipe, then dry"
+      }
+     ],
+     "call": {
+      "optionId": "spray-leave",
+      "rightOptionId": "remove-growth-hepa",
+      "correct": false,
+      "source": "S520 1.4, 2.1.1, 2.2.1",
+      "why": "Not this one. The right call: Remove the growth: HEPA vacuum and damp wipe, then dry. Killing or covering mould is not remediation. It must be physically removed."
+     }
+    },
+    {
+     "id": "source",
+     "prompt": "What stops the mould coming back?",
+     "options": [
+      {
+       "id": "stronger-spray-next",
+       "label": "A stronger spray next time"
+      },
+      {
+       "id": "dehumidifier-day",
+       "label": "A dehumidifier for the day"
+      },
+      {
+       "id": "fix-moisture-ventilation",
+       "label": "Fix the moisture: ventilation and condensation control"
+      }
+     ],
+     "call": {
+      "optionId": "stronger-spray-next",
+      "rightOptionId": "fix-moisture-ventilation",
+      "correct": false,
+      "source": "S520 1.5",
+      "why": "Not this one. The right call: Fix the moisture: ventilation and condensation control. The moisture problem must be found and fixed, or the mould returns."
+     }
+    }
+   ],
+   "keyDecisions": "Fix ventilation first; clean or remediate; no biocide as a fix",
+   "evidenceLevel": "indicative",
+   "investigation": {
+    "causes": [
+     {
+      "id": "c1",
+      "label": "SIMULATED fixture MAX cause 1: ................................................."
+     },
+     {
+      "id": "c2",
+      "label": "SIMULATED fixture MAX cause 2: ................................................."
+     },
+     {
+      "id": "c3",
+      "label": "SIMULATED fixture MAX cause 3: ................................................."
+     },
+     {
+      "id": "c4",
+      "label": "SIMULATED fixture MAX cause 4: ................................................."
+     },
+     {
+      "id": "c5",
+      "label": "SIMULATED fixture MAX cause 5: ................................................."
+     },
+     {
+      "id": "c6",
+      "label": "SIMULATED fixture MAX cause 6: ................................................."
+     }
+    ],
+    "open": [
+     "c1"
+    ],
+    "steps": [
+     {
+      "id": "s1",
+      "prompt": "SIMULATED fixture MAX step 1: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s1-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s1-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s1-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s1-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s1-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c2"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s1-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s1-o1: .................................."
+      }
+     },
+     {
+      "id": "s2",
+      "prompt": "SIMULATED fixture MAX step 2: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s2-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s2-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s2-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s2-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s2-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c3"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s2-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s2-o1: .................................."
+      }
+     },
+     {
+      "id": "s3",
+      "prompt": "SIMULATED fixture MAX step 3: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s3-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s3-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s3-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s3-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s3-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c4"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s3-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s3-o1: .................................."
+      }
+     },
+     {
+      "id": "s4",
+      "prompt": "SIMULATED fixture MAX step 4: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s4-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s4-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s4-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s4-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s4-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c5"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s4-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s4-o1: .................................."
+      }
+     },
+     {
+      "id": "s5",
+      "prompt": "SIMULATED fixture MAX step 5: ..................................................................................................................................",
+      "options": [
+       {
+        "id": "o1",
+        "label": "SIMULATED fixture MAX choice s5-o1: ............................................"
+       },
+       {
+        "id": "o2",
+        "label": "SIMULATED fixture MAX choice s5-o2: ............................................"
+       },
+       {
+        "id": "o3",
+        "label": "SIMULATED fixture MAX choice s5-o3: ............................................"
+       },
+       {
+        "id": "o4",
+        "label": "SIMULATED fixture MAX choice s5-o4: ............................................"
+       }
+      ],
+      "call": {
+       "optionId": "o1",
+       "finding": "SIMULATED fixture MAX finding s5-o1: ...................................................................................................................................................................",
+       "rulesOut": [
+        "c6"
+       ],
+       "points": 3,
+       "unsafe": false,
+       "why": "SIMULATED fixture MAX reason s5-o1: ............................................................................................................................................................................................................",
+       "source": "test fixture, not training content MAX s5-o1: .................................."
+      }
+     }
+    ],
+    "causeCall": {
+     "causeId": "c2",
+     "correct": false,
+     "acceptedCauses": [
+      "c1"
+     ],
+     "stillOpen": [
+      "c1"
+     ],
+     "why": "Not supported: SIMULATED fixture MAX cause 2: ................................................. is not what the evidence points to. Supported: SIMULATED fixture MAX cause 1: .................................................. Not ruled out: SIMULATED fixture MAX cause 1: .................................................."
+    },
+    "score": 15,
+    "simulated": true
+   }
+  }
+ ]
+}

@@ -24,13 +24,15 @@ for (const option of claim.options) {
 // A1: the service's library and the job with a water call that has the most text on its card, played with every call
 // wrong (the longest verdicts): on site, after every call, and complete. client/harness/a1_library_job.json must equal it.
 // A3: each decision is called with a wrong option, found by asking the service, since the right one is not on the wire.
-// w1 is W1 on its first house with its decisions open after the stops and the water call, and the same job complete.
-// open (openCards) holds every scenario's job in that state, so the card can be laid out for each (A3c).
+// UNI-3457: the service shows one decision at a time, the next after the one before is called, so the walk asks the job
+// for its next open decision each time. w1 is W1 on its first house with its first decision open (after the stops and
+// the water call), with its second decision open (the first called), and complete. open (openCards) holds every
+// scenario's job with its last decision open and the others called, the most a card shows on site (A3c).
 const opened = scenario.replayWorld(arrive.slice(0, 1))
 if (!opened.ok) throw new Error('replay to a business refused: ' + opened.code)
 const library = opened.state.homeBase.library
 let a1: { library: unknown; onSite: unknown; called: unknown; complete: unknown; size: number } | null = null
-let w1: { open: unknown; complete: unknown } | null = null
+let w1: { open: unknown; next: unknown; complete: unknown } | null = null
 const openCards: Record<string, unknown> = {}
 for (const x of library.scenarios) {
   const start = [...arrive.slice(0, 1), { id: 'job-1', expectedRevision: 1, type: 'start-job', scenarioId: x.id, houseType: x.houses[0] }]
@@ -39,9 +41,13 @@ for (const x of library.scenarios) {
     calls.push({ id: 'water-1', expectedRevision: 3, type: 'call-water', category: 1, waterClass: x.waterCall === 'category-and-class' ? 1 : null })
   }
   const open = calls.slice()
-  const ready = scenario.replayWorld(calls)
-  if (!ready.ok) throw new Error(`${x.id} replay refused: ${ready.code}`)
-  for (const d of ready.state.job.decisions) {
+  const steps: Array<Array<Record<string, unknown>>> = []
+  for (;;) {
+    const ready = scenario.replayWorld(calls)
+    if (!ready.ok) throw new Error(`${x.id} replay refused: ${ready.code}`)
+    const d = ready.state.job.decisions.find((y: { call: unknown }) => y.call === null)
+    if (!d) break
+    steps.push(calls.slice())
     const wrong = d.options.map((o: { id: string }) => {
       const r = scenario.replayWorld([...calls, { id: `decision-${d.id}`, expectedRevision: calls.length, type: 'call-decision', decisionId: d.id, optionId: o.id }])
       if (!r.ok) throw new Error(`${x.id} ${d.id} ${o.id} refused: ${r.code}`)
@@ -50,15 +56,16 @@ for (const x of library.scenarios) {
       .sort((a: { call: { why: string } }, b: { call: { why: string } }) => b.call.why.length - a.call.why.length)[0]
     calls.push({ id: `decision-${d.id}`, expectedRevision: calls.length, type: 'call-decision', decisionId: d.id, optionId: wrong.id })
   }
-  const played = [start, calls, [...calls, { id: 'finish-1', expectedRevision: calls.length, type: 'finish-job' }], open].map(c => {
+  if (steps.length < 2) throw new Error(`${x.id} has ${steps.length} decisions; the fixture expects two or more`)
+  const played = [start, calls, [...calls, { id: 'finish-1', expectedRevision: calls.length, type: 'finish-job' }], open, steps[1], steps[steps.length - 1]].map(c => {
     const r = scenario.replayWorld(c)
     if (!r.ok) throw new Error(`${x.id} replay refused: ${r.code}`)
     return r.state.job
   })
   const size = JSON.stringify([played[2].briefing, played[2].stopsCall, played[2].waterCall, played[2].decisions, played[2].keyDecisions]).length
   if (x.waterCall !== 'none' && (!a1 || size > a1.size)) a1 = { library, onSite: played[0], called: played[1], complete: played[2], size }
-  if (x.id === 'W1') w1 = { open: played[3], complete: played[2] }
-  openCards[x.id] = played[3]
+  if (x.id === 'W1') w1 = { open: played[3], next: played[4], complete: played[2] }
+  openCards[x.id] = played[5]
 }
 // decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({

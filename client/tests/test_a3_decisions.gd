@@ -74,8 +74,11 @@ func test_decisions_follow_the_water_call_and_send_once() -> void:
 func test_verdicts_show_as_sent_with_source_and_the_debrief_counts_decisions() -> void:
 	var b := _board()
 	var done: Dictionary = _a1.w1.complete
-	var one: Dictionary = (_a1.w1.open as Dictionary).duplicate(true)
-	one.decisions[0].call = done.decisions[0].call
+	# UNI-3457: the service shows one decision at a time; next is the job with the first called and the second open.
+	var one: Dictionary = (_a1.w1.next as Dictionary).duplicate(true)
+	assert_int((_a1.w1.open.decisions as Array).size()).is_equal(1)
+	assert_int((one.decisions as Array).size()).is_equal(2)
+	assert_that(one.keyDecisions).override_failure_message("keyDecisions sent on site").is_null()
 	b.show_state(_state(one))
 	await await_idle_frame()
 	assert_str(b.displayed().decisions).is_equal("\n".join(PackedStringArray([one.decisions[0].prompt,
@@ -93,6 +96,7 @@ func test_verdicts_show_as_sent_with_source_and_the_debrief_counts_decisions() -
 	for x in done.decisions:
 		right += int(bool(x.call.correct))
 	assert_str(b.displayed().debrief).contains("Debrief: %d of %d calls right." % [right, 2 + done.decisions.size()])
+	assert_str(b.displayed().debrief).contains(String(done.keyDecisions))
 	assert_str(b.displayed().decisions).contains(_verdict(done.decisions[1].call))
 	b.free()
 
@@ -107,7 +111,7 @@ func test_the_card_fits_the_screen_with_decisions_open_and_called() -> void:
 	b.free()
 
 
-## A3c: every scenario's card with both decisions open (the service's own jobs, harness open map), so the longest
+## A3c: every scenario's card with its last decision open and the others called (UNI-3457: the most it shows on site) (the service's own jobs, harness open map), so the longest
 ## prompts and option labels are laid out, not one chosen job.
 func test_every_scenario_card_fits_with_its_decisions_open() -> void:
 	var b := _board()

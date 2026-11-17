@@ -439,7 +439,6 @@
     "title": "Under-slab pipe leak",
     "houses": [
      "T1",
-     "T2",
      "T6"
     ],
     "houseRule": "Needs a concrete slab on the ground.",
@@ -635,7 +634,6 @@
     "title": "Hidden slab moisture under new flooring",
     "houses": [
      "T1",
-     "T2",
      "T6"
     ],
     "houseRule": "Needs a concrete slab on the ground.",
@@ -1233,47 +1231,8 @@
   "callsClass": true,
   "stopsCall": null,
   "waterCall": null,
-  "decisions": [
-   {
-    "id": "entry",
-    "prompt": "Before you go under the house, what do you check?",
-    "options": [
-     {
-      "id": "shock-risk-sharp",
-      "label": "Shock risk, sharp objects, animals and air; treat it as a confined space"
-     },
-     {
-      "id": "nothing-go-straight",
-      "label": "Nothing, go straight in"
-     },
-     {
-      "id": "just-take-torch",
-      "label": "Just take a torch"
-     }
-    ],
-    "call": null
-   },
-   {
-    "id": "system",
-    "prompt": "Outdoor air is clearly drier than the air under the house. Which drying system?",
-    "options": [
-     {
-      "id": "closed-seal-dehumidify",
-      "label": "Closed: seal and dehumidify"
-     },
-     {
-      "id": "none-let-dry",
-      "label": "None, let it dry"
-     },
-     {
-      "id": "open-ventilate-outdoor",
-      "label": "Open: ventilate with outdoor air"
-     }
-    ],
-    "call": null
-   }
-  ],
-  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "decisions": [],
+  "keyDecisions": null,
   "evidenceLevel": "indicative"
  },
  "called": {
@@ -1374,7 +1333,7 @@
     }
    }
   ],
-  "keyDecisions": "Ventilation, timber moisture, termite risk",
+  "keyDecisions": null,
   "evidenceLevel": "indicative"
  },
  "complete": {
@@ -1538,6 +1497,76 @@
       }
      ],
      "call": null
+    }
+   ],
+   "keyDecisions": null,
+   "evidenceLevel": "indicative"
+  },
+  "next": {
+   "scenarioId": "W1",
+   "houseType": "T1",
+   "title": "Washing machine hose burst: Slab-on-ground brick veneer project home",
+   "family": "water",
+   "stage": "on-site",
+   "briefing": [
+    "The job: Washing machine hose burst.",
+    "Affected: Laundry and hall; plasterboard, vinyl, carpet.",
+    "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+   ],
+   "needsWaterCall": true,
+   "callsClass": true,
+   "stopsCall": {
+    "called": [],
+    "required": [
+     "ELEC",
+     "TRADE"
+    ],
+    "missed": [
+     "ELEC",
+     "TRADE"
+    ],
+    "extra": [],
+    "correct": false,
+    "why": "Missed 2 of 2: Electrical isolation. No re-energising or touching wet or damaged circuits until a licensed electrician clears them. Licensed trade first. Part of this job is licensed work (plumber, electrician, gas fitter, waterproofer, HVAC or flue); it is not yours."
+   },
+   "waterCall": {
+    "category": 1,
+    "waterClass": 1,
+    "acceptedCategories": [
+     1
+    ],
+    "acceptedClasses": [
+     2
+    ],
+    "correct": false,
+    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2. The catalogue writes it as: Cat 1, Class 2."
+   },
+   "decisions": [
+    {
+     "id": "carpet",
+     "prompt": "The hall carpet and underlay are wet with Category 1 water. What happens to them?",
+     "options": [
+      {
+       "id": "discard-both",
+       "label": "Throw out the carpet and the underlay"
+      },
+      {
+       "id": "dry-in-place",
+       "label": "Lift, dry and relay them"
+      },
+      {
+       "id": "discard-underlay",
+       "label": "Throw out the underlay only"
+      }
+     ],
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
     },
     {
      "id": "air-movers",
@@ -1559,7 +1588,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "complete": {
@@ -1717,7 +1746,13 @@
        "label": "Throw out the underlay only"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "discard-both",
+      "rightOptionId": "dry-in-place",
+      "correct": false,
+      "source": "S500:2021 16.3.7; Appendix C (informative)",
+      "why": "Not this one. The right call: Lift, dry and relay them. Carpet wet with clean water can usually be saved. Lifting it lets air underneath and shows the floor below."
+     }
     },
     {
      "id": "air-movers",
@@ -1739,7 +1774,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Isolate water, extract, set equipment, move contents",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W2": {
@@ -1800,7 +1835,13 @@
        "label": "Isolate its power and water, and let it cool"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "extract",
+      "rightOptionId": "isolate",
+      "correct": false,
+      "source": "S500:2021 12.2.4, 12.2.5; AS/NZS 3500.4 temperatures (60 C stored, 50 C at fixtures) per Tas CBOS 2020; scald times: Moritz and Henriques 1947",
+      "why": "Not this one. The right call: Isolate its power and water, and let it cool. Check for shock risk before you work, and stop the source before drying. Stored water is kept at 60 C or more, which burns skin in seconds, so let it cool; a licensed plumber repairs the unit."
+     }
     },
     {
      "id": "plasterboard",
@@ -1818,7 +1859,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Shut off supply; scald risk; wall cavity drying",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W3": {
@@ -1831,7 +1872,8 @@
     "The job: Flexi hose under a sink burst while the owners were away.",
     "Affected: Kitchen cabinetry, floor, adjoining rooms.",
     "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
-    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet.",
+    "On arrival: Nobody was home for three days. The water under the sink is still warm from the house and smells musty."
    ],
    "needsWaterCall": true,
    "callsClass": true,
@@ -1853,30 +1895,36 @@
     "category": 1,
     "waterClass": 1,
     "acceptedCategories": [
-     1
+     2
     ],
     "acceptedClasses": [
      2,
      3
     ],
     "correct": false,
-    "why": "Category 1 is right. Class 1 is wrong: this job is Class 2 or Class 3. The catalogue writes it as: Cat 1, Class 2 to 3."
+    "why": "Category 1 is wrong: this job is Category 2. Class 1 is wrong: this job is Class 2 or Class 3. The catalogue writes it as: Cat 1 aged to Cat 2, Class 2 to 3."
    },
    "decisions": [
     {
-     "id": "category",
-     "prompt": "The water sat for three days while the owners were away, and it smells. How do you treat it?",
+     "id": "hidden",
+     "prompt": "The floor in front of the cabinets reads dry at the surface. What do you check before you set the drying plan?",
      "options": [
       {
-       "id": "cat-1",
-       "label": "As Category 1, because it came from a supply line"
+       "id": "under",
+       "label": "Take off the kick boards and take readings under the cabinets"
       },
       {
-       "id": "cat-2",
-       "label": "As Category 2"
+       "id": "surface",
+       "label": "Nothing more; the surface readings are enough"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "surface",
+      "rightOptionId": "under",
+      "correct": false,
+      "source": "S500:2021 10.6.3",
+      "why": "Not this one. The right call: Take off the kick boards and take readings under the cabinets. Start at the source and follow the water outward until you find dry material, including the hidden spaces it ran into under the cabinets."
+     }
     },
     {
      "id": "cabinets",
@@ -1894,7 +1942,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Remove cabinetry or dry in place; hidden wet under cabinets",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W4": {
@@ -1907,7 +1955,8 @@
     "The job: Concealed pipe leak in a wall.",
     "Affected: Wall cavity and floor; plasterboard.",
     "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
-    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet.",
+    "On arrival: The owner first saw the stain on the wall about two weeks ago. The wall cavity smells musty."
    ],
    "needsWaterCall": true,
    "callsClass": true,
@@ -1955,7 +2004,13 @@
        "label": "Confirm it with a moisture meter"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "treat-wet",
+      "rightOptionId": "meter",
+      "correct": false,
+      "source": "S500:2021 10.6.8",
+      "why": "Not this one. The right call: Confirm it with a moisture meter. A thermal camera only shows temperature. Confirm every suspect spot with a moisture meter."
+     }
     },
     {
      "id": "insulation",
@@ -1973,7 +2028,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Find the source; cavity drying or removal; time since it started",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W5": {
@@ -2029,7 +2084,13 @@
        "label": "A licensed trade engaged by the owner"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "us",
+      "rightOptionId": "licensed-trade",
+      "correct": false,
+      "source": "S500:2021 1.2.3, 1.2.5",
+      "why": "Not this one. The right call: A licensed trade engaged by the owner. Fixing the source is the owner's job unless agreed otherwise. Licensed trades do the repairs."
+     }
     },
     {
      "id": "moisture-map",
@@ -2047,7 +2108,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Moisture mapping; tile lift; the cause is a building defect",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W6": {
@@ -2105,7 +2166,13 @@
        "label": "Dry it in place with air movers"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dry",
+      "rightOptionId": "remove",
+      "correct": false,
+      "source": "S500:2021 16.2.2",
+      "why": "Not this one. The right call: Keep people out from under it, then remove it. A sagging, saturated ceiling is removed whatever the Category."
+     }
     },
     {
      "id": "cellulose",
@@ -2123,7 +2190,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Ceiling collapse risk; insulation removal; make safe",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W7": {
@@ -2189,7 +2256,13 @@
        "label": "Nobody needs to; start now"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "tenant",
+      "rightOptionId": "owners-corp",
+      "correct": false,
+      "source": "NSW SSMA 2015 s106, SSDA 2015 s6; Vic OC Act 2006 s46; Qld BCCM Act 1997 s152",
+      "why": "Not this one. The right call: The owners corporation (body corporate). The ceiling between units is common property (in NSW a lot ends at the under surface of its ceiling). The owners corporation must repair common property, so it authorises the work."
+     }
     },
     {
      "id": "records",
@@ -2207,7 +2280,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Authority to act (body corporate), cross-unit liability, records",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W8": {
@@ -2265,7 +2338,13 @@
        "label": "A low grain refrigerant or a desiccant dehumidifier"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "conventional",
+      "rightOptionId": "lgr-desiccant",
+      "correct": false,
+      "source": "S500:2021 Appendix B (informative)",
+      "why": "Not this one. The right call: A low grain refrigerant or a desiccant dehumidifier. The sizing guide gives no conventional refrigerant figure for Class 4."
+     }
     },
     {
      "id": "goal",
@@ -2283,7 +2362,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Slab drying plan; flooring decision; long timeline",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W9": {
@@ -2338,7 +2417,13 @@
        "label": "Read the same timber in a room the water did not reach"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "default",
+      "rightOptionId": "unaffected",
+      "correct": false,
+      "source": "S500:2021 10.6.6",
+      "why": "Not this one. The right call: Read the same timber in a room the water did not reach. The dry standard is the same material where it is unaffected. The Australian Timber Flooring Association is a named source."
+     }
     },
     {
      "id": "cupping",
@@ -2356,7 +2441,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Dry the timber floor or replace it; moisture trend",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "W10": {
@@ -2418,7 +2503,13 @@
        "label": "A drying chamber for each area, each with its own Category and Class"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "one-plan",
+      "rightOptionId": "chambers",
+      "correct": false,
+      "source": "S500:2021 Class definitions",
+      "why": "Not this one. The right call: A drying chamber for each area, each with its own Category and Class. One project can have several drying chambers, each with its own Category and Class."
+     }
     },
     {
      "id": "sprinkler-category",
@@ -2436,7 +2527,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Rapid scale-up; multi-room records",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM1": {
@@ -2449,7 +2540,8 @@
     "The job: Pipe leak found after weeks.",
     "Affected: Wall cavity, plasterboard, skirting.",
     "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
-    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet.",
+    "On arrival: The leak ran inside the wall for weeks before anyone found it."
    ],
    "needsWaterCall": true,
    "callsClass": true,
@@ -2497,7 +2589,13 @@
        "label": "Stop, contain it, follow the mould standard"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "start-drying-once",
+      "rightOptionId": "stop-contain-follow",
+      "correct": false,
+      "source": "S500:2021 8.6; S520 1.3, 9.3.3",
+      "why": "Not this one. The right call: Stop, contain it, follow the mould standard. Fast air over mould spreads it. Do not disturb it until it is contained."
+     }
     },
     {
      "id": "skirting",
@@ -2515,7 +2613,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Containment; remove or clean; sample or not",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM2": {
@@ -2528,7 +2626,8 @@
     "The job: Weekend burst pipe, nobody there for 72 hours or more.",
     "Affected: Floors and lower walls.",
     "The house: Slab-on-ground brick veneer project home, built 1990 to now. Storeys: 1 or 2.",
-    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet."
+    "Floor: Concrete slab on ground. Walls: Brick veneer: 110 mm brick, cavity, wall wrap, timber stud with batts. Linings: Plasterboard; tiled wet areas on a membrane. Roof: Concrete tile or steel sheet.",
+    "On arrival: Nobody was in the house for 72 hours or more, and the water smells."
    ],
    "needsWaterCall": true,
    "callsClass": true,
@@ -2559,23 +2658,29 @@
    },
    "decisions": [
     {
-     "id": "category-time",
-     "prompt": "Clean supply water sat three warm days and smells. How do you treat it?",
+     "id": "debris",
+     "prompt": "Bagged wet contents and debris must pass through the clean hallway.",
      "options": [
       {
-       "id": "contaminated-category-2",
-       "label": "As contaminated, Category 2 or 3"
+       "id": "double-bag",
+       "label": "Double-bag it"
       },
       {
-       "id": "category-1-came",
-       "label": "Category 1, it came from a clean pipe"
+       "id": "one-bag",
+       "label": "One bag"
       },
       {
-       "id": "test-first-work",
-       "label": "Test first and work as Category 1 meanwhile"
+       "id": "carry-unbagged-quick",
+       "label": "Carry it unbagged, it is quick"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "one-bag",
+      "rightOptionId": "double-bag",
+      "correct": false,
+      "source": "S500:2021 12.3",
+      "why": "Not this one. The right call: Double-bag it. Double-bag contaminated debris that passes through clean areas."
+     }
     },
     {
      "id": "order",
@@ -2597,7 +2702,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Treat as contaminated; discard porous contents",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM3": {
@@ -2656,7 +2761,13 @@
        "label": "Dry them in place"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dry-them-place",
+      "rightOptionId": "remove-them",
+      "correct": false,
+      "source": "S500:2021 16.2.2",
+      "why": "Not this one. The right call: Remove them. Collapsed insulation is removed in any Category."
+     }
     },
     {
      "id": "bagging",
@@ -2678,7 +2789,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Remove wet insulation; mould on the back of the plasterboard",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM4": {
@@ -2739,7 +2850,13 @@
        "label": "Plastic containment with an air filtration device under negative pressure"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "nothing",
+      "rightOptionId": "plastic-containment-air",
+      "correct": false,
+      "source": "S500:2021 12.3, 8.6; S520 9.3.3",
+      "why": "Not this one. The right call: Plastic containment with an air filtration device under negative pressure. Contain near the source before disturbing it; hold the area at negative pressure."
+     }
     },
     {
      "id": "readings",
@@ -2761,7 +2878,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Tile removal; containment",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM5": {
@@ -2828,7 +2945,13 @@
        "label": "Just take a torch"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "nothing-go-straight",
+      "rightOptionId": "shock-risk-sharp",
+      "correct": false,
+      "source": "S500:2021 10.7.5, 12.2.4",
+      "why": "Not this one. The right call: Shock risk, sharp objects, animals and air; treat it as a confined space. Under-floor spaces carry shock, sharps, bites and bad air; many are confined spaces."
+     }
     },
     {
      "id": "system",
@@ -2850,7 +2973,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Ventilation, timber moisture, termite risk",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM6": {
@@ -2912,7 +3035,13 @@
        "label": "Nobody, it is dry now"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "part-drying",
+      "rightOptionId": "owner-through-licensed",
+      "correct": false,
+      "source": "S500:2021 1.2.3, 1.2.5",
+      "why": "Not this one. The right call: The owner, through a licensed trade. Fixing the source is the owner's job; repairs go to licensed trades."
+     }
     },
     {
      "id": "hvac",
@@ -2934,7 +3063,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Source repair and a mould assessment",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM7": {
@@ -2995,7 +3124,13 @@
        "label": "Nothing until the landlord agrees"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "readings-only",
+      "rightOptionId": "source-time-loss",
+      "correct": false,
+      "source": "S500:2021 1.2.2.1",
+      "why": "Not this one. The right call: Source, time of loss, pre-existing damage, visible mould and readings. The first visit records all of these."
+     }
     },
     {
      "id": "authority",
@@ -3017,7 +3152,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Records duty, tenant health, who orders the work",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM8": {
@@ -3074,7 +3209,13 @@
        "label": "Dry it in place"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dry-place",
+      "rightOptionId": "remove",
+      "correct": false,
+      "source": "S500:2021 16.2.2.2",
+      "why": "Not this one. The right call: Remove it. After Category 3, wallboard is removed."
+     }
     },
     {
      "id": "iep",
@@ -3096,7 +3237,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Scale; gut or clean; contents disposal",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM9": {
@@ -3160,7 +3301,13 @@
        "label": "The owners corporation"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "unit-owner-alone",
+      "rightOptionId": "owners-corporation",
+      "correct": false,
+      "source": "NSW SSDA 2015 s6, SSMA 2015 s106; Vic OC Act 2006 s46, s47A; Qld BCCM Act 1997 s152",
+      "why": "Not this one. The right call: The owners corporation. A wall between units is common property (in NSW a lot ends at its inner surface). A unit owner may not alter common property without the owners corporation."
+     }
     },
     {
      "id": "readings",
@@ -3182,7 +3329,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Cross-unit responsibility; ventilation",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "WM10": {
@@ -3242,7 +3389,13 @@
        "label": "Class 4: special methods and more time"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "normal-drying-few",
+      "rightOptionId": "class-4-special",
+      "correct": false,
+      "source": "S500:2021 Class definitions",
+      "why": "Not this one. The right call: Class 4: special methods and more time. Water deep in concrete is Class 4."
+     }
     },
     {
      "id": "falling-rate",
@@ -3264,7 +3417,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Lift the floor or test moisture; adhesive failure",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "M1": {
@@ -3312,7 +3465,13 @@
        "label": "Remove the growth: HEPA vacuum and damp wipe, then dry"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "spray-leave",
+      "rightOptionId": "remove-growth-hepa",
+      "correct": false,
+      "source": "S520 1.4, 2.1.1, 2.2.1",
+      "why": "Not this one. The right call: Remove the growth: HEPA vacuum and damp wipe, then dry. Killing or covering mould is not remediation. It must be physically removed."
+     }
     },
     {
      "id": "source",
@@ -3334,7 +3493,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Fix ventilation first; clean or remediate; no biocide as a fix",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "M2": {
@@ -3384,7 +3543,13 @@
        "label": "A licensed electrician"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "wire-yourself",
+      "rightOptionId": "licensed-electrician",
+      "correct": false,
+      "source": "S520 1.5; S500:2021 1.2.5",
+      "why": "Not this one. The right call: A licensed electrician. Fixing the moisture source is part of the job; electrical work goes to a licensed trade."
+     }
     },
     {
      "id": "stain",
@@ -3406,7 +3571,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Clean or replace; fit an extraction fan",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "M3": {
@@ -3454,7 +3619,13 @@
        "label": "Clean all of it the same way"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dispose-all",
+      "rightOptionId": "sort-each-item",
+      "correct": false,
+      "source": "S520 11.1, 11.3.5, 11.4",
+      "why": "Not this one. The right call: Sort each item: restore, dispose or preserve, by material, condition, cost and value. Each item is judged on its own. Leather absorbs moisture; irreplaceable items may need a specialist."
+     }
     },
     {
      "id": "disposal",
@@ -3476,7 +3647,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Salvage or dispose of contents",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "M4": {
@@ -3526,7 +3697,13 @@
        "label": "Negative pressure, at least -5 Pa, inside containment"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "positive-pressure-push",
+      "rightOptionId": "negative-pressure-least",
+      "correct": false,
+      "source": "S520 3.2, 9.3.3",
+      "why": "Not this one. The right call: Negative pressure, at least -5 Pa, inside containment. Positive pressure is not relied on. Containment is held negative."
+     }
     },
     {
      "id": "timber",
@@ -3548,7 +3725,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Containment; ventilation design",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "M5": {
@@ -3598,7 +3775,13 @@
        "label": "Run the fan only"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "run-hot",
+      "rightOptionId": "keep-off-until",
+      "correct": false,
+      "source": "S520 10.2.2",
+      "why": "Not this one. The right call: Keep it off until it is cleaned, repaired and confirmed back to Condition 1. A contaminated system stays off so it does not spread spores through the house."
+     }
     },
     {
      "id": "duct",
@@ -3620,7 +3803,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Clean or replace; cross-contamination",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "F1": {
@@ -3670,7 +3853,13 @@
        "label": "Paint over it"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "rub-dry-chem",
+      "rightOptionId": "protein-residue-test",
+      "correct": false,
+      "source": "S700 3.1, 6.6.1.1, 6.5",
+      "why": "Not this one. The right call: It is protein residue: test-clean, then wet clean with a degreaser. Protein residue is a greasy film. A dry sponge smears it."
+     }
     },
     {
      "id": "test",
@@ -3692,7 +3881,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Remove the odour source; clean or replace cabinetry",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "F2": {
@@ -3744,7 +3933,13 @@
        "label": "No: never work on live systems; a licensed electrician checks them first"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "yes-damp-cloth",
+      "rightOptionId": "no-never-work",
+      "correct": false,
+      "source": "S700 5.5.3.2",
+      "why": "Not this one. The right call: No: never work on live systems; a licensed electrician checks them first. Nobody works on energised systems. Electrical items hit by residue go to a specialist."
+     }
     },
     {
      "id": "evidence",
@@ -3766,7 +3961,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Inspect the cavity; nothing re-energised until an electrician clears it",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "F3": {
@@ -3818,7 +4013,13 @@
        "label": "Never, wiping is enough"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "full-restoration-stage",
+      "rightOptionId": "now-burnt-plastic",
+      "correct": false,
+      "source": "S700 3.13, 5.5.3, 5.5.3.2",
+      "why": "Not this one. The right call: Now: burnt plastic residue is acidic and corrodes metal fast. Corrosion treatment starts at once, before rust shows."
+     }
     },
     {
      "id": "battery",
@@ -3840,7 +4041,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Re-ignition risk; battery quarantine; contents loss",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "F4": {
@@ -3890,7 +4091,13 @@
        "label": "At least Category 2"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "category-1-was",
+      "rightOptionId": "least-category-2",
+      "correct": false,
+      "source": "S700 5.2.3 by analogy (S700:2025 excludes bushfire; a wildfire revision began 26/12/2025); NSW Gov bushfire clean-up advice 2023",
+      "why": "Not this one. The right call: At least Category 2. Fire-fighting water is treated as at least Category 2. Here it has run through ash that can carry asbestos and metals from treated timber."
+     }
     },
     {
      "id": "insulation",
@@ -3912,7 +4119,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Smoke through the insulation; water used in fire fighting",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "F5": {
@@ -3962,7 +4169,13 @@
        "label": "Paint straight over it"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "rub-off-dry",
+      "rightOptionId": "hepa-vacuum-loose",
+      "correct": false,
+      "source": "S700 3.1, 6.6.1, 6.6.1.1",
+      "why": "Not this one. The right call: HEPA vacuum the loose soot, then test-clean wet. Puffback soot is oily. A dry sponge smears it on gloss paint. Gentlest method first."
+     }
     },
     {
      "id": "clean",
@@ -3984,7 +4197,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Soot smearing; ducts contaminated; contents cleaning",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "C1": {
@@ -4038,7 +4251,13 @@
        "label": "Start in the rooms that are not taped off"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "start-landlord-paying",
+      "rightOptionId": "wait-police-release",
+      "correct": false,
+      "source": "S540 A.1, 7.4",
+      "why": "Not this one. The right call: Wait for police release and record it. The standard assumes a released scene. Starting before release is a conflict: decline and record it."
+     }
     },
     {
      "id": "carpet",
@@ -4060,7 +4279,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Wait for police release; removal or cleaning; waste classification",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "C2": {
@@ -4110,7 +4329,13 @@
        "label": "Speak calmly, explain what can be cleaned, and get signed authority for what goes"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "do-once",
+      "rightOptionId": "speak-calmly-explain",
+      "correct": false,
+      "source": "S540 5.2.1, 8.10.3",
+      "why": "Not this one. The right call: Speak calmly, explain what can be cleaned, and get signed authority for what goes. Grieving clients may ask to dispose of things they later miss. Disposal needs signed authority."
+     }
     },
     {
      "id": "welfare",
@@ -4132,7 +4357,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Family contact, scope, staff welfare",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "C3": {
@@ -4180,7 +4405,13 @@
        "label": "Wipe it with a dry cloth"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "work-normal",
+      "rightOptionId": "extra-ppe-work",
+      "correct": false,
+      "source": "S540 7.3",
+      "why": "Not this one. The right call: Extra PPE and work steps for the spray residue. Pepper spray at a scene needs extra PPE and procedures."
+     }
     },
     {
      "id": "powder",
@@ -4202,7 +4433,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Powder cleaning; ducts; ventilation",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "B1": {
@@ -4254,7 +4485,13 @@
        "label": "Spray deodoriser"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "clean-top-vinyl",
+      "rightOptionId": "lift-follow-fluid",
+      "correct": false,
+      "source": "S540 8.3, 8.10.2",
+      "why": "Not this one. The right call: Lift it, follow the fluid path, and remove affected porous material until nothing is detected. Fluids follow the easiest path and hide. Subfloor may need removal."
+     }
     },
     {
      "id": "odour",
@@ -4276,7 +4513,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Mattress and flooring removal; subfloor contamination; odour control",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "B2": {
@@ -4326,7 +4563,13 @@
        "label": "Leave it for the tenant"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "put-rubbish-bag",
+      "rightOptionId": "into-closed-puncture",
+      "correct": false,
+      "source": "S540 11.3.2",
+      "why": "Not this one. The right call: Into a closed, puncture-resistant sharps container with the biohazard label. Sharps go only in a puncture-resistant, labelled container."
+     }
     },
     {
      "id": "needlestick",
@@ -4348,7 +4591,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Sharps protocol; scene triage",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "B3": {
@@ -4396,7 +4639,13 @@
        "label": "Clean with detergent, then disinfect for the label dwell time"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "spray-disinfectant-straight",
+      "rightOptionId": "clean-detergent-then",
+      "correct": false,
+      "source": "S540 8.11.1, 8.11.3",
+      "why": "Not this one. The right call: Clean with detergent, then disinfect for the label dwell time. Dirt stops a disinfectant working. Clean first, then hold the dwell time."
+     }
     },
     {
      "id": "product",
@@ -4418,7 +4667,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Disinfectant choice and contact time; cross-contamination",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "ST1": {
@@ -4477,7 +4726,13 @@
        "label": "Power stays off until a qualified electrician checks it"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "switch-power-run",
+      "rightOptionId": "power-stays-off",
+      "correct": false,
+      "source": "S500:2021 16.3.15, 12.2.4",
+      "why": "Not this one. The right call: Power stays off until a qualified electrician checks it. Wet electrical systems stay off until a qualified person checks them."
+     }
     },
     {
      "id": "wallboard",
@@ -4495,7 +4750,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Gut or dry; electrical inspection first",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "ST2": {
@@ -4545,7 +4800,13 @@
        "label": "Not until the structure is checked sound and power and gas are safe"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "yes-quickly",
+      "rightOptionId": "not-until-structure",
+      "correct": false,
+      "source": "S500:2021 12.2.4; S700 5.3",
+      "why": "Not this one. The right call: Not until the structure is checked sound and power and gas are safe. Check structural soundness, shock risk and gas before entry. Stabilise the building first."
+     }
     },
     {
      "id": "cover",
@@ -4567,7 +4828,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Tarp and make safe",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "ST3": {
@@ -4615,7 +4876,13 @@
        "label": "Leave it to dry"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "stand-under-push",
+      "rightOptionId": "keep-everyone-out",
+      "correct": false,
+      "source": "S500:2021 12.2.4",
+      "why": "Not this one. The right call: Keep everyone out from under it until it is made safe. Check structural soundness before entry; a wet ceiling can fall."
+     }
     },
     {
      "id": "insulation",
@@ -4637,7 +4904,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Temporary cover; ceiling",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "ST4": {
@@ -4678,23 +4945,29 @@
    },
    "decisions": [
     {
-     "id": "category",
-     "prompt": "Sea water from the surge came in. Which Category?",
+     "id": "power",
+     "prompt": "Salt water reached the power points and the appliances. What happens before anyone works inside?",
      "options": [
       {
-       "id": "1",
-       "label": "1"
+       "id": "switch-power-run",
+       "label": "Switch the power on to run equipment"
       },
       {
-       "id": "2",
-       "label": "2"
+       "id": "wear-rubber-gloves",
+       "label": "Wear rubber gloves"
       },
       {
-       "id": "3",
-       "label": "3"
+       "id": "power-stays-off",
+       "label": "Power stays off until a qualified electrician checks it"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "switch-power-run",
+      "rightOptionId": "power-stays-off",
+      "correct": false,
+      "source": "S500:2021 16.3.15, 12.2.4",
+      "why": "Not this one. The right call: Power stays off until a qualified electrician checks it. Wet electrical systems stay off until a qualified person checks them."
+     }
     },
     {
      "id": "carpet",
@@ -4716,7 +4989,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Rinse and dry; electronics",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "SW1": {
@@ -4775,7 +5048,13 @@
        "label": "Remove both, then assess the floor below"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dry-them-place",
+      "rightOptionId": "remove-both-then",
+      "correct": false,
+      "source": "S500:2021 16.3.7, 16.2.2.2",
+      "why": "Not this one. The right call: Remove both, then assess the floor below. After Category 3, carpet and underlay both come out."
+     }
     },
     {
      "id": "air",
@@ -4797,7 +5076,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Containment, disinfection, contents disposal",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "SW2": {
@@ -4839,23 +5118,29 @@
    },
    "decisions": [
     {
-     "id": "category",
-     "prompt": "Water came back from beyond the toilet trap. Which Category?",
+     "id": "air",
+     "prompt": "How is the air set while you remove the wet porous materials?",
      "options": [
       {
-       "id": "1",
-       "label": "1"
+       "id": "fast-air-movers",
+       "label": "Fast air movers to dry it quickly"
       },
       {
-       "id": "3",
-       "label": "3"
+       "id": "open-windows-doors",
+       "label": "Open the windows and doors"
       },
       {
-       "id": "2",
-       "label": "2"
+       "id": "negative-pressure-slow",
+       "label": "Negative pressure, slow air over contaminated surfaces"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "fast-air-movers",
+      "rightOptionId": "negative-pressure-slow",
+      "correct": false,
+      "source": "S500:2021 12.3, 12.3.5",
+      "why": "Not this one. The right call: Negative pressure, slow air over contaminated surfaces. Keep it at negative pressure and keep air slow while remediating."
+     }
     },
     {
      "id": "debris",
@@ -4877,7 +5162,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Remove porous materials",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "SW3": {
@@ -4934,7 +5219,13 @@
        "label": "Stop the source: a licensed plumber fixes the septic system"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "clean-first",
+      "rightOptionId": "stop-source-licensed",
+      "correct": false,
+      "source": "S500:2021 12.2.5, 1.2.3, 1.2.5",
+      "why": "Not this one. The right call: Stop the source: a licensed plumber fixes the septic system. Stop the source first; repairs go to licensed trades."
+     }
     },
     {
      "id": "ppe",
@@ -4956,7 +5247,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Stop the source; sanitise",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "HS1": {
@@ -5006,7 +5297,13 @@
        "label": "Make safe access first: clear an exit path and check hazards and floor load"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "dig-straight-through",
+      "rightOptionId": "make-safe-access",
+      "correct": false,
+      "source": "S500:2021 8.1, 12.2.4 (structural soundness before entry)",
+      "why": "Not this one. The right call: Make safe access first: clear an exit path and check hazards and floor load. The hazard assessment comes before any work. Piled contents soaked with water are far heavier, so structural soundness is checked before anyone goes in."
+     }
     },
     {
      "id": "person",
@@ -5028,7 +5325,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Safe access, triage, mental health referral",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "HS2": {
@@ -5078,7 +5375,13 @@
        "label": "3"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "1",
+      "rightOptionId": "3",
+      "correct": false,
+      "source": "S500:2021 Category definitions",
+      "why": "Not this one. The right call: 3. Sewage is Category 3."
+     }
     },
     {
      "id": "pests",
@@ -5100,7 +5403,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Pest control; staged clean; waste",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "CL1": {
@@ -5154,7 +5457,13 @@
        "label": "Nobody, the police already know"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "quick-wipe-kit",
+      "rightOptionId": "independent-specialist-wipe",
+      "correct": false,
+      "source": "S900 3.5.2",
+      "why": "Not this one. The right call: An independent specialist, with wipe samples sent to a NATA-accredited lab. Testing should be independent of the cleaner. Quick kits show presence only, not amount."
+     }
     },
     {
      "id": "clear",
@@ -5176,7 +5485,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Testing, containment, removal, clearance sampling",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "CL2": {
@@ -5224,7 +5533,13 @@
        "label": "Clean everything with bleach"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "paint-over",
+      "rightOptionId": "test-first-find",
+      "correct": false,
+      "source": "S900 10.1, 3.5.2",
+      "why": "Not this one. The right call: Test first to find out what is there and how much. Assess and test before the plan and the work."
+     }
     },
     {
      "id": "hvac",
@@ -5246,7 +5561,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Test first; clean or strip",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "AS1": {
@@ -5296,7 +5611,13 @@
        "label": "Wet it and keep cutting"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "keep-going-one",
+      "rightOptionId": "stop-work-keep",
+      "correct": false,
+      "source": "S500:2021 8.7; S520 9; WHS Regs 2011 r446, r458 (Vic has its own regs); SWA Code: How to safely remove asbestos (10 m2 rule; not ACT)",
+      "why": "Not this one. The right call: Stop work, keep people out, do not sweep; have it tested and removed safely, by a licensed removalist where the law requires. Stop any work that can make asbestos airborne; power tools on asbestos are restricted. Over 10 m2 of non-friable asbestos, or any friable asbestos, needs a licensed removalist; in the ACT, any amount does."
+     }
     },
     {
      "id": "test",
@@ -5318,7 +5639,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Stop work, assess, licensed removal where required",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   },
   "AS2": {
@@ -5368,7 +5689,13 @@
        "label": "Test the tiles and the adhesive before lifting"
       }
      ],
-     "call": null
+     "call": {
+      "optionId": "scrape-them-up",
+      "rightOptionId": "test-tiles-adhesive",
+      "correct": false,
+      "source": "S500:2021 8.7; S700 5.2.1",
+      "why": "Not this one. The right call: Test the tiles and the adhesive before lifting. Vinyl tiles and their adhesive often contain asbestos."
+     }
     },
     {
      "id": "positive",
@@ -5390,7 +5717,7 @@
      "call": null
     }
    ],
-   "keyDecisions": "Test before lifting",
+   "keyDecisions": null,
    "evidenceLevel": "indicative"
   }
  }

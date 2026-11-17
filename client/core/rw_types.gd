@@ -3,8 +3,8 @@
 class_name RWTypes
 extends RefCounted
 
-const SCHEMA_SHA256 := "be3c25220903e4098f80aeaa311cb2d35dc07be96915e13512527cb9dc7c9c96"
-const SCHEMA_VERSION := 7
+const SCHEMA_SHA256 := "8566d66c791bb5dcdf75a50badd9cc5b628bcb403e02542751368bb33fed716a"
+const SCHEMA_VERSION := 8
 const ACTOR_HEADER := "x-rw-actor"
 const LOCAL_TEST_IDENTITY_ID := "local-test-identity"
 
@@ -59,7 +59,11 @@ const RESULTCODE_NO_CANDIDATES := "no-candidates"
 const RESULTCODE_ALL: Array[String] = ["invalid-command", "id-conflict", "stale-revision", "invalid-stage", "invalid-address", "category-not-called", "category-already-called", "house-not-suited", "stops-not-called", "stops-already-called", "water-not-called", "water-already-called", "decision-already-called", "decisions-open", "person-unknown", "person-already-added", "vacancy-already-open", "vacancy-not-open", "no-candidates"]
 
 const SERVICECODE_PERMISSION_DENIED := "permission-denied"
-const SERVICECODE_ALL: Array[String] = ["permission-denied"]
+const SERVICECODE_NOT_FOUND := "not-found"
+const SERVICECODE_METHOD_NOT_ALLOWED := "method-not-allowed"
+const SERVICECODE_PRIVILEGED_REFUSED := "privileged-refused"
+const SERVICECODE_INTERNAL_ERROR := "internal-error"
+const SERVICECODE_ALL: Array[String] = ["permission-denied", "not-found", "method-not-allowed", "privileged-refused", "internal-error"]
 
 const DENIALREASON_UNKNOWN_ACTOR := "unknown-actor"
 const DENIALREASON_MISSING_ROLE := "missing-role"

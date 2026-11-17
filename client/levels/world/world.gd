@@ -100,6 +100,11 @@ func _ready() -> void:
 	_board.decision_called.connect(func(decision_id: String, option_id: String) -> void:
 		send_play(RWTypes.call_decision("ui-decision-%d" % _client.revision(), _client.revision(),
 			decision_id, option_id)))
+	# UNI-3411: an investigation step and the cause call, through the same send path.
+	_board.step_called.connect(func(step_id: String, option_id: String) -> void:
+		send_play(RWTypes.call_step("ui-step-%d" % _client.revision(), _client.revision(), step_id, option_id)))
+	_board.cause_called.connect(func(cause_id: String) -> void:
+		send_play(RWTypes.call_cause("ui-cause-%d" % _client.revision(), _client.revision(), cause_id)))
 	_board.finish_requested.connect(func() -> void:
 		send_play(RWTypes.finish_job("ui-finish-%d" % _client.revision(), _client.revision())))
 	_client.refresh()

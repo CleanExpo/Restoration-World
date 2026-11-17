@@ -67,8 +67,47 @@ for (const x of library.scenarios) {
   if (x.id === 'W1') w1 = { open: played[3], next: played[4], complete: played[2] }
   openCards[x.id] = played[5]
 }
+// UNI-3411: investigation jobs, played with the service's SIMULATED fixtures passed in (production has none). shape is
+// W1 (SHAPE) at every stage, once on the best path and once with the unsafe choice first; max is M1 (MAX, every text at
+// its cap) at every stage, for the layout checks. client/harness/investigation_jobs.json must equal it, byte for byte.
+const fixtures = (await import(pathToFileURL(process.argv[2].replace(/scenario\.ts$/, 'investigation.fixture.ts')).href)).FIXTURES
+type Inv = { causes: Array<{ id: string }>; steps: Array<{ id: string; options: Array<{ id: string; points: number; unsafe: boolean }> }>; accepted: string[] }
+function investigationStages(sid: string, picks: (step: Inv['steps'][number], i: number) => string, cause: (x: Inv) => string) {
+  const x: Inv = fixtures[sid]
+  const lx = library.scenarios.find((y: { id: string }) => y.id === sid)
+  const cmds: Array<Record<string, unknown>> = [...arrive.slice(0, 1), { id: 'job-1', expectedRevision: 1, type: 'start-job', scenarioId: sid, houseType: lx.houses[0] },
+    { id: 'stops-1', expectedRevision: 2, type: 'call-stops', stops: [] }]
+  if (lx.waterCall !== 'none') cmds.push({ id: 'water-1', expectedRevision: 3, type: 'call-water', category: 1, waterClass: lx.waterCall === 'category-and-class' ? 1 : null })
+  const at = () => {
+    const r = scenario.replayWorld(cmds, fixtures)
+    if (!r.ok) throw new Error(`${sid} investigation replay refused: ${r.code}`)
+    return r.state.job
+  }
+  const stages: unknown[] = [at()]
+  x.steps.forEach((s, i) => {
+    cmds.push({ id: `step-${s.id}`, expectedRevision: cmds.length, type: 'call-step', stepId: s.id, optionId: picks(s, i) })
+    stages.push(at())
+  })
+  cmds.push({ id: 'cause-1', expectedRevision: cmds.length, type: 'call-cause', causeId: cause(x) })
+  stages.push(at())
+  for (;;) {
+    const d = at().decisions.find((y: { call: unknown }) => y.call === null)
+    if (!d) break
+    cmds.push({ id: `decision-${d.id}`, expectedRevision: cmds.length, type: 'call-decision', decisionId: d.id, optionId: d.options[0].id })
+  }
+  cmds.push({ id: 'finish-1', expectedRevision: cmds.length, type: 'finish-job' })
+  stages.push(at())
+  return stages
+}
+const best = (s: Inv['steps'][number]) => s.options.reduce((a, b) => (b.points > a.points ? b : a)).id
+const investigation = {
+  shape: investigationStages('W1', best, x => x.accepted[0]),
+  shapeUnsafe: investigationStages('W1', (s, i) => (i === 0 ? s.options.find(o => o.unsafe)!.id : best(s)), x => x.causes.find(c => !x.accepted.includes(c.id))!.id),
+  max: investigationStages('M1', best, x => x.causes.find(c => !x.accepted.includes(c.id))!.id),
+}
 // decided: the whole claim after dry-in-place, which client/harness/l2_decided_claim.json must equal (Burst Hose R1).
 console.log(JSON.stringify({
+  investigation,
   zones: claim.zones.map((z: Record<string, unknown>) => ({ id: z.id, label: z.label, wetAreaPercent: z.wetAreaPercent })),
   onSite: claim.zones.map((z: { dryingProgressPercent: number }) => z.dryingProgressPercent),
   after,

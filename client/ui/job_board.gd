@@ -9,6 +9,9 @@ signal start_requested(scenario_id: String, house_type: String)
 signal stops_called(stops: Array)
 signal water_called(category: int, water_class: Variant)
 signal decision_called(decision_id: String, option_id: String)
+## UNI-3411: an investigation step and the cause call. Ids only; the service judges both.
+signal step_called(step_id: String, option_id: String)
+signal cause_called(cause_id: String)
 signal finish_requested
 
 const THEME := preload("res://assets/theme/hud_theme.tres")
@@ -18,6 +21,10 @@ const INDICATIVE := "Values are indicative until checked against a named source.
 ## The panel's top edge: under the home base's Vehicle area label, or under the HUD's top bar while a job is on site.
 const TOP := 330.0
 const TOP_ON_SITE := 112.0
+## UNI-3411: the panel's width, and its width while an investigation is on site, so a label at its cap (80 characters)
+## takes one line (M1, every text at its cap, ran past the bottom of a 1080 screen at 640).
+const WIDTH := 640.0
+const WIDTH_INVESTIGATING := 800.0
 
 var panel: PanelContainer
 ## The board: family, scenario and house pickers.
@@ -44,6 +51,10 @@ var water_verdict: Label
 ## A3: one prompt per decision, its option buttons until it is called, then the service's verdict and source.
 var decisions_box: VBoxContainer
 var decision_buttons: Array[Button] = []
+## UNI-3411: the investigation as the service sends it: the possible causes, each step it shows, then the cause call.
+var investigation_box: VBoxContainer
+var step_buttons: Array[Button] = []
+var cause_buttons: Array[Button] = []
 var finish_button: Button
 var debrief: Label
 var back_button: Button
@@ -134,6 +145,9 @@ func _init() -> void:
 		class_pick.set_item_metadata(class_pick.item_count - 1, c)
 	water_verdict = _label("", true)
 	card.add_child(water_verdict)
+	investigation_box = VBoxContainer.new()
+	investigation_box.add_theme_constant_override("separation", 4)
+	card.add_child(investigation_box)
 	decisions_box = VBoxContainer.new()
 	decisions_box.add_theme_constant_override("separation", 4)
 	card.add_child(decisions_box)
@@ -184,6 +198,11 @@ func show_state(state: Dictionary) -> void:
 	# A3c: on site the world shows the job site, not the home base's area labels, so the card starts under the HUD's top
 	# bar like the L2 claim panel; WM5 with every call wrong ran 18 px past the screen bottom from y 330.
 	panel.position.y = TOP_ON_SITE if on_site else TOP
+	var width := WIDTH_INVESTIGATING if on_site and typeof(_job.get("investigation")) == TYPE_DICTIONARY else WIDTH
+	if panel.custom_minimum_size.x != width:
+		panel.custom_minimum_size.x = width
+		panel.position.x = 1920 - 16 - width
+		panel.reset_size.call_deferred()
 	board.visible = not shown
 	card.visible = shown
 	if shown:
@@ -215,6 +234,8 @@ func use_gate(gate: RWSendGate) -> void:
 ## The buttons that send a command, as they are now (the decision buttons change with the job).
 func command_buttons() -> Array[Button]:
 	var out: Array[Button] = [start_button, stops_button, water_button, finish_button]
+	out.append_array(step_buttons)
+	out.append_array(cause_buttons)
 	out.append_array(decision_buttons)
 	return out
 
@@ -318,12 +339,15 @@ func _show_job(job: Dictionary) -> void:
 		water_verdict.text = "Water call: " + String(water.get("why", ""))
 		water_verdict.add_theme_color_override("font_color", RIGHT if water.get("correct") else WRONG)
 	var decisions: Array = job.get("decisions", [])
-	var calls_done: bool = stops != null and (not needs_water or water != null)
+	var inv: Variant = job.get("investigation")
+	var calls_done := _calls_done(job)
+	_show_investigation(inv, on_site)
 	_show_decisions(decisions, on_site and calls_done)
 	decisions_box.visible = calls_done and not decisions.is_empty()
 	# A3: the decisions take the briefing's place, so the card still ends above the bottom of the screen (W7 ran 166 px
-	# past it with the briefing kept).
-	briefing.visible = on_site and not decisions_box.visible
+	# past it with the briefing kept). UNI-3411: so do the investigation steps, once the service shows one.
+	var investigating: bool = typeof(inv) == TYPE_DICTIONARY and not (inv.get("steps", []) as Array).is_empty()
+	briefing.visible = on_site and not decisions_box.visible and not investigating
 	var open := decisions.filter(func(x: Variant) -> bool: return x.get("call") == null).size()
 	finish_button.visible = on_site and calls_done and open == 0
 	debrief.visible = not on_site
@@ -334,6 +358,115 @@ func _show_job(job: Dictionary) -> void:
 			right += 1 if x.get("call") != null and x.get("call").get("correct") else 0
 		debrief.text = "Debrief: %d of %d calls right. What the full job decides: %s." % [right,
 			(2 if needs_water else 1) + decisions.size(), job.get("keyDecisions", "-")]
+		# UNI-3411: the investigation has its own line; the cause call is not counted in N of M.
+		if typeof(inv) == TYPE_DICTIONARY and inv.get("causeCall") != null:
+			debrief.text += "\nInvestigation%s: %d points. Cause: %s." % [" (SIMULATED)" if inv.get("simulated", false) else "",
+				int(inv.get("score", 0)), "right" if inv.get("causeCall").get("correct") else "wrong"]
+	if on_site:
+		_focus_first.call_deferred()
+
+
+## UNI-3411: the one rule in the client for what may be called next, from what the service sent: the stops are called,
+## the water call is made where the job has one, and the job has no investigation or its cause is called. The decision
+## buttons, the Finish button and the briefing all follow it. No other copy of the order is kept here.
+func _calls_done(job: Dictionary) -> bool:
+	var inv: Variant = job.get("investigation")
+	return job.get("stopsCall") != null and (not job.get("needsWaterCall", false) or job.get("waterCall") != null) \
+		and (typeof(inv) != TYPE_DICTIONARY or inv.get("causeCall") != null)
+
+
+## UNI-3411: rebuilt from the job each time, on site only. The possible causes (a ruled-out one says so in words), each
+## step the service shows (an earlier call in one line; the finding, reason and source for the latest call only), then
+## once every shown step is called one button per cause in place of the list. After the cause call: the score and the
+## verdict only. All of it comes from the service; nothing is judged here.
+func _show_investigation(inv: Variant, on_site: bool) -> void:
+	for c in investigation_box.get_children():
+		investigation_box.remove_child(c)
+		c.queue_free()
+	step_buttons.clear()
+	cause_buttons.clear()
+	# On site only: the debrief carries the investigation's own line, and a finished card starts lower (TOP), where an
+	# existing card already ends near the screen bottom.
+	investigation_box.visible = on_site and typeof(inv) == TYPE_DICTIONARY
+	if not investigation_box.visible:
+		return
+	if inv.get("simulated", false):
+		investigation_box.add_child(_label("SIMULATED: a test investigation, not training content.", true))
+	var cause: Variant = inv.get("causeCall")
+	# Once the cause is called the steps fold into the score and the verdict, which names what was not ruled out: the
+	# decisions and the debrief need the room (M1, every text at its cap, ran past the bottom of a 1080 screen).
+	if cause != null:
+		investigation_box.add_child(_label("Investigation: %d points." % int(inv.get("score", 0)), true))
+		var verdict := _label("Cause: %s" % cause.get("why", ""), true)
+		verdict.add_theme_color_override("font_color", RIGHT if cause.get("correct") else WRONG)
+		investigation_box.add_child(verdict)
+		return
+	var open: Array = inv.get("open", [])
+	var causes: Array = []
+	for c in inv.get("causes", []):
+		causes.append({"id": c.get("id"), "label": "%s%s" % [c.get("label", ""), "" if open.has(c.get("id")) else " (ruled out)"]})
+	var steps: Array = inv.get("steps", [])
+	var latest: Variant = null
+	var all_called := not steps.is_empty()
+	for st in steps:
+		if st.get("call") != null:
+			latest = st
+		else:
+			all_called = false
+	# Once every step is called the cause buttons are the list, each saying whether it was ruled out.
+	if not all_called:
+		var lines := PackedStringArray(["Possible causes:"])
+		for c in causes:
+			lines.append("- " + String(c.label))
+		investigation_box.add_child(_label("\n".join(lines), true))
+	for st in steps:
+		var made: Variant = st.get("call")
+		if made == null:
+			investigation_box.add_child(_label(String(st.get("prompt", "")), true))
+			_option_row(st.get("options", []), func(o: Dictionary) -> void: _on_step(String(st.get("id", "")), String(o.get("id", ""))), step_buttons)
+			continue
+		var chosen := ""
+		for o in st.get("options", []):
+			if o.get("id") == made.get("optionId"):
+				chosen = String(o.get("label", ""))
+		# An earlier call is one line, the choice and its points; the latest call also shows its finding, reason and source.
+		var points := int(made.get("points", 0))
+		var text := "%s (%+d points)" % [chosen, points]
+		if st == latest:
+			text = "%s: %s (%+d points)\n%s Source: %s" % [chosen, made.get("finding", ""), points, made.get("why", ""), made.get("source", "")]
+		var line := _label(text, true)
+		line.add_theme_color_override("font_color", WRONG if made.get("unsafe") or points < 0 else RIGHT)
+		investigation_box.add_child(line)
+	if all_called:
+		investigation_box.add_child(_label("Which cause does the evidence point to?", true))
+		_option_row(causes, func(c: Dictionary) -> void: _on_cause(String(c.get("id", ""))), cause_buttons)
+
+
+## A row of buttons, one per item's label; a label longer than the row wraps inside a full-row button (as A3c).
+func _option_row(items: Array, on_press: Callable, into: Array[Button]) -> void:
+	var row := HFlowContainer.new()
+	row.custom_minimum_size.x = WIDTH_INVESTIGATING - 20
+	investigation_box.add_child(row)
+	for item in items:
+		var b := Button.new()
+		b.text = String(item.get("label", ""))
+		var it: Dictionary = item
+		b.pressed.connect(func() -> void: on_press.call(it))
+		row.add_child(b)
+		if b.get_combined_minimum_size().x > row.custom_minimum_size.x:
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.x = row.custom_minimum_size.x
+		into.append(b)
+
+
+## After a rebuild, keyboard focus moves to the first enabled button the card shows, so a keyboard player keeps going.
+func _focus_first() -> void:
+	if not panel.visible or not card.visible:
+		return
+	for b in step_buttons + cause_buttons + decision_buttons + [finish_button]:
+		if b.is_visible_in_tree() and not b.disabled:
+			b.grab_focus()
+			return
 
 
 ## Rebuilt from the job each time: a prompt per decision, then its options as buttons while it is open and the person
@@ -375,7 +508,7 @@ func _apply_sent() -> void:
 		(stop_boxes[id] as CheckBox).disabled = _gate.is_out() or not stops_open
 	stops_button.disabled = _gate.is_out()
 	water_button.disabled = _gate.is_out()
-	for b in decision_buttons:
+	for b in decision_buttons + step_buttons + cause_buttons:
 		b.disabled = _gate.is_out()
 	finish_button.disabled = _gate.is_out()
 	start_button.disabled = _gate.is_out() or house_pick.selected < 0
@@ -417,6 +550,20 @@ func _on_decision(decision_id: String, option_id: String) -> void:
 	decision_called.emit(decision_id, option_id)
 
 
+func _on_step(step_id: String, option_id: String) -> void:
+	if _gate.is_out():
+		return
+	_gate.begin(RWSendGate.SCREEN)
+	step_called.emit(step_id, option_id)
+
+
+func _on_cause(cause_id: String) -> void:
+	if _gate.is_out():
+		return
+	_gate.begin(RWSendGate.SCREEN)
+	cause_called.emit(cause_id)
+
+
 func _on_finish() -> void:
 	if _gate.is_out():
 		return
@@ -444,6 +591,12 @@ func displayed() -> Dictionary:
 			if c is Label:
 				lines.append((c as Label).text)
 	out["decisions"] = "\n".join(lines)
+	var inv_lines := PackedStringArray()
+	if investigation_box.is_visible_in_tree():
+		for c in investigation_box.get_children():
+			if c is Label:
+				inv_lines.append((c as Label).text)
+	out["investigation"] = "\n".join(inv_lines)
 	out["holds_content"] = holds_content()
 	return out
 

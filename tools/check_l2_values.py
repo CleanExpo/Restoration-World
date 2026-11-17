@@ -19,7 +19,7 @@ Usage: python tools/check_l2_values.py [--values FILE] [--control] [--write-deci
                    change must exit 1 with the DRIFT line for that file. Planted: one changed drying value; the decided
                    claim with an old title; and in the A1 file one changed value, two list members swapped, one space
                    added, Windows line endings, the last newline removed, and one letter's case changed.
-  --write-decided  rewrites l2_decided_claim.json and a1_library_job.json from the service (the only way those files
+  --write-decided  rewrites l2_decided_claim.json, a1_library_job.json and investigation_jobs.json (UNI-3411) from the service (the only way those files
                    change), then checks.
 Exit 0 = match, 1 = drift (or control not caught), 2 = could not run.
 """
@@ -40,7 +40,8 @@ TSX = os.path.join(SERVICE, "apps", "web", "node_modules", "tsx", "dist", "cli.m
 VALUES = os.path.join(ROOT, "client", "harness", "l2_zone_values.json")
 DECIDED = os.path.join(ROOT, "client", "harness", "l2_decided_claim.json")
 A1 = os.path.join(ROOT, "client", "harness", "a1_library_job.json")
-FILES = {"values": VALUES, "decided": DECIDED, "a1": A1}
+INVESTIGATION = os.path.join(ROOT, "client", "harness", "investigation_jobs.json")
+FILES = {"values": VALUES, "decided": DECIDED, "a1": A1, "investigation": INVESTIGATION}
 OLD_TITLE = "Burst washing machine hose: laundry and lounge"
 ABSENT = object()
 
@@ -138,6 +139,10 @@ def label_changed(data):
     data["library"]["families"][0]["label"] += " (changed)"
 
 
+def score_nudged(data):
+    data["shape"][1]["investigation"]["score"] += 1
+
+
 def label_case(data):
     label = data["library"]["families"][0]["label"]
     data["library"]["families"][0]["label"] = label[0].swapcase() + label[1:]
@@ -154,6 +159,8 @@ PLANTS = [
     ("A1 library job, Windows line endings", "a1", lambda text: text.replace("\n", "\r\n"), "DRIFT A1 library job:"),
     ("A1 library job, last newline removed", "a1", lambda text: text[:-1], "DRIFT A1 library job:"),
     ("A1 library job, one letter's case changed", "a1", by_value(label_case), "DRIFT A1 library job:"),
+    ("investigation jobs, one score changed", "investigation", by_value(score_nudged), "DRIFT investigation jobs:"),
+    ("investigation jobs, Windows line endings", "investigation", lambda text: text.replace("\n", "\r\n"), "DRIFT investigation jobs:"),
 ]
 
 
@@ -190,13 +197,14 @@ def control_line(label, name, plant, drift):
 def main():
     values = sys.argv[sys.argv.index("--values") + 1] if "--values" in sys.argv else VALUES
     want = service_values()
-    decided, a1 = want.pop("decided"), want.pop("a1")
+    decided, a1, investigation = want.pop("decided"), want.pop("a1"), want.pop("investigation")
     if "--write-decided" in sys.argv:
-        for path, value in [(DECIDED, decided), (A1, a1)]:
+        for path, value in [(DECIDED, decided), (A1, a1), (INVESTIGATION, investigation)]:
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(written(value))
             print("wrote", path, "from the service")
-    drift = value_drift(load(values), want) + text_drift("decided claim", DECIDED, decided) + text_drift("A1 library job", A1, a1)
+    drift = value_drift(load(values), want) + text_drift("decided claim", DECIDED, decided) + text_drift("A1 library job", A1, a1) + \
+        text_drift("investigation jobs", INVESTIGATION, investigation)
     for line in drift:
         print("DRIFT", line)
     ok = not drift

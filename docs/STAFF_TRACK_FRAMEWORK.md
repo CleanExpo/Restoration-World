@@ -52,7 +52,7 @@ Severity: B = blocker, M = major, m = minor, P = 1% polish. Personas lists who h
 | G5 | No glossary or tooltips. Category, Class, extract, air mover, dehumidifier, subfloor, underlay, excess, scope are never defined | M | all 4 | UA-S6, CH-S8, TA-S16, CC-S6/S7; `ui/*.gd` has no glossary code (UA grep) | Service-held term list (plain meaning plus "say it to the customer like this"); hover card in the client |
 | G6 | No competence evidence for an admin: no knowledge check, no debrief with a reason, no progress record. L18 and L19 are unbuilt or blocked | M | UA TA | UA-P3, TA-R3, `LEVEL_MANIFEST.md` L18/L19 | Per-scenario debrief ("what the standard says versus what you did") and a stored attempt record |
 | G7 | No "what is built" indicator; empty menus look broken. Only L1 and L2 exist | m | TA | TA-S23/S24 | A coming-soon state per menu, driven from the manifest |
-| G8 | Developer wording shown to the player: "Stage: briefing", "Revision", "Evidence level: simulated", two different "stage" values on one screen | m | all 4 | UA-S10, CH-S10, TA-S8, CC-S6 | Plain job-status labels; hide revision; state "this is practice" once |
+| G8 | CLOSED by SP-02: one plain vocabulary (`client/ui/plain_status.gd`) serves the HUD and the claim card, and the revision is off the screen. Was: developer wording shown to the player: "Stage: briefing", "Revision", "Evidence level: simulated", two different "stage" values on one screen | m | all 4 | UA-S10, CH-S10, TA-S8, CC-S6 | Plain job-status labels; hide revision; state "this is practice" once |
 
 ### Area B. Phone
 

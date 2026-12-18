@@ -4,6 +4,39 @@ Current state (20 Oct 2026): see README.md "Where it is now". Since Session 7 th
 furniture, windows, roof, cutaway on both levels), SP-01 (clickable menus and decision options) and SP-50a (the HUD
 reads Capability and Industry Contribution from the person record) have landed. Session 7 below is the L2 record.
 
+## Next 3 tickets (18/12/2026; the founder ruled the project ACTIVE)
+
+main is c1c8e0a (PR #20, schema v9). The service in CleanExpo/Unite-Group main is also at v9. UNI-3411 (the first
+playable investigation, IE-001) stays open and waits for the UNI-3410 research source to be reviewed and merged.
+
+### Ticket 1 (UNI-4086). SP-02: plain job status for the player (gap G8)
+- Artifact: `client/ui/plain_status.gd`, used by `client/ui/hud.gd` and `client/ui/claim_panel.gd`;
+  `client/tests/test_plain_labels.gd`.
+- Check: `godot --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/test_plain_labels.gd`
+- Pass condition: exit 0 with 6 test cases, 0 errors, 0 failures. Every claim and job stage in `rw_types.gd` has plain
+  words, the HUD and the claim card show the same words, and no file in `client/ui/` holds a retired label.
+
+### Ticket 2 (UNI-4087). SP-03: glossary for the Level 2 decision card (gap G5)
+- Artifact: the service holds the terms (the client owns no content): `glossary.ts` beside `scenario.ts` in
+  CleanExpo/Unite-Group, served at `GET /glossary`, with `glossary.test.ts`. Each entry has an id, term, plain meaning,
+  a "say it like this" customer line, and a source row (title, publisher, URL, licence, retrieved date, exact location;
+  DR-005). Here: `client/ui/glossary_card.gd`, opened from the claim card, and `client/tests/test_glossary.gd`. Terms:
+  Category, extract, air mover, dehumidifier, moisture reading, subfloor, underlay. Customer lines are marked
+  "draft, needs legal review" (D8).
+- Check, in `apps/web` of Unite-Group: `pnpm vitest run src/lib/restoration-world/glossary.test.ts`; then here:
+  `godot --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests/test_glossary.gd`
+- Pass condition: both exit 0 with 0 failures. Every listed term opens its entry by mouse and by keyboard; an entry with
+  any source field missing is refused by the service; a planted card term with no entry fails. Open sources only:
+  `docs/research/IICRC-S500-facts.md` stays unopened (D17).
+
+### Ticket 3 (UNI-4088). Level 4 exact checks, for the founder to approve
+- Artifact: `docs/checks/L4-exact-checks.md`, in the shape of the Level 3 file: setup, what the service has today and
+  what it must gain, then one filmed check for each manifest id. The manifest rule is that the founder sees the checks
+  before any build, so this ticket ends at the founder's yes and builds nothing.
+- Check: `for id in ACC-4a ACC-4b ACC-4c ACC-4d RUL-4 NEG-4a NEG-4b; do grep -q "$id" docs/checks/L4-exact-checks.md || echo "missing $id"; done; grep -c "^## What the service has today" docs/checks/L4-exact-checks.md`
+- Pass condition: no "missing" line, the count is 1, and the header reads "DRAFT, awaiting the founder" until
+  it is approved.
+
 ## Session 7: L2 technician claim
 
 Approved by the founder on 19 Oct 2026 ("go ahead with L2"); check list docs/checks/L2-exact-checks.md. Done-gate contract v2 w_21277704b362 (branch rw/l2-claim; supersedes w_4b7ac007130d, same 12 criteria, only C12's recipe gains --out).

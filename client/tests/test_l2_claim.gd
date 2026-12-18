@@ -1023,7 +1023,7 @@ func test_world_poll_draws_the_claim_it_switches_to(_timeout := 10000) -> void:
 	assert_int(fake.polls).is_greater(0)
 	assert_str(world.shown_level()).is_equal(RWWorld.SITE)
 	assert_str(world._site._panel._fields.title.text).is_equal("Burst hose")
-	assert_str(world._site._panel._fields.stage.text).is_equal("Claim stage: on-site")
+	assert_str(world._site._panel._fields.stage.text).is_equal("Job status: On site")
 	world.free()
 
 

@@ -25,7 +25,7 @@ const STAGES := [
 	["The hose lets go", 0.0, 0.12, 9.0, Vector3(12.1, 0.90, 1.22), Vector3(10.0, 0.30, 0.55), 40.0, 1.2, [], [Vector3(1, 0, 0), 10.24], false,
 		"The braided hose under the kitchen sink has split. The house is cut open here so you can see it. With the cupboard doors shut, all you might see is water on the floor.",
 		"What do you turn off first, and what do you keep people away from?",
-		"Stop the water where you can reach it without standing in water: the valve on the wall behind the hose, or the one at the water meter. Keep everyone out of water near power points and appliances. Never touch a switchboard that is wet. Call an electrician."],
+		"Stop the water where you can reach it without standing in water: the small valve on the wall that the hose hangs from, or the one at the water meter. Keep everyone out of water near power points and appliances. Never touch a switchboard that is wet. Call an electrician."],
 	["Across the floor", 0.12, 0.56, 14.0, Vector3(7.6, 1.15, 6.2), Vector3(9.5, 0.10, 1.6), 50.0, 1.7, [], null, false,
 		"The water spreads until it is turned off at the valve, then creeps a little further. It runs under anything that stands on the floor.",
 		"What is it running under that you cannot see?",
@@ -37,7 +37,7 @@ const STAGES := [
 	["The room next door", 0.62, 0.78, 8.0, Vector3(7.5, 0.74, 0.84), Vector3(8.0, 0.1, 0.24), 60.0, 2.1, [], null, false,
 		"Nothing was spilled in the study. Look low down, just above the skirting.",
 		"What gives the water away in here?",
-		"A faint damp line on the wall and darker carpet. Often there is no sign at all, so test it. Do not trust your eyes."],
+		"A faint damp line on the wall, and carpet that is wet to the touch. Often there is no sign at all, so test it. Do not trust your eyes."],
 	["Mopped up", 0.60, 0.86, 9.0, Vector3(7.6, 1.45, 6.2), Vector3(9.5, 0.15, 1.6), 50.0, 1.7, [], null, false,
 		"The floor has been mopped and it looks dry. Tap the picture to put down up to five markers where you would test with a meter. Drag to look round.",
 		"Where would you test, and how would you find where the wet stops?",
@@ -116,6 +116,7 @@ func go(to: int) -> void:
 	if stage == 0:
 		_clear_markers()
 	_answer.set_pressed_no_signal(false)
+	_roll.scroll_vertical = 0
 	_show_answer(false)
 	_other.visible = stage == TEST
 	_trace.visible = stage != TEST   # the answer comes in the next stage, not before the markers are down
@@ -136,7 +137,10 @@ func _view() -> void:
 		viewer._set_layer(l[0], not l[0] in s[8])
 	viewer._apart.set_value_no_signal(0.0)
 	viewer.house.pull_apart(0.0)
-	viewer._cut_way.select(0)
+	# The menu shows the same cut, so it can be taken off there.
+	viewer._cut_way.select(0 if s[9] == null else 1 if s[9][0].z > 0.5 else 2)
+	if s[9] != null:
+		viewer._cut.set_value_no_signal(inverse_lerp(10.2, -0.2, s[9][1]) if s[9][0].z > 0.5 else inverse_lerp(12.2, -0.2, s[9][1]))
 	viewer.house.cut(Vector3.ZERO if s[9] == null else s[9][0], 0.0 if s[9] == null else s[9][1])
 	viewer._look(s[4], s[5])
 	_fov = s[6]
@@ -180,17 +184,19 @@ func _on_play() -> void:
 
 ## A tap (not a drag) on the picture in the last two stages puts a marker down. A sixth takes the first one up.
 func _unhandled_input(e: InputEvent) -> void:
-	if not e is InputEventMouseButton or e.button_index != MOUSE_BUTTON_LEFT or water == null or stage != TEST:
+	if not e is InputEventMouseButton or e.button_index != MOUSE_BUTTON_LEFT or water == null or stage != TEST or not _bar.visible:
 		return
 	if e.pressed:
 		_touch_from = e.position
 	elif _touch_from.distance_to(e.position) < 8.0 * viewer._scale:
 		var hit := pick(e.position)
 		if hit.get("soaks", false):
-			mark(hit.at)
+			mark(hit.at, hit.layer)
 			_show_answer(_answer.button_pressed)
 		elif not hit.is_empty():
 			_ask.text = "Put it on the floor, a wall or a cabinet. A meter tells you nothing about furniture, stone or steel."
+			_fit()
+			_roll.ensure_control_visible.call_deferred(_ask)
 
 
 ## The way out of the eye through a point of the screen. Camera3D's own project_ray_normal leaves out the sideways shift that
@@ -210,7 +216,7 @@ func _ready_part(mi: MeshInstance3D) -> void:
 
 
 ## Boards, carpet, plaster, trim and cabinets take up water. Stone, steel, glass and loose furniture do not.
-func _soaks_up(mi: MeshInstance3D, layer: String, face: int) -> bool:
+func _soaks_up(mi: MeshInstance3D, layer: String, face: int, at: Vector3) -> bool:
 	if layer != "fitout":
 		return layer in ["floor", "lining"]
 	if String(mi.name) != "fitout-kitchen":
@@ -218,7 +224,7 @@ func _soaks_up(mi: MeshInstance3D, layer: String, face: int) -> bool:
 	for s in mi.mesh.get_surface_count():
 		face -= mi.mesh.surface_get_array_index_len(s) / 3
 		if face < 0:
-			return mi.get_surface_override_material(s).resource_name in RWWaterStory.SOFT
+			return RWWaterStory.soft(mi.get_surface_override_material(s).resource_name, at.y, at.x)
 	return false
 
 
@@ -229,7 +235,7 @@ func _ready_to_test() -> void:
 			_ready_part(mi)
 
 
-## The nearest visible surface of the house under a point of the screen: at, where; soaks, whether it can take up water. Empty
+## The nearest visible surface of the house under a point of the screen: at, where; layer, what of; soaks, whether it can take up water. Empty
 ## when there is none.
 func pick(at: Vector2) -> Dictionary:
 	var from: Vector3 = viewer._cam.project_ray_origin(at)
@@ -246,11 +252,11 @@ func pick(at: Vector2) -> Dictionary:
 				continue
 			var p: Vector3 = mi.global_transform * (hit.position as Vector3)
 			if best.is_empty() or from.distance_squared_to(p) < from.distance_squared_to(best.at):
-				best = {"at": p, "soaks": _soaks_up(mi, id, hit.face_index)}
+				best = {"at": p, "layer": id, "soaks": _soaks_up(mi, id, hit.face_index, p)}
 	return best
 
 
-func mark(at: Vector3) -> void:
+func mark(at: Vector3, layer: String) -> void:
 	if _markers.size() == MARKERS:
 		(_markers.pop_front() as Node).queue_free()
 	var m := MeshInstance3D.new()
@@ -267,15 +273,16 @@ func mark(at: Vector3) -> void:
 	ball.material = paint
 	m.mesh = ball
 	m.position = at
+	m.set_meta("layer", layer)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visible = stage >= TEST
 	add_child(m)
 	_markers.append(m)
 
 
-## True where a marker is on something the water got to: low down, and inside the reach of the water.
-func found(at: Vector3) -> bool:
-	return at.y < 0.3 and water.reached(at)
+## True where a marker is on something with water in it when the learner put it there, at the end of the marker stage.
+func found(m: Node3D) -> bool:
+	return water.wet_at(m.position, m.get_meta("layer"), STAGES[TEST][2])
 
 
 ## In the last stage each marker says what it found: pink for water, white for dry, drawn large and through the house.
@@ -285,7 +292,7 @@ func _show_markers() -> void:
 		m.visible = stage >= TEST
 		m.scale = Vector3.ONE * (4.5 if told else 1.0)
 		var paint := (m.mesh as SphereMesh).material as StandardMaterial3D
-		var c := PINK if not told or found(m.position) else Color.WHITE
+		var c := PINK if not told or found(m) else Color.WHITE
 		paint.albedo_color = c
 		paint.emission = c
 		paint.no_depth_test = told
@@ -297,7 +304,7 @@ func _show_markers() -> void:
 func _result() -> String:
 	if _markers.is_empty():
 		return "You put no markers down. Go back a step and try it."
-	var wet := _markers.filter(func(m: Node3D) -> bool: return found(m.position))
+	var wet := _markers.filter(found)
 	var missed: Array[String] = []
 	if not wet.any(func(m: Node3D) -> bool: return m.position.x > 8.2 and m.position.z < 3.1):
 		missed.append("beside the kitchen cabinets")
@@ -305,7 +312,7 @@ func _result() -> String:
 		missed.append("the study")
 	if not wet.any(func(m: Node3D) -> bool: return _at_edge(m.position)):
 		missed.append("the edge, where wet turns to dry")
-	if wet.size() == _markers.size():
+	if not _markers.any(func(m: Node3D) -> bool: return not water.reached(m.position)):   # high on a wet wall is no comparison
 		missed.append("a dry spot to compare with")
 	return "%s of your markers found water, shown pink. Dry ones are white. %s" % [COUNT[wet.size()], "You found every place that matters." if missed.is_empty() else "You did not test: %s." % ", ".join(missed)]
 

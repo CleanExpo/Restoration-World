@@ -121,6 +121,9 @@ func _house(spoil: bool) -> Array:
 		if m.get_shader_parameter("cut_plane") != Vector4(0, 0, 1, 1.25):
 			bad.append("HOUSE: part of the water ignores the cut")
 			break
+	# The study's back wall in the marker stage: the damp line stands between these two heights.
+	if not water.wet_at(Vector3(7.5, 0.12, 0.25), "lining", 0.86) or water.wet_at(Vector3(7.5, 0.4 if not spoil else 0.05, 0.25), "lining", 0.86):
+		bad.append("HOUSE: a marker is told something other than the damp line shows")
 	house.cut(Vector3.ZERO)
 	var own := water.triangles() * (100 if spoil else 1)
 	var all := own

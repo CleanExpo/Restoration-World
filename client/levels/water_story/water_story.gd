@@ -24,7 +24,7 @@ const MIRRORED := ["lining", "walltile", "joinery", "ceiling", "cornice", "light
 const MIRROR_LAYER := 1 << 10
 ## How long the view has to be still, in seconds, before the mirror is drawn.
 const REST := 0.08
-const SPLIT := Vector3(9.87, 0.405, 0.392)
+const SPLIT := Vector3(9.87, 0.345, 0.392)
 
 ## Layers that soak: how high it climbs and how deep it sinks by the end, how dark, how soft an edge, how strong a tide
 ## line, and the highest point of a part that is worth drawing. Metres, for drawing only.
@@ -88,6 +88,7 @@ func setup(house: Node3D) -> void:
 	# doors and down the front of the kickboard.
 	_pool = _material("film.gdshader")
 	_pool.set_shader_parameter("ripple", 0.09)
+	_pool.set_shader_parameter("dark", 0.86)
 	_sheet(Rect2(9.566, 0.27, 0.868, 0.54), 0.1172, _pool)
 	_run = _material("run.gdshader")
 	var front := QuadMesh.new()
@@ -232,6 +233,36 @@ func reached(at: Vector3) -> bool:
 	return _arrival(int(at.x / 12.0 * _map.get_width()), int(at.z / 10.0 * _map.get_height())) < DRY
 
 
+## True where a surface at this point has water in it at this point of the story: the same sum as soak.gdshader does for the
+## damp line, so what a marker is told is what the picture shows.
+func wet_at(at: Vector3, layer: String, when: float) -> bool:
+	var a := _arrival(int(at.x / 12.0 * _map.get_width()), int(at.z / 10.0 * _map.get_height()))
+	var age := when - (a * TAP_OFF if a < 1.0 else lerpf(TAP_OFF, SETTLED, (a - 1.0) * 0.5) if a < 3.0 else 2.0 + a)
+	if age <= 0.0 or layer == "floor":
+		return age > 0.0
+	var along := at.x + at.z
+	var uneven := _grain(Vector2(along * 2.6, 1.0)) * 0.6 + _grain(Vector2(along * 7.0, 4.0)) * 0.28 + _grain(Vector2(along * 40.0, at.y * 40.0)) * 0.12
+	return at.y < float(SOAKS[layer][0]) * sqrt(clampf(age / 0.8, 0.0, 1.0)) * (0.65 + 0.7 * uneven)
+
+
+static func _hash(p: Vector2) -> float:
+	var q := Vector3(fposmod(p.x * 0.1031, 1.0), fposmod(p.y * 0.1031, 1.0), fposmod(p.x * 0.1031, 1.0))
+	q += Vector3.ONE * q.dot(Vector3(q.y, q.z, q.x) + Vector3.ONE * 33.33)
+	return fposmod((q.x + q.y) * q.z, 1.0)
+
+
+static func _grain(p: Vector2) -> float:
+	var i := p.floor()
+	var f := p - i
+	f = f * f * (Vector2(3, 3) - 2.0 * f)
+	return lerpf(lerpf(_hash(i), _hash(i + Vector2(1, 0)), f.x), lerpf(_hash(i + Vector2(0, 1)), _hash(i + Vector2(1, 1)), f.x), f.y)
+
+
+## Cabinet board takes up water, and so does the kickboard under it, which shares its black paint with the metal handles.
+static func soft(paint: String, highest: float, x: float) -> bool:
+	return paint in SOFT or (paint == "black_metal" and highest < 0.11 and x > 8.94)
+
+
 ## How many triangles the water adds: meshes once each, as the house's own audit counts them.
 func triangles() -> int:
 	var n := 0
@@ -294,14 +325,15 @@ func _add_soak(mi: MeshInstance3D, made: ShaderMaterial, top: float) -> void:
 	var normals := PackedVector3Array()
 	var k := Vector2(_map.get_width() / 12.0, _map.get_height() / 10.0)
 	for s in mi.mesh.get_surface_count():
-		if String(mi.name) == "fitout-kitchen" and not mi.get_surface_override_material(s).resource_name in SOFT:
-			continue
+		var paint: String = mi.get_surface_override_material(s).resource_name if String(mi.name) == "fitout-kitchen" else ""
 		var a := mi.mesh.surface_get_arrays(s)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 		var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for t in range(0, index.size(), 3):
 			var box := AABB(v[index[t]], Vector3.ZERO).expand(v[index[t + 1]]).expand(v[index[t + 2]])
+			if paint != "" and not soft(paint, box.end.y + home.y, box.position.x + home.x):
+				continue
 			if box.position.y > top or not _wet_box(box, home, k):
 				continue
 			for c in 3:
@@ -377,8 +409,8 @@ func _hoses() -> void:
 	_valves()
 	var braid := _material("hose.gdshader")
 	for way: Array in [
-			[Vector3(9.95, 0.62, 0.335), Vector3(9.945, 0.57, 0.36), Vector3(9.92, 0.46, 0.385), Vector3(9.865, 0.40, 0.385), Vector3(9.80, 0.44, 0.38), Vector3(9.79, 0.56, 0.365), Vector3(9.87, 0.74, 0.34), Vector3(9.98, 0.87, 0.32)],
-			[Vector3(10.01, 0.68, 0.335), Vector3(10.02, 0.63, 0.355), Vector3(10.06, 0.53, 0.37), Vector3(10.12, 0.49, 0.37), Vector3(10.17, 0.54, 0.365), Vector3(10.15, 0.68, 0.35), Vector3(10.03, 0.87, 0.32)]]:
+			[Vector3(9.95, 0.52, 0.335), Vector3(9.945, 0.47, 0.36), Vector3(9.92, 0.385, 0.385), Vector3(9.865, 0.34, 0.385), Vector3(9.80, 0.38, 0.38), Vector3(9.79, 0.52, 0.365), Vector3(9.87, 0.72, 0.34), Vector3(9.98, 0.87, 0.32)],
+			[Vector3(10.01, 0.68, 0.335), Vector3(10.02, 0.65, 0.355), Vector3(10.05, 0.61, 0.37), Vector3(10.09, 0.60, 0.37), Vector3(10.12, 0.64, 0.365), Vector3(10.10, 0.73, 0.35), Vector3(10.03, 0.87, 0.32)]]:
 		var c := Curve3D.new()
 		for i in way.size():
 			var pull: Vector3 = (way[mini(i + 1, way.size() - 1)] - way[maxi(i - 1, 0)]) / 6.0
@@ -390,9 +422,7 @@ func _hoses() -> void:
 func _valves() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var handles := SurfaceTool.new()
-	handles.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for at: Vector3 in [Vector3(9.95, 0.62, 0.0), Vector3(10.01, 0.68, 0.0)]:
+	for at: Vector3 in [Vector3(9.95, 0.52, 0.0), Vector3(10.01, 0.68, 0.0)]:
 		var rod := CylinderMesh.new()
 		rod.top_radius = 0.010
 		rod.bottom_radius = 0.010
@@ -409,15 +439,24 @@ func _valves() -> void:
 		st.append_from(nut, 0, Transform3D(Basis.IDENTITY, Vector3(at.x, at.y - 0.012, 0.337)))
 		st.append_from(nut, 0, Transform3D(Basis.IDENTITY, Vector3(9.98 if at.x < 10.0 else 10.03, 0.862, 0.32)))
 		var lever := BoxMesh.new()
-		lever.size = Vector3(0.012, 0.046, 0.009)
-		handles.append_from(lever, 0, Transform3D(Basis.IDENTITY, Vector3(at.x, at.y + 0.030, 0.315)))
+		lever.size = Vector3(0.016, 0.075, 0.014)
+		var handle := _material("hose.gdshader")
+		handle.set_shader_parameter("braid", 0.0)
+		handle.set_shader_parameter("paint", Color(0.03, 0.16, 0.70) if at.x < 10.0 else Color(0.75, 0.04, 0.03))
+		var grip := _instance(lever, handle)
+		grip.position = Vector3(at.x, at.y + 0.040, 0.316)
+		add_child(grip)
+	# The pipe in the wall ends higher than the cold valve: a short drop inside the wall joins them.
+	var drop := CylinderMesh.new()
+	drop.top_radius = 0.010
+	drop.bottom_radius = 0.010
+	drop.height = 0.11
+	drop.radial_segments = 8
+	drop.rings = 0
+	st.append_from(drop, 0, Transform3D(Basis.IDENTITY, Vector3(9.95, 0.57, 0.255)))
 	var metal := _material("hose.gdshader")
 	metal.set_shader_parameter("braid", 0.0)
 	add_child(_instance(st.commit(), metal))
-	var paint := _material("hose.gdshader")
-	paint.set_shader_parameter("braid", 0.0)
-	paint.set_shader_parameter("paint", Color(0.75, 0.04, 0.03, 1.0))   # so the thing to turn off can be found
-	add_child(_instance(handles.commit(), paint))
 
 
 static func _tube(c: Curve3D, r: float, steps: int, sides: int) -> ArrayMesh:

@@ -10,6 +10,8 @@ uniform float stir = 0.0;
 uniform float mopped = 0.0;
 // How rough falling drops make it.
 uniform float ripple = 0.02;
+// How much it darkens what it lies on.
+uniform float dark = 0.40;
 uniform float trace = 0.0;
 // The room as the floor sees it: drawn by a second camera under the floor (water_story.gd). Without it, on a phone, the
 // room's ready-made reflection is used.
@@ -72,6 +74,6 @@ void fragment() {
 	float mirror_part = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	EMISSION = seen * mirror_on * mirror_part * there;
 	SPECULAR = mix(0.9, 0.0, mirror_on);
-	ALPHA = there * mix(0.40, 0.6, trace);
+	ALPHA = there * mix(dark, 0.6, trace);
 	PREMUL_ALPHA_FACTOR = there;
 }

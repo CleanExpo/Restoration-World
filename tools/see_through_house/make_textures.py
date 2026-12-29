@@ -173,7 +173,7 @@ def plain():
     # Paint on plasterboard: the faint orange peel a roller leaves.
     peel = blur(noise(n, n, 0.0, 50), 2.6)
     save("paint", (0.8, 0.8), white * srgb(238, 236, 230) * (1 + 0.004 * f(2.4, 51))[..., None],
-         0.00012 * peel / peel.std() * 0.5, 0.72 + 0.02 * peel)
+         0.00012 * peel / peel.std() * 0.5, 0.72 + 0.02 * peel, ao=1.0)
     save("board_paper", (1.2, 1.2), white * srgb(188, 178, 160) * (1 + 0.03 * f(1.2, 52) + 0.03 * f(0.4, 53, (1, .1)))[..., None],
          0.00004 * f(0.8, 54), 0.92)
     # Poured concrete with trowel swirl, fine pores and curing blotches.
@@ -325,22 +325,60 @@ def treeline():
         return
     h, w = 256, 2048
     r = np.random.default_rng(92)
-    y, x = np.mgrid[0:h, 0:w].astype(float)
-    a, shade = np.zeros((h, w)), np.zeros((h, w))
-    for _ in range(170):
-        cx, top = r.uniform(0, w), h * r.uniform(.12, .75)
-        for _ in range(9):
-            ox, oy, rad = cx + r.normal(0, 26), top + abs(r.normal(0, 34)), r.uniform(9, 27)
-            dx = (x - ox + w / 2) % w - w / 2
-            d = np.sqrt((dx / 1.25) ** 2 + (y - oy) ** 2) / rad
-            inside = d < 1
-            a = np.maximum(a, np.clip((1 - d) * 5, 0, 1))
-            shade = np.where(inside, .72 + .42 * np.clip(-(y - oy) / rad, -1, 1) * .7 + .12 * r.uniform(-1, 1), shade)
-    a = np.maximum(a, y > h * .86)
-    shade = np.where(shade == 0, .5, shade) + .10 * noise(h, w, 1.0, 93)
-    a = np.clip(a * 1.3 + .22 * noise(h, w, .8, 94) * (a < .98), 0, 1)
-    rgb = np.clip(np.stack([shade * v for v in (98, 112, 92)], -1), 0, 255)
-    _png("treeline_diff.png", Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA"))
+    x = np.arange(w)
+    # Crowns: overlapping domes of different heights, then ragged leaf edges from noise at three sizes.
+    top = np.zeros(w)
+    for _ in range(120):
+        c, hw, t = r.uniform(0, w), r.uniform(22, 70), r.uniform(.30, .88)
+        dx = np.abs((x - c + w / 2) % w - w / 2) / hw
+        top = np.maximum(top, t * np.sqrt(np.clip(1 - dx ** 2, 0, 1)))
+    up = 1 - np.arange(h)[:, None] / h
+    rag = .045 * noise(h, w, 1.6, 94, (8, 1)) + .03 * noise(h, w, .7, 95, (8, 1))
+    a = np.clip((np.maximum(top, .26)[None] - up + rag) * 26, 0, 1)
+    light = .60 + .13 * noise(h, w, 1.5, 93, (8, 1)) + .08 * noise(h, w, .5, 96, (8, 1)) + .30 * np.clip(1 - (top[None] - up) * 3.2, 0, 1)
+    rgb = np.stack([light * v for v in (112, 122, 108)], -1)
+    rgb = rgb * .72 + np.array([146, 158, 166]) * .28   # distance haze
+    _png("treeline_diff.png", Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8), "RGBA"))
+
+
+def grass():
+    """Four short tufts of couch grass on clear ground (colour with alpha, PNG)."""
+    if ARGS and "grass" not in ARGS:
+        return
+    from PIL import ImageDraw
+    n = 1024
+    im = Image.new("RGBA", (n, n), (104, 118, 62, 0))
+    dr = ImageDraw.Draw(im)
+    r = np.random.default_rng(100)
+    q = n // 2
+    for cx in (0, 1):
+        for cy in (0, 1):
+            for _ in range(120):
+                x, y = cx * q + q * r.uniform(.12, .88), (cy + 1) * q - 4
+                L, a, bend, wd = q * r.uniform(.35, .9) * (1 - abs((x - cx * q) / q - .5)), r.uniform(-.35, .35), r.uniform(-.7, .7), r.uniform(4, 7)
+                t = np.linspace(0, 1, 9)
+                an = a + bend * t
+                px, py = np.clip(x + np.cumsum(np.sin(an)) * L / 9, cx * q + 6, (cx + 1) * q - 6), np.maximum(y - np.cumsum(np.cos(an)) * L / 9, cy * q + 8)
+                hw = wd * (1 - t) ** .6
+                g = r.uniform(.75, 1.2)
+                c = (int((112 + 30 * (r.random() < .2)) * g), int(126 * g), int(66 * g), 255)
+                dr.polygon([tuple(p_) for p_ in np.r_[np.c_[px - hw, py], np.c_[px + hw, py][::-1]]], fill=c)
+    _png("grass_diff.png", im.resize((n // 2, n // 2), Image.LANCZOS))
+
+
+def art():
+    """Two plain abstract landscapes for the picture frames, painted here."""
+    h, w = 512, 1024
+    for name, seed, pal in (("art_a", 98, ((214, 206, 190), (142, 160, 166), (74, 98, 112), (196, 170, 132), (112, 92, 74))),
+                            ("art_b", 99, ((226, 214, 194), (206, 158, 112), (164, 92, 62), (92, 104, 88), (44, 58, 66)))):
+        r = np.random.default_rng(seed)
+        col = np.zeros((h, w, 3)) + srgb(*pal[0])
+        y = np.arange(h)[:, None] / h
+        for k, c in enumerate(pal[1:]):
+            edge = .30 + .17 * k + .055 * noise(h, w, 3.0, seed * 10 + k)[h // 2][None] + .006 * noise(h, w, 1.4, seed * 10 + 5 + k)
+            t = np.clip((y - edge) * 60, 0, 1)
+            col = mix(col, srgb(*c) * (1 + .07 * noise(h, w, 1.2, seed * 10 + 9 + k, (1, 5)))[..., None], t)
+        save(name, (1.0, 1.0), np.clip(col, 0, 1), np.zeros((h, w)) + 1e-5 * noise(h, w, 1.0, seed), .8)
 
 
 def roof_far():
@@ -376,6 +414,8 @@ if __name__ == "__main__":
     leaves()
     gum()
     treeline()
+    grass()
+    art()
     roof_far()
     json.dump({"source": "tools/see_through_house/make_textures.py", "licence": "made here, project-owned",
                "files": dict(sorted(MADE.items()))}, open(man, "w", newline="\n"), indent=1)

@@ -18,17 +18,18 @@
   "flashing": 168,
   "floor": 192,
   "frame": 5964,
-  "furniture": 13820,
+  "furniture": 13676,
   "furring": 816,
   "glass": 192,
+  "greenery": 124,
   "ground": 132,
   "joinery": 4592,
-  "lights": 3420,
+  "lights": 3600,
   "lining": 1104,
   "membrane": 12,
   "neighbours": 740,
   "paving": 84,
-  "plants": 8864,
+  "plants": 20864,
   "plumbing": 1508,
   "pods": 960,
   "sarking": 12,
@@ -44,22 +45,22 @@
   "windows": 4368,
   "wrap": 372
  },
- "triangles": 126646,
+ "triangles": 138806,
  "files": {
   "house_core.glb": {
-   "bytes": 4589180,
-   "sha256": "f05073720d380ff001b81dfde4359e4a38363f5cf7c893660c1c52e70166d1ce",
-   "parts": 76
+   "bytes": 4606284,
+   "sha256": "bac2ac48a0d9b1a804691a417f764d34c8c8ac0d1e4b1301354af5bfd72047d0",
+   "parts": 77
   },
   "house_shell.glb": {
-   "bytes": 1751092,
-   "sha256": "f34856314ea4a6fab8aa6794bacfa658f99859210721310690d7dddb34c448d3",
+   "bytes": 1739920,
+   "sha256": "979c4fef2fd2344bafc2d575dc8aaaa56efe936a4dff65ea76696af64f418ba4",
    "parts": 125
   },
   "site.glb": {
-   "bytes": 844312,
-   "sha256": "c77a4db355eea2fc09f9c0fd0c007aa3b4a6b63bd2391b363dd40d98f835939d",
-   "parts": 18
+   "bytes": 1685360,
+   "sha256": "06edb67f13039a5f11a4ad6e1f8554f65d1f2af99bd6fcdc05ce408175f74d55",
+   "parts": 19
   }
  }
 }

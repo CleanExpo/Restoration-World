@@ -753,7 +753,7 @@ def services():
 
 
 LIGHTS = [(6.7, 1.5), (10.2, 1.5), (6.7, 3.6), (10.2, 3.6), (6.7, 5.6), (10.2, 5.6), (9.2, 7.6), (10.8, 7.6), (9.2, 9.0), (10.8, 9.0),
-          (4.5, 1.6), (4.5, 4.4), (4.5, 7.2), (2.0, 1.8), (.9, 4.5), (3.0, 4.5), (3.0, 6.3), (2.0, 8.4), (6.6, 8.4)]
+          (4.5, 1.6), (4.5, 4.4), (4.5, 7.2), (2.0, 1.8), (.9, 4.5), (3.0, 4.5), (3.0, 6.3), (1.2, 6.3), (2.0, 8.4), (6.6, 8.4)]
 
 
 def export(name, objs):
@@ -767,7 +767,7 @@ def export(name, objs):
 
 
 CORE = ("slab", "pods", "steel", "membrane", "frame", "batts", "wrap", "flashing", "ties", "furring", "trusses", "ceilbatts", "sarking",
-        "battens", "plumbing", "fans", "electrical", "waterproofing", "tiles", "lights")
+        "battens", "plumbing", "fans", "electrical", "waterproofing", "tiles", "lights", "greenery")
 
 
 def write_solids():

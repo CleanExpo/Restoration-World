@@ -15,7 +15,7 @@ const SIZES := {"brick": Vector2(1.92, 1.376), "pine": Vector2(2.4, 0.6), "walnu
 	"wall_tile": Vector2(1.2, 1.2), "floor_tile": Vector2(1.2, 1.2), "paver": Vector2(1.2, 1.2), "paint": Vector2(0.8, 0.8),
 	"board_paper": Vector2(1.2, 1.2), "concrete": Vector2(2, 2), "glasswool": Vector2(0.6, 0.6), "wall_wrap": Vector2(1, 1),
 	"sarking": Vector2(1.2, 1.2), "carpet": Vector2(0.4, 0.4), "vinyl": Vector2(1, 1), "stone": Vector2(0.6, 0.6),
-	"roof_tile": Vector2(1.2, 1.2), "roof_far": Vector2(1.2, 1.28), "mulch": Vector2(1, 1), "lawn": Vector2(1.6, 1.6), "fabric": Vector2(0.35, 0.35)}
+	"roof_tile": Vector2(1.2, 1.2), "roof_far": Vector2(1.2, 1.28), "mulch": Vector2(1, 1), "lawn": Vector2(1.6, 1.6), "fabric": Vector2(0.35, 0.35), "art_a": Vector2(1, 1), "art_b": Vector2(1, 1)}
 
 const W := Color(1, 1, 1)
 ## name: [texture set, tint, roughness x, metal +, normal depth, cut colour]
@@ -38,8 +38,8 @@ const TABLE := {
 	"black_plastic": ["paint", Color(0.05, 0.05, 0.055), 0.6, 0.0, 1.0, Color(0.02, 0.02, 0.02)],
 	"dark_gap": ["paint", Color(0.03, 0.025, 0.02), 1.3, 0.0, 0.0, Color(0.02, 0.02, 0.02)],
 	"galvanised": ["concrete", Color(1.02, 1.05, 1.08), 0.5, 0.85, 0.15, Color(0.4, 0.42, 0.44)],
-	"paint": ["paint", Color(0.955, 0.945, 0.925), 1.0, 0.0, 1.0, Color(0.9, 0.89, 0.86)],
-	"ceiling_paint": ["paint", W, 1.15, 0.0, 0.7, Color(0.9, 0.89, 0.86)],
+	"paint": ["paint", Color(0.96, 0.955, 0.94), 1.0, 0.0, 0.35, Color(0.9, 0.89, 0.86)],
+	"ceiling_paint": ["paint", W, 1.15, 0.0, 0.1, Color(0.9, 0.89, 0.86)],
 	"white_paint": ["paint", W, 0.8, 0.0, 0.5, Color(0.85, 0.85, 0.83)],
 	"soffit_paint": ["paint", Color(0.98, 0.98, 0.98), 0.95, 0.0, 0.5, Color(0.7, 0.7, 0.68)],
 	"white_gloss": ["paint", W, 0.42, 0.0, 0.35, Color(0.8, 0.72, 0.6)],
@@ -69,7 +69,7 @@ const TABLE := {
 	"asphalt": ["roof_tile", Color(0.8, 0.8, 0.82), 1.05, 0.0, 1.5, Color(0.15, 0.15, 0.15)],
 	"paver": ["paver", W, 1.0, 0.0, 1.0, Color(0.55, 0.52, 0.46)],
 	"lawn": ["lawn", W, 1.0, 0.0, 1.0, Color(0.27, 0.2, 0.13)],
-	"soil": ["mulch", Color(0.9, 0.78, 0.66), 1.0, 0.0, 1.0, Color(0.3, 0.19, 0.115)],
+	"soil": ["mulch", Color(0.9, 0.78, 0.66), 1.0, 0.0, 1.0, Color(0.40, 0.31, 0.23)],
 	"sand": ["concrete", Color(1.15, 1.0, 0.75), 1.0, 0.0, 1.0, Color(0.76, 0.66, 0.47)],
 	"mulch": ["mulch", W, 1.0, 0.0, 1.0, Color(0.3, 0.2, 0.14)],
 	"bark": ["mulch", Color(2.3, 2.55, 2.9), 1.0, 0.0, 1.0, Color(0.4, 0.3, 0.2)],
@@ -92,13 +92,13 @@ const TABLE := {
 	"lamp": ["paint", Color(1, 0.97, 0.9), 0.5, 0.0, 0.0, Color(1, 1, 0.9)],
 	"book_a": ["paint", Color(0.15, 0.27, 0.34), 0.8, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
 	"book_b": ["paint", Color(0.75, 0.68, 0.55), 0.8, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
-	"art_a": ["vinyl", Color(0.75, 0.9, 1.05), 1.4, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
-	"art_b": ["walnut", Color(1.7, 1.75, 1.7), 1.2, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
+	"art_a": ["art_a", W, 1.0, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
+	"art_b": ["art_b", W, 1.0, 0.0, 0.0, Color(0.9, 0.9, 0.85)],
 	"fruit_green": ["paint", Color(0.42, 0.56, 0.14), 0.45, 0.0, 0.0, Color(0.9, 0.9, 0.7)],
 	"fruit_orange": ["paint", Color(0.9, 0.42, 0.06), 0.6, 0.0, 0.3, Color(0.95, 0.6, 0.2)],
 }
 
-const LEAF_TINTS := {"leaves": Color(0.7, 0.74, 0.66), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82)}
+const LEAF_TINTS := {"leaves": Color(0.8, 0.84, 0.76), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82), "grass": Color(0.72, 0.8, 0.78)}
 
 ## How the cut face of a material is drawn (house_cap.gdshader); the rest are flat.
 const CAPS := {"brick": 1, "soil": 2, "concrete": 3, "pine": 3, "glasswool": 3, "walnut": 3}
@@ -121,7 +121,7 @@ static func material(name: String) -> Material:
 			g.set_shader_parameter("tint", Color(0.86, 0.93, 0.92, 0.10) if name == "glass" else Color(0.9, 0.94, 0.94, 0.72))
 			g.set_shader_parameter("rough", 0.02 if name == "glass" else 0.45)
 			out = g
-		"leaves", "gum", "treeline":
+		"leaves", "gum", "treeline", "grass":
 			var l := ShaderMaterial.new()
 			l.shader = LEAF_SHADER
 			l.set_shader_parameter("albedo_tex", load("%s%s_diff.png" % [TEX, name]))
@@ -141,6 +141,7 @@ static func material(name: String) -> Material:
 			m.set_shader_parameter("roughness_mul", r[2])
 			m.set_shader_parameter("metallic_add", r[3])
 			m.set_shader_parameter("normal_depth", r[4])
+			m.set_shader_parameter("glow", 6.0 if name == "lamp" else 0.0)
 			out = m
 	out.resource_name = name
 	_cache[name] = out
@@ -150,6 +151,13 @@ static func material(name: String) -> Material:
 ## How the cut face of a material is drawn: [colour, look (house_cap.gdshader), how far it is lifted off the cut].
 static func cap(name: String) -> Array:
 	return [(TABLE[name][5] if TABLE.has(name) else Color(0.7, 0.8, 0.8)).srgb_to_linear(), CAPS.get(name, 0), LIFTS.get(name, 0.0)]
+
+
+## Light from the open sky on parts that are normally shut away, for a house that is cut, stripped or pulled apart. The
+## baked light only knows the finished house. 0 when the house is whole.
+static func open_up(amount: float) -> void:
+	for m: Material in _cache.values():
+		(m as ShaderMaterial).set_shader_parameter("open_fill", amount)
 
 
 ## Cuts every material on one plane (normal, distance along it), or stops cutting (normal zero). The whole house draws with

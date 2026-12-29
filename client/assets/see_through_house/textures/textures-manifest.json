@@ -2,6 +2,78 @@
  "source": "tools/see_through_house/make_textures.py",
  "licence": "made here, project-owned",
  "files": {
+  "art_a_diff.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 136221,
+   "sha256": "59ebb8375b1572ba9fe49486805752d44f01f2669d85b7cf102ac8fa35e8ef2a"
+  },
+  "art_a_nor.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 16159,
+   "sha256": "f7b9b344f4ca8596db79fa915dc9a1633aa9d892abef6f3bcaf89948c2bf7eb2"
+  },
+  "art_a_orm.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 236553,
+   "sha256": "70176f2597955ad994c479fb1bee6c0f70acac7273b7ef9e3b66ca5d8b1c2812"
+  },
+  "art_b_diff.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 127366,
+   "sha256": "18c98033d376e47d9ca5a29847e443b4960536d68e92796f565cfeeb25362f15"
+  },
+  "art_b_nor.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 16190,
+   "sha256": "1b2cff65c1c815989a66c74bc9e2f0c82668d6145b398ee7275120dd2209dbbf"
+  },
+  "art_b_orm.jpg": {
+   "px": [
+    1024,
+    512
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 228465,
+   "sha256": "ae9d9e9ef84c2c2a4527ec60b56536c3f02f4a77b2c09138bc4b146dc95a27e2"
+  },
   "board_paper_diff.jpg": {
    "px": [
     1024,
@@ -254,6 +326,15 @@
    "bytes": 410391,
    "sha256": "c313c6ea53e42e4cc8bb22261216065ca96930c1e7e0f407edbc7ed71e04738e"
   },
+  "grass_diff.png": {
+   "px": [
+    512,
+    512
+   ],
+   "size_m": null,
+   "bytes": 279196,
+   "sha256": "ee4395b83addb17afafac50686d5a6ab55657958eeba20391ab98e11117c5421"
+  },
   "gum_diff.png": {
    "px": [
     1024,
@@ -413,8 +494,8 @@
     0.8,
     0.8
    ],
-   "bytes": 265632,
-   "sha256": "216c42cb76837ee3fa68841e2196bf3d2827ab8ea63fb1126ad21b6486af358f"
+   "bytes": 41453,
+   "sha256": "a5029aef42bb27e1854af44472ca63b14016d02eff1d97e7306b7e63114d2a80"
   },
   "paver_diff.jpg": {
    "px": [
@@ -638,8 +719,8 @@
     256
    ],
    "size_m": null,
-   "bytes": 1028363,
-   "sha256": "e240645140924dff3bd15908b84bda563d6042ef5094e3e3c1df21085e7d9f60"
+   "bytes": 1066957,
+   "sha256": "ab4b1f0f30ec8103ab745f9e7ffa5a0933b98e47b0391d0cc4676b0c04e874bc"
   },
   "vinyl_diff.jpg": {
    "px": [

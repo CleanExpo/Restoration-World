@@ -26,6 +26,27 @@ const NOTES := {
 	"slab": ["A concrete raft: 85 mm of concrete over foam pods, stiffened by ribs. It gives up moisture slowly.", "Draftsperson.net, notes on waffle pod slabs"],
 	"ground": ["The garden and soil round the slab. Soil or paving piled above the flashing lets water in behind the brick.", ""],
 }
+## The question each layer puts to the person on the job. Questions only: the game's rules service holds the answers.
+const ASKS := {
+	"tiles": "Is a tile slipped or cracked uphill of the stain, not just above it?",
+	"sarking": "Where did the foil carry the water before it dripped?",
+	"trusses": "Is the timber only wet on the surface, or right through?",
+	"eaves": "Did the water come in at the gutter line and not through the roof?",
+	"ceiling_batts": "Can the board below carry the weight of wet batts while you work under it?",
+	"ceiling": "Is water still sitting on top of the board? Is it safe to stand under?",
+	"brick": "Is this outside water or inside water? They call for different repairs.",
+	"windows": "Is the sill wet from the glass side or from behind the lining?",
+	"ties": "Are the weepholes clear, and is garden soil piled above them?",
+	"wrap": "Which side of the wrap is wet?",
+	"wall_batts": "Can the batts dry where they are, or does the wall have to be opened?",
+	"frame": "What does the bottom plate read, and what does a dry stud in the same house read?",
+	"services": "Is the water off, and is the power safe, before a wall is opened?",
+	"lining": "How far up has the board drawn the water, and does it go behind the tiles?",
+	"fitout": "What is under the cabinets, and can you see it without taking them out?",
+	"floor": "Is the slab wet under the covering, or only the covering?",
+	"slab": "Is the slab dry enough to cover again, and how was that measured?",
+	"ground": "Does the ground fall away from the house or towards it?",
+}
 ## name: [camera, target, field of view, exposure, layers to hide, cut (normal, distance) or null]
 const VIEWS := {
 	"Street": [Vector3(14.6, 1.5, 21.6), Vector3(5.9, 1.45, 7.0), 40.0, 1.0, [], null],
@@ -66,6 +87,16 @@ func _ready() -> void:
 	RWRenderProfile.apply_viewport(get_viewport(), RWRenderProfile.MOBILE)
 	_build_ui()
 	show_view("Street")
+	# The first pictures are drawn without the baked light; a cover hides them.
+	var cover := ColorRect.new()
+	cover.color = Color(0.05, 0.06, 0.07)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ui.add_child(cover)
+	var wait := _text(cover, "Opening the house")
+	wait.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	wait.autowrap_mode = TextServer.AUTOWRAP_OFF
+	await house.lit
+	cover.queue_free()
 
 
 func show_view(view: String) -> void:
@@ -119,7 +150,7 @@ func _apply_cut() -> void:
 
 func _show_note(id: String) -> void:
 	var n: Array = NOTES[id]
-	_note.text = n[0] + ("" if n[1] == "" else "\nSource: %s" % n[1])
+	_note.text = n[0] + "\n\nAsk on the job: " + ASKS[id] + ("" if n[1] == "" else "\n\nSource: %s" % n[1])
 
 
 func _build_ui() -> void:
@@ -165,7 +196,7 @@ func _build_ui() -> void:
 		box.add_child(c)
 		_ticks[l[0]] = c
 	_note = _text(box, "Point at a layer to see what it does.")
-	_note.custom_minimum_size.y = 170
+	_note.custom_minimum_size.y = 260
 
 
 func _text(box: Control, t: String) -> Label:

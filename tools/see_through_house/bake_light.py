@@ -27,6 +27,8 @@ func _init() -> void:
 	h.set_script(null)
 	h.add_child(RWSeeThroughHouse.build_sun())
 	h.add_child(RWSeeThroughHouse.build_environment())
+	for l in RWSeeThroughHouse.build_lamps():
+		h.add_child(l)
 	var lm := LightmapGI.new()
 	lm.name = "LightmapGI"
 	lm.quality = %d

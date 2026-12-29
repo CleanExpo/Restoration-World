@@ -14,7 +14,7 @@ extends SceneTree
 const DIR := "res://assets/see_through_house/"
 const MAX_TRIANGLES := 150_000
 ## Parts made of open sheets or crossed cards, which have no inside.
-const SHEETS := ["plants", "sarking", "tiles", "furniture", "fence"]
+const SHEETS := ["plants", "sarking", "tiles", "furniture", "fence", "greenery"]
 
 var _bad := []
 
@@ -65,8 +65,8 @@ func _layers(h: RWSeeThroughHouse) -> void:
 		if (h.parts[l[0]] as Array).is_empty():
 			_bad.append("LAYER: %s holds no part" % l[0])
 			continue
-		if not RWHouseViewer.NOTES.has(l[0]):
-			_bad.append("LAYER: %s has no note" % l[0])
+		if not RWHouseViewer.NOTES.has(l[0]) or not RWHouseViewer.ASKS.has(l[0]):
+			_bad.append("LAYER: %s has no note or question" % l[0])
 		h.show_layer(l[0], false)
 		if h.layer_shown(l[0]):
 			_bad.append("LAYER: %s does not hide" % l[0])

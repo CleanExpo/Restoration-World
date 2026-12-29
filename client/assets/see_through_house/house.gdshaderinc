@@ -10,13 +10,19 @@ uniform vec2 tile_m = vec2(1.0);
 uniform float normal_depth = 1.0;
 uniform float roughness_mul = 1.0;
 uniform float metallic_add = 0.0;
+// Lamps.
+uniform float glow = 0.0;
+// Sky light on parts that a cut, a hidden layer or the pull-apart has opened (RWHouseMaterials.open_up).
+uniform float open_fill = 0.0;
 // xyz: the way the cut faces, w: how far along it.
 uniform vec4 cut_plane = vec4(0.0);
 
 varying vec3 world_pos;
+varying float facing_up;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	facing_up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
 	UV = UV / tile_m;
 }
 
@@ -33,4 +39,5 @@ void fragment() {
 	METALLIC = clamp(orm.b + metallic_add, 0.0, 1.0);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_depth;
+	EMISSION = ALBEDO * (vec3(0.92, 0.97, 1.0) * open_fill * (0.75 + 0.25 * facing_up) + glow);
 }

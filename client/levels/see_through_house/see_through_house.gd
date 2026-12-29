@@ -28,7 +28,7 @@ const LAYERS := [
 	["frame", "Timber wall frame", ["frame"], 0.0, 0.0],
 	["services", "Pipes and wiring", ["plumbing", "electrical"], 0.0, 0.0],
 	["lining", "Plasterboard, tiles and trim", ["lining", "walltile", "waterproofing", "joinery"], 0.0, 0.0],
-	["fitout", "Kitchen, bathroom, laundry and furniture", ["fitout", "furniture"], 0.0, 0.0],
+	["fitout", "Kitchen, bathroom, laundry and furniture", ["fitout", "furniture", "greenery"], 0.0, 0.0],
 	["floor", "Floor coverings", ["floor"], 0.0, 0.0],
 	["slab", "Concrete slab", ["slab", "pods", "steel", "membrane"], 0.0, 0.0],
 	["ground", "Garden and ground", ["ground", "soil", "paving", "fence", "plants", "street", "neighbours"], 0.0, 0.0],
@@ -87,7 +87,7 @@ func _init() -> void:
 			mi.set_meta("move", side * float(l[4]) + Vector3.UP * float(l[3]))
 			for s in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(s, RWHouseMaterials.material(mi.mesh.surface_get_name(s) if mi.mesh.surface_get_name(s) != "" else mi.mesh.surface_get_material(s).resource_name))
-			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DISABLED
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DYNAMIC
 			if bits[0] == "glass":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parts[l[0]].append(mi)
@@ -147,6 +147,32 @@ static func build_sun() -> DirectionalLight3D:
 	return sun
 
 
+## The ceiling lights and pendants, for the bake only (tools/see_through_house/bake_light.py): they are on, as in any
+## photograph of a home, and cost nothing while the game runs.
+const LAMPS: Array[Vector2] = [Vector2(6.7, 8.5), Vector2(10.2, 8.5), Vector2(6.7, 6.4), Vector2(10.2, 6.4), Vector2(6.7, 4.4),
+	Vector2(10.2, 4.4), Vector2(9.2, 2.4), Vector2(10.8, 2.4), Vector2(9.2, 1.0), Vector2(10.8, 1.0), Vector2(4.5, 8.4), Vector2(4.5, 5.6),
+	Vector2(4.5, 2.8), Vector2(2.0, 8.2), Vector2(0.9, 5.5), Vector2(3.0, 5.5), Vector2(3.0, 3.7), Vector2(1.2, 3.7), Vector2(2.0, 1.6), Vector2(6.6, 1.6)]
+
+
+static func build_lamps() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for at in LAMPS:
+		var l := SpotLight3D.new()
+		l.position = Vector3(at.x, 2.39, at.y)
+		l.rotation_degrees.x = -90.0
+		l.spot_angle = 68.0
+		l.spot_angle_attenuation = 0.6
+		l.spot_range = 5.0
+		l.spot_attenuation = 1.0
+		l.light_color = Color(1.0, 0.955, 0.89)
+		l.light_energy = 1.5
+		l.light_size = 0.05
+		l.shadow_enabled = true
+		l.light_bake_mode = Light3D.BAKE_STATIC
+		out.append(l)
+	return out
+
+
 static func build_environment() -> WorldEnvironment:
 	var we := WorldEnvironment.new()
 	we.name = "Environment"
@@ -159,6 +185,7 @@ func show_layer(id: String, on: bool) -> void:
 		mi.visible = on
 	if _cap_nodes.has(id):
 		_cap_nodes[id].visible = on
+	_fill()
 
 
 func layer_shown(id: String) -> bool:
@@ -177,6 +204,7 @@ func pull_apart(t: float) -> void:
 	for id: String in parts:
 		for mi: MeshInstance3D in parts[id]:
 			mi.position = (mi.get_meta("home") as Vector3) + (mi.get_meta("move") as Vector3) * _apart
+	_fill()
 	if _cut_normal != Vector3.ZERO:
 		_draw_caps()
 
@@ -188,8 +216,14 @@ func cut(normal: Vector3, distance: float = 0.0) -> void:
 	RWHouseMaterials.cut(_cut_normal, distance)
 	if _cut_normal != Vector3.ZERO:
 		_draw_caps()
+	_fill()
 	for id: String in _cap_nodes:
 		_cap_nodes[id].visible = _cut_normal != Vector3.ZERO and layer_shown(id)
+
+
+func _fill() -> void:
+	var opened := _apart > 0.0 or _cut_normal != Vector3.ZERO or parts.keys().any(func(id: String) -> bool: return not layer_shown(id))
+	RWHouseMaterials.open_up(0.16 if opened else 0.0)
 
 
 ## Draws the inside of every solid the cut passes through.

@@ -284,6 +284,9 @@ def build(materials):
         uvl = me.uv_layers.new(name="UVMap")
         k = 0
         for f, uv in zip(p.f, p.uv):
+            # A picture squeezed to a line has no direction, which the game draws as a burst of light.
+            if abs(sum(uv[i][0] * uv[i - 1][1] - uv[i - 1][0] * uv[i][1] for i in range(len(uv)))) < 1e-9:
+                uv = world_uv([p.v[i] for i in f])
             for t in uv:
                 uvl.data[k].uv = t
                 k += 1

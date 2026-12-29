@@ -301,7 +301,7 @@ def rooms(H):
     for i in range(16):
         t = RND.random() * 6.28
         l = .10 + .14 * RND.random()
-        leafcard(n, (9.85 + l * .6 * math.cos(t), 5.35 + l * .6 * math.sin(t), .95 + l), .20)
+        leafcard("greenery-in", (9.85 + l * .6 * math.cos(t), 5.35 + l * .6 * math.sin(t), .95 + l), .20)
     for y in (5.1, 5.6):
         rod(n, "black_metal", (9.85, y, 1.62), (9.85, y, H.CEIL), .003, n=5)
         disc(n, "black_metal", (9.85, y), .15, 1.48, 1.62, n=28, r1=.03)
@@ -339,13 +339,14 @@ def rooms(H):
     # Pictures.
     for x, y0, y1, z0, z1, m in ((3.848, 1.0, 1.9, 1.25, 1.85, "art_a"),):
         rbox("furniture-bits", "walnut", x - .025, x, y0, y1, z0, z1, r=.002)
-        box("furniture-bits", m, x - .0265, x - .025, y0 + .03, y1 - .03, z0 + .03, z1 - .03)
+        a, b, c, d = y0 + .03, y1 - .03, z0 + .03, z1 - .03
+        poly("furniture-bits", m, [(x - .0262, b, c), (x - .0262, a, c), (x - .0262, a, d), (x - .0262, b, d)], uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     rbox("furniture-bits", "walnut", 6.0, 7.5, 6.925, 6.95, 1.15, 1.95, r=.002)
-    box("furniture-bits", "art_b", 6.03, 7.47, 6.9235, 6.925, 1.18, 1.92)
+    poly("furniture-bits", "art_b", [(6.03, 6.9238, 1.18), (7.47, 6.9238, 1.18), (7.47, 6.9238, 1.92), (6.03, 6.9238, 1.92)], uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     disc("furniture-bits", "ceramic", (5.55, 6.55), .17, .008, .36, n=28, r1=.21)
     for i in range(46):
         t, l = RND.random() * 6.28, RND.random()
-        leafcard("furniture-bits", (5.55 + .30 * l * math.cos(t), 6.55 + .30 * l * math.sin(t), .5 + .9 * RND.random()), .34)
+        leafcard("greenery-in", (5.55 + .30 * l * math.cos(t), 6.55 + .30 * l * math.sin(t), .5 + .9 * RND.random()), .34)
 
 
 def leafcard(n, c, s, mat="leaves"):
@@ -475,6 +476,18 @@ def site(H):
         tree(*t, 330)
     for t in ((-9, -9.0, 7.5, 3.4), (19.8, -8.9, 6.8, 3.0), (-24, 14, 10, 4.6), (33, 15, 10, 4.6), (12, 41, 12, 5.4), (-8, 44, 11, 5.2)):
         tree(*t, 210)
+    # Loose tufts over the front lawn and the nature strip, thickest near the street where a person stands.
+    left = 6000
+    while left:
+        gx, gy = RND.uniform(x0, 14.8), -.95 - 9.2 * RND.random() ** .8
+        if path[0] - .05 < gx < path[1] + .05 and gy > y0 or gx > 12.35 and gy > y0 or gy > -1.1 or -10.2 > gy:
+            continue
+        left -= 1
+        t, w, hh = RND.random() * math.pi, RND.uniform(.07, .12), RND.uniform(.035, .075)
+        dx, dy = math.cos(t) * w, math.sin(t) * w
+        o = (RND.randrange(2) * .5, RND.randrange(2) * .5)
+        poly("plants-grass", "grass", [(gx - dx, gy - dy, G - .004), (gx + dx, gy + dy, G - .004), (gx + dx, gy + dy, G + hh), (gx - dx, gy - dy, G + hh)],
+             uvs=[(o[0] + .01, o[1] + .008), (o[0] + .49, o[1] + .008), (o[0] + .49, o[1] + .49), (o[0] + .01, o[1] + .49)])
     # The rest of the suburb, a far line of trees all round.
     n, R, cx, cy = 28, 58, 6, 14
     for i in range(n):

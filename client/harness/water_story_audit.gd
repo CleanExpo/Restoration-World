@@ -124,6 +124,9 @@ func _house(spoil: bool) -> Array:
 	# The study's back wall in the marker stage: the damp line stands between these two heights.
 	if not water.wet_at(Vector3(7.5, 0.12, 0.25), "lining", 0.86) or water.wet_at(Vector3(7.5, 0.4 if not spoil else 0.05, 0.25), "lining", 0.86):
 		bad.append("HOUSE: a marker is told something other than the damp line shows")
+	# The water's edge, where the map has to be read as the picture reads it: dry beside the sliding door, wet in the study.
+	if water.wet_at(Vector3(11.75, 0.18, 5.9), "lining", 0.86) or not water.wet_at(Vector3(6.25, 0.09, 0.25), "lining", 0.86):
+		bad.append("HOUSE: a marker at the water's edge is told something other than the picture shows")
 	house.cut(Vector3.ZERO)
 	var own := water.triangles() * (100 if spoil else 1)
 	var all := own

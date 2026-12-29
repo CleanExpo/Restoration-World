@@ -196,7 +196,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif not hit.is_empty():
 			_ask.text = "Put it on the floor, a wall or a cabinet. A meter tells you nothing about furniture, stone or steel."
 			_fit()
-			_roll.ensure_control_visible.call_deferred(_ask)
+			for i in 2:   # the longer words have to be laid out before they can be scrolled to
+				await get_tree().process_frame
+			_roll.scroll_vertical = int(_ask.position.y)
 
 
 ## The way out of the eye through a point of the screen. Camera3D's own project_ray_normal leaves out the sideways shift that
@@ -224,7 +226,7 @@ func _soaks_up(mi: MeshInstance3D, layer: String, face: int, at: Vector3) -> boo
 	for s in mi.mesh.get_surface_count():
 		face -= mi.mesh.surface_get_array_index_len(s) / 3
 		if face < 0:
-			return RWWaterStory.soft(mi.get_surface_override_material(s).resource_name, at.y, at.x)
+			return RWWaterStory.soft(mi.get_surface_override_material(s).resource_name, at)
 	return false
 
 
@@ -313,7 +315,7 @@ func _result() -> String:
 	if not wet.any(func(m: Node3D) -> bool: return _at_edge(m.position)):
 		missed.append("the edge, where wet turns to dry")
 	if not _markers.any(func(m: Node3D) -> bool: return not water.reached(m.position)):   # high on a wet wall is no comparison
-		missed.append("a dry spot to compare with")
+		missed.append("a dry spot well away from the water, to compare with")
 	return "%s of your markers found water, shown pink. Dry ones are white. %s" % [COUNT[wet.size()], "You found every place that matters." if missed.is_empty() else "You did not test: %s." % ", ".join(missed)]
 
 

@@ -230,19 +230,27 @@ func _draw_mirror(eye: Camera3D) -> void:
 
 ## True where the water ever gets to, on the floor under this point.
 func reached(at: Vector3) -> bool:
-	return _arrival(int(at.x / 12.0 * _map.get_width()), int(at.z / 10.0 * _map.get_height())) < DRY
+	return _arrival_at(at) < DRY
 
 
 ## True where a surface at this point has water in it at this point of the story: the same sum as soak.gdshader does for the
 ## damp line, so what a marker is told is what the picture shows.
 func wet_at(at: Vector3, layer: String, when: float) -> bool:
-	var a := _arrival(int(at.x / 12.0 * _map.get_width()), int(at.z / 10.0 * _map.get_height()))
+	var a := _arrival_at(at)
 	var age := when - (a * TAP_OFF if a < 1.0 else lerpf(TAP_OFF, SETTLED, (a - 1.0) * 0.5) if a < 3.0 else 2.0 + a)
 	if age <= 0.0 or layer == "floor":
 		return age > 0.0
 	var along := at.x + at.z
 	var uneven := _grain(Vector2(along * 2.6, 1.0)) * 0.6 + _grain(Vector2(along * 7.0, 4.0)) * 0.28 + _grain(Vector2(along * 40.0, at.y * 40.0)) * 0.12
 	return at.y < float(SOAKS[layer][0]) * sqrt(clampf(age / 0.8, 0.0, 1.0)) * (0.65 + 0.7 * uneven)
+
+
+## The map read the way the graphics card reads it: blended between the four nearest cells.
+func _arrival_at(at: Vector3) -> float:
+	var p := Vector2(at.x / 12.0 * _map.get_width(), at.z / 10.0 * _map.get_height()) - Vector2(0.5, 0.5)
+	var i := Vector2i(p.floor())
+	var f := p - p.floor()
+	return lerpf(lerpf(_arrival(i.x, i.y), _arrival(i.x + 1, i.y), f.x), lerpf(_arrival(i.x, i.y + 1), _arrival(i.x + 1, i.y + 1), f.x), f.y)
 
 
 static func _hash(p: Vector2) -> float:
@@ -259,8 +267,9 @@ static func _grain(p: Vector2) -> float:
 
 
 ## Cabinet board takes up water, and so does the kickboard under it, which shares its black paint with the metal handles.
-static func soft(paint: String, highest: float, x: float) -> bool:
-	return paint in SOFT or (paint == "black_metal" and highest < 0.11 and x > 8.94)
+static func soft(paint: String, at: Vector3) -> bool:
+	var fridge := at.x < 8.91 and at.z < 1.5
+	return paint in SOFT or (paint == "black_metal" and at.y < 0.11 and not fridge)
 
 
 ## How many triangles the water adds: meshes once each, as the house's own audit counts them.
@@ -332,7 +341,7 @@ func _add_soak(mi: MeshInstance3D, made: ShaderMaterial, top: float) -> void:
 		var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for t in range(0, index.size(), 3):
 			var box := AABB(v[index[t]], Vector3.ZERO).expand(v[index[t + 1]]).expand(v[index[t + 2]])
-			if paint != "" and not soft(paint, box.end.y + home.y, box.position.x + home.x):
+			if paint != "" and not soft(paint, box.end + home):
 				continue
 			if box.position.y > top or not _wet_box(box, home, k):
 				continue
@@ -454,6 +463,8 @@ func _valves() -> void:
 	drop.radial_segments = 8
 	drop.rings = 0
 	st.append_from(drop, 0, Transform3D(Basis.IDENTITY, Vector3(9.95, 0.57, 0.255)))
+	drop.height = 0.07
+	st.append_from(drop, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(9.95, 0.62, 0.222)))
 	var metal := _material("hose.gdshader")
 	metal.set_shader_parameter("braid", 0.0)
 	add_child(_instance(st.commit(), metal))

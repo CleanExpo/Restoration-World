@@ -69,6 +69,7 @@ var _caps: RWHouseCaps
 var _cap_nodes := {}
 var _cut_normal := Vector3.ZERO
 var _cut_distance := 0.0
+var _stale := false
 
 
 func _init() -> void:
@@ -99,6 +100,7 @@ func _init() -> void:
 				mi.set_surface_override_material(s, RWHouseMaterials.material(INDOOR.get([bits[0], made_of], made_of)))
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DYNAMIC
 			mi.layers = LAYER_OUT if bits[0] in OUTDOORS else LAYER_ROOF if bits[0] in ROOF_SPACE else LAYER_ROOMS
+			mi.set_meta("reflections", mi.layers)
 			if bits[0] == "glass":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parts[l[0]].append(mi)
@@ -197,10 +199,15 @@ static func build_environment() -> WorldEnvironment:
 
 
 func show_layer(id: String, on: bool) -> void:
+	var back := on and not layer_shown(id)
 	for mi: MeshInstance3D in parts[id]:
 		mi.visible = on
 	if _cap_nodes.has(id):
 		_cap_nodes[id].visible = on
+	if back and _cut_normal != Vector3.ZERO and not _stale:
+		# Hidden layers are left out of the cut faces, so one that comes back needs its own. Several at once: one redraw.
+		_stale = true
+		_redraw_caps.call_deferred()
 	_fill()
 
 
@@ -219,8 +226,11 @@ func pull_apart(t: float) -> void:
 	_apart = clampf(t, 0.0, 1.0)
 	for id: String in parts:
 		for mi: MeshInstance3D in parts[id]:
-			mi.position = (mi.get_meta("home") as Vector3) + (mi.get_meta("move") as Vector3) * _apart
+			var at := (mi.get_meta("home") as Vector3) + (mi.get_meta("move") as Vector3) * _apart
+			if mi.position != at:
+				mi.position = at
 	_fill()
+	_drop_cut_away()
 	if _cut_normal != Vector3.ZERO:
 		_draw_caps()
 
@@ -230,6 +240,7 @@ func cut(normal: Vector3, distance: float = 0.0) -> void:
 	_cut_normal = normal.normalized() if normal != Vector3.ZERO else normal
 	_cut_distance = distance
 	RWHouseMaterials.cut(_cut_normal, distance)
+	_drop_cut_away()
 	if _cut_normal != Vector3.ZERO:
 		_draw_caps()
 	_fill()
@@ -242,12 +253,33 @@ func _fill() -> void:
 	RWHouseMaterials.open_up(0.16 if opened else 0.0)
 
 
+## A part wholly past the cut shows nothing, so it is not sent to be drawn at all. `visible` stays as the layer ticks say.
+func _drop_cut_away() -> void:
+	for id: String in parts:
+		for mi: MeshInstance3D in parts[id]:
+			var layer: int = mi.get_meta("reflections")
+			if _cut_normal != Vector3.ZERO:
+				var box := mi.transform * mi.get_aabb()
+				if _cut_normal.dot(box.get_center()) - _cut_normal.abs().dot(box.size) * 0.5 > _cut_distance:
+					layer = 0
+			if mi.layers != layer:
+				mi.layers = layer
+
+
+func _redraw_caps() -> void:
+	if _stale and _cut_normal != Vector3.ZERO:
+		_draw_caps()
+
+
 ## Draws the inside of every solid the cut passes through.
 func _draw_caps() -> void:
+	_stale = false
 	if _caps == null:
 		_caps = RWHouseCaps.new()
 	var moved := {}
 	for id: String in parts:
+		if not layer_shown(id):
+			continue
 		for mi: MeshInstance3D in parts[id]:
 			moved[String(mi.name)] = [id, mi.position - (mi.get_meta("home") as Vector3)]
 	var meshes := _caps.build(_cut_normal, _cut_distance, moved)

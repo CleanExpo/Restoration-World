@@ -11,7 +11,7 @@
   "cornice": 408,
   "doors": 1476,
   "eaves": 672,
-  "electrical": 2580,
+  "electrical": 2112,
   "fans": 448,
   "fence": 2616,
   "fitout": 7472,
@@ -45,7 +45,7 @@
   "windows": 4368,
   "wrap": 792
  },
- "triangles": 141288,
+ "triangles": 140820,
  "files": {
   "house_core.glb": {
    "bytes": 4956720,

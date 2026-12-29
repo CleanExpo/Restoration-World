@@ -12,6 +12,7 @@ var _solids: RWHouseSolids
 var _points: PackedVector3Array
 var _corners: PackedInt32Array
 var _boxes: Array[AABB] = []
+var _past := PackedFloat32Array()
 
 
 func _init() -> void:
@@ -29,36 +30,61 @@ func _init() -> void:
 		_material.shader = CAP_SHADER
 
 
-## {layer id: ArrayMesh} for a cut on (normal, distance). moved: {part name: [layer id, how far the part has moved]}.
+## {layer id: ArrayMesh} for a cut on (normal, distance). moved: {part name: [layer id, how far the part has moved]};
+## a part left out is not cut.
 func build(normal: Vector3, distance: float, moved: Dictionary) -> Dictionary:
 	var u := normal.cross(Vector3.UP if absf(normal.y) < 0.6 else Vector3.BACK).normalized()
 	var v := normal.cross(u)
 	var tools := {}
+	# Each part once, not each of its solids: the layer, the shift, and how far along the normal the plane is for that part.
+	var part_of := []
+	var past_part := PackedFloat32Array()
+	for n: String in _solids.part_names:
+		var part: Variant = moved.get(n)
+		part_of.append(part)
+		past_part.append(distance - normal.dot(part[1]) if part != null else INF)
+	var size_along := normal.abs() * 0.5
 	for s in _boxes.size():
 		var h := s * 8
-		var part: Variant = moved.get(_solids.part_names[_solids.heads[h]])
-		if part == null:
-			continue
-		var by: Vector3 = part[1]
-		var d := distance - normal.dot(by)
+		var name_at := _solids.heads[h]
+		var d := past_part[name_at]
 		var box := _boxes[s]
-		var mid := normal.dot(box.get_center())
-		var half := normal.abs().dot(box.size) * 0.5
-		if d <= mid - half or d >= mid + half:
+		var mid := normal.dot(box.position + box.size * 0.5)
+		if absf(d - mid) >= size_along.dot(box.size):
 			continue
 		var shapes := _shapes(h, normal, d, u, v)
 		if shapes.is_empty():
 			continue
+		var part: Array = part_of[name_at]
 		if not tools.has(part[0]):
 			tools[part[0]] = [PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 		var out: Array = tools[part[0]]
 		var look: Array = RWHouseMaterials.cap(_solids.material_names[_solids.heads[h + 1]])
-		var base := normal * (d + float(look[2])) + by
+		var base := normal * (d + float(look[2])) + (part[1] as Vector3)
 		for shape: PackedVector2Array in shapes:
-			for i in Geometry2D.triangulate_polygon(shape):
-				out[0].append(base + u * shape[i].x + v * shape[i].y)
-				out[1].append(look[0])
-				out[2].append(Vector2(look[1], 0))
+			var verts := PackedVector3Array()
+			if _solids.heads[h + 6] == 1:
+				# A shape with no hollows is a fan from its first corner.
+				var hub := base + u * shape[0].x + v * shape[0].y
+				var last := base + u * shape[1].x + v * shape[1].y
+				for i in range(2, shape.size()):
+					var next := base + u * shape[i].x + v * shape[i].y
+					verts.append(hub)
+					verts.append(last)
+					verts.append(next)
+					last = next
+			else:
+				for i in Geometry2D.triangulate_polygon(shape):
+					verts.append(base + u * shape[i].x + v * shape[i].y)
+			var tint := PackedColorArray()
+			tint.resize(verts.size())
+			tint.fill(look[0])
+			var kind := PackedVector2Array()
+			kind.resize(verts.size())
+			kind.fill(Vector2(look[1], 0))
+			out[0].append_array(verts)
+			out[1].append_array(tint)
+			out[2].append_array(kind)
 	var meshes := {}
 	for id: String in tools:
 		var a := []
@@ -84,26 +110,39 @@ func _shapes(h: int, normal: Vector3, d: float, u: Vector3, v: Vector3) -> Array
 	var starts := {}
 	var hull := PackedVector2Array()
 	var simple := _solids.heads[h + 6] == 1
+	# How far each point is past the plane, once per point: a solid has about five triangle corners for each point.
+	var count := _solids.heads[h + 3]
+	if _past.size() < count:
+		_past.resize(count)
+	for k in count:
+		_past[k] = normal.dot(_points[first + k]) - d
 	for t in range(c0, c0 + _solids.heads[h + 5], 3):
-		var p := [_points[first + _corners[t]], _points[first + _corners[t + 1]], _points[first + _corners[t + 2]]]
-		var above := [normal.dot(p[0]) > d, normal.dot(p[1]) > d, normal.dot(p[2]) > d]
-		if above[0] == above[1] and above[1] == above[2]:
+		var i0 := _corners[t]
+		var i1 := _corners[t + 1]
+		var i2 := _corners[t + 2]
+		var up0 := _past[i0] > 0.0
+		var up1 := _past[i1] > 0.0
+		var up2 := _past[i2] > 0.0
+		if up0 == up1 and up1 == up2:
 			continue
-		var a := Vector2.ZERO
-		var b := Vector2.ZERO
-		for e in 3:
-			var q: Vector3 = p[e]
-			var r: Vector3 = p[(e + 1) % 3]
-			if above[e] == above[(e + 1) % 3]:
-				continue
-			# Always from the low end, so the two triangles that share an edge give the same point.
-			var lo := r if above[e] else q
-			var hi := q if above[e] else r
-			var at := lo.lerp(hi, (d - normal.dot(lo)) / normal.dot(hi - lo))
-			if above[e]:
-				a = Vector2(u.dot(at), v.dot(at))
-			else:
-				b = Vector2(u.dot(at), v.dot(at))
+		# One corner is alone on its side. The outline runs from the edge that comes down through the plane to the edge
+		# that goes up, so both triangles that share an edge walk it the same way round.
+		var one := i0
+		var after := i1
+		var before := i2
+		var alone_up := up0
+		if up0 == up2:
+			one = i1
+			after = i2
+			before = i0
+			alone_up = up1
+		elif up0 == up1:
+			one = i2
+			after = i0
+			before = i1
+			alone_up = up2
+		var a := _cross(first, one, after, u, v) if alone_up else _cross(first, before, one, u, v)
+		var b := _cross(first, before, one, u, v) if alone_up else _cross(first, one, after, u, v)
 		if simple:
 			hull.append(a)
 			hull.append(b)
@@ -138,3 +177,12 @@ func _shapes(h: int, normal: Vector3, d: float, u: Vector3, v: Vector3) -> Array
 				keys.resize(seen + 1)
 				walk.resize(seen + 1)
 	return out
+
+
+## Where the edge between two points of a solid goes through the plane.
+func _cross(first: int, i: int, k: int, u: Vector3, v: Vector3) -> Vector2:
+	# Always from the low end, so the two triangles that share an edge give the same point.
+	var lo := k if _past[i] > 0.0 else i
+	var hi := i if _past[i] > 0.0 else k
+	var at := _points[first + lo].lerp(_points[first + hi], _past[lo] / (_past[lo] - _past[hi]))
+	return Vector2(u.dot(at), v.dot(at))

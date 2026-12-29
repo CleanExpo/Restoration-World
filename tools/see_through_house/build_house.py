@@ -881,9 +881,11 @@ def main():
     core = [o for n, o in objs.items() if n.split("-")[0] in CORE and o not in site]
     shell = [o for o in objs.values() if o not in site and o not in core]
     tri = {}
-    for n, p in geom.PARTS.items():
+    for n, o in objs.items():
+        # What the export writes: a face whose corners run together has no triangles left.
         k = n.split("-")[0]
-        tri[k] = tri.get(k, 0) + sum(len(f) - 2 for f in p.f)
+        o.data.calc_loop_triangles()
+        tri[k] = tri.get(k, 0) + len(o.data.loop_triangles)
     man = {"source": "tools/see_through_house/build_house.py", "blender": bpy.app.version_string, "licence": "made here, project-owned",
            "triangles_per_layer": dict(sorted(tri.items())), "triangles": sum(tri.values()), "files": {}}
     for f, o in (("house_core.glb", core), ("house_shell.glb", shell), ("site.glb", site)):

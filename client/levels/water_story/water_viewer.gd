@@ -264,6 +264,15 @@ func pick(at: Vector2) -> Dictionary:
 	return best
 
 
+## How much larger a marker has to be drawn to stand out from where the learner stands: at least ten dots across.
+func _size_to_see(at: Vector3) -> float:
+	var cam: Camera3D = viewer._cam
+	if cam == null or not cam.is_inside_tree():
+		return 1.0
+	var tall := cam.position.distance_to(at) * cam.size / cam.near   # what the screen's height covers at that distance
+	return clampf(10.0 * tall / cam.get_viewport().get_visible_rect().size.y / 0.044, 1.0, 4.0)
+
+
 func mark(at: Vector3, layer: String, made_of: String) -> void:
 	if _markers.size() == MARKERS:
 		(_markers.pop_front() as Node).queue_free()
@@ -283,6 +292,8 @@ func mark(at: Vector3, layer: String, made_of: String) -> void:
 	m.position = at
 	m.set_meta("layer", layer)
 	m.set_meta("made_of", made_of)
+	m.set_meta("size", _size_to_see(at))
+	m.scale = Vector3.ONE * m.get_meta("size")
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visible = stage >= TEST
 	add_child(m)
@@ -299,7 +310,7 @@ func _show_markers() -> void:
 	var told := stage > TEST
 	for m in _markers:
 		m.visible = stage >= TEST
-		m.scale = Vector3.ONE * (4.5 if told else 1.0)
+		m.scale = Vector3.ONE * (4.5 if told else m.get_meta("size"))
 		var paint := (m.mesh as SphereMesh).material as StandardMaterial3D
 		var c := PINK if not told or found(m) else Color.WHITE
 		paint.albedo_color = c

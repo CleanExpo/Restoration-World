@@ -122,7 +122,10 @@ func _markers(house: Node3D, water: RWWaterStory, spoil: bool) -> Array:
 	var edge := 3.2
 	while water.reached(Vector3(7.0, 0.008, edge)):
 		edge += 0.01
-	for dry: Array in [[Vector3(7.0, 0.008, edge + 0.4), "oak_floor", false], [Vector3(2.0, 0.008, 8.0), "carpet", false], [Vector3(7.0, 0.008, 9.5), "oak_floor", true]]:
+	var near := edge   # the first point with no water within 0.45 m of it is still too close
+	while range(720).any(func(i: int) -> bool: return water.reached(Vector3(7.0, 0.008, near) + Vector3(0.45 * (i % 10 + 1) / 10.0, 0, 0).rotated(Vector3.UP, TAU * (i / 10) / 72.0))):
+		near += 0.01
+	for dry: Array in [[Vector3(7.0, 0.008, near), "oak_floor", false], [Vector3(2.0, 0.008, 8.0), "carpet", false], [Vector3(7.0, 0.008, 9.5), "oak_floor", true]]:
 		var screen := RWWaterViewer.new()
 		screen.viewer = (load(RWWaterViewer.HOUSE_VIEWER) as GDScript).new()
 		screen.viewer.house = house

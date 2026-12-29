@@ -8,7 +8,8 @@ extends SceneTree
 ##    follows the cut, the water adds no more than 4,000 triangles and with the house and its heaviest trial cut stays
 ##    inside 150,000 (docs/checks/ART-QUALITY-BAR.md), and it takes itself away without a trace.
 ##    Triangles are counted once each. This is not a frame time and does not count the soak over cut faces a second time.
-## `--control` plants one defect for each of 1, 2 and 3 and fails unless each is found.
+## 4. Taps: a point of the screen turned into a ray and back again is the same point, with the picture shifted.
+## `--control` plants one defect for each of 1 to 4 and fails unless each is found.
 ## Not in CI. Exit 0 = all pass, 1 = a check failed.
 
 const DIR := "res://assets/water_story/"
@@ -21,10 +22,15 @@ var _note := ""
 
 
 func _initialize() -> void:
+	_run.call_deferred()   # the camera check needs a window that is already in the tree
+
+
+func _run() -> void:
 	var control := "--control" in OS.get_cmdline_user_args()
 	var map := (load(DIR + "hose_map.tres") as Texture2D).get_image()
 	_bad.append_array(_map(map))
 	_bad.append_array(_words(RWWaterViewer.STAGES, RWWaterViewer.LABEL))
+	_bad.append_array(_taps(false))
 	if ResourceLoader.exists(HOUSE):
 		_bad.append_array(_house(false))
 	else:
@@ -37,6 +43,7 @@ func _initialize() -> void:
 		stages[1][11] = "The water is 3 mm deep."
 		_expect("a figure in a stage", _words(stages, RWWaterViewer.LABEL))
 		_expect("a missing label", _words(RWWaterViewer.STAGES, "Water"))
+		_expect("a tap read without the picture's shift", _taps(true))
 		if ResourceLoader.exists(HOUSE):
 			_expect("water left behind and too heavy", _house(true))
 	for b: String in _bad:
@@ -74,9 +81,27 @@ func _words(stages: Array, label: String) -> Array:
 		bad.append("WORDS: the screen does not say Illustrative")
 	var digit := RegEx.create_from_string("\\d")
 	for s: Array in stages:
-		for t: String in [s[0], s[11], s[12]]:
+		for t: String in [s[0], s[11], s[12], s[13]]:
 			if digit.search(t):
 				bad.append("WORDS: a figure with no source: " + t)
+	return bad
+
+
+## A marker has to land under the finger although the picture is shifted to clear the card.
+func _taps(spoil: bool) -> Array:
+	var bad := []
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.position = Vector3(7.6, 1.45, 6.2)
+	cam.rotation = Vector3(-0.3, -0.4, 0.0)
+	for shift: Vector2 in [Vector2(0.018, 0.0), Vector2(0.0, -0.012)]:
+		cam.set_frustum(0.05, shift, 0.05, 200.0)
+		for part: Vector2 in [Vector2(0.1, 0.2), Vector2(0.5, 0.5), Vector2(0.4, 0.9)]:
+			var at := part * root.get_visible_rect().size
+			var way := cam.project_ray_normal(at) if spoil else RWWaterViewer.ray(cam, at)
+			if cam.unproject_position(cam.position + way * 4.0).distance_to(at) > 1.0:
+				bad.append("TAPS: a tap at %s lands somewhere else" % at)
+	cam.free()
 	return bad
 
 
@@ -119,10 +144,21 @@ func _house(spoil: bool) -> Array:
 	if own > OWN_LIMIT or all > LIMIT:
 		bad.append("TRIANGLES: water %d of %d, all %d of %d" % [own, OWN_LIMIT, all, LIMIT])
 	house.cut(Vector3.ZERO)
+	var twice := 0
+	for m: VisualInstance3D in water._mirrored:
+		m.layers |= RWWaterStory.MIRROR_LAYER
+		if m is MeshInstance3D:
+			for s in (m as MeshInstance3D).mesh.get_surface_count():
+				twice += (m as MeshInstance3D).mesh.surface_get_array_index_len(s) / 3
+	if not spoil:
+		_note += "; the mirror in the wet floor draws %d of them a second time, for two frames each time the view comes to rest" % twice
 	root.remove_child(water)
 	water.free()
 	if house.find_children("*", "", true, false).size() != before + house.find_children("Cut_*", "MeshInstance3D", true, false).size():
 		bad.append("HOUSE: something of the water's was left on the house")
+	for m: VisualInstance3D in house.find_children("*", "VisualInstance3D", true, false):
+		if m.layers & RWWaterStory.MIRROR_LAYER:
+			bad.append("HOUSE: the mirror's mark was left on " + String(m.name))
 	for c in house.find_children("Cut_*", "MeshInstance3D", true, false):
 		if (c as MeshInstance3D).material_overlay != null:
 			bad.append("HOUSE: a cut face still carries the water")

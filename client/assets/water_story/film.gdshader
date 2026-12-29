@@ -9,10 +9,10 @@ uniform float stir = 0.0;
 // 0 = all there, 1 = mopped up.
 uniform float mopped = 0.0;
 uniform float trace = 0.0;
-// How many steps to look along the reflection for what is on the screen. 0 leaves it to the room's reflection probe.
-uniform int look_steps = 44;
-uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear;
-uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+// The room as the floor sees it: drawn by a second camera under the floor (water_story.gd). Without it, on a phone, the
+// room's ready-made reflection is used.
+uniform sampler2D mirror : repeat_disable, filter_linear, hint_default_black;
+uniform float mirror_on = 0.0;
 uniform vec3 trace_colour : source_color = vec3(0.05, 0.42, 0.95);
 
 varying vec3 world;
@@ -32,58 +32,6 @@ float inside(vec2 p) {
 float height(vec2 p) {
 	float d = inside(p);
 	return d <= 0.0 ? 0.0 : 1.0 - exp(-d / 0.010);
-}
-
-// What the water mirrors, from the picture already on the screen: rgb the colour, a how sure it is.
-vec4 mirrored(vec3 from, vec3 dir, mat4 proj, mat4 back) {
-	float reach = 0.04;
-	float last = 0.0;
-	for (int i = 0; i < look_steps; i++) {
-		float t = reach;
-		vec3 q = from + dir * t;
-		vec4 c = proj * vec4(q, 1.0);
-		if (c.w <= 0.0) {
-			break;
-		}
-		vec2 uv = c.xy / c.w * 0.5 + 0.5;
-		if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-			break;
-		}
-		vec4 s = back * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r, 1.0);
-		float behind = s.z / s.w - q.z;
-		if (behind > 0.0) {
-			if (behind < max(0.03, (t - last) * 1.15)) {
-				// Close in on the place between the last two steps.
-				float lo = last;
-				float hi = t;
-				for (int k = 0; k < 5; k++) {
-					float mid = (lo + hi) * 0.5;
-					vec3 m = from + dir * mid;
-					vec4 mc = proj * vec4(m, 1.0);
-					uv = mc.xy / mc.w * 0.5 + 0.5;
-					vec4 ms = back * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r, 1.0);
-					if (ms.z / ms.w - m.z > 0.0) {
-						hi = mid;
-					} else {
-						lo = mid;
-					}
-				}
-				vec3 end = from + dir * hi;
-				vec4 es = back * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r, 1.0);
-				if (abs(es.z / es.w - end.z) > 0.02 + 0.01 * hi) {
-					// The ray only passed behind something: carry on.
-					last = t;
-					reach = reach * 1.12 + 0.01;
-					continue;
-				}
-				vec2 rim = smoothstep(vec2(0.0), vec2(0.06), uv) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - uv);
-				return vec4(min(textureLod(screen_tex, uv, 0.0).rgb, vec3(8.0)), rim.x * rim.y);
-			}
-		}
-		last = t;
-		reach = reach * 1.12 + 0.01;
-	}
-	return vec4(0.0);
 }
 
 void fragment() {
@@ -111,11 +59,11 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x, 1.0, -tilt.y)), 0.0)).xyz);
 	ALBEDO = trace_colour * trace * 0.8;
 	ROUGHNESS = 0.03;
-	vec4 seen = mirrored(VERTEX, reflect(-VIEW, NORMAL), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
+	vec3 seen = min(textureLod(mirror, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + tilt * vec2(0.5, 1.0), 0.0).rgb, vec3(6.0));
 	// Water sends back a fiftieth of the light straight on and nearly all of it at a glance.
-	float mirror = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
-	EMISSION = seen.rgb * seen.a * mirror * there;
-	SPECULAR = 0.25 * (1.0 - seen.a);
-	ALPHA = there * mix(0.36, 0.6, trace);
+	float mirror_part = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	EMISSION = seen * mirror_on * mirror_part * there;
+	SPECULAR = mix(0.9, 0.0, mirror_on);
+	ALPHA = there * mix(0.40, 0.6, trace);
 	PREMUL_ALPHA_FACTOR = there;
 }

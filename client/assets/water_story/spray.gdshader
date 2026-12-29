@@ -1,7 +1,7 @@
 shader_type spatial;
 // Water leaving the split in the hose: each streak flies its own short path, hits the cupboard and starts again. Worked out
 // from the time alone, so the story can be wound back. ILLUSTRATIVE.
-render_mode blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 #include "water_story.gdshaderinc"
 
 uniform float flow = 1.0;
@@ -12,6 +12,7 @@ uniform vec3 high = vec3(10.43, 0.86, 0.82);
 
 varying vec3 world;
 varying float fade;
+varying float glint;
 
 void vertex() {
 	vec4 r = INSTANCE_CUSTOM;
@@ -24,10 +25,11 @@ void vertex() {
 	vec3 v = go + vec3(0.0, -9.8 * t, 0.0);
 	bool hit = any(lessThan(p, low)) || any(greaterThan(p, high));
 	vec3 side = normalize(cross(v, p - CAMERA_POSITION_WORLD));
-	float size = hit ? 0.0 : mix(0.0012, 0.0032, r.z);
-	vec3 q = p + side * VERTEX.x * size * 2.0 + normalize(v) * VERTEX.y * (0.012 + 0.010 * length(v)) * (hit ? 0.0 : 1.0);
+	float size = hit ? 0.0 : mix(0.0008, 0.0024, r.z * r.z);
+	vec3 q = p + side * VERTEX.x * size * 2.0 + normalize(v) * VERTEX.y * (0.006 + 0.007 * length(v)) * (hit ? 0.0 : 1.0);
 	world = q;
 	fade = step(r.w, flow);
+	glint = r.x * r.y;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(q, 1.0)).xyz;
 }
 
@@ -37,10 +39,6 @@ void fragment() {
 	}
 	float across = 1.0 - abs(UV.x * 2.0 - 1.0);
 	float ends = smoothstep(0.0, 0.3, UV.y) * smoothstep(1.0, 0.7, UV.y);
-	NORMAL = normalize(vec3(UV.x * 2.0 - 1.0, 0.0, 0.6));
-	ALBEDO = mix(vec3(0.6, 0.66, 0.7), vec3(0.05, 0.42, 0.95), trace);
-	EMISSION = vec3(0.10, 0.12, 0.13);
-	ROUGHNESS = 0.08;
-	ALPHA = across * ends * 0.55;
-	PREMUL_ALPHA_FACTOR = ALPHA;
+	ALBEDO = mix(mix(vec3(0.42, 0.45, 0.47), vec3(0.85, 0.90, 0.93), glint), vec3(0.10, 0.50, 1.0), trace);
+	ALPHA = across * ends * mix(0.30, 0.65, glint);
 }

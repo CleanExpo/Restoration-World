@@ -41,12 +41,15 @@ void fragment() {
 	float down = sink * gone * (0.75 + 0.5 * uneven);
 	float edge = at.y >= 0.0 ? up - at.y : (sink > 0.0 ? down + at.y : up);
 	float wet = smoothstep(-soft * 0.5, soft * 0.5, edge) * smoothstep(0.0, 0.03, age);
+	// The outer edge is a guess, so it fades out in patches instead of stopping at a line.
+	float sure = mix(0.30, 1.0, smoothstep(3.02, 2.2, arrival(at) + (grain2(at.xz * 3.0) - 0.5) * 0.7));
+	wet *= mix(1.0, sure * mix(0.7, 1.0, grain2(at.xz * 6.0)), step(0.001, sink));
 	float line = tide * wet * (1.0 - smoothstep(0.0, soft * 1.6, edge));
 	if (wet < 0.004) {
 		discard;
 	}
 	// The trace is paler where the water has only just arrived, so the way it came can be read.
 	float here = smoothstep(0.0, 0.42, age);
-	ALBEDO = mix(vec3(0.10, 0.62, 0.95), trace_colour, here) * wet * trace * mix(0.55, 0.75, uneven);
+	ALBEDO = mix(vec3(0.06, 0.52, 0.95), trace_colour, here) * wet * trace * mix(0.55, 0.75, uneven);
 	ALPHA = clamp(wet * mix(darken * (0.8 + 0.4 * uneven) + line, mix(0.62, 0.86, here), trace), 0.0, 0.95);
 }

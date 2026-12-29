@@ -191,13 +191,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _touch_from.distance_to(e.position) < 8.0 * viewer._scale:
 		var hit := pick(e.position)
 		if hit.get("soaks", false):
-			mark(hit.at, hit.layer)
+			mark(hit.at, hit.layer, hit.made_of)
 			_show_answer(_answer.button_pressed)
 		elif not hit.is_empty():
-			_ask.text = "Put it on the floor, a wall or a cabinet. A meter tells you nothing about furniture, stone or steel."
+			_ask.text = "This job tests the building. Put your marker on the floor, a wall or a cabinet."
 			_fit()
 			for i in 2:   # the longer words have to be laid out before they can be scrolled to
 				await get_tree().process_frame
+				if not is_inside_tree() or stage != TEST:
+					return
 			_roll.scroll_vertical = int(_ask.position.y)
 
 
@@ -218,16 +220,19 @@ func _ready_part(mi: MeshInstance3D) -> void:
 
 
 ## Boards, carpet, plaster, trim and cabinets take up water. Stone, steel, glass and loose furniture do not.
-func _soaks_up(mi: MeshInstance3D, layer: String, face: int, at: Vector3) -> bool:
+func _soaks_up(mi: MeshInstance3D, layer: String, made_of: String, at: Vector3) -> bool:
 	if layer != "fitout":
 		return layer in ["floor", "lining"]
-	if String(mi.name) != "fitout-kitchen":
-		return false
+	return String(mi.name) == "fitout-kitchen" and RWWaterStory.soft(made_of, at)
+
+
+## The name of the material on this face of a part.
+static func _made_of(mi: MeshInstance3D, face: int) -> String:
 	for s in mi.mesh.get_surface_count():
 		face -= mi.mesh.surface_get_array_index_len(s) / 3
 		if face < 0:
-			return RWWaterStory.soft(mi.get_surface_override_material(s).resource_name, at)
-	return false
+			return mi.get_surface_override_material(s).resource_name
+	return ""
 
 
 ## Gets the house ready to be tapped, so the first tap does not wait.
@@ -237,7 +242,7 @@ func _ready_to_test() -> void:
 			_ready_part(mi)
 
 
-## The nearest visible surface of the house under a point of the screen: at, where; layer, what of; soaks, whether it can take up water. Empty
+## The nearest visible surface of the house under a point of the screen: at, where; layer, what of; made_of, its material; soaks, whether it can take up water. Empty
 ## when there is none.
 func pick(at: Vector2) -> Dictionary:
 	var from: Vector3 = viewer._cam.project_ray_origin(at)
@@ -254,11 +259,12 @@ func pick(at: Vector2) -> Dictionary:
 				continue
 			var p: Vector3 = mi.global_transform * (hit.position as Vector3)
 			if best.is_empty() or from.distance_squared_to(p) < from.distance_squared_to(best.at):
-				best = {"at": p, "layer": id, "soaks": _soaks_up(mi, id, hit.face_index, p)}
+				var made_of := _made_of(mi, hit.face_index)
+				best = {"at": p, "layer": id, "made_of": made_of, "soaks": _soaks_up(mi, id, made_of, p)}
 	return best
 
 
-func mark(at: Vector3, layer: String) -> void:
+func mark(at: Vector3, layer: String, made_of: String) -> void:
 	if _markers.size() == MARKERS:
 		(_markers.pop_front() as Node).queue_free()
 	var m := MeshInstance3D.new()
@@ -276,6 +282,7 @@ func mark(at: Vector3, layer: String) -> void:
 	m.mesh = ball
 	m.position = at
 	m.set_meta("layer", layer)
+	m.set_meta("made_of", made_of)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visible = stage >= TEST
 	add_child(m)
@@ -314,8 +321,9 @@ func _result() -> String:
 		missed.append("the study")
 	if not wet.any(func(m: Node3D) -> bool: return _at_edge(m.position)):
 		missed.append("the edge, where wet turns to dry")
-	if not _markers.any(func(m: Node3D) -> bool: return not water.reached(m.position)):   # high on a wet wall is no comparison
-		missed.append("a dry spot well away from the water, to compare with")
+	# A dry spot is only worth comparing with a wet one of the same material, and only when no water came near it.
+	if not _markers.any(func(m: Node3D) -> bool: return water.clear_of(m.position) and wet.any(func(w: Node3D) -> bool: return w.get_meta("made_of") == m.get_meta("made_of"))):
+		missed.append("a dry spot of the same material, well away from the water, to compare with")
 	return "%s of your markers found water, shown pink. Dry ones are white. %s" % [COUNT[wet.size()], "You found every place that matters." if missed.is_empty() else "You did not test: %s." % ", ".join(missed)]
 
 

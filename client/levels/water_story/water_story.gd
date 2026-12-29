@@ -233,6 +233,15 @@ func reached(at: Vector3) -> bool:
 	return _arrival_at(at) < DRY
 
 
+## True where the water never comes within half a metre of the floor under this point.
+func clear_of(at: Vector3) -> bool:
+	for far: float in [0.0, 0.25, 0.5]:
+		for i in 16:
+			if reached(at + Vector3(far, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)):
+				return false
+	return true
+
+
 ## True where a surface at this point has water in it at this point of the story: the same sum as soak.gdshader does for the
 ## damp line, so what a marker is told is what the picture shows.
 func wet_at(at: Vector3, layer: String, when: float) -> bool:
@@ -269,7 +278,7 @@ static func _grain(p: Vector2) -> float:
 ## Cabinet board takes up water, and so does the kickboard under it, which shares its black paint with the metal handles.
 static func soft(paint: String, at: Vector3) -> bool:
 	var fridge := at.x < 8.91 and at.z < 1.5
-	return paint in SOFT or (paint == "black_metal" and at.y < 0.11 and not fridge)
+	return paint in SOFT or (paint == "black_metal" and at.y < 0.101 and not fridge)
 
 
 ## How many triangles the water adds: meshes once each, as the house's own audit counts them.
@@ -465,6 +474,9 @@ func _valves() -> void:
 	st.append_from(drop, 0, Transform3D(Basis.IDENTITY, Vector3(9.95, 0.57, 0.255)))
 	drop.height = 0.07
 	st.append_from(drop, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(9.95, 0.62, 0.222)))
+	# The hot pipe ends level with its valve, further back in the wall.
+	drop.height = 0.08
+	st.append_from(drop, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(10.01, 0.68, 0.227)))
 	var metal := _material("hose.gdshader")
 	metal.set_shader_parameter("braid", 0.0)
 	add_child(_instance(st.commit(), metal))

@@ -6,7 +6,9 @@ extends SceneTree
 ## 2. Words: the screen carries the word Illustrative and no stage shows a figure (a digit) to the player.
 ## 3. House (needs the see-through house, client/levels/see_through_house; says SKIPPED without it): every water sheet
 ##    follows the cut, the water adds no more than 4,000 triangles and with the house and its heaviest trial cut stays
-##    inside 150,000 (docs/checks/ART-QUALITY-BAR.md), and it takes itself away without a trace.
+##    inside 150,000 (docs/BRIEF.md), and it takes itself away without a trace. Markers: what one is told is what the
+##    picture shows, kickboards count as cabinet and the fridge, handles and oven do not, and only a dry spot of the same
+##    material, well away from the water, counts as a comparison.
 ##    Triangles are counted once each. This is not a frame time and does not count the soak over cut faces a second time.
 ## 4. Taps: a point of the screen turned into a ray and back again is the same point, with the picture shifted.
 ## `--control` plants one defect for each of 1 to 4 and fails unless each is found.
@@ -46,7 +48,9 @@ func _run() -> void:
 		_expect("a missing label", _words(RWWaterViewer.STAGES, "Water"))
 		_expect("a tap read without the picture's shift", _taps(true))
 		if ResourceLoader.exists(HOUSE):
-			_expect("water left behind and too heavy", _house(true))
+			var found := _house(true)
+			_expect("water left behind and too heavy", found.filter(func(f: String) -> bool: return not f.begins_with("MARKERS")))
+			_expect("a dry spot beside the water taken as a comparison", found.filter(func(f: String) -> bool: return f.begins_with("MARKERS: a dry")))
 	for b: String in _bad:
 		printerr("FAIL ", b)
 	print("WATER STORY AUDIT: %s, %d findings%s" % ["FAIL" if _bad else "PASS", _bad.size(), _note])
@@ -106,6 +110,35 @@ func _taps(spoil: bool) -> Array:
 	return bad
 
 
+func _markers(house: Node3D, water: RWWaterStory, spoil: bool) -> Array:
+	var bad := []
+	for kick: Vector3 in [Vector3(11.0, 0.1, 0.77), Vector3(11.4, 0.1, 2.6), Vector3(9.6, 0.1, 2.4)]:   # back run, side run, island
+		if not RWWaterStory.soft("black_metal", kick):
+			bad.append("MARKERS: the kickboard at %s is not counted as cabinet" % kick)
+	for metal: Vector3 in [Vector3(8.6, 0.05, 0.9), Vector3(11.0, 0.7, 0.77), Vector3(11.4, 0.105, 2.0)]:   # fridge, handle, oven
+		if RWWaterStory.soft("black_metal", metal):
+			bad.append("MARKERS: the steel at %s is counted as cabinet" % metal)
+	# The same three wet places each time, then one dry marker: only the last is a fair comparison.
+	var edge := 3.2
+	while water.reached(Vector3(7.0, 0.008, edge)):
+		edge += 0.01
+	for dry: Array in [[Vector3(7.0, 0.008, edge + 0.05), "oak_floor", false], [Vector3(2.0, 0.008, 8.0), "carpet", false], [Vector3(7.0, 0.008, 9.5), "oak_floor", true]]:
+		var screen := RWWaterViewer.new()
+		screen.viewer = (load(RWWaterViewer.HOUSE_VIEWER) as GDScript).new()
+		screen.viewer.house = house
+		screen.water = water
+		for wet: Array in [[Vector3(8.7, 0.008, 2.4), "floor", "oak_floor"], [Vector3(7.5, 0.12, 0.25), "lining", "paint"], [Vector3(7.0, 0.008, edge - 0.12), "floor", "oak_floor"]]:
+			screen.mark(wet[0], wet[1], wet[2])
+			if not screen.found(screen._markers[-1]):
+				bad.append("MARKERS: the water at %s is not found" % wet[0])
+		screen.mark(dry[0], "floor", dry[1])
+		if screen._result().contains("every place that matters") != (dry[2] or spoil):
+			bad.append("MARKERS: a dry %s spot at %s is judged wrongly as a comparison" % [dry[1], dry[0]])
+		screen.viewer.free()
+		screen.free()
+	return bad
+
+
 func _house(spoil: bool) -> Array:
 	var bad := []
 	var house: Node3D = (load(HOUSE) as GDScript).new()
@@ -127,6 +160,7 @@ func _house(spoil: bool) -> Array:
 	# The water's edge, where the map has to be read as the picture reads it: dry beside the sliding door, wet in the study.
 	if water.wet_at(Vector3(11.75, 0.18, 5.9), "lining", 0.86) or not water.wet_at(Vector3(6.25, 0.09, 0.25), "lining", 0.86):
 		bad.append("HOUSE: a marker at the water's edge is told something other than the picture shows")
+	bad.append_array(_markers(house, water, spoil))
 	house.cut(Vector3.ZERO)
 	var own := water.triangles() * (100 if spoil else 1)
 	var all := own

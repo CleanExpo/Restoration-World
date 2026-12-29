@@ -145,7 +145,9 @@ static func build_sun() -> DirectionalLight3D:
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 45.0
+	sun.directional_shadow_split_1 = 0.3
+	sun.directional_shadow_max_distance = 34.0
+	sun.shadow_blur = 1.6
 	sun.light_bake_mode = Light3D.BAKE_DYNAMIC
 	return sun
 
@@ -167,7 +169,7 @@ static func build_lamps() -> Array[Node3D]:
 		l.spot_angle_attenuation = 0.6
 		l.spot_range = 5.0
 		l.spot_attenuation = 1.0
-		l.light_color = Color(1.0, 0.955, 0.89)
+		l.light_color = Color(1.0, 0.98, 0.95)
 		l.light_energy = 1.5
 		l.light_size = 0.05
 		l.shadow_enabled = true

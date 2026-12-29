@@ -20,9 +20,10 @@ const SIZES := {"brick": Vector2(1.92, 1.376), "pine": Vector2(2.4, 0.6), "walnu
 const W := Color(1, 1, 1)
 ## name: [texture set, tint, roughness x, metal +, normal depth, cut colour]
 const TABLE := {
-	"brick": ["brick", Color(0.84, 0.8, 0.78), 1.0, 0.0, 1.0, Color(0.55, 0.27, 0.19)],
+	"brick": ["brick", Color(0.84, 0.8, 0.78), 1.0, 0.0, 1.0, Color(0.46, 0.27, 0.21)],
+	"brick_sill": ["brick", Color(0.84, 0.8, 0.78), 1.0, 0.0, 1.0, Color(0.44, 0.26, 0.2)],
 	"brick_pale": ["brick", Color(1.12, 1.15, 1.1), 1.0, 0.0, 0.6, Color(0.6, 0.5, 0.4)],
-	"mortar": ["concrete", Color(1.1, 1.05, 0.97), 1.0, 0.0, 1.0, Color(0.7, 0.67, 0.6)],
+	"mortar": ["concrete", Color(1.1, 1.05, 0.97), 1.0, 0.0, 1.0, Color(0.55, 0.52, 0.46)],
 	"bedding": ["concrete", Color(0.42, 0.42, 0.43), 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.25)],
 	"sealant": ["paint", Color(0.42, 0.36, 0.32), 0.9, 0.0, 0.0, Color(0.3, 0.26, 0.24)],
 	"concrete": ["concrete", W, 1.0, 0.0, 1.0, Color(0.5, 0.5, 0.48)],
@@ -33,7 +34,7 @@ const TABLE := {
 	"walnut": ["walnut", Color(0.95, 0.92, 0.9), 0.65, 0.0, 0.6, Color(0.33, 0.21, 0.14)],
 	"walnut_cab": ["walnut", Color(1.15, 1.12, 1.08), 0.65, 0.0, 0.6, Color(0.36, 0.24, 0.16)],
 	"glasswool": ["glasswool", W, 1.0, 0.0, 1.0, Color(0.93, 0.78, 0.42)],
-	"wall_wrap": ["wall_wrap", W, 1.0, 0.0, 1.0, Color(0.3, 0.45, 0.62)],
+	"wall_wrap": ["wall_wrap", W, 1.0, 0.0, 0.3, Color(0.3, 0.45, 0.62)],
 	"sarking": ["sarking", W, 1.0, 0.0, 1.0, Color(0.6, 0.63, 0.66)],
 	"sarking_under": ["paint", Color(0.56, 0.6, 0.63), 0.75, 0.0, 1.5, Color(0.6, 0.63, 0.66)],
 	"black_plastic": ["paint", Color(0.05, 0.05, 0.055), 0.6, 0.0, 1.0, Color(0.02, 0.02, 0.02)],
@@ -70,7 +71,7 @@ const TABLE := {
 	"roof_plain": ["roof_far", W, 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
 	"asphalt": ["roof_tile", Color(0.8, 0.8, 0.82), 1.05, 0.0, 1.5, Color(0.15, 0.15, 0.15)],
 	"paver": ["paver", W, 1.0, 0.0, 1.0, Color(0.55, 0.52, 0.46)],
-	"lawn": ["lawn", W, 1.0, 0.0, 1.0, Color(0.27, 0.2, 0.13)],
+	"lawn": ["lawn", Color(0.84, 0.91, 0.78), 1.0, 0.0, 1.0, Color(0.27, 0.2, 0.13)],
 	"soil": ["mulch", Color(0.9, 0.78, 0.66), 1.0, 0.0, 1.0, Color(0.40, 0.31, 0.23)],
 	"sand": ["concrete", Color(1.15, 1.0, 0.75), 1.0, 0.0, 1.0, Color(0.76, 0.66, 0.47)],
 	"mulch": ["mulch", W, 1.0, 0.0, 1.0, Color(0.3, 0.2, 0.14)],
@@ -100,17 +101,17 @@ const TABLE := {
 	"fruit_orange": ["paint", Color(0.9, 0.42, 0.06), 0.6, 0.0, 0.3, Color(0.95, 0.6, 0.2)],
 }
 
-const LEAF_TINTS := {"leaves": Color(0.8, 0.84, 0.76), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82), "grass": Color(0.86, 0.92, 0.84), "leaves_in": Color(1.0, 1.04, 0.92)}
+const LEAF_TINTS := {"leaves": Color(0.8, 0.84, 0.76), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82), "grass": Color(0.76, 0.85, 0.7), "leaves_in": Color(1.0, 1.04, 0.92)}
 
 ## Small indoor things are lit from the nearest light probe, which can sit inside a wall. This much of their own colour
-## stands in for the room light they miss.
-const ROOM_FILL := {"fitting": 0.4, "leaves_in": 0.3}
+## stands in for the room light they miss, and for the light that filters through a tree from leaf to leaf.
+const ROOM_FILL := {"fitting": 0.2, "leaves_in": 0.3, "gum": 0.12, "leaves": 0.06}
 
 ## How the cut face of a material is drawn (house_cap.gdshader); the rest are flat.
-const CAPS := {"brick": 1, "soil": 2, "concrete": 3, "pine": 3, "glasswool": 3, "walnut": 3}
+const CAPS := {"brick": 1, "soil": 2, "concrete": 3, "mortar": 3, "brick_sill": 3, "stone": 3, "sand": 3, "polystyrene": 4, "glasswool": 5, "pine": 6, "walnut": 6}
 ## Things buried in another solid are lifted off the cut plane so they show, in metres.
 const LIFTS := {"steel_bar": 0.004, "pipe_hot": 0.006, "pipe_cold": 0.006, "pvc": 0.005, "cable": 0.006, "cable_box": 0.004,
-	"galvanised": 0.004, "black_plastic": 0.004, "dark_gap": 0.002, "vapour_film": 0.002, "waterproofing": 0.002, "wall_wrap": 0.002}
+	"galvanised": 0.004, "black_plastic": 0.004, "dark_gap": 0.002, "brick_sill": 0.002, "paver": 0.003, "vapour_film": 0.002, "waterproofing": 0.002, "wall_wrap": 0.002}
 
 static var _cache := {}
 

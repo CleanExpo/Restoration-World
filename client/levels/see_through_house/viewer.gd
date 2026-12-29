@@ -94,16 +94,16 @@ const JOBS := {
 ## name: [camera, target, field of view, exposure, layers to hide, cut (normal, distance) or null]
 const VIEWS := {
 	"Street": [Vector3(14.6, 1.5, 21.6), Vector3(5.9, 1.45, 7.0), 40.0, 1.0, [], null],
-	"Living room": [Vector3(11.35, 1.55, 3.75), Vector3(6.6, 1.0, 9.4), 68.0, 1.4, [], null],
-	"Kitchen": [Vector3(6.0, 1.55, 6.6), Vector3(11.0, 0.95, 1.6), 62.0, 1.4, [], null],
+	"Living room": [Vector3(11.35, 1.55, 3.75), Vector3(6.6, 1.0, 9.4), 68.0, 1.7, [], null],
+	"Kitchen": [Vector3(6.0, 1.55, 6.6), Vector3(11.0, 0.95, 1.6), 62.0, 1.7, [], null],
 	"Laundry": [Vector3(0.75, 1.6, 3.4), Vector3(3.05, 0.72, 4.35), 70.0, 1.4, [], null],
 	"Shower": [Vector3(3.55, 1.6, 4.85), Vector3(0.9, 0.95, 5.95), 72.0, 1.4, [], null],
-	"Bedroom ceiling": [Vector3(3.5, 1.2, 9.4), Vector3(1.5, 2.1, 7.4), 72.0, 1.4, [], null],
+	"Bedroom ceiling": [Vector3(3.5, 1.2, 9.4), Vector3(1.5, 2.1, 7.4), 72.0, 2.0, [], null],
 	"Roof space": [Vector3(9.6, 5.6, 13.4), Vector3(4.6, 2.7, 6.4), 46.0, 1.0, ["tiles", "sarking"], null],
 	"Roof off": [Vector3(14.2, 11.0, 18.6), Vector3(6.2, 0.2, 4.9), 40.0, 1.0, ["tiles", "sarking", "trusses", "eaves", "ceiling_batts", "ceiling", "services"], null],
 	"Pulled apart": [Vector3(12.5, 8.2, 29.0), Vector3(6.0, 2.9, 5.0), 42.0, 1.0, [], null, 1.0],
-	"Cut through": [Vector3(8.3, 2.3, 16.2), Vector3(6.1, 1.35, 5.0), 47.0, 1.0, [], [Vector3(0, 0, 1), 5.3]],
-	"Inside the wall": [Vector3(0.9, 1.5, 11.8), Vector3(0.12, 1.0, 8.0), 44.0, 1.0, [], [Vector3(0, 0, 1), 9.4]],
+	"Cut through": [Vector3(8.3, 2.3, 15.6), Vector3(6.1, 2.05, 5.0), 47.0, 1.0, [], [Vector3(0, 0, 1), 5.3]],
+	"Inside the wall": [Vector3(0.9, 1.5, 11.8), Vector3(0.12, 1.0, 8.0), 44.0, 1.0, [], [Vector3(0, 0, 1), 9.3]],
 }
 
 var house: RWSeeThroughHouse

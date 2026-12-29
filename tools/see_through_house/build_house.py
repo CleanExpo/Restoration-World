@@ -261,13 +261,13 @@ def walls():
                     s0, s1 = a + i * w + .005, a + (i + 1) * w - .005
                     pt = lambda s, d, q: (*loc(side, s, d), q)
                     A = [pt(s, d, q) for s in (s0, s1) for d, q in ((-.018, z - .105), (.10, z - .083), (.10, z - .010), (-.018, z - .034))]
-                    u = RND.randrange(8) * .24
+                    u = RND.randrange(8) * .24 + .12
                     uv = [(u + .02, .02), (u + .22, .02), (u + .22, .066), (u + .02, .066)]
-                    fs = [(0, 1, 2, 3), (7, 6, 5, 4), (3, 2, 6, 7), (0, 3, 7, 4), (1, 0, 4, 5)]
+                    fs = [(0, 1, 2, 3), (7, 6, 5, 4), (3, 2, 6, 7), (0, 3, 7, 4), (1, 0, 4, 5), (2, 1, 5, 6)]
                     for f in fs:
                         q = [A[i_] for i_ in f]
-                        q = q if side in "SE" else q[::-1]
-                        poly("brick-" + side, "brick", q, uvs=uv)
+                        q = q if side in "NW" else q[::-1]
+                        poly("brick-" + side, "brick_sill", q, uvs=uv)
                 sbox(box, "brick-" + side, "mortar", side, a, b, -.010, .10, z - .1, z - .036)
                 # Sill flashing: under the sill bricks, back across the cavity, up the frame behind the wrap. It runs 150 mm
                 # past the opening each side, in the cavity (HP 5.7.4).

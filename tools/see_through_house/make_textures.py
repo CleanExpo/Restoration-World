@@ -144,10 +144,10 @@ def planks():
     y, x = np.mgrid[0:h, 0:w]
     r = per_cell(ids, 31, 3)
     sh = (r[..., 1] * w).astype(int)
-    grain = noise(h, w, 1.5, 32, (1.0, 0.045))[(y + (r[..., 2] * h).astype(int)) % h, (x + sh) % w]
-    cath = noise(h, w, 2.8, 33, (1.0, 0.16))[(y + (r[..., 0] * h).astype(int)) % h, (x + sh) % w]
+    grain = noise(h, w, 1.5, 32, (1.0, 0.014))[(y + (r[..., 2] * h).astype(int)) % h, (x + sh) % w]
+    cath = noise(h, w, 2.8, 33, (1.0, 0.045))[(y + (r[..., 0] * h).astype(int)) % h, (x + sh) % w]
     lines = 0.5 + 0.5 * np.sin(cath * 9.0)
-    col = mix(srgb(181, 149, 113), srgb(154, 121, 88), r[..., 0] * 0.75)
+    col = mix(srgb(181, 149, 113), srgb(154, 121, 88), r[..., 0])
     col = mix(col, srgb(122, 90, 62), lines ** 4 * 0.22) * (1 + 0.05 * grain)[..., None]
     gap = np.clip(d / 0.0012, 0, 1)
     col = mix(srgb(70, 50, 36), col, 0.25 + 0.75 * gap)
@@ -225,7 +225,7 @@ def plain():
     # Mown couch lawn seen from standing height.
     bl = noise(n, n, 0.6, 86, (0.25, 1.0)) + 0.7 * noise(n, n, 0.6, 87, (1.0, 0.4))
     col = mix(srgb(66, 82, 34), srgb(134, 146, 74), 0.45 + 0.2 * bl)
-    col = mix(col, srgb(168, 156, 102), np.clip(0.22 * f(2.4, 88) + 0.05 * bl, 0, 0.5))
+    col = mix(col, srgb(168, 156, 102), np.clip(0.10 * f(2.4, 88) + 0.04 * bl, 0, 0.3))
     save("lawn", (1.6, 1.6), col, 0.004 * bl, 0.95, ao=np.clip(0.75 + 0.18 * bl, 0.3, 1))
     # Woven upholstery and bed linen.
     y, x = np.mgrid[0:n, 0:n]
@@ -328,10 +328,14 @@ def treeline():
     x = np.arange(w)
     # Crowns: overlapping domes of different heights, then ragged leaf edges from noise at three sizes.
     top = np.zeros(w)
-    for _ in range(120):
-        c, hw, t = r.uniform(0, w), r.uniform(22, 70), r.uniform(.30, .88)
-        dx = np.abs((x - c + w / 2) % w - w / 2) / hw
-        top = np.maximum(top, t * np.sqrt(np.clip(1 - dx ** 2, 0, 1)))
+    # Broad, uneven crowns: each tree is a handful of rounded clumps, wider than it is tall.
+    for _ in range(34):
+        c0, hw0, t0 = r.uniform(0, w), r.uniform(70, 150), r.uniform(.34, .72)
+        for _ in range(7):
+            c, hw = c0 + r.uniform(-.75, .75) * hw0, hw0 * r.uniform(.3, .55)
+            t = t0 * (1 - .35 * (abs(c - c0) / hw0) ** 2) * r.uniform(.84, 1.06)
+            dx = np.abs((x - c + w / 2) % w - w / 2) / hw
+            top = np.maximum(top, t * np.clip(1 - dx ** 2, 0, 1) ** .35)
     up = 1 - np.arange(h)[:, None] / h
     rag = .045 * noise(h, w, 1.6, 94, (8, 1)) + .03 * noise(h, w, .7, 95, (8, 1))
     a = np.clip((np.maximum(top, .26)[None] - up + rag) * 26, 0, 1)
@@ -389,7 +393,7 @@ def roof_far():
     size = (1.2, 1.28)
     ids, d, u, v = cells(h, w, size, .3, .32, .5, .004)
     t = per_cell(ids, 96)
-    base = srgb(140, 104, 88) * (.82 + .36 * t) * (1 + .05 * noise(h, w, 1.2, 97)[..., None])
+    base = srgb(122, 104, 95) * (.82 + .36 * t) * (1 + .05 * noise(h, w, 1.2, 97)[..., None])
     y = (np.arange(h)[:, None] / h * size[1]) % .32 / .32 * np.ones((1, w))
     lip = np.clip(1 - np.minimum(y, 1 - y) * .32 / .022, 0, 1)
     col = base * (1 - .72 * lip[..., None])

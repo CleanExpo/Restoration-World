@@ -353,8 +353,8 @@
     1.6,
     1.6
    ],
-   "bytes": 530357,
-   "sha256": "fbe0efbc40fbfe4c92822f64b8d8271d3a1aa1815db315bf27f6f459274d922c"
+   "bytes": 528666,
+   "sha256": "353e99ad5b4ff92f628135e12b18b38f0bc5f7dce22bea0dfc41bbab01b0865a"
   },
   "lawn_nor.jpg": {
    "px": [
@@ -434,8 +434,8 @@
     3.6,
     1.44
    ],
-   "bytes": 467988,
-   "sha256": "270c2f4df7f38e0b17a14a4737bfadd98cf3bde7f3b5f7d6aaf1d4433ddafaf6"
+   "bytes": 383441,
+   "sha256": "3f823342fbef8294c6e944eab1b9b839e9d44433a5126448fdac44735eadf499"
   },
   "oak_floor_nor.jpg": {
    "px": [
@@ -446,8 +446,8 @@
     3.6,
     1.44
    ],
-   "bytes": 150764,
-   "sha256": "fbf4c878737a0096d902513b36a4a08bdeda70aff78fd372b868fb64239aeb31"
+   "bytes": 127123,
+   "sha256": "95df7049f1118d7641817d77f32fafe4330610f7b4db97e570dc58bba262400e"
   },
   "oak_floor_orm.jpg": {
    "px": [
@@ -458,8 +458,8 @@
     3.6,
     1.44
    ],
-   "bytes": 487064,
-   "sha256": "ed49037c83ab817e9d1888fad97b7383e16a193c5d6c7a6e5d19afc88ae3663e"
+   "bytes": 402895,
+   "sha256": "b6b3bfc9755e9a3af531c86baf36c34c2e8a67b2b254445d9c58a42efe94c12f"
   },
   "paint_diff.jpg": {
    "px": [
@@ -578,8 +578,8 @@
     1.2,
     1.28
    ],
-   "bytes": 287435,
-   "sha256": "492c02744614304ffd58ccec2333bd9db6456d8a04147a05f77d5c1acd45b585"
+   "bytes": 262211,
+   "sha256": "36a294f5d320e3cb91ba3771f4e94323c95117789ab7d056e31703437eacf95c"
   },
   "roof_far_nor.jpg": {
    "px": [
@@ -719,8 +719,8 @@
     256
    ],
    "size_m": null,
-   "bytes": 1066957,
-   "sha256": "ab4b1f0f30ec8103ab745f9e7ffa5a0933b98e47b0391d0cc4676b0c04e874bc"
+   "bytes": 1062797,
+   "sha256": "5244e2bf4e87a1ca62abeb6dad1082e3262defd05e49144b0626f5a5e8c43262"
   },
   "vinyl_diff.jpg": {
    "px": [

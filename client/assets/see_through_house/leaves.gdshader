@@ -28,5 +28,5 @@ void fragment() {
 	SPECULAR = 0.25;
 	vec3 up = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	NORMAL = normalize(mix(NORMAL, up, 0.65));
-	BACKLIGHT = vec3(0.18, 0.22, 0.08);
+	BACKLIGHT = vec3(0.3, 0.34, 0.15);
 }

@@ -11,8 +11,8 @@ def rod(name, mat, a, b, r, n=16):
     tube(name, mat, [a, b], r, n=n)
 
 
-def cabinet(n, x0, x1, y0, y1, z0, z1, face, doors, mat="cabinet_paint", kick=True, drawers=False, handle="black_metal"):
-    """A carcass with door fronts on one face ('x','X','y','Y'), 2 mm gaps and slim handles."""
+def cabinet(n, x0, x1, y0, y1, z0, z1, face, doors, mat="cabinet_paint", kick=True, drawers=False, handle="black_metal", top=True):
+    """A hollow carcass (top=False under a sink) with door fronts on one face ('x','X','y','Y'), 2 mm gaps and slim handles."""
     k = .10 if kick else 0
     t = .018
     c = [x0, x1, y0, y1]
@@ -20,7 +20,20 @@ def cabinet(n, x0, x1, y0, y1, z0, z1, face, doors, mat="cabinet_paint", kick=Tr
     s = -1 if face in "xy" else 1
     q = list(c)
     q[i] -= s * t
-    box(n, mat, *q, z0 + k, z1)
+    p, lo, hi = .016, z0 + k, z1
+    box(n, mat, *q, lo, lo + p)
+    if top:
+        box(n, mat, *q, hi - p, hi)
+        hi -= p
+    lo += p
+    if i > 1:   # sides, then the back
+        box(n, mat, q[0], q[0] + p, q[2], q[3], lo, hi)
+        box(n, mat, q[1] - p, q[1], q[2], q[3], lo, hi)
+        box(n, mat, q[0] + p, q[1] - p, *((q[3] - p, q[3]) if i == 2 else (q[2], q[2] + p)), lo, hi)
+    else:
+        box(n, mat, q[0], q[1], q[2], q[2] + p, lo, hi)
+        box(n, mat, q[0], q[1], q[3] - p, q[3], lo, hi)
+        box(n, mat, *((q[1] - p, q[1]) if i == 0 else (q[0], q[0] + p)), q[2] + p, q[3] - p, lo, hi)
     if kick:
         q2 = list(c)
         q2[i] -= s * .06
@@ -76,7 +89,7 @@ def top_with_hole(n, mat, x0, x1, y0, y1, z0, z1, h):
 def kitchen(H):
     n, X, Y = "fitout-kitchen", H.W - H.IN, H.D - H.IN
     cabinet(n, 8.95, 9.55, Y - .58, Y, 0, .87, "y", 1, drawers=True)
-    cabinet(n, 9.55, 10.45, Y - .58, Y, 0, .87, "y", 2)
+    cabinet(n, 9.55, 10.45, Y - .58, Y, 0, .87, "y", 2, top=False)
     cabinet(n, 10.45, 11.05, Y - .58, Y, 0, .87, "y", 1)
     cabinet(n, 11.05, X, Y - .58, Y, 0, .87, "y", 1)
     top_with_hole(n, "stone", 8.94, X, Y - .60, Y, .87, .90, (9.68, 10.32, Y - .50, Y - .12))
@@ -144,7 +157,7 @@ def ball(n, mat, c, r, seg=10, rings=6, squash=1.0):
 def wet_rooms(H):
     n = "fitout-bath"
     y = 5.46 - .008
-    cabinet(n, 1.35, 2.55, y - .46, y, .28, .84, "y", 2, mat="walnut_cab", kick=False)
+    cabinet(n, 1.35, 2.55, y - .46, y, .28, .84, "y", 2, mat="walnut_cab", kick=False, top=False)
     top_with_hole(n, "stone", 1.34, 2.56, y - .47, y, .84, .86, (1.70, 2.20, y - .40, y - .10))
     basin(n, "ceramic", 1.70, 2.20, y - .40, y - .10, .87, .13)
     tap(n, 1.95, y - .055, .86, 0, -1, h=.22, reach=.13)
@@ -170,7 +183,7 @@ def wet_rooms(H):
     rbox("furniture-linen", "towel", 3.0, 3.45, y + .045, y + .075, .72, 1.312, r=.012, seg=2)
 
     n, y = "fitout-laundry", 5.57
-    cabinet(n, 1.75, 2.58, y, y + .56, 0, .87, "Y", 2)
+    cabinet(n, 1.75, 2.58, y, y + .56, 0, .87, "Y", 2, top=False)
     top_with_hole(n, "stone", 1.74, 3.32, y, y + .60, .87, .90, (1.92, 2.40, y + .10, y + .48))
     basin(n, "brushed_steel", 1.92, 2.40, y + .10, y + .48, .89, .24)
     tap(n, 2.16, y + .05, .90, 0, 1, h=.26, reach=.16)
@@ -394,7 +407,7 @@ def tree(x, y, h, spread, cards):
         tube("plants-trees", "bark", [(x + lean, y + .05, z + fork - .1), m, e], .013 * h, n=5)
         for _ in range(cards // limbs):
             a, k, q = RND.random() * 6.28, math.acos(2 * RND.random() - 1), RND.random() ** .33
-            leafcard("plants-trees", (e[0] + spread * .50 * q * math.sin(k) * math.cos(a), e[1] + spread * .50 * q * math.sin(k) * math.sin(a), e[2] - .2 + spread * .34 * q * math.cos(k)), .24 * h * RND.uniform(.75, 1.1), "gum")
+            leafcard("plants-trees", (e[0] + spread * .50 * q * math.sin(k) * math.cos(a), e[1] + spread * .50 * q * math.sin(k) * math.sin(a), e[2] - .2 + spread * .34 * q * math.cos(k)), .18 * h * RND.uniform(.65, 1.2), "gum")
 
 
 def site(H):
@@ -464,6 +477,14 @@ def site(H):
         for wy in (1.5, 5.5):
             box("neighbours-all", "glass_dark", nx - .012, nx, ny + wy, ny + wy + 1.8, .8, 2.0)
             box("neighbours-all", "glass_dark", nx + 13, nx + 13.012, ny + wy, ny + wy + 1.8, .8, 2.0)
+        for wx in (1.2, 5.2, 9.2):   # window frames and a sill
+            for fx0, fx1, fz0, fz1 in ((wx - .05, wx + 2.15, 1.95, 2.0), (wx - .08, wx + 2.18, .62, .70), (wx - .05, wx, .7, 1.95), (wx + 2.1, wx + 2.15, .7, 1.95), (wx + 1.03, wx + 1.07, .7, 1.95)):
+                box("neighbours-all", "white_paint", nx + fx0, nx + fx1, ny - .035, ny, fz0, fz1)
+    # Their side and back fences and driveways.
+    for a in ((-19.6, -19.55, 1.0, 45), (32.2, 32.25, 1.0, 45), (-19.6, -3.0, 19.0, 19.05), (15.0, 32.2, 19.0, 19.05), (-19.6, 32.2, 40.0, 40.05), (0.5, .55, 19.0, 40), (18.2, 18.25, 19.0, 40)):
+        box("neighbours-fences", "fence_paint", *a, G - .02, G + 1.8)
+    for x in (-5.6, 28.6):
+        box("neighbours-fences", "concrete", x - 1.5, x + 1.5, y0, 1.0, G - .05, G + .012)
     for x in (.55, 1.35, 2.2, 3.05):
         shrub((x, -.52, G), .40, .55 + .15 * RND.random(), 46)
     for x in (6.0, 6.75, 7.6, 8.5, 9.35, 10.2, 11.1):
@@ -473,11 +494,11 @@ def site(H):
     for i in range(8):
         shrub((-1.8 + i * 2.2, y1 - .7, G), .65, 1.4 + .6 * RND.random(), 44)
     for t in ((-1.4, -4.6, 5.4, 2.4), (11.6, 15.6, 6.4, 3.0), (1.0, 16.4, 5.4, 2.6)):
-        tree(*t, 330)
+        tree(*t, 480)
     for t in ((-9, -9.0, 7.5, 3.4), (19.8, -8.9, 6.8, 3.0), (-24, 14, 10, 4.6), (33, 15, 10, 4.6), (12, 41, 12, 5.4), (-8, 44, 11, 5.2)):
-        tree(*t, 210)
+        tree(*t, 300)
     # Loose tufts over the front lawn and the nature strip, thickest near the street where a person stands.
-    left = 4500
+    left = 3600
     while left:
         gx, gy = RND.uniform(x0, 14.8), -.95 - 9.2 * RND.random() ** .8
         if path[0] - .05 < gx < path[1] + .05 and gy > y0 or gx > 12.35 and gy > y0 or gy > -1.1 or -10.2 > gy:

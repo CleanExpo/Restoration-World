@@ -5,7 +5,7 @@
  "triangles_per_layer": {
   "battens": 960,
   "batts": 5940,
-  "brick": 2174,
+  "brick": 2436,
   "ceilbatts": 7568,
   "ceiling": 108,
   "cornice": 408,
@@ -14,11 +14,11 @@
   "electrical": 2580,
   "fans": 448,
   "fence": 2616,
-  "fitout": 6884,
+  "fitout": 7472,
   "flashing": 720,
   "floor": 192,
   "frame": 5964,
-  "furniture": 13676,
+  "furniture": 13868,
   "furring": 816,
   "glass": 192,
   "greenery": 124,
@@ -27,9 +27,9 @@
   "lights": 3708,
   "lining": 1104,
   "membrane": 60,
-  "neighbours": 740,
+  "neighbours": 1748,
   "paving": 84,
-  "plants": 17864,
+  "plants": 18044,
   "plumbing": 2600,
   "pods": 960,
   "sarking": 12,
@@ -45,7 +45,7 @@
   "windows": 4368,
   "wrap": 792
  },
- "triangles": 143410,
+ "triangles": 145640,
  "files": {
   "house_core.glb": {
    "bytes": 5130224,
@@ -53,14 +53,14 @@
    "parts": 79
   },
   "house_shell.glb": {
-   "bytes": 1749436,
-   "sha256": "1aa4aa655399eccf8c0bf702f6a2062d66289dc8dac586cecdea5bb1c00bdcf0",
+   "bytes": 1823424,
+   "sha256": "13d3a0eeb749cac0dec0b36288c45d04c39cc3d214904a317ae8cb845a17650f",
    "parts": 125
   },
   "site.glb": {
-   "bytes": 1475352,
-   "sha256": "41b751c0492e54a1f5b6be71b8184fcae7f92000509dca8f4a3270ee05cb057c",
-   "parts": 19
+   "bytes": 1560632,
+   "sha256": "10a6b936a82414816727e8ccbdcee152aeb322b7d09c887ff05ff7558245859d",
+   "parts": 20
   }
  }
 }

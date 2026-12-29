@@ -1,0 +1,134 @@
+class_name RWSeeThroughHouse
+extends Node3D
+## The see-through house: a slab-on-ground brick veneer project home (house type T1) with every construction layer as
+## its own part. The game can hide a layer, pull the layers apart, or cut the whole house on a plane.
+## Drawing only: nothing here is a reading or a result, and the parts carry no job state. Sizes and their sources:
+## docs/see-through-house/CONSTRUCTION.md.
+## Axes: x along the street, +z towards the street, y up; the front left corner of the brickwork is (0, 0, 10) and y 0 is
+## the top of the slab.
+
+const DIR := "res://assets/see_through_house/"
+const FILES := ["house_core.glb", "house_shell.glb", "site.glb"]
+const SIZE := Vector3(12, 4.6, 10)
+
+## The layers a player can lift, outside to inside: id, name, the parts it holds (the first word of the part's name),
+## how far it moves when pulled apart: up (y metres) and out (metres away from the wall it is on).
+const LAYERS := [
+	["tiles", "Roof tiles", ["tiles"], 4.6, 0.0],
+	["sarking", "Tile battens and foil sarking", ["battens", "sarking"], 3.7, 0.0],
+	["trusses", "Roof trusses", ["trusses"], 2.6, 0.0],
+	["eaves", "Eaves, fascia and gutter", ["eaves"], 3.2, 0.0],
+	["ceiling_batts", "Ceiling insulation", ["ceilbatts"], 1.7, 0.0],
+	["ceiling", "Ceiling board, channels and cornice", ["ceiling", "furring", "cornice", "lights", "fans"], 0.9, 0.0],
+	["brick", "Brick skin", ["brick"], 0.0, 2.6],
+	["windows", "Windows and outside doors", ["windows", "glass", "doors"], 0.0, 3.4],
+	["ties", "Cavity: brick ties and flashing", ["ties", "flashing"], 0.0, 1.9],
+	["wrap", "Wall wrap", ["wrap"], 0.0, 1.4],
+	["wall_batts", "Wall insulation", ["batts"], 0.0, 0.8],
+	["frame", "Timber wall frame", ["frame"], 0.0, 0.0],
+	["services", "Pipes and wiring", ["plumbing", "electrical"], 0.0, 0.0],
+	["lining", "Plasterboard, tiles and trim", ["lining", "walltile", "waterproofing", "joinery"], 0.0, 0.0],
+	["fitout", "Kitchen, bathroom, laundry and furniture", ["fitout", "furniture"], 0.0, 0.0],
+	["floor", "Floor coverings", ["floor"], 0.0, 0.0],
+	["slab", "Concrete slab", ["slab", "pods", "steel", "membrane"], 0.0, 0.0],
+	["ground", "Garden and ground", ["ground", "soil", "paving", "fence", "plants", "street", "neighbours"], 0.0, 0.0],
+]
+const OUT := {"S": Vector3(0, 0, 1), "N": Vector3(0, 0, -1), "W": Vector3(-1, 0, 0), "E": Vector3(1, 0, 0)}
+
+## The parts whose bounced light is baked (tools/see_through_house/bake_light.py): what you see when the house is whole.
+## Hidden layers take their light from the bake's probes, because in the finished house no light reaches them.
+const BAKED := ["brick", "eaves", "windows", "doors", "lining", "walltile", "joinery", "cornice", "ceiling", "floor", "fitout",
+	"furniture", "ground", "paving", "neighbours", "street"]
+const LIGHT_DATA := "res://assets/see_through_house/light/house_light.lmbake"
+
+## layer id: Array of MeshInstance3D.
+var parts := {}
+var _apart := 0.0
+
+
+func _init() -> void:
+	name = "SeeThroughHouse"
+	var by_word := {}
+	for l: Array in LAYERS:
+		parts[l[0]] = []
+		for w: String in l[2]:
+			by_word[w] = l
+	for f: String in FILES:
+		var scene: Node3D = (load(DIR + f) as PackedScene).instantiate()
+		for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+			var bits := String(mi.name).split("-")
+			if not by_word.has(bits[0]):
+				push_error("see-through house: part %s belongs to no layer" % mi.name)
+				continue
+			var l: Array = by_word[bits[0]]
+			mi.owner = null
+			mi.get_parent().remove_child(mi)
+			add_child(mi)
+			mi.position.z += SIZE.z
+			mi.set_meta("layer", l[0])
+			mi.set_meta("home", mi.position)
+			var side: Vector3 = OUT.get(bits[1].substr(0, 1), Vector3.ZERO) if bits.size() > 1 and bits[1].length() == 1 else Vector3.ZERO
+			mi.set_meta("move", side * float(l[4]) + Vector3.UP * float(l[3]))
+			for s in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(s, RWHouseMaterials.material(mi.mesh.surface_get_name(s) if mi.mesh.surface_get_name(s) != "" else mi.mesh.surface_get_material(s).resource_name))
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DISABLED
+			if bits[0] == "glass":
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parts[l[0]].append(mi)
+		scene.free()
+	if ResourceLoader.exists(LIGHT_DATA):
+		var lm := LightmapGI.new()
+		lm.name = "LightmapGI"
+		lm.light_data = load(LIGHT_DATA)
+		add_child(lm)
+
+
+## The afternoon sun: about 45 degrees up, off the street corner, warm against the blue sky.
+static func build_sun() -> DirectionalLight3D:
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-42, 38, 0)
+	sun.light_color = Color(1.0, 0.94, 0.85)
+	sun.light_energy = 3.2
+	sun.light_angular_distance = 0.5
+	sun.shadow_enabled = true
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.0
+	sun.directional_shadow_max_distance = 45.0
+	sun.light_bake_mode = Light3D.BAKE_DYNAMIC
+	return sun
+
+
+static func build_environment() -> WorldEnvironment:
+	var we := WorldEnvironment.new()
+	we.name = "Environment"
+	we.environment = load(DIR + "house_env.tres")
+	return we
+
+
+func show_layer(id: String, on: bool) -> void:
+	for mi: MeshInstance3D in parts[id]:
+		mi.visible = on
+
+
+func layer_shown(id: String) -> bool:
+	return not parts[id].is_empty() and (parts[id][0] as MeshInstance3D).visible
+
+
+## Shows only these layers.
+func only(ids: Array) -> void:
+	for id: String in parts:
+		show_layer(id, id in ids)
+
+
+## 0 = built, 1 = fully pulled apart.
+func pull_apart(t: float) -> void:
+	_apart = clampf(t, 0.0, 1.0)
+	for id: String in parts:
+		for mi: MeshInstance3D in parts[id]:
+			mi.position = (mi.get_meta("home") as Vector3) + (mi.get_meta("move") as Vector3) * _apart
+
+
+## Cuts the house on a plane: nothing further than `distance` along `normal` is drawn. A zero normal stops cutting.
+func cut(normal: Vector3, distance: float = 0.0) -> void:
+	RWHouseMaterials.cut(normal.normalized() if normal != Vector3.ZERO else normal, distance)

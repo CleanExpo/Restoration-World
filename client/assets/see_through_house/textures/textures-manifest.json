@@ -1,0 +1,735 @@
+{
+ "source": "tools/see_through_house/make_textures.py",
+ "licence": "made here, project-owned",
+ "files": {
+  "board_paper_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 325088,
+   "sha256": "e7b6860f5e2e1117040472e6759c91acff044ca2d617b9668fa93fd58501a3b9"
+  },
+  "board_paper_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 155648,
+   "sha256": "5b87ae88372f04330308d5120564c0b1d1ee4b5b6618e83e58683189d774c7de"
+  },
+  "board_paper_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 454443,
+   "sha256": "adcb31eb368439c2b7b94a7d87ed7cb2f3f288174b73e2b003328e3f08703cde"
+  },
+  "brick_diff.jpg": {
+   "px": [
+    2048,
+    1468
+   ],
+   "size_m": [
+    1.92,
+    1.376
+   ],
+   "bytes": 1260011,
+   "sha256": "aab4779d2eaaf74eb24538f90966bac3957867dfabb8acdf02ffd767e9212827"
+  },
+  "brick_nor.jpg": {
+   "px": [
+    2048,
+    1468
+   ],
+   "size_m": [
+    1.92,
+    1.376
+   ],
+   "bytes": 3284950,
+   "sha256": "ca62c741a01668c797188e994f0213ac5868a8529237eddd0205751853367cfa"
+  },
+  "brick_orm.jpg": {
+   "px": [
+    2048,
+    1468
+   ],
+   "size_m": [
+    1.92,
+    1.376
+   ],
+   "bytes": 680169,
+   "sha256": "4de6e085f258f8cb7516d65c02cb1ffbcb0758df4c6ec232f6b68d303ddc00d9"
+  },
+  "carpet_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.4,
+    0.4
+   ],
+   "bytes": 231134,
+   "sha256": "f33a882158a3246959110e4e7a6d386c1c33fcbcc3b2b2b367246e0f4787d32a"
+  },
+  "carpet_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.4,
+    0.4
+   ],
+   "bytes": 801900,
+   "sha256": "dbf9223ae25c6e5ee7928d2cfb8820d3f3d4464c1095c7316d772539419e6d8e"
+  },
+  "carpet_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.4,
+    0.4
+   ],
+   "bytes": 424922,
+   "sha256": "a3b671ad89b60993afba8de3af7bf979e9f01918e2c913cd7d4c88a698fa968f"
+  },
+  "concrete_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "bytes": 254047,
+   "sha256": "f06c21d63ba79379dfeffc981e3a726458007d4b780e2490be6899252f38f2e9"
+  },
+  "concrete_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "bytes": 594516,
+   "sha256": "d80a359e2725e8d4bb3f651e625024c8f812ce77caefac370a216f0e2feabb81"
+  },
+  "concrete_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    2.0,
+    2.0
+   ],
+   "bytes": 388652,
+   "sha256": "288f475a479bc774786355734c273a71e9176b63a6e57ccb119f6b3571250d83"
+  },
+  "fabric_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.35,
+    0.35
+   ],
+   "bytes": 320416,
+   "sha256": "806340da41c856cd4a5663fe3526d5db34dd7a76b15362203eb1cb6ae77b696d"
+  },
+  "fabric_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.35,
+    0.35
+   ],
+   "bytes": 651829,
+   "sha256": "2c5c76414034bbd07d3b290caaa0b9e1c526eb67211c93b2b847bcd2232ec336"
+  },
+  "fabric_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.35,
+    0.35
+   ],
+   "bytes": 409206,
+   "sha256": "d2d99acf24564e5e34fb9e8f94c5be7205da51cbe3343e3f623378293a328c12"
+  },
+  "floor_tile_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 187032,
+   "sha256": "6d8378f39faf343b47e1df866ebfa695bde7b6fe3a30e16b6c3f178eb4829273"
+  },
+  "floor_tile_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 74570,
+   "sha256": "d50ad6b6c4080b540386d1842266a9f5ccb8b0fed202e266690ddf495f0b58d0"
+  },
+  "floor_tile_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 183033,
+   "sha256": "369feeed5a476b91eca3db4febcb69c35c326c0fa6499ecb7022835409586426"
+  },
+  "glasswool_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 388931,
+   "sha256": "eb324eabcf17ba1b38ba4e48f98ce45e695dc486b8a0501411d00a6462e0b213"
+  },
+  "glasswool_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 1911368,
+   "sha256": "286ba930caa4445b6fc569806bcd1eb443700a14436ddb25d72d5cf98cc9d800"
+  },
+  "glasswool_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 410391,
+   "sha256": "c313c6ea53e42e4cc8bb22261216065ca96930c1e7e0f407edbc7ed71e04738e"
+  },
+  "lawn_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "bytes": 530357,
+   "sha256": "fbe0efbc40fbfe4c92822f64b8d8271d3a1aa1815db315bf27f6f459274d922c"
+  },
+  "lawn_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "bytes": 1890869,
+   "sha256": "24e2e4055474904d9c2a30093082d190bdfa27b079f952e4ea1f47359b9e1c0c"
+  },
+  "lawn_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.6,
+    1.6
+   ],
+   "bytes": 1134286,
+   "sha256": "46e71c0f9f64c3b78d94e2889af041de542058bf4759ed1b390c5036c84d1886"
+  },
+  "leaves_diff.png": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": null,
+   "bytes": 570871,
+   "sha256": "30cd2b9829cacc6ff4d7242596cd53fe9bf4c54255decdc73c503c6a04bf2311"
+  },
+  "mulch_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 618283,
+   "sha256": "32e0d5737f43a86dba48bc185f849fa0dc111a208c0be4b3ef8234fba3a80bfb"
+  },
+  "mulch_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 1948704,
+   "sha256": "fae2dee17ffa27221c0f82460b5fa3c2a7db6807206de6e94f34ad929dc9524d"
+  },
+  "mulch_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 1260855,
+   "sha256": "a66fc280cc49e5bfe340e537de6b9b300b79b06bfed32afe6a59b96ac414375a"
+  },
+  "oak_floor_diff.jpg": {
+   "px": [
+    2048,
+    820
+   ],
+   "size_m": [
+    3.6,
+    1.44
+   ],
+   "bytes": 467988,
+   "sha256": "270c2f4df7f38e0b17a14a4737bfadd98cf3bde7f3b5f7d6aaf1d4433ddafaf6"
+  },
+  "oak_floor_nor.jpg": {
+   "px": [
+    2048,
+    820
+   ],
+   "size_m": [
+    3.6,
+    1.44
+   ],
+   "bytes": 150764,
+   "sha256": "fbf4c878737a0096d902513b36a4a08bdeda70aff78fd372b868fb64239aeb31"
+  },
+  "oak_floor_orm.jpg": {
+   "px": [
+    2048,
+    820
+   ],
+   "size_m": [
+    3.6,
+    1.44
+   ],
+   "bytes": 487064,
+   "sha256": "ed49037c83ab817e9d1888fad97b7383e16a193c5d6c7a6e5d19afc88ae3663e"
+  },
+  "paint_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "bytes": 45742,
+   "sha256": "660385741fa3ce039f8d8d7f8289f9b768c6929d392bea728c56c5bc2831a42b"
+  },
+  "paint_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "bytes": 144027,
+   "sha256": "8c9c499c5710d833d8203609d68a6ad14f1cb7aa39c5db96b04fd0d94cf6b808"
+  },
+  "paint_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "bytes": 265632,
+   "sha256": "216c42cb76837ee3fa68841e2196bf3d2827ab8ea63fb1126ad21b6486af358f"
+  },
+  "paver_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 213265,
+   "sha256": "ae05bf832fda88cf1fbc3f77d5fc0974e94493c41b6de93f239c5b9869136e8c"
+  },
+  "paver_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 54811,
+   "sha256": "484bb5d015eef65f68757bc7cf6e1d84d0698a1b0d655a7e3b4a4415d44841de"
+  },
+  "paver_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 152007,
+   "sha256": "35356278045da871a59a6f653f9b5981da21c50d5082ff498eb1ab49a4ee3b95"
+  },
+  "pine_diff.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 380752,
+   "sha256": "caf39e8b0355f6ce9efac711a7fd74130b36bec2fcd6a10b07e9819d3526b4bd"
+  },
+  "pine_nor.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 242377,
+   "sha256": "3f79610d3d083842b17fefd8371b1beb157e31cd2a88dfd0df02e7f970b18204"
+  },
+  "pine_orm.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 399162,
+   "sha256": "fe3f715ca2e51f4cb1a02f8690eb4ac079bf04877a74cdb83ac0af918fc1e15c"
+  },
+  "roof_tile_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 400248,
+   "sha256": "2d295c7cb981ebac3336edf6c8436e2eecf5d9f73461ecd4c13e2ee26366064a"
+  },
+  "roof_tile_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 1068584,
+   "sha256": "430f3f3246c0b93e1052968fbb1aa226a71654e146dd6ad400362fac3f036582"
+  },
+  "roof_tile_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 507801,
+   "sha256": "6e487d37e2cf40d7912719b99681cb79402a37a892721a2b964c9eb90e4fd0fb"
+  },
+  "sarking_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 185424,
+   "sha256": "c266e1bfc8d3d06c89d6bf027c34aadf3da09da953f1685540fc57533c7fc0dd"
+  },
+  "sarking_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 1532250,
+   "sha256": "8b097ec2f5658d021b29667a7b390f2d0fc96e8bf669544296df162b292efcd3"
+  },
+  "sarking_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 414851,
+   "sha256": "a0753db2a6ef4443beab631ab35822505ff158cff7eae3a00c4e131b526f648f"
+  },
+  "stone_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 180488,
+   "sha256": "d90587c862c91e0f243f2e4bb8c419ef5d9e8c29b1c9c351e1b29b0caaf969e9"
+  },
+  "stone_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 29301,
+   "sha256": "8be87ad18edc0e3eb26706caf7e4e87ef0b76f0092f6a8976ff4f030d351bb09"
+  },
+  "stone_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    0.6,
+    0.6
+   ],
+   "bytes": 29303,
+   "sha256": "b08588372ff7cae8794de80391ce464739c2a1fe40f308f8023dd149c2ed7e3a"
+  },
+  "vinyl_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 170823,
+   "sha256": "7a73904ab35b223a07373ffe1f947f234f00cf7fbb604875a49ebd6458ba118d"
+  },
+  "vinyl_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 184524,
+   "sha256": "1409c5b8d1721848c8f8b74b51c7ae90da5aab97f13c99002ebe37fc6de5a14c"
+  },
+  "vinyl_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 480646,
+   "sha256": "4340e0b7a1f54ea681b67561584f1012126aeddc33528ec72358ce0f2eaa47f5"
+  },
+  "wall_tile_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 78004,
+   "sha256": "37162aef89006fd11116cb1fdb700f84898edd139f59f6c4c2a94e3d2580f08f"
+  },
+  "wall_tile_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 62498,
+   "sha256": "d8f9ca756846e3dd1000228a2f653d1d129ca09f8fa56ada1961f3e01acd74ac"
+  },
+  "wall_tile_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "bytes": 96169,
+   "sha256": "9d6b37f57ca66c5b1c6988ceea977d6631782c9acc84298ff690a5cc381885ed"
+  },
+  "wall_wrap_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 165829,
+   "sha256": "779eca50155a268b999958fea0d5ecfc91760d5372d09745aaef0bbf8190605b"
+  },
+  "wall_wrap_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 860556,
+   "sha256": "039bebff4c5f577de9cf7c1a2c75ef564ef8a727f8313bdc34253329c6c43d0a"
+  },
+  "wall_wrap_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.0,
+    1.0
+   ],
+   "bytes": 270615,
+   "sha256": "2de151101802f2772ee7b1975f05c9960a68b318912f01908cc669f1f6973848"
+  },
+  "walnut_diff.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 247486,
+   "sha256": "69d2bb0de638e022f515714c47fcf8602b8b8953469cb463ed308b09e8074688"
+  },
+  "walnut_nor.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 242349,
+   "sha256": "3e0890de12dee6df363fe06da916f8f8cf27a5a8aa9e6a94595d88801fd27e38"
+  },
+  "walnut_orm.jpg": {
+   "px": [
+    2048,
+    512
+   ],
+   "size_m": [
+    2.4,
+    0.6
+   ],
+   "bytes": 455408,
+   "sha256": "b1f539cc71acb44e3add0840d087941af8e5281452bf355d56adf5ac960a9e3e"
+  }
+ }
+}

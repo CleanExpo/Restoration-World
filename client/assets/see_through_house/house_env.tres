@@ -1,0 +1,29 @@
+[gd_resource type="Environment" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/hdri/qwantani_afternoon_puresky_2k.hdr" id="1_hdri"]
+
+[sub_resource type="PanoramaSkyMaterial" id="sky_material"]
+panorama = ExtResource("1_hdri")
+energy_multiplier = 1.25
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[resource]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 0.6
+ssao_intensity = 1.6
+ssao_light_affect = 0.1
+ssil_enabled = true
+ssil_radius = 2.0
+ssil_intensity = 0.5
+glow_enabled = true
+glow_intensity = 0.25
+glow_bloom = 0.0
+glow_hdr_threshold = 1.6

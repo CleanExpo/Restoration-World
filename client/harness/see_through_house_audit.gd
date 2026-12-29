@@ -3,7 +3,8 @@ extends SceneTree
 ##   <godot console exe> --headless --path client --script res://harness/see_through_house_audit.gd [-- --control]
 ## 1. Files: each .glb is the one its manifest lists (sha256), and every texture is the one its manifest lists.
 ## 2. Layers: every layer holds parts, has a note in the viewer, and hides and shows. No part is outside the layers.
-## 3. Triangles: the whole house and its lot, everything shown at once, stay inside 150,000 (docs/checks/ART-QUALITY-BAR.md).
+## 3. Triangles: the whole house and its lot, everything shown at once, with the
+##    most faces any of 120 trial cuts adds, stay inside 150,000 (docs/checks/ART-QUALITY-BAR.md).
 ##    This counts mesh triangles once each. It is not a frame time and does not count shadow passes.
 ## 4. Solids: closed parts are wound outward (signed volume above zero), because the cut paints back faces as cut faces.
 ## 5. Pull apart moves the bricks out and the tiles up, and 0 puts every part back exactly.
@@ -28,6 +29,8 @@ func _initialize() -> void:
 	h.add_light()
 	_layers(h)
 	var tris := _triangles(h)
+	var cut := _cut_triangles()
+	tris += cut
 	if tris > MAX_TRIANGLES:
 		_bad.append("TRIANGLES: %d, limit %d" % [tris, MAX_TRIANGLES])
 	_bad.append_array(_solids(h))
@@ -88,6 +91,21 @@ func _triangles(h: RWSeeThroughHouse) -> int:
 	for mi: MeshInstance3D in _all(h):
 		n += mi.mesh.get_faces().size() / 3
 	return n
+
+
+## The most triangles that the faces of a cut add, over a spread of cuts each way.
+func _cut_triangles() -> int:
+	var caps := RWHouseCaps.new()
+	var moved := {}
+	for n: String in caps._solids.part_names:
+		moved[n] = ["all", Vector3.ZERO]
+	var most := 0
+	for way: Array in [[Vector3.BACK, 0.0, 10.0], [Vector3.RIGHT, 0.0, 12.0], [Vector3.UP, -0.3, 4.6]]:
+		for i in 40:
+			var m: Dictionary = caps.build(way[0], lerpf(way[1], way[2], (i + 0.5) / 40.0), moved)
+			if m.has("all"):
+				most = maxi(most, (m["all"] as ArrayMesh).surface_get_array_len(0) / 3)
+	return most
 
 
 func _volume(mi: MeshInstance3D) -> float:

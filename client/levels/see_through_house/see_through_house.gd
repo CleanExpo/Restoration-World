@@ -41,6 +41,13 @@ const BAKED := ["brick", "eaves", "windows", "doors", "lining", "walltile", "joi
 	"furniture", "ground", "paving", "neighbours", "street"]
 ## Indoor parts that borrow a material made for elsewhere: [part, material]: the one to use.
 const INDOOR := {["greenery", "leaves"]: "leaves_in", ["electrical", "white_plastic"]: "fitting", ["lights", "white_plastic"]: "fitting"}
+## Which reflections a part takes, so that no mesh meets more than the eight a phone allows: outdoor parts take none, the
+## roof space takes its own, everything else takes the rooms'.
+const OUTDOORS := ["ground", "soil", "paving", "fence", "plants", "street", "neighbours", "brick", "eaves", "tiles", "ties", "flashing", "wrap", "pods", "steel", "membrane"]
+const ROOF_SPACE := ["battens", "sarking", "trusses", "ceilbatts"]
+const LAYER_ROOMS := 1
+const LAYER_OUT := 2
+const LAYER_ROOF := 4
 const LIGHT_DATA := "res://assets/see_through_house/light/house_light.lmbake"
 
 ## Each room and the roof space: [low corner, high corner]. Shiny things in a room reflect that room, not the sky.
@@ -91,6 +98,7 @@ func _init() -> void:
 				var made_of: String = mi.mesh.surface_get_name(s) if mi.mesh.surface_get_name(s) != "" else mi.mesh.surface_get_material(s).resource_name
 				mi.set_surface_override_material(s, RWHouseMaterials.material(INDOOR.get([bits[0], made_of], made_of)))
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DYNAMIC
+			mi.layers = LAYER_OUT if bits[0] in OUTDOORS else LAYER_ROOF if bits[0] in ROOF_SPACE else LAYER_ROOMS
 			if bits[0] == "glass":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parts[l[0]].append(mi)
@@ -104,7 +112,9 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	add_light()
-	for i in 3:
+	_caps = RWHouseCaps.new()
+	# Each room's reflections take several frames to draw, one room after another.
+	for i in (3 if DisplayServer.get_name() == "headless" else 8 * ROOMS.size()):
 		await get_tree().process_frame
 	lit.emit()
 
@@ -130,6 +140,7 @@ func add_light() -> void:
 		probe.enable_shadows = true
 		probe.max_distance = 30.0
 		probe.blend_distance = 0.02
+		probe.reflection_mask = LAYER_ROOF if r == "roof" else LAYER_ROOMS
 		add_child(probe)
 
 

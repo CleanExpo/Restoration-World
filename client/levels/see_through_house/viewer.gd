@@ -106,6 +106,9 @@ const VIEWS := {
 	"Inside the wall": [Vector3(0.9, 1.5, 11.8), Vector3(0.12, 1.0, 8.0), 44.0, 1.0, [], [Vector3(0, 0, 1), 9.3]],
 }
 
+## The cover is off and the house can be used.
+signal opened
+
 var house: RWSeeThroughHouse
 var _cam: Camera3D
 var _ui: CanvasLayer
@@ -123,23 +126,15 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _dist := 10.0
 var _touches := {}
+var _waiting := {}
+var _small := false
+var _scale := 1.0
 
 
 func _ready() -> void:
-	add_child(RWSeeThroughHouse.build_environment())
-	add_child(RWSeeThroughHouse.build_sun())
-	house = RWSeeThroughHouse.new()
-	add_child(house)
-	_cam = Camera3D.new()
-	_cam.near = 0.05
-	_cam.far = 200.0
-	_cam.attributes = CameraAttributesPractical.new()
-	add_child(_cam)
-	_cam.make_current()
-	RWRenderProfile.apply_viewport(get_viewport(), RWRenderProfile.MOBILE)
-	_build_ui()
-	show_view("Street")
-	# The first pictures are drawn without the baked light; a cover hides them.
+	# A cover goes up first: loading the house and drawing its first light and reflections takes a moment.
+	_ui = CanvasLayer.new()
+	add_child(_ui)
 	var cover := ColorRect.new()
 	cover.color = Color(0.05, 0.06, 0.07)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -147,8 +142,27 @@ func _ready() -> void:
 	var wait := _text(cover, "Opening the house")
 	wait.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	wait.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for i in 2:
+		await get_tree().process_frame
+	add_child(RWSeeThroughHouse.build_environment())
+	add_child(RWSeeThroughHouse.build_sun())
+	house = RWSeeThroughHouse.new()
+	_cam = Camera3D.new()
+	_cam.near = 0.05
+	_cam.far = 200.0
+	_cam.attributes = CameraAttributesPractical.new()
+	add_child(_cam)
+	_cam.make_current()
+	RWRenderProfile.apply_viewport(get_viewport(), RWRenderProfile.MOBILE)
+	if _phone():
+		get_viewport().scaling_3d_scale = 0.7
+	add_child(house)
+	_build_ui()
+	_ui.move_child(cover, -1)
+	show_view("Street")
 	await house.lit
 	cover.queue_free()
+	opened.emit()
 
 
 func show_view(view: String) -> void:
@@ -201,6 +215,20 @@ func _apply_cut() -> void:
 			house.cut(Vector3.UP, lerpf(4.8, -0.4, _cut.value))
 
 
+func _apply_apart() -> void:
+	house.pull_apart(_apart.value)
+
+
+## A slider being dragged redraws the cut faces ten times a second, not every frame. The last position always counts.
+func _soon(f: Callable) -> void:
+	if _waiting.has(f):
+		return
+	_waiting[f] = true
+	await get_tree().create_timer(0.1).timeout
+	_waiting.erase(f)
+	f.call()
+
+
 func _show_note(id: String) -> void:
 	var n: Array = NOTES[id]
 	var choice: String = CHOICES[id]
@@ -215,6 +243,8 @@ func _show_note(id: String) -> void:
 func _say(t: String) -> void:
 	_note.text = t
 	_card.show()
+	if _small:
+		_body.hide()
 	_fit()
 
 
@@ -237,8 +267,6 @@ func show_job(job: String) -> void:
 
 
 func _build_ui() -> void:
-	_ui = CanvasLayer.new()
-	add_child(_ui)
 	_page = Control.new()
 	_page.theme = preload("res://assets/theme/hud_theme.tres")
 	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,6 +284,8 @@ func _build_ui() -> void:
 	box.add_child(top)
 	_button(top, "Menu", func() -> void:
 		_body.visible = not _body.visible
+		if _body.visible and _small:
+			_card.hide()
 		_fit())
 	_button(top, "Start here", show_job.bind(""))
 	_body = VBoxContainer.new()
@@ -271,7 +301,7 @@ func _build_ui() -> void:
 	for v: String in VIEWS:
 		_button(views, v, show_view.bind(v))
 	_text(_body, "Pull apart")
-	_apart = _slider(_body, func(x: float) -> void: house.pull_apart(x))
+	_apart = _slider(_body, func(_x: float) -> void: _soon(_apply_apart))
 	_text(_body, "Cut open")
 	_cut_way = OptionButton.new()
 	_cut_way.custom_minimum_size.y = TOUCH
@@ -279,7 +309,7 @@ func _build_ui() -> void:
 		_cut_way.add_item(t)
 	_cut_way.item_selected.connect(func(_i: int) -> void: _apply_cut())
 	_body.add_child(_cut_way)
-	_cut = _slider(_body, func(_x: float) -> void: _apply_cut())
+	_cut = _slider(_body, func(_x: float) -> void: _soon(_apply_cut))
 	_text(_body, "Layers, outside to inside. Tick to show, tap the name to read.")
 	for l: Array in RWSeeThroughHouse.LAYERS:
 		var row := HBoxContainer.new()
@@ -288,6 +318,7 @@ func _build_ui() -> void:
 		c.button_pressed = true
 		c.custom_minimum_size = Vector2(TOUCH, TOUCH)
 		c.tooltip_text = "Show " + l[1]
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
 		c.toggled.connect(func(on: bool) -> void: house.show_layer(l[0], on))
 		row.add_child(c)
 		_ticks[l[0]] = c
@@ -309,27 +340,39 @@ func _build_ui() -> void:
 	_button(inside, "Close", _card.hide)
 	get_viewport().size_changed.connect(_fit)
 	_say(START)
+	if _small:   # start with the house in sight
+		_card.hide()
 
 
 const TOUCH := 44.0
 
-## Lays the menu and the note out for the screen. On a phone everything is drawn bigger. On a narrow screen the menu runs
-## across the top and the note across the bottom; both can be put away, so the house stays in sight.
+func _phone() -> bool:
+	return OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args()
+
+
+## Lays the menu and the note out for the screen. On a phone everything is drawn at the screen's own scale and kept clear of
+## the notch. On a small screen only the menu or the note is open at a time, and never over more than half the house.
 func _fit() -> void:
 	var px := Vector2(get_viewport().get_visible_rect().size)
-	var k := maxf(1.0, minf(px.x, px.y) / 400.0) if OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args() else 1.0
-	_page.scale = Vector2.ONE * k
-	var s := px / k
+	var clear := Rect2(Vector2.ZERO, px)
+	_scale = 1.0
+	if OS.has_feature("mobile"):
+		_scale = maxf(1.0, DisplayServer.screen_get_scale())
+		clear = clear.intersection(Rect2(DisplayServer.get_display_safe_area()))
+	elif _phone():
+		_scale = maxf(1.0, minf(px.x, px.y) / 400.0)
+	_page.position = clear.position
+	_page.scale = Vector2.ONE * _scale
+	var s := clear.size / _scale
 	_page.size = s
+	_small = minf(s.x, s.y) < 600.0
+	if _small and _body.visible and _card.visible:
+		_body.hide()
 	var menu: Control = _page.get_node("Menu")
-	var narrow := s.x < 900.0
 	var tall := s.y > s.x
-	var w := s.x if tall else minf(400.0, s.x * 0.45)
 	menu.position = Vector2.ZERO
-	menu.size = Vector2(w if _body.visible or tall else 220.0, (s.y * (0.5 if tall else 1.0)) if _body.visible else TOUCH + 20.0)
-	var cw := s.x if tall else minf(460.0, s.x * 0.5)
-	var ch := minf(s.y * (0.5 if tall else 0.96 if narrow else 0.8), 560.0)
-	_card.size = Vector2(cw, ch)
+	menu.size = Vector2((s.x if tall else minf(400.0, s.x * 0.48)) if _body.visible else 240.0, (s.y * (0.5 if tall else 1.0)) if _body.visible else TOUCH + 20.0)
+	_card.size = Vector2(s.x if tall else minf(460.0, s.x * 0.48), minf(s.y * (0.45 if tall else 1.0 if _small else 0.8), 600.0))
 	_card.position = s - _card.size
 
 
@@ -338,6 +381,7 @@ func _button(box: Control, t: String, f: Callable) -> Button:
 	b.text = t
 	b.custom_minimum_size.y = TOUCH
 	b.pressed.connect(f)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # so a finger can scroll the list from a button
 	box.add_child(b)
 	return b
 
@@ -361,8 +405,11 @@ func _slider(box: Control, f: Callable) -> HSlider:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if house == null:
+		return
 	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		_turn(e.relative)
+		if _touches.size() < 2:   # the first finger of a pinch also arrives as a mouse
+			_turn(e.relative / _scale)
 	elif e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_RIGHT):
 		_slide(e.relative)
 	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -373,12 +420,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			_touches[e.index] = e.position
 		else:
 			_touches.erase(e.index)
-	elif e is InputEventScreenDrag and _touches.size() == 2:
-		var other: Vector2 = _touches[_touches.keys().filter(func(k: int) -> bool: return k != e.index)[0]]
-		var was := (_touches[e.index] as Vector2).distance_to(other)
+	elif e is InputEventScreenDrag:
+		if _touches.size() == 2 and _touches.has(e.index):
+			var other: Vector2 = _touches[_touches.keys().filter(func(k: int) -> bool: return k != e.index)[0]]
+			_dist = clampf(_dist * (_touches[e.index] as Vector2).distance_to(other) / maxf(1.0, e.position.distance_to(other)), 0.4, 40.0)
+			_slide(e.relative * 0.5 / _scale)
 		_touches[e.index] = e.position
-		_dist = clampf(_dist * was / maxf(1.0, e.position.distance_to(other)), 0.4, 40.0)
-		_slide(e.relative * 0.5)
 
 
 func _turn(by: Vector2) -> void:

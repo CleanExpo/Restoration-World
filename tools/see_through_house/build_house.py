@@ -293,8 +293,8 @@ def walls():
             rows = {1, 7, 13, 19, 24} | {int((h[2] - .1) / .086) for h in under if h[2] > .1}
             for z in (k * .086 + .004 for k in rows):
                 if a < L - .2 and not any(h[2] - .03 < z for h in under) and not any(abs(a - q) < .02 for q in JOINTS[side]):
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .0066, z, z + .002)
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .0078, F0 - .0066, z, z + .04)
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .0066, z, z + .002, skip="yY" if side in "SN" else "xX")
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .0078, F0 - .0066, z, z + .04, skip="z")
     for w in INT:
         holes = [(o[0], o[1], 0.0, HEAD) for o in w["op"]]
         frame_wall("frame-in" + w["n"], w["ax"], w["lo"], w["a"][0], w["a"][1], holes, False)

@@ -174,5 +174,7 @@ static func cut(normal: Vector3, distance: float) -> void:
 	for m: Material in _cache.values():
 		var sm := m as ShaderMaterial
 		if sm.shader == HOUSE_SHADER or sm.shader == CUT_SHADER:
-			sm.shader = HOUSE_SHADER if normal == Vector3.ZERO else CUT_SHADER
+			var want := HOUSE_SHADER if normal == Vector3.ZERO else CUT_SHADER
+			if sm.shader != want:
+				sm.shader = want
 		sm.set_shader_parameter("cut_plane", Vector4(normal.x, normal.y, normal.z, distance))

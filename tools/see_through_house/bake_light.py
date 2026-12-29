@@ -83,7 +83,7 @@ func _process(_d: float) -> void:
 		if lm.light_data != null and FileAccess.file_exists(DATA):
 			print("RW BAKE: saved, ", lm.light_data.get_user_count(), " parts lit")
 			get_tree().quit(0)
-		elif _frames > 600:
+		elif _frames > 20000:   # frames also pass while the baker reports progress, more of them at a finer quality
 			_say(get_tree().root); get_tree().quit(5)
 func _find(n: Node) -> Button:
 	if n is Button and (n as Button).text == "Bake Lightmaps" and (n as Button).is_visible_in_tree(): return n

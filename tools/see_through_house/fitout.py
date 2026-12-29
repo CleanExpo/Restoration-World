@@ -498,7 +498,7 @@ def site(H):
     for t in ((-9, -9.0, 7.5, 3.4), (19.8, -8.9, 6.8, 3.0), (-24, 14, 10, 4.6), (33, 15, 10, 4.6), (12, 41, 12, 5.4), (-8, 44, 11, 5.2)):
         tree(*t, 300)
     # Loose tufts over the front lawn and the nature strip, thickest near the street where a person stands.
-    left = 3600
+    left = 2600
     while left:
         gx, gy = RND.uniform(x0, 14.8), -.95 - 9.2 * RND.random() ** .8
         if path[0] - .05 < gx < path[1] + .05 and gy > y0 or gx > 12.35 and gy > y0 or gy > -1.1 or -10.2 > gy:

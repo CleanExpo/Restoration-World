@@ -29,7 +29,7 @@
   "membrane": 60,
   "neighbours": 1748,
   "paving": 84,
-  "plants": 18044,
+  "plants": 16044,
   "plumbing": 2600,
   "pods": 960,
   "sarking": 12,
@@ -37,7 +37,7 @@
   "soil": 72,
   "steel": 1608,
   "street": 56,
-  "ties": 10848,
+  "ties": 8136,
   "tiles": 35564,
   "trusses": 3420,
   "walltile": 156,
@@ -45,11 +45,11 @@
   "windows": 4368,
   "wrap": 792
  },
- "triangles": 145640,
+ "triangles": 140928,
  "files": {
   "house_core.glb": {
-   "bytes": 5130224,
-   "sha256": "87ebfaebb3b8fa13c3fcdfda8fab4818acb89ca79518c92e1b926481e4411697",
+   "bytes": 4940384,
+   "sha256": "5b0be1627c5783748165ef9e9f83ea37c09725aa80cda0640868819e1dcc5d20",
    "parts": 79
   },
   "house_shell.glb": {
@@ -58,8 +58,8 @@
    "parts": 125
   },
   "site.glb": {
-   "bytes": 1560632,
-   "sha256": "10a6b936a82414816727e8ccbdcee152aeb322b7d09c887ff05ff7558245859d",
+   "bytes": 1420624,
+   "sha256": "308ef121587ee977649dd7e7a8251f06e8c12ede60ce45d286b3e0b4a3f8f065",
    "parts": 20
   }
  }

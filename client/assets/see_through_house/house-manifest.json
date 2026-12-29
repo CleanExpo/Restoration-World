@@ -1,0 +1,66 @@
+{
+ "source": "tools/see_through_house/build_house.py",
+ "blender": "5.3.1",
+ "licence": "made here, project-owned",
+ "triangles_per_layer": {
+  "battens": 960,
+  "batts": 5940,
+  "brick": 2436,
+  "ceilbatts": 7568,
+  "ceiling": 108,
+  "cornice": 408,
+  "doors": 1476,
+  "eaves": 672,
+  "electrical": 2112,
+  "fans": 448,
+  "fence": 2616,
+  "fitout": 7472,
+  "flashing": 720,
+  "floor": 192,
+  "frame": 5964,
+  "furniture": 13868,
+  "furring": 816,
+  "glass": 192,
+  "greenery": 484,
+  "ground": 132,
+  "joinery": 4592,
+  "lights": 3708,
+  "lining": 1104,
+  "membrane": 60,
+  "neighbours": 1748,
+  "paving": 84,
+  "plants": 16044,
+  "plumbing": 2600,
+  "pods": 960,
+  "sarking": 12,
+  "slab": 1056,
+  "soil": 72,
+  "steel": 1608,
+  "street": 56,
+  "ties": 8136,
+  "tiles": 35564,
+  "trusses": 3420,
+  "walltile": 156,
+  "waterproofing": 96,
+  "windows": 4368,
+  "wrap": 792
+ },
+ "triangles": 140820,
+ "files": {
+  "house_core.glb": {
+   "bytes": 4956720,
+   "sha256": "d70cf55ffcb0a3d9b03fbed5c7f65c50457b1e1fc922da0b8a0442f90b719ffc",
+   "parts": 79
+  },
+  "house_shell.glb": {
+   "bytes": 1823424,
+   "sha256": "13d3a0eeb749cac0dec0b36288c45d04c39cc3d214904a317ae8cb845a17650f",
+   "parts": 125
+  },
+  "site.glb": {
+   "bytes": 1420624,
+   "sha256": "308ef121587ee977649dd7e7a8251f06e8c12ede60ce45d286b3e0b4a3f8f065",
+   "parts": 20
+  }
+ }
+}

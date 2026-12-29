@@ -43,3 +43,21 @@ Founder-intent conflicts and how each was handled (BRIEF stop condition 5). A co
 - Now: the pitch line stays: Restoration World is coming to the App Store for iPhone and iPad, as one subscription at $29 per user per month (`docs/PITCH.md` on branch `rw/m1-reframe`, commit f34a3eb, not yet merged). Consequences taken from the report, not decided by the founder: a subscription sold inside the iPhone or iPad app uses Apple in-app purchase; Apple keeps 15% under its Small Business Program, otherwise 30% in a subscriber's first year and 15% after. The iPhone and iPad builds need a Godot Mobile renderer profile, which does not exist yet.
 - Still open: whether seats are also sold directly to organisations; whether crime scene, trauma and drug-lab content sits in the main app, given its age rating.
 - Status: APPROVED by the founder, 13 November 2026.
+
+## DR-007 — The look: realistic architectural visualisation
+- Source: founder message, 29 December 2026: "The look: realistic architectural visualisation, with real materials, real light and true-to-build construction. This replaces the 'not unnecessarily photorealistic' direction quoted in ART-QUALITY-BAR.md."
+- Before: Spec 03 section 9.3, as quoted in `docs/checks/ART-QUALITY-BAR.md`, asked for "stylised-realistic industrial restoration, not childish/cartoon and not unnecessarily photorealistic".
+- Now: realistic architectural visualisation. ART-QUALITY-BAR.md itself is not edited by this entry; where its direction line differs, this entry wins.
+- Status: APPROVED by the founder, 29 December 2026.
+
+## DR-008 — Priority: the see-through house comes first
+- Source: founder message, 29 December 2026: "the see-through house comes first. Label wording, the glossary and Level 4 wait."
+- Now: work on label wording, the glossary and Level 4 is paused until the founder says otherwise.
+- Status: APPROVED by the founder, 29 December 2026.
+
+## DR-009 — Rented GPU time for art work only, capped at A$50 a month
+- Source: founder message, 29 December 2026: "rented GPU time on my RunPod account is allowed for art work only (making, rendering and baking assets), capped at A$50 a month in total, used only when it saves real time, every pod shut down after its batch, every use logged with its cost. All other spending needs my yes first."
+- Before: BRIEF decision 13 and stop condition 1 banned metered and rented compute.
+- Now: that ban is lifted for this one use, inside this cap. It stands for everything else.
+- Use so far: none (A$0).
+- Status: APPROVED by the founder, 29 December 2026.

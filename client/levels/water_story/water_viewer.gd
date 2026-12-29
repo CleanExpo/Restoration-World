@@ -38,7 +38,7 @@ const STAGES := [
 		"Nothing was spilled in the study. Look low down, just above the skirting.",
 		"What gives the water away in here?",
 		"A faint damp line on the wall, and carpet that is wet to the touch. Often there is no sign at all, so test it. Do not trust your eyes."],
-	["Mopped up", 0.60, 0.86, 9.0, Vector3(7.6, 1.45, 6.2), Vector3(9.5, 0.15, 1.6), 50.0, 1.7, [], null, false,
+	["Mopped up", 0.60, 0.86, 9.0, Vector3(7.0, 1.6, 8.2), Vector3(9.0, 0.15, 2.0), 50.0, 1.7, [], null, false,
 		"The floor has been mopped and it looks dry. Tap the picture to put down up to five markers where you would test with a meter. Drag to look round.",
 		"Where would you test, and how would you find where the wet stops?",
 		"Low on the walls, along the cabinets and in the room next door. Work outwards until a reading matches a dry spot of the same material in the same house."],

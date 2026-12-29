@@ -235,7 +235,7 @@ func reached(at: Vector3) -> bool:
 
 ## True where the water never comes within half a metre of the floor under this point.
 func clear_of(at: Vector3) -> bool:
-	for far: float in [0.0, 0.25, 0.5]:
+	for far: float in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]:
 		for i in 16:
 			if reached(at + Vector3(far, 0, 0).rotated(Vector3.UP, TAU * i / 16.0)):
 				return false

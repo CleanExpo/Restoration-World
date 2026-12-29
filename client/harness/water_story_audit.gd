@@ -122,7 +122,7 @@ func _markers(house: Node3D, water: RWWaterStory, spoil: bool) -> Array:
 	var edge := 3.2
 	while water.reached(Vector3(7.0, 0.008, edge)):
 		edge += 0.01
-	for dry: Array in [[Vector3(7.0, 0.008, edge + 0.05), "oak_floor", false], [Vector3(2.0, 0.008, 8.0), "carpet", false], [Vector3(7.0, 0.008, 9.5), "oak_floor", true]]:
+	for dry: Array in [[Vector3(7.0, 0.008, edge + 0.4), "oak_floor", false], [Vector3(2.0, 0.008, 8.0), "carpet", false], [Vector3(7.0, 0.008, 9.5), "oak_floor", true]]:
 		var screen := RWWaterViewer.new()
 		screen.viewer = (load(RWWaterViewer.HOUSE_VIEWER) as GDScript).new()
 		screen.viewer.house = house
@@ -136,6 +136,27 @@ func _markers(house: Node3D, water: RWWaterStory, spoil: bool) -> Array:
 			bad.append("MARKERS: a dry %s spot at %s is judged wrongly as a comparison" % [dry[1], dry[0]])
 		screen.viewer.free()
 		screen.free()
+	# The picture the learner is asked to tap shows wet boards and boards that are a fair comparison.
+	var s: Array = RWWaterViewer.STAGES[RWWaterViewer.TEST]
+	var asked := RWWaterViewer.new()
+	asked.viewer = (load(RWWaterViewer.HOUSE_VIEWER) as GDScript).new()
+	asked.viewer.house = house
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	asked.viewer._cam = cam
+	cam.set_frustum(2.0 * 0.05 * tan(deg_to_rad(s[6]) / 2.0), Vector2.ZERO, 0.05, 200.0)
+	cam.look_at_from_position(s[4], s[5])
+	var seen := {}
+	for i in 400:
+		var hit := asked.pick(Vector2(i % 20 + 0.5, i / 20 + 0.5) / 20.0 * root.get_visible_rect().size)
+		if hit.get("soaks", false):
+			seen[hit.made_of + (" wet" if water.wet_at(hit.at, hit.layer, s[2]) else " clear" if water.clear_of(hit.at) else " near")] = true
+	for need: String in ["oak_floor wet", "oak_floor clear", "paint near"]:
+		if not seen.has(need):
+			bad.append("MARKERS: the marker stage opens without any %s in the picture" % need)
+	cam.free()
+	asked.viewer.free()
+	asked.free()
 	return bad
 
 

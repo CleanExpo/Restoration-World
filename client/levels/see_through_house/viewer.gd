@@ -7,22 +7,22 @@ extends Node3D
 
 ## What each layer is, for the note under the list: [what it does and why it matters to a restorer, source or ""].
 const NOTES := {
-	"tiles": ["Concrete tiles. Each course laps the one below. A slipped tile lets water onto the foil, not straight into the room.", ""],
-	"sarking": ["Foil under the tile battens. It carries leaks down to the gutter, so a ceiling stain can sit well away from the hole.", ""],
+	"tiles": ["Concrete tiles. Each course laps the one below. In this house a slipped tile lets water onto the foil, not straight into the room. Many older roofs have no foil.", ""],
+	"sarking": ["Foil under the tile battens. In this house it carries leaks down to the gutter, so a ceiling stain can sit well away from the hole.", ""],
 	"trusses": ["Factory-made pine trusses. They hold up the tiles and the ceiling.", ""],
 	"eaves": ["Eave lining, fascia and gutter. An overflowing gutter can run back over the eave and into the wall.", ""],
 	"ceiling_batts": ["Glasswool between the trusses. Wet batts sag, hold water on the ceiling board and lose their insulating value.", ""],
 	"ceiling": ["Plasterboard on steel channels. Water pools on top of it before it shows below.", ""],
 	"brick": ["One skin of brick, 110 mm thick. It keeps the weather off but does not hold the roof up. Rain does soak through it.", "House library, type T1"],
-	"windows": ["Aluminium windows in timber reveals. Flashing under each sill should send water back outside.", ""],
+	"windows": ["Aluminium windows in timber reveals. Flashing under each sill, run at least 150 mm past the opening each side, should send water back outside.", "ABCB Housing Provisions 2022, 5.7.4"],
 	"ties": ["The gap behind the brick, 25 to 75 mm clear by the code. Flashing at the bottom turns water out through weepholes no more than 1.2 m apart. Blocked weepholes keep the wall wet.", "ABCB Housing Provisions 2022, 5.7.2 and 5.7.5"],
-	"wrap": ["Wall wrap over the frame. It stops water crossing the gap while letting the frame dry outward.", ""],
+	"wrap": ["Wall wrap over the frame. It laps over the flashings, so water that crosses the gap runs down it and back out. This one lets water vapour through; some foil wraps do not, and a frame behind those dries slower.", ""],
 	"wall_batts": ["Glasswool between the studs. It hides a wet frame and slows its drying.", ""],
 	"frame": ["The pine frame that holds the roof up, studs usually 450 to 600 mm apart. The bottom plate sits on the slab, so it gets wet first and dries last.", "YourHome, Lightweight framing"],
-	"services": ["Hot and cold pipes, drains and power cables. Most inside water losses start here.", ""],
+	"services": ["Hot and cold pipes, the hot water unit, drains, traps and power cables. Most inside water losses start here.", ""],
 	"lining": ["Plasterboard, wall tiles, skirtings and architraves. Plasterboard wicks water up from the floor behind the skirting.", ""],
 	"fitout": ["Cabinets and furniture. Kickboards hide water under cabinets.", ""],
-	"floor": ["Carpet, vinyl, tile and timber-look boards. Each one dries differently over the same slab.", ""],
+	"floor": ["Carpet, vinyl, tile and timber-look boards. Each one dries differently over the same slab. The bathroom floor is drawn flat here; a real one falls to its waste.", ""],
 	"slab": ["A concrete raft: 85 mm of concrete over foam pods, stiffened by ribs. It gives up moisture slowly.", "Draftsperson.net, notes on waffle pod slabs"],
 	"ground": ["The garden and soil round the slab. Soil or paving piled above the flashing lets water in behind the brick.", ""],
 }
@@ -50,12 +50,13 @@ const ASKS := {
 ## name: [camera, target, field of view, exposure, layers to hide, cut (normal, distance) or null]
 const VIEWS := {
 	"Street": [Vector3(14.6, 1.5, 21.6), Vector3(5.9, 1.45, 7.0), 40.0, 1.0, [], null],
-	"Living room": [Vector3(11.35, 1.55, 3.75), Vector3(6.6, 1.0, 9.4), 68.0, 2.4, [], null],
-	"Kitchen": [Vector3(6.0, 1.55, 6.6), Vector3(11.0, 0.95, 1.6), 62.0, 2.4, [], null],
-	"Laundry": [Vector3(0.75, 1.6, 3.4), Vector3(3.05, 0.72, 4.35), 70.0, 3.0, [], null],
-	"Roof off": [Vector3(14.2, 11.0, 18.6), Vector3(6.2, 0.2, 4.9), 40.0, 1.0, ["tiles", "sarking", "trusses", "eaves", "ceiling_batts", "ceiling"], null],
-	"Cut through": [Vector3(8.3, 2.3, 16.2), Vector3(6.1, 1.35, 5.0), 47.0, 1.15, [], [Vector3(0, 0, 1), 8.05]],
-	"Inside the wall": [Vector3(0.9, 1.5, 11.8), Vector3(0.12, 1.0, 8.0), 44.0, 1.2, [], [Vector3(0, 0, 1), 9.4]],
+	"Living room": [Vector3(11.35, 1.55, 3.75), Vector3(6.6, 1.0, 9.4), 68.0, 1.4, [], null],
+	"Kitchen": [Vector3(6.0, 1.55, 6.6), Vector3(11.0, 0.95, 1.6), 62.0, 1.4, [], null],
+	"Laundry": [Vector3(0.75, 1.6, 3.4), Vector3(3.05, 0.72, 4.35), 70.0, 1.4, [], null],
+	"Roof off": [Vector3(14.2, 11.0, 18.6), Vector3(6.2, 0.2, 4.9), 40.0, 1.0, ["tiles", "sarking", "trusses", "eaves", "ceiling_batts", "ceiling", "services"], null],
+	"Pulled apart": [Vector3(12.5, 8.2, 29.0), Vector3(6.0, 2.9, 5.0), 42.0, 1.0, [], null, 1.0],
+	"Cut through": [Vector3(8.3, 2.3, 16.2), Vector3(6.1, 1.35, 5.0), 47.0, 1.0, [], [Vector3(0, 0, 1), 5.3]],
+	"Inside the wall": [Vector3(0.9, 1.5, 11.8), Vector3(0.12, 1.0, 8.0), 44.0, 1.0, [], [Vector3(0, 0, 1), 9.4]],
 }
 
 var house: RWSeeThroughHouse
@@ -105,8 +106,9 @@ func show_view(view: String) -> void:
 	(_cam.attributes as CameraAttributesPractical).exposure_multiplier = v[3]
 	for l: Array in RWSeeThroughHouse.LAYERS:
 		_set_layer(l[0], not l[0] in v[4])
-	_apart.value = 0.0
-	house.pull_apart(0.0)
+	var apart: float = v[6] if v.size() > 6 else 0.0
+	_apart.set_value_no_signal(apart)
+	house.pull_apart(apart)
 	if v[5] == null:
 		_cut_way.select(0)
 		house.cut(Vector3.ZERO)

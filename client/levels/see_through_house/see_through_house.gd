@@ -39,6 +39,8 @@ const OUT := {"S": Vector3(0, 0, 1), "N": Vector3(0, 0, -1), "W": Vector3(-1, 0,
 ## Hidden layers take their light from the bake's probes, because in the finished house no light reaches them.
 const BAKED := ["brick", "eaves", "windows", "doors", "lining", "walltile", "joinery", "cornice", "ceiling", "floor", "fitout",
 	"furniture", "ground", "paving", "neighbours", "street"]
+## Indoor parts that borrow a material made for elsewhere: [part, material]: the one to use.
+const INDOOR := {["greenery", "leaves"]: "leaves_in", ["electrical", "white_plastic"]: "fitting", ["lights", "white_plastic"]: "fitting"}
 const LIGHT_DATA := "res://assets/see_through_house/light/house_light.lmbake"
 
 ## Each room and the roof space: [low corner, high corner]. Shiny things in a room reflect that room, not the sky.
@@ -86,7 +88,8 @@ func _init() -> void:
 			var side: Vector3 = OUT.get(bits[1].substr(0, 1), Vector3.ZERO) if bits.size() > 1 and bits[1].length() == 1 else Vector3.ZERO
 			mi.set_meta("move", side * float(l[4]) + Vector3.UP * float(l[3]))
 			for s in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(s, RWHouseMaterials.material(mi.mesh.surface_get_name(s) if mi.mesh.surface_get_name(s) != "" else mi.mesh.surface_get_material(s).resource_name))
+				var made_of: String = mi.mesh.surface_get_name(s) if mi.mesh.surface_get_name(s) != "" else mi.mesh.surface_get_material(s).resource_name
+				mi.set_surface_override_material(s, RWHouseMaterials.material(INDOOR.get([bits[0], made_of], made_of)))
 			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC if bits[0] in BAKED else GeometryInstance3D.GI_MODE_DYNAMIC
 			if bits[0] == "glass":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

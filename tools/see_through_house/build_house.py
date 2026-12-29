@@ -37,6 +37,7 @@ BRICK0, BRICK1 = -0.172, 2.150   # two courses down in the rebate, 27 courses in
 GROUND = -0.24
 SOFFIT = 2.130
 EAVE = 0.45
+EDGE = 0.36                      # inside of the edge beam: leaves 210 mm of concrete behind the brick rebate
 PITCH = math.tan(math.radians(22.5))
 HEAD = 2.10
 
@@ -96,25 +97,25 @@ def along(side):
 def slab():
     e = F0
     box("slab-top", "concrete", e, W - e, e, D - e, -0.085, 0.0)
-    # Edge beam 300 wide with the 172 mm brick rebate, ribs 110 between 1090 pods.
-    for n, (x0, x1, y0, y1) in {"S": (0.01, W - .01, 0.01, 0.31), "N": (0.01, W - .01, D - .31, D - .01),
-                               "W": (0.01, 0.31, 0.31, D - .31), "E": (W - .31, W - .01, 0.31, D - .31)}.items():
+    # Edge beam 350 wide with the 172 mm brick rebate, ribs 110 between 1090 pods.
+    for n, (x0, x1, y0, y1) in {"S": (0.01, W - .01, 0.01, EDGE), "N": (0.01, W - .01, D - EDGE, D - .01),
+                               "W": (0.01, EDGE, EDGE, D - EDGE), "E": (W - EDGE, W - .01, EDGE, D - EDGE)}.items():
         box("slab-edge" + n, "concrete", x0, x1, y0, y1, -0.31, BRICK0)
         i0, i1, j0, j1 = max(x0, e), min(x1, W - e), max(y0, e), min(y1, D - e)
         box("slab-edge" + n, "concrete", i0, i1, j0, j1, BRICK0, -0.085)
-    xs = [0.31 + 1.2 * i for i in range(10)]
-    ys = [0.31 + 1.2 * j for j in range(8)]
+    xs = [EDGE + 1.2 * i for i in range(10)]
+    ys = [EDGE + 1.2 * j for j in range(8)]
     for i, x in enumerate(xs):
-        xe = min(x + 1.09, W - .31)
+        xe = min(x + 1.09, W - EDGE)
         for j, y in enumerate(ys):
-            ye = min(y + 1.09, D - .31)
+            ye = min(y + 1.09, D - EDGE)
             box("pods-all", "polystyrene", x, xe, y, ye, -0.31, -0.085)
-        if xe < W - .31:
-            box("slab-ribs", "concrete", xe, min(xe + .11, W - .31), 0.31, D - .31, -0.31, -0.085)
+        if xe < W - EDGE:
+            box("slab-ribs", "concrete", xe, min(xe + .11, W - EDGE), EDGE, D - EDGE, -0.31, -0.085)
     for j, y in enumerate(ys[1:]):
         for x in xs:
-            box("slab-ribs", "concrete", x, min(x + 1.09, W - .31), y - .11, y, -0.31, -0.085)
-    # SL72 mesh (200 mm grid) near the top; two N12 bars in each rib shown as one run.
+            box("slab-ribs", "concrete", x, min(x + 1.09, W - EDGE), y - .11, y, -0.31, -0.085)
+    # SL72 mesh (200 mm grid) near the top; one N12 bar in the bottom of each rib.
     for k in range(int((W - .4) / .2) + 1):
         stick("steel-mesh", "steel_bar", (.2 + k * .2, .2, -.036), (.2 + k * .2, D - .2, -.036), .007, .007)
     for k in range(int((D - .4) / .2) + 1):
@@ -123,6 +124,13 @@ def slab():
         stick("steel-mesh", "steel_bar", (.06, y, -.26), (W - .06, y, -.26), .012, .012)
     for x in (.09, .16, .23, W - .09, W - .16, W - .23):
         stick("steel-mesh", "steel_bar", (x, .06, -.248), (x, D - .06, -.248), .012, .012)
+    for i in range(1, len(xs)):
+        stick("steel-mesh", "steel_bar", (xs[i] - .055, .06, -.274), (xs[i] - .055, D - .06, -.274), .012, .012)
+    for j in range(1, len(ys)):
+        stick("steel-mesh", "steel_bar", (.06, ys[j] - .055, -.286), (W - .06, ys[j] - .055, -.286), .012, .012)
+    # The film turns up the outside of the beam to finish at ground level.
+    for side in "SNWE":
+        sbox(box, "membrane-under", "vapour_film", side, .005, SIDES[side] - .005, .0075, .0098, -.31, GROUND)
     box("membrane-under", "vapour_film", 0.005, W - .005, 0.005, D - .005, -0.3125, -0.31)
 
 
@@ -133,6 +141,8 @@ def ext_holes(side, grow=0.0, base=None):
 
 
 BAYS = []
+# Upright movement joints in the brick skin, metres along each wall (HP 5.6.8: 5 m centres at most, within 1.2 m of openings).
+JOINTS = {"S": (3.5, 6.6, 10.4), "N": (4.9, 8.3), "W": (3.6, 6.9), "E": (3.6, 7.2)}
 
 
 def frame_wall(part, ax, lo, a0, a1, holes, ext):
@@ -216,15 +226,15 @@ def walls():
         for p, q in ((s0, s1), (s1, s0)):
             c = F0 - .0012
             stick("frame-" + side, "galvanised", (*loc(side, p, c), .03), (*loc(side, q, c), PLATE - .03), .0012, .030, side=(0, 1, 0) if side in "SN" else (1, 0, 0))
-        # Wall wrap over the outside of the frame, cut round the openings.
+        # Wall wrap over the outside of the frame, cut round the openings. It laps over the flashings, so water sheds outward.
         for p in panels(F0 - .001, L - F0 + .001, -.03, PLATE, holes):
-            sbox(box, "wrap-" + side, "wall_wrap", side, p[0], p[1], F0 - .0040, F0 - .0025, p[2], p[3])
+            sbox(box, "wrap-" + side, "wall_wrap", side, p[0], p[1], F0 - .0065, F0 - .0050, p[2], p[3])
         # Cavity flashing: from the frame, across the cavity and out through the brick joint one course below floor level.
         for p in panels(0, L, 0, 1, [h for h in holes if h[2] <= 0]):
-            sbox(box, "flashing-" + side, "black_plastic", side, max(p[0], F0), min(p[1], L - F0), F0 - .0065, F0 - .0045, -.08, .15)
-            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], -.004, F0 - .0045, -.0815, -.0795)
+            sbox(box, "flashing-" + side, "black_plastic", side, max(p[0], F0), min(p[1], L - F0), F0 - .0040, F0 - .0022, -.08, .15)
+            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], -.004, F0 - .0022, -.0815, -.0795)
         # Brick skin. Openings are cut to the top: the eave lining closes over the heads.
-        bh = [(o["a"][0] - .004, o["a"][1] + .004, (o["z"][0] - .086) if o["z"][0] > 0 else -.0005, 9) for o in EXT if o["side"] == side]
+        bh = [(o["a"][0] - .004, o["a"][1] + .004, (o["z"][0] - .102) if o["z"][0] > 0 else -.0005, 9) for o in EXT if o["side"] == side]
         b0, b1 = (0, L) if side in "SN" else (BRICK, L - BRICK)
         for p in panels(b0, b1, BRICK0, BRICK1, bh):
             sbox(box, "brick-" + side, "brick", side, p[0], p[1], 0, BRICK, p[2], p[3])
@@ -247,20 +257,29 @@ def walls():
                         q = q if side in "SE" else q[::-1]
                         poly("brick-" + side, "brick", q, uvs=uv)
                 sbox(box, "brick-" + side, "mortar", side, a, b, -.010, .10, z - .1, z - .036)
+                # Sill flashing: under the sill bricks, back across the cavity, up the frame behind the wrap. It runs 150 mm
+                # past the opening each side, in the cavity (HP 5.7.4).
+                sbox(box, "flashing-" + side, "black_plastic", side, a, b, -.012, BRICK, z - .102, z - .1002)
+                sbox(box, "flashing-" + side, "black_plastic", side, a - .15, b + .15, BRICK, F0 - .0022, z - .102, z - .1002)
+                sbox(box, "flashing-" + side, "black_plastic", side, a - .15, b + .15, F0 - .0040, F0 - .0022, z - .1002, z - .012)
         # Weepholes: open upright joints in the course above the flashing, 1.2 m apart at most.
         k = .6
         while k < L:
             if not any(h[0] - .02 < k < h[1] + .02 and h[2] <= 0 for h in bh):
                 sbox(box, "brick-" + side, "dark_gap", side, k - .005, k + .005, -.0006, .02, -.074, -.004)
             k += 1.2 if k + 1.2 < L else 9
-        # Brick ties: one to each second stud line, every 600 mm up.
-        a = F0 + .45
-        while a < L - .3:
-            for z in (.12, .72, 1.32, 1.92):
-                if not any(h[0] - .05 < a < h[1] + .05 and h[2] - .05 < z < h[3] + .05 for h in bh):
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .0045, z, z + .002)
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .0058, F0 - .0045, z, z + .04)
-            a += .45
+        for a in JOINTS[side]:
+            sbox(box, "brick-" + side, "sealant", side, a - .005, a + .005, -.0006, .012, BRICK0, SOFFIT - .02)
+        # Brick ties, bedded in the mortar: each stud line, each side of an opening, six courses apart (516 mm), and one in
+        # the second course below each sill (HP 5.6.5).
+        lines = {round(a0 + .45 * k, 4) for k in range(1, int((L - F0 - a0) / .45) + 1)} | {round(e, 4) for h in holes for e in (h[0] - .0525, h[1] + .0525)}
+        for a in sorted(lines):
+            under = [h for h in bh if h[0] - .05 < a < h[1] + .05]
+            rows = {1, 7, 13, 19, 24} | {int((h[2] - .1) / .086) for h in under if h[2] > .1}
+            for z in (k * .086 + .004 for k in rows):
+                if a < L - .2 and not any(h[2] - .03 < z for h in under) and not any(abs(a - q) < .02 for q in JOINTS[side]):
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .0066, z, z + .002)
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .0078, F0 - .0066, z, z + .04)
     for w in INT:
         holes = [(o[0], o[1], 0.0, HEAD) for o in w["op"]]
         frame_wall("frame-in" + w["n"], w["ax"], w["lo"], w["a"][0], w["a"][1], holes, False)
@@ -702,19 +721,42 @@ def services():
     ly = 5.515                        # wall between bathroom and laundry holds the laundry taps on one side, vanity on the other
     # Mains in through the slab at the laundry corner, up the wall, along the roof space, down to each fitting.
     for c, o in ((cold, 0), (hot, .06)):
-        tube("plumbing-supply", c, under_roof([(F0 + .045, 5.62 + o, .05), (F0 + .045, 5.62 + o, up), (2.2 + o, 5.62 + o, up), (2.2 + o, ly, up), (2.2 + o, ly, 1.05)]), .010)
+        tube("plumbing-supply", c, under_roof([(F0 + .045, 5.62 + o, .05 if c == cold else 1.30), (F0 + .045, 5.62 + o, up), (2.2 + o, 5.62 + o, up), (2.2 + o, ly, up), (2.2 + o, ly, 1.05)]), .010)
         tube("plumbing-supply", c, under_roof([(2.2 + o, 5.62 + o, up), (2.92 + o, 5.62 + o, up), (2.92 + o, ly, up), (2.92 + o, ly, 1.25 if o == 0 else 1.25)]), .010)
         tube("plumbing-supply", c, under_roof([(2.92 + o, 5.62 + o, up), (kx + o, 5.62 + o, up), (kx + o, ky, up), (kx + o, ky, .62)]), .010)
         tube("plumbing-supply", c, under_roof([(1.0 + o, 5.62 + o, up), (1.0 + o, 3.505, up), (1.0 + o, 3.505, 1.05)]), .010)
         if c == cold:
-            tube("plumbing-supply", c, under_roof([(2.75, 5.62, up), (2.75, 3.505, up), (2.75, 3.505, .2)]), .010)
-    main = -.42
-    tube("plumbing-waste", pvc, [(2.75, 3.95, .05), (2.75, 3.95, main), (2.75, 5.0, main - .02), (1.9, 6.1, main - .04), (-1.2, 6.1, main - .10)], .05, n=12)
-    tube("plumbing-waste", pvc, [(2.5, 5.72, .45), (2.5, 5.72, main + .02), (1.9, 6.1, main - .02)], .025)
-    tube("plumbing-waste", pvc, [(1.95, 5.30, .45), (1.95, 5.30, main + .02), (1.9, 6.1, main - .02)], .025)
-    tube("plumbing-waste", pvc, [(.95, 4.05, .0), (.95, 4.05, main), (1.9, 6.0, main - .02)], .025)
-    tube("plumbing-waste", pvc, [(kx, D - .62, .5), (kx, D - .62, main + .05), (3.4, 6.1, main), (1.9, 6.1, main - .02)], .025)
-    tube("plumbing-vent", pvc, [(2.75, 3.95 - .445, .05), (2.75, 3.505, PLATE + .6), (2.75, 3.505, 3.95)], .025)
+            tube("plumbing-supply", c, under_roof([(2.62, 5.62, up), (2.62, 3.505, up), (2.62, 3.505, .2)]), .010)
+    # Hot water unit on its own slab outside the laundry: cold in low, hot out high.
+    hx, hy = -.35, 5.16
+    box("plumbing-heater", "concrete", hx - .32, -.03, hy - .32, hy + .32, GROUND - .05, GROUND + .06)
+    disc("plumbing-heater", "white_gloss", (hx, hy), .285, GROUND + .06, 1.42, n=28)
+    disc("plumbing-heater", "white_gloss", (hx, hy), .285, 1.42, 1.47, n=28, r1=.20)
+    tube("plumbing-supply", hot, [(hx + .25, hy, 1.30), (F0 + .045, hy, 1.30), (F0 + .045, 5.68, 1.30)], .010)
+    tube("plumbing-supply", cold, [(F0 + .045, 5.62, .20), (F0 + .045, hy, .20), (hx + .25, hy, .20)], .010)
+    # Drains. The 100 mm line falls at least 1 in 60 to the west side, 50 mm wastes at 1 in 40 or steeper. Each sink has a
+    # trap: the bend of water that keeps drain air out.
+    J = (1.9, 6.1)
+
+    def trap(x, y, z, foot):
+        tube("plumbing-waste", pvc, [(x, y, z), (x, y, z - .15), (x + .03, y, z - .19), (x + .07, y, z - .19), (x + .10, y, z - .15), (x + .10, y, z - .10), (x + .13, y, z - .07),
+                                     (x + .17, y, z - .07), (x + .20, y, z - .10), (x + .20, y, foot)], .025)
+        return x + .20, y
+    ky2 = D - IN - .31
+    vx, vy = trap(1.95, 5.20, .74, -.48)
+    lx, ly2 = trap(2.16, 5.86, .65, -.50)
+    sx, sy = trap(10.0, ky2, .685, -.38)
+    tube("plumbing-waste", pvc, [(2.75, 3.95, .05), (2.75, 3.95, -.44), (2.70, 5.0, -.47), (*J, -.57), (-1.2, J[1], -.63)], .05, n=12)
+    tube("plumbing-waste", pvc, [(sx, sy, -.40), (3.4, J[1], -.53), (*J, -.57)], .05, n=12)
+    for x, y, z in ((lx, ly2, -.50), (vx, vy, -.48)):
+        tube("plumbing-waste", pvc, [(x, y, z), (*J, z - .05)], .025)
+    tube("plumbing-waste", pvc, [(.95, 4.05, .0), (.95, 4.05, -.40), (1.02, 4.05, -.44), (1.10, 4.05, -.44), (1.17, 4.05, -.40), (1.24, 4.05, -.42), (*J, -.54)], .025)
+    # The vent leaves the toilet drain and rises through the roof.
+    tube("plumbing-vent", pvc, [(2.75, 3.95, -.44), (2.75, 3.62, -.40), (2.75, 3.505, -.32), (2.75, 3.505, 3.95)], .025)
+    # Overflow relief gully: the drain's safety outlet, below the lowest fixture and above the ground.
+    tube("plumbing-gully", pvc, [(-.45, 4.4, -.17), (-.45, 4.4, -.50), (-.45, J[1], -.60)], .05, n=12)
+    disc("plumbing-gully", pvc, (-.45, 4.4), .080, -.19, -.160, n=20)
+    disc("plumbing-gully", "stainless", (-.45, 4.4), .068, -.160, -.156, n=20)
     for x, y in ((2.75, 3.95), (.95, 4.05)):
         disc("plumbing-waste", pvc, (x, y), .055, -.02, .013, n=16)
     # Bathroom and laundry fans, ducted out through the eave.
@@ -746,6 +788,11 @@ def services():
         blo, bhi = sorted((c, c + s * .05))
         b = (blo, bhi, a - .045, a + .045) if ax == "x" else (a - .045, a + .045, blo, bhi)
         box("electrical-box", "cable_box", *b, z - .03, z + .03)
+    # Lighting cable from light to light over the batts, and the smoke alarm in the hall.
+    run = [(F0 + .045, 7.25), *sorted(LIGHTS, key=lambda q: (round(q[1] / 2.4), q[0] if round(q[1] / 2.4) % 2 else -q[0]))]
+    for (xa, ya), (xb, yb) in zip(run[1:], run[2:]):
+        tube("electrical-cable", "cable", [(xa, ya, CEIL + .07), (xa, ya, 2.70), (xb, ya, 2.70), (xb, yb, 2.70), (xb, yb, CEIL + .07)], .004, n=4, cap=False)
+    disc("lights-all", "white_plastic", (4.5, 3.1), .058, CEIL - .042, CEIL, n=28)
     for x, y in LIGHTS:
         disc("lights-all", "white_plastic", (x, y), .052, CEIL - .004, CEIL + .001, n=20)
         disc("lights-all", "lamp", (x, y), .036, CEIL - .0055, CEIL - .0045, n=16)

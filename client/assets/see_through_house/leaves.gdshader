@@ -5,6 +5,8 @@ render_mode cull_disabled, depth_draw_opaque;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
+// Room light on indoor plants (RWHouseMaterials.ROOM_FILL).
+uniform float fill = 0.0;
 uniform vec4 cut_plane = vec4(0.0);
 
 varying vec3 world_pos;
@@ -19,6 +21,7 @@ void fragment() {
 	}
 	vec4 c = texture(albedo_tex, UV);
 	ALBEDO = c.rgb * tint.rgb;
+	EMISSION = ALBEDO * fill;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ROUGHNESS = 0.7;

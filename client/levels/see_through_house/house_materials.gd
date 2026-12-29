@@ -24,6 +24,7 @@ const TABLE := {
 	"brick_pale": ["brick", Color(1.12, 1.15, 1.1), 1.0, 0.0, 0.6, Color(0.6, 0.5, 0.4)],
 	"mortar": ["concrete", Color(1.1, 1.05, 0.97), 1.0, 0.0, 1.0, Color(0.7, 0.67, 0.6)],
 	"bedding": ["concrete", Color(0.42, 0.42, 0.43), 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.25)],
+	"sealant": ["paint", Color(0.42, 0.36, 0.32), 0.9, 0.0, 0.0, Color(0.3, 0.26, 0.24)],
 	"concrete": ["concrete", W, 1.0, 0.0, 1.0, Color(0.5, 0.5, 0.48)],
 	"polystyrene": ["paint", Color(1.0, 1.0, 1.0), 1.2, 0.0, 2.0, Color(0.93, 0.94, 0.95)],
 	"vapour_film": ["paint", Color(0.85, 0.42, 0.08), 0.4, 0.0, 2.0, Color(0.85, 0.4, 0.05)],
@@ -45,6 +46,7 @@ const TABLE := {
 	"white_gloss": ["paint", W, 0.42, 0.0, 0.35, Color(0.8, 0.72, 0.6)],
 	"cabinet_paint": ["paint", Color(0.96, 0.955, 0.94), 0.55, 0.0, 0.1, Color(0.72, 0.6, 0.45)],
 	"cabinet_dark": ["paint", Color(0.2, 0.235, 0.24), 0.6, 0.0, 0.1, Color(0.72, 0.6, 0.45)],
+	"fitting": ["paint", W, 0.4, 0.0, 0.0, Color(0.85, 0.85, 0.85)],
 	"white_plastic": ["paint", W, 0.4, 0.0, 0.0, Color(0.85, 0.85, 0.85)],
 	"fascia_paint": ["paint", Color(0.115, 0.125, 0.135), 0.6, 0.0, 0.1, Color(0.35, 0.36, 0.38)],
 	"fence_paint": ["paint", Color(0.42, 0.43, 0.41), 0.65, 0.0, 0.1, Color(0.3, 0.3, 0.3)],
@@ -63,7 +65,7 @@ const TABLE := {
 	"vinyl": ["vinyl", W, 1.0, 0.0, 1.0, Color(0.55, 0.54, 0.5)],
 	"carpet": ["carpet", W, 1.0, 0.0, 1.0, Color(0.5, 0.46, 0.42)],
 	"rug": ["carpet", Color(1.22, 1.2, 1.14), 1.0, 0.0, 1.0, Color(0.6, 0.57, 0.5)],
-	"oak_floor": ["oak_floor", W, 1.0, 0.0, 1.0, Color(0.6, 0.45, 0.3)],
+	"oak_floor": ["oak_floor", Color(0.93, 1.0, 1.14), 1.0, 0.0, 1.0, Color(0.6, 0.45, 0.3)],
 	"roof_tile": ["roof_tile", W, 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
 	"roof_plain": ["roof_far", W, 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
 	"asphalt": ["roof_tile", Color(0.8, 0.8, 0.82), 1.05, 0.0, 1.5, Color(0.15, 0.15, 0.15)],
@@ -98,7 +100,11 @@ const TABLE := {
 	"fruit_orange": ["paint", Color(0.9, 0.42, 0.06), 0.6, 0.0, 0.3, Color(0.95, 0.6, 0.2)],
 }
 
-const LEAF_TINTS := {"leaves": Color(0.8, 0.84, 0.76), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82), "grass": Color(0.72, 0.8, 0.78)}
+const LEAF_TINTS := {"leaves": Color(0.8, 0.84, 0.76), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82), "grass": Color(0.86, 0.92, 0.84), "leaves_in": Color(1.0, 1.04, 0.92)}
+
+## Small indoor things are lit from the nearest light probe, which can sit inside a wall. This much of their own colour
+## stands in for the room light they miss.
+const ROOM_FILL := {"fitting": 0.4, "leaves_in": 0.3}
 
 ## How the cut face of a material is drawn (house_cap.gdshader); the rest are flat.
 const CAPS := {"brick": 1, "soil": 2, "concrete": 3, "pine": 3, "glasswool": 3, "walnut": 3}
@@ -121,10 +127,11 @@ static func material(name: String) -> Material:
 			g.set_shader_parameter("tint", Color(0.86, 0.93, 0.92, 0.10) if name == "glass" else Color(0.9, 0.94, 0.94, 0.72))
 			g.set_shader_parameter("rough", 0.02 if name == "glass" else 0.45)
 			out = g
-		"leaves", "gum", "treeline", "grass":
+		"leaves", "leaves_in", "gum", "treeline", "grass":
 			var l := ShaderMaterial.new()
 			l.shader = LEAF_SHADER
-			l.set_shader_parameter("albedo_tex", load("%s%s_diff.png" % [TEX, name]))
+			l.set_shader_parameter("albedo_tex", load("%s%s_diff.png" % [TEX, name.trim_suffix("_in")]))
+			l.set_shader_parameter("fill", ROOM_FILL.get(name, 0.0))
 			l.set_shader_parameter("tint", LEAF_TINTS[name])
 			out = l
 		_:
@@ -141,7 +148,7 @@ static func material(name: String) -> Material:
 			m.set_shader_parameter("roughness_mul", r[2])
 			m.set_shader_parameter("metallic_add", r[3])
 			m.set_shader_parameter("normal_depth", r[4])
-			m.set_shader_parameter("glow", 6.0 if name == "lamp" else 0.0)
+			m.set_shader_parameter("glow", 6.0 if name == "lamp" else ROOM_FILL.get(name, 0.0))
 			out = m
 	out.resource_name = name
 	_cache[name] = out

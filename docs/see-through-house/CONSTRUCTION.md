@@ -10,7 +10,7 @@ drawn from general knowledge, with no source read yet. An Australian builder sho
 used to teach that detail.
 
 Sources:
-- **HP 5.6, 5.7**: ABCB Housing Provisions Standard 2022, parts 5.6 and 5.7 (masonry accessories, weatherproofing),
+- **HP 3.3, 4.2, 5.6, 5.7**: ABCB Housing Provisions Standard 2022, parts 3.3 (drainage), 4.2 (slabs), 5.6 and 5.7 (masonry accessories, weatherproofing),
   https://ncc.abcb.gov.au/editions/ncc-2022/adopted/housing-provisions/5-masonry/
 - **YH**: YourHome, Lightweight framing, https://www.yourhome.gov.au/materials/lightweight-framing
 - **DN**: Draftsperson.net, notes on waffle pod slabs, https://blog.draftsperson.net
@@ -22,12 +22,13 @@ Sources:
 |---|---|---|
 | Ground below floor level | 240 mm; 160 mm below the flashing | HP 5.7.4: 150 mm or more above ground |
 | Paving below the flashing | 90 mm | HP 5.7.4: 75 mm or more above paving |
-| Vapour film under the slab | continuous, thickness exaggerated to be visible | UNV |
+| Slab above the ground | 240 mm | HP 3.3.3: 150 mm or more |
+| Vapour film under the slab | continuous, turned up the edge beam to ground level, thickness exaggerated to be visible | HP 4.2.8 |
 | Waffle pods | 1090 x 1090 x 225 mm at 1200 mm centres | DN |
-| Ribs / edge beam | 110 mm / 300 mm wide | DN |
+| Ribs / edge beam | 110 mm / 350 mm wide, leaving 210 mm of concrete behind the brick rebate | ribs DN; HP 4.2 asks for 200 mm behind a rebate, as reported by the independent review |
 | Slab over the pods | 85 mm | DN |
-| Brick rebate | 172 mm deep, two courses | DN gives 150 mm for the first two courses; 172 mm is two 86 mm courses (UNV) |
-| Mesh | SL72, 200 mm grid, near the top; 3 bars in each edge beam | DN; bar positions UNV |
+| Brick rebate | 172 mm deep, two courses | two 86 mm courses (UNV) |
+| Mesh | SL72, 200 mm grid, near the top; 3 bars in each edge beam, one bar in each rib | DN; bar positions UNV |
 
 ## Outside walls, from outside to inside
 
@@ -37,9 +38,12 @@ Sources:
 | Brick overhang past the slab edge | 10 mm | HP 5.7.2: 15 mm or less |
 | Cavity | 40 mm | HP 5.7.2: 25 to 75 mm |
 | Cavity flashing | up the frame, across the cavity, out through the joint one course below floor level | HP 5.7.4 and 5.7.5; the exact fold is UNV |
-| Weepholes | open upright joints, 1.2 m apart, in the course above the flashing | HP 5.7.5 |
-| Brick ties | 450 mm along, 600 mm up | HP 5.6.5 |
-| Wall wrap | continuous over the frame, cut round openings | T1; laps UNV |
+| Sill flashing | under the sill bricks, across the cavity, up the frame behind the wrap, 150 mm past the opening each side | HP 5.7.4 |
+| Head flashing | none: the eave shelters the heads and there is no brick above them | HP 5.7.4 |
+| Movement joints | 10 mm sealed upright joints, 5 m apart at most, within 1.2 m of openings | HP 5.6.8 |
+| Weepholes | upright joints drawn as 20 mm deep recesses, 1.2 m apart, in the course above the flashing | HP 5.7.5 |
+| Brick ties | bedded in the mortar at every stud line, 516 mm up, in the first two courses above floor level, beside openings and below sills | HP 5.6.5: 450 mm along and 600 mm up at most |
+| Wall wrap | continuous over the frame, cut round openings, lapped over the flashings so water sheds outward | T1; lap order from the wrap makers' guides, UNV |
 | Wall frame | 90 x 35 mm pine studs at 450 mm, one row of noggings, one bottom plate, two top plates | YH |
 | Bracing | a steel strap cross in the longest clear run of each outside wall | UNV; a real house has a bracing layout worked out for its site |
 | Lintels over openings | 90 x 190 mm timber, no brick above: openings run up to the eave lining | UNV |
@@ -65,13 +69,21 @@ Sources:
 
 | Part | Drawn | Source |
 |---|---|---|
+| Bathroom floor | drawn flat | A simplification. Real floors with a floor waste fall to it, 1:80 to 1:50 (NCC 2022, as reported by the independent review) |
+| Hot water unit | storage unit on its own slab outside the laundry | UNV |
 | Waterproofing | whole bathroom floor, walls to 1.8 m round the shower and 150 mm elsewhere | UNV |
 | Water pipes | hot red and cold blue, over the ceiling and down inside the walls | colours chosen here to tell them apart; route UNV |
-| Drains | 100 mm toilet drain and 50 mm wastes, under the slab, falling to the side of the house; one vent through the roof | UNV |
+| Drains | 100 mm toilet and kitchen drains at 1:60 or steeper, 50 mm wastes, a trap at each sink, all under the slab and falling to the side of the house; one vent through the roof; an overflow relief gully outside | UNV |
 | Fans | bathroom and laundry, ducted to the eave | UNV |
-| Cables | from the meter box over the ceiling and down the studs to each point | UNV |
+| Cables | from the meter box over the ceiling and down the studs to each point; one run from light to light; one smoke alarm in the hall | UNV |
 
 ## Floor plan
 
 Three bedrooms (one set up as a study), bathroom, laundry, linen cupboard, hall, and one kitchen, dining and living room
 round a corner. The plan is made here. It copies no builder's plan.
+
+## Left out, on purpose
+
+The model does not show termite management, roof tie-down, a site-specific bracing layout, eave framing, falls in the
+bathroom floor or the fall of the ground away from the house (HP 3.3.3 asks for 50 mm over the first metre). A trainer using
+it should say so.

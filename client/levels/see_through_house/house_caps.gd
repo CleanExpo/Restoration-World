@@ -108,21 +108,33 @@ func _shapes(h: int, normal: Vector3, d: float, u: Vector3, v: Vector3) -> Array
 			hull.append(a)
 			hull.append(b)
 		elif a.distance_squared_to(b) > 1e-12:
-			starts[a.snappedf(0.00005)] = b
+			var from := a.snappedf(0.00005)
+			if not starts.has(from):
+				starts[from] = []
+			starts[from].append(b)
 	if simple:
 		hull = Geometry2D.convex_hull(hull)
 		if hull.size() > 1:
 			hull.remove_at(hull.size() - 1)
 		return [hull] if hull.size() > 2 else []
+	# Walk the edges into closed outlines. Two pieces of a solid can meet at a point: an outline is taken off the walk as soon
+	# as the walk comes back to a point it has passed.
 	var out := []
 	while not starts.is_empty():
-		var at: Vector2 = starts.keys()[0]
-		var loop := PackedVector2Array()
-		while starts.has(at):
-			var next: Vector2 = starts[at]
-			starts.erase(at)
-			loop.append(next)
-			at = next.snappedf(0.00005)
-		if loop.size() > 2:
-			out.append(loop)
+		var keys := [starts.keys()[0]]
+		var walk := PackedVector2Array([keys[0]])
+		while starts.has(keys[-1]):
+			var from: Vector2 = keys[-1]
+			var next: Vector2 = starts[from].pop_back()
+			if starts[from].is_empty():
+				starts.erase(from)
+			var key := next.snappedf(0.00005)
+			var seen := keys.find(key)
+			keys.append(key)
+			walk.append(next)
+			if seen >= 0:
+				if keys.size() - seen > 3:
+					out.append(walk.slice(seen + 1))
+				keys.resize(seen + 1)
+				walk.resize(seen + 1)
 	return out

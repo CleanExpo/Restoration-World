@@ -314,7 +314,10 @@ def rooms(H):
     for i in range(16):
         t = RND.random() * 6.28
         l = .10 + .14 * RND.random()
-        leafcard("greenery-in", (9.85 + l * .6 * math.cos(t), 5.35 + l * .6 * math.sin(t), .95 + l), .20)
+        q = (9.85 + l * .6 * math.cos(t), 5.35 + l * .6 * math.sin(t), .95 + l)
+        leafcard("greenery-in", q, .20)
+        if i % 2 == 0:
+            stem((9.85, 5.35, .90), q, .0025)
     for y in (5.1, 5.6):
         rod(n, "black_metal", (9.85, y, 1.62), (9.85, y, H.CEIL), .003, n=5)
         disc(n, "black_metal", (9.85, y), .15, 1.48, 1.62, n=28, r1=.03)
@@ -359,7 +362,18 @@ def rooms(H):
     disc("furniture-bits", "ceramic", (5.55, 6.55), .17, .008, .36, n=28, r1=.21)
     for i in range(46):
         t, l = RND.random() * 6.28, RND.random()
-        leafcard("greenery-in", (5.55 + .30 * l * math.cos(t), 6.55 + .30 * l * math.sin(t), .5 + .9 * RND.random()), .34)
+        q = (5.55 + .30 * l * math.cos(t), 6.55 + .30 * l * math.sin(t), .5 + .9 * RND.random())
+        leafcard("greenery-in", q, .34)
+        if i % 5 == 0:
+            stem((5.55, 6.55, .34), q, .006)
+
+
+def stem(a, b, r):
+    """A thin bent stalk, so that leaves grow out of their pot. Leaves the random numbers as they were."""
+    was = RND.getstate()
+    m = (a[0] + (b[0] - a[0]) * .3, a[1] + (b[1] - a[1]) * .3, a[2] + (b[2] - a[2]) * .6)
+    tube("greenery-in", "bark", [a, m, b], r, n=4)
+    RND.setstate(was)
 
 
 def leafcard(n, c, s, mat="leaves"):

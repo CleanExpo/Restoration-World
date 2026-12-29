@@ -40,8 +40,9 @@ const TABLE := {
 	"black_plastic": ["paint", Color(0.05, 0.05, 0.055), 0.6, 0.0, 1.0, Color(0.02, 0.02, 0.02)],
 	"dark_gap": ["paint", Color(0.03, 0.025, 0.02), 1.3, 0.0, 0.0, Color(0.02, 0.02, 0.02)],
 	"galvanised": ["concrete", Color(1.02, 1.05, 1.08), 0.5, 0.85, 0.15, Color(0.4, 0.42, 0.44)],
-	"paint": ["paint", Color(0.96, 0.955, 0.94), 1.0, 0.0, 0.35, Color(0.9, 0.89, 0.86)],
-	"ceiling_paint": ["paint", W, 1.15, 0.0, 0.1, Color(0.9, 0.89, 0.86)],
+	# Wall and ceiling white lean a little cool, as ceiling white does in the tin: the timber floor's bounced light is warm.
+	"paint": ["paint", Color(0.945, 0.96, 0.97), 1.0, 0.0, 0.35, Color(0.9, 0.89, 0.86)],
+	"ceiling_paint": ["paint", Color(0.97, 1.02, 1.07), 1.15, 0.0, 0.1, Color(0.9, 0.89, 0.86)],
 	"white_paint": ["paint", W, 0.8, 0.0, 0.5, Color(0.85, 0.85, 0.83)],
 	"soffit_paint": ["paint", Color(0.98, 0.98, 0.98), 0.95, 0.0, 0.5, Color(0.7, 0.7, 0.68)],
 	"white_gloss": ["paint", W, 0.42, 0.0, 0.35, Color(0.8, 0.72, 0.6)],

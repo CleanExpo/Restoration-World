@@ -21,7 +21,7 @@
   "furniture": 13868,
   "furring": 816,
   "glass": 192,
-  "greenery": 124,
+  "greenery": 484,
   "ground": 132,
   "joinery": 4592,
   "lights": 3708,
@@ -45,11 +45,11 @@
   "windows": 4368,
   "wrap": 792
  },
- "triangles": 140928,
+ "triangles": 141288,
  "files": {
   "house_core.glb": {
-   "bytes": 4940384,
-   "sha256": "5b0be1627c5783748165ef9e9f83ea37c09725aa80cda0640868819e1dcc5d20",
+   "bytes": 4956720,
+   "sha256": "d70cf55ffcb0a3d9b03fbed5c7f65c50457b1e1fc922da0b8a0442f90b719ffc",
    "parts": 79
   },
   "house_shell.glb": {

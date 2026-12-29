@@ -1,0 +1,130 @@
+extends SceneTree
+## Checks the water story. Run:
+##   <godot console exe> --headless --path client --script res://harness/water_story_audit.gd [-- --control]
+## 1. Map: hose_map.tres holds the values hose_map.json lists (sha256), the tap goes off before the water settles, and the
+##    water reaches the kitchen, the dining table and the study but not the front of the house.
+## 2. Words: the screen carries the word Illustrative and no stage shows a figure (a digit) to the player.
+## 3. House (needs the see-through house, client/levels/see_through_house; says SKIPPED without it): every water sheet
+##    follows the cut, the water adds no more than 4,000 triangles and with the house and its heaviest trial cut stays
+##    inside 150,000 (docs/checks/ART-QUALITY-BAR.md), and it takes itself away without a trace.
+##    Triangles are counted once each. This is not a frame time and does not count the soak over cut faces a second time.
+## `--control` plants one defect for each of 1, 2 and 3 and fails unless each is found.
+## Not in CI. Exit 0 = all pass, 1 = a check failed.
+
+const DIR := "res://assets/water_story/"
+const HOUSE := "res://levels/see_through_house/see_through_house.gd"
+const OWN_LIMIT := 4_000
+const LIMIT := 150_000
+
+var _bad := []
+var _note := ""
+
+
+func _initialize() -> void:
+	var control := "--control" in OS.get_cmdline_user_args()
+	var map := (load(DIR + "hose_map.tres") as Texture2D).get_image()
+	_bad.append_array(_map(map))
+	_bad.append_array(_words(RWWaterViewer.STAGES, RWWaterViewer.LABEL))
+	if ResourceLoader.exists(HOUSE):
+		_bad.append_array(_house(false))
+	else:
+		_note = ", house checks SKIPPED (no see-through house here)"
+	if control:
+		var spoilt: Image = map.duplicate()
+		spoilt.set_pixel(5, 5, Color(0, 0, 0))
+		_expect("a changed map", _map(spoilt))
+		var stages := RWWaterViewer.STAGES.duplicate(true)
+		stages[1][11] = "The water is 3 mm deep."
+		_expect("a figure in a stage", _words(stages, RWWaterViewer.LABEL))
+		_expect("a missing label", _words(RWWaterViewer.STAGES, "Water"))
+		if ResourceLoader.exists(HOUSE):
+			_expect("water left behind and too heavy", _house(true))
+	for b: String in _bad:
+		printerr("FAIL ", b)
+	print("WATER STORY AUDIT: %s, %d findings%s" % ["FAIL" if _bad else "PASS", _bad.size(), _note])
+	quit(1 if _bad else 0)
+
+
+func _expect(what: String, found: Array) -> void:
+	if found.is_empty():
+		_bad.append("CONTROL: %s was not found" % what)
+
+
+func _map(map: Image) -> Array:
+	var bad := []
+	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "hose_map.json"))
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(map.get_data())
+	if h.finish().hex_encode() != info.sha256_of_values:
+		bad.append("MAP: the values are not the ones hose_map.json lists")
+	var at := func(x: float, z: float) -> float: return map.get_pixel(int(x / info.cell_m), int(z / info.cell_m)).r
+	for wet: Array in [["kitchen", 10.0, 1.2], ["dining table", 9.8, 3.9], ["study", 7.9, 1.0], ["wall between kitchen and study", 8.16, 1.2]]:
+		if at.call(wet[1], wet[2]) > info.settled:
+			bad.append("MAP: the water never reaches the %s" % wet[0])
+	for dry: Array in [["front window", 8.4, 9.0], ["front bedroom", 2.0, 8.0], ["laundry", 2.0, 3.8]]:
+		if at.call(dry[1], dry[2]) <= info.settled:
+			bad.append("MAP: the water reaches the %s" % dry[0])
+	return bad
+
+
+func _words(stages: Array, label: String) -> Array:
+	var bad := []
+	if not label.contains("Illustrative"):
+		bad.append("WORDS: the screen does not say Illustrative")
+	var digit := RegEx.create_from_string("\\d")
+	for s: Array in stages:
+		for t: String in [s[0], s[11], s[12]]:
+			if digit.search(t):
+				bad.append("WORDS: a figure with no source: " + t)
+	return bad
+
+
+func _house(spoil: bool) -> Array:
+	var bad := []
+	var house: Node3D = (load(HOUSE) as GDScript).new()
+	root.add_child(house)
+	house._caps = load("res://levels/see_through_house/house_caps.gd").new()
+	var before := house.find_children("*", "", true, false).size()
+	var water := RWWaterStory.new()
+	root.add_child(water)
+	water.setup(house)
+	house.cut(Vector3(0, 0, 1), 1.25)
+	water._process(0.0)
+	for m in water._materials:
+		if m.get_shader_parameter("cut_plane") != Vector4(0, 0, 1, 1.25):
+			bad.append("HOUSE: part of the water ignores the cut")
+			break
+	house.cut(Vector3.ZERO)
+	var own := water.triangles() * (100 if spoil else 1)
+	var all := own
+	for id: String in house.parts:
+		for mi: MeshInstance3D in house.parts[id]:
+			for s in mi.mesh.get_surface_count():
+				all += mi.mesh.surface_get_array_index_len(s) / 3
+	var worst := 0
+	for way: Array in [[Vector3.BACK, 10.0], [Vector3.RIGHT, 12.0], [Vector3.UP, 4.6]]:
+		for i in 10:
+			house.cut(way[0], way[1] * (i + 0.5) / 10.0)
+			var faces := 0
+			for id: String in house.parts:
+				var cap: MeshInstance3D = house.get_node_or_null("Cut_" + id)
+				if cap != null and cap.mesh != null:
+					for s in cap.mesh.get_surface_count():
+						faces += cap.mesh.surface_get_array_len(s) / 3
+			worst = maxi(worst, faces)
+	all += worst
+	if not spoil:
+		_note = ", water adds %d triangles, %d with the house and a trial cut, of %d" % [own, all, LIMIT]
+	if own > OWN_LIMIT or all > LIMIT:
+		bad.append("TRIANGLES: water %d of %d, all %d of %d" % [own, OWN_LIMIT, all, LIMIT])
+	house.cut(Vector3.ZERO)
+	root.remove_child(water)
+	water.free()
+	if house.find_children("*", "", true, false).size() != before + house.find_children("Cut_*", "MeshInstance3D", true, false).size():
+		bad.append("HOUSE: something of the water's was left on the house")
+	for c in house.find_children("Cut_*", "MeshInstance3D", true, false):
+		if (c as MeshInstance3D).material_overlay != null:
+			bad.append("HOUSE: a cut face still carries the water")
+	house.free()
+	return bad

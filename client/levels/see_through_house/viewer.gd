@@ -12,47 +12,94 @@ const NOTES := {
 	"trusses": ["Factory-made pine trusses. They hold up the tiles and the ceiling.", ""],
 	"eaves": ["Eave lining, fascia and gutter. An overflowing gutter can run back over the eave and into the wall.", ""],
 	"ceiling_batts": ["Glasswool between the trusses. Wet batts sag, hold water on the ceiling board and lose their insulating value.", ""],
-	"ceiling": ["Plasterboard on steel channels. Water pools on top of it before it shows below.", ""],
-	"brick": ["One skin of brick, 110 mm thick. It keeps the weather off but does not hold the roof up. Rain does soak through it.", "House library, type T1"],
+	"ceiling": ["Plasterboard on steel channels. Water can pool on top of it before anything shows below.", ""],
+	"brick": ["One skin of brick. It keeps the weather off but does not hold the roof up. Rain can soak through it.", ""],
 	"windows": ["Aluminium windows in timber reveals. Flashing under each sill, run at least 150 mm past the opening each side, should send water back outside.", "ABCB Housing Provisions 2022, 5.7.4"],
-	"ties": ["The gap behind the brick, 25 to 75 mm clear by the code. Flashing at the bottom turns water out through weepholes no more than 1.2 m apart. Blocked weepholes keep the wall wet.", "ABCB Housing Provisions 2022, 5.7.2 and 5.7.5"],
+	"ties": ["The gap behind the brick, 25 to 75 mm clear by the code. Flashing at the bottom turns water out through weepholes no more than 1.2 m apart. Blocked weepholes can keep the wall wet.", "ABCB Housing Provisions 2022, 5.7.2 and 5.7.5"],
 	"wrap": ["Wall wrap over the frame. It laps over the flashings, so water that crosses the gap runs down it and back out. This one lets water vapour through; some foil wraps do not, and a frame behind those dries slower.", ""],
 	"wall_batts": ["Glasswool between the studs. It hides a wet frame and slows its drying.", ""],
-	"frame": ["The pine frame that holds the roof up, studs usually 450 to 600 mm apart. The bottom plate sits on the slab, so it gets wet first and dries last.", "YourHome, Lightweight framing"],
-	"services": ["Hot and cold pipes, the hot water unit, drains, traps and power cables. Most inside water losses start here.", ""],
+	"frame": ["The pine frame that holds the roof up, studs usually 450 to 600 mm apart. The bottom plate sits on the slab, so floor water reaches it early, and it can be slow to dry.", "YourHome, Lightweight framing"],
+	"services": ["Hot and cold pipes, the hot water unit, drains, traps and power cables. Many inside leaks start at pipes, joints and drains. Water from a toilet, a drain or a flood can carry sewage: keep people away, and wear protection before touching anything it wet.", ""],
 	"lining": ["Plasterboard, wall tiles, skirtings and architraves. Plasterboard wicks water up from the floor behind the skirting.", ""],
 	"fitout": ["Cabinets and furniture. Kickboards hide water under cabinets.", ""],
 	"floor": ["Carpet, vinyl, tile and timber-look boards. Each one dries differently over the same slab. The bathroom floor is drawn flat here; a real one falls to its waste.", ""],
-	"slab": ["A concrete raft: 85 mm of concrete over foam pods, stiffened by ribs. It gives up moisture slowly.", "Draftsperson.net, notes on waffle pod slabs"],
+	"slab": ["A concrete raft: 85 mm of concrete over foam pods, stiffened by ribs. It can give up moisture slowly.", "For the 85 mm: Draftsperson.net, notes on waffle pod slabs"],
 	"ground": ["The garden and soil round the slab. Soil or paving piled above the flashing lets water in behind the brick.", ""],
 }
 ## The question each layer puts to the person on the job. Questions only: the game's rules service holds the answers.
 const ASKS := {
-	"tiles": "Is a tile slipped or cracked uphill of the stain, not just above it?",
+	"tiles": "Is a tile slipped or cracked uphill of the stain, not just above it? Look from the ground or the roof space. Do not climb on a wet roof.",
 	"sarking": "Where did the foil carry the water before it dripped?",
 	"trusses": "Is the timber only wet on the surface, or right through?",
 	"eaves": "Did the water come in at the gutter line and not through the roof?",
-	"ceiling_batts": "Can the board below carry the weight of wet batts while you work under it?",
-	"ceiling": "Is water still sitting on top of the board? Is it safe to stand under?",
+	"ceiling_batts": "Are the batts wet? If so, keep everyone out from under them until a competent person has made the ceiling safe.",
+	"ceiling": "Is the board sagging, stained or damp? If so, stay out from under it and get it made safe first.",
 	"brick": "Is this outside water or inside water? They call for different repairs.",
 	"windows": "Is the sill wet from the glass side or from behind the lining?",
 	"ties": "Are the weepholes clear, and is garden soil piled above them?",
 	"wrap": "Which side of the wrap is wet?",
 	"wall_batts": "Can the batts dry where they are, or does the wall have to be opened?",
 	"frame": "What does the bottom plate read, and what does a dry stud in the same house read?",
-	"services": "Is the water off, and is the power safe, before a wall is opened?",
+	"services": "Is the water off? Has an electrician isolated the power and tested that it is dead? Do not touch wet switches, lights or the switchboard. Solar panels stay live in daylight.",
 	"lining": "How far up has the board drawn the water, and does it go behind the tiles?",
 	"fitout": "What is under the cabinets, and can you see it without taking them out?",
 	"floor": "Is the slab wet under the covering, or only the covering?",
 	"slab": "Is the slab dry enough to cover again, and how was that measured?",
 	"ground": "Does the ground fall away from the house or towards it?",
 }
+## What tips the choice between drying a layer where it is, opening it up and taking it out. General trade teaching written
+## here, with no figures; a restorer has still to check it (docs/see-through-house/CONSTRUCTION.md).
+const CHOICES := {
+	"tiles": "Stop the rain getting in first; a roofer may fit a temporary cover. Drying will not hold while it still leaks.",
+	"sarking": "Dry in place if it is sound. Torn or sagging foil needs a roofer, or the next leak lands on the ceiling.",
+	"trusses": "Dry in place once air can reach them. Get a builder or engineer to look if a truss is split or sagging, or a joint has let go.",
+	"eaves": "Open the lining if water sat in it. Clear and fix the gutter before you dry the wall below.@",
+	"ceiling_batts": "Soaked batts usually come out, but only once the ceiling is safe and the power is off. Batts wet with dirty water always go.",
+	"ceiling": "Dry in place only if it is flat and firm, the water was clean and nothing wet sits on top. If it sags, stay out and get it made safe.@",
+	"brick": "Usually dries in place. Find out what the water reached behind it.",
+	"windows": "Dry the reveals if they are still sound. Take off the lining if water came in behind it, and fix the flashing first.@",
+	"ties": "Clear blocked weepholes, so the wall can drain. Clearing the gap itself is a bricklayer's job.",
+	"wrap": "Leave it if it is whole. If the wall is opened from inside, check it for tears before closing up.",
+	"wall_batts": "Wet batts in a closed wall point to opening it: they hide water against the frame.",
+	"frame": "Usually dried in place, with the wall opened far enough for air to reach it. Take out only what has rotted or lost its strength.",
+	"services": "Stop the water first. Removing water can start once it is safe. Repair and test the pipe before anything is closed up.",
+	"lining": "Dry in place if the water was clean, it was found early and nothing wet is trapped behind. Open it if something is. Take it out if it is swollen, mouldy or was wet with dirty water. A slow leak behind tiles was not found early: find the leak, check the waterproofing, and expect to open it. Leave mould alone until your supervisor has seen it.@",
+	"fitout": "Solid timber and stone often dry. Swollen particleboard does not come back. The kickboard comes off before anyone decides.@",
+	"floor": "Clean water found early may let carpet dry in place. Boards and vinyl can hide water underneath: check before you decide. Take the covering out if the water was dirty.@",
+	"slab": "Nearly always stays. Clean it first if the water was dirty. A floor laid back too soon traps water under it.",
+	"ground": "Fix the drainage and lower the soil first, or the wall gets wet again.",
+}
+const ASBESTOS := " Built or renovated before 1990? Stop, and have it checked for asbestos first."
+const ASBESTOS_SOURCE := "Asbestos and Silica Safety and Eradication Agency, asbestossafety.gov.au"
+const START := """[b]Before you choose, ask four things[/b]
+1. Is it safe: power, ceiling, asbestos?
+2. Where did the water come from, and has it stopped?
+3. How dirty is it? Sewage and floodwater are dirty. Clean water gets dirtier as it sits or runs through a building. Not sure? Treat it as dirty and ask. No fans until you know.
+4. What is wet that you cannot see?
+
+Then work out what you would do with each layer: dry it, open it or take it out. [b]Tell your supervisor before you open or remove anything.[/b]
+
+Tap a layer's name to read about it."""
+
+## Practice jobs: name: [the view, what is known, the layers to read in order]. Questions only; nothing is marked or sent.
+const JOBS := {
+	"Burst hose": ["Kitchen", "The hose under the kitchen sink burst this morning. The tap is now off. The floor is wet out to the dining table.",
+		["services", "fitout", "floor", "lining", "wall_batts", "frame", "slab"]],
+	"Leaking shower": ["Shower", "The hall skirting beside the bathroom has swelled. Nobody can say when it started.",
+		["services", "lining", "floor", "frame", "slab"]],
+	"Storm leak": ["Roof space", "Rain came in overnight. There is a brown stain on the front bedroom ceiling, away from any wall.",
+		["tiles", "sarking", "ceiling_batts", "ceiling", "services", "trusses"]],
+}
+
 ## name: [camera, target, field of view, exposure, layers to hide, cut (normal, distance) or null]
 const VIEWS := {
 	"Street": [Vector3(14.6, 1.5, 21.6), Vector3(5.9, 1.45, 7.0), 40.0, 1.0, [], null],
 	"Living room": [Vector3(11.35, 1.55, 3.75), Vector3(6.6, 1.0, 9.4), 68.0, 1.4, [], null],
 	"Kitchen": [Vector3(6.0, 1.55, 6.6), Vector3(11.0, 0.95, 1.6), 62.0, 1.4, [], null],
 	"Laundry": [Vector3(0.75, 1.6, 3.4), Vector3(3.05, 0.72, 4.35), 70.0, 1.4, [], null],
+	"Shower": [Vector3(3.55, 1.6, 4.85), Vector3(0.9, 0.95, 5.95), 72.0, 1.4, [], null],
+	"Bedroom ceiling": [Vector3(3.5, 1.2, 9.4), Vector3(1.5, 2.1, 7.4), 72.0, 1.4, [], null],
+	"Roof space": [Vector3(9.6, 5.6, 13.4), Vector3(4.6, 2.7, 6.4), 46.0, 1.0, ["tiles", "sarking"], null],
 	"Roof off": [Vector3(14.2, 11.0, 18.6), Vector3(6.2, 0.2, 4.9), 40.0, 1.0, ["tiles", "sarking", "trusses", "eaves", "ceiling_batts", "ceiling", "services"], null],
 	"Pulled apart": [Vector3(12.5, 8.2, 29.0), Vector3(6.0, 2.9, 5.0), 42.0, 1.0, [], null, 1.0],
 	"Cut through": [Vector3(8.3, 2.3, 16.2), Vector3(6.1, 1.35, 5.0), 47.0, 1.0, [], [Vector3(0, 0, 1), 5.3]],
@@ -62,8 +109,12 @@ const VIEWS := {
 var house: RWSeeThroughHouse
 var _cam: Camera3D
 var _ui: CanvasLayer
-var _note: Label
+var _page: Control
+var _body: Control
+var _card: PanelContainer
+var _note: RichTextLabel
 var _ticks := {}
+var _names := {}
 var _apart: HSlider
 var _cut: HSlider
 var _cut_way: OptionButton
@@ -152,53 +203,143 @@ func _apply_cut() -> void:
 
 func _show_note(id: String) -> void:
 	var n: Array = NOTES[id]
-	_note.text = n[0] + "\n\nAsk on the job: " + ASKS[id] + ("" if n[1] == "" else "\n\nSource: %s" % n[1])
+	var choice: String = CHOICES[id]
+	var sources := [n[1]] if n[1] != "" else []
+	if choice.ends_with("@"):
+		choice = choice.trim_suffix("@") + ASBESTOS
+		sources.append(ASBESTOS_SOURCE)
+	_say("[b]%s[/b]\n\n[b]Ask on the job[/b]\n%s\n\n[b]Dry it, open it or take it out?[/b]\n%s\n\n[b]What it is[/b]\n%s\n\n[i]General teaching. The assessment on the job decides.%s[/i]" % [
+		_name(id), ASKS[id], choice, n[0], "" if sources.is_empty() else " Sources: " + "; ".join(sources) + "."])
+
+
+func _say(t: String) -> void:
+	_note.text = t
+	_card.show()
+	_fit()
+
+
+func _name(id: String) -> String:
+	return RWSeeThroughHouse.LAYERS.filter(func(l: Array) -> bool: return l[0] == id)[0][1]
+
+
+## Marks the layers of a practice job, in the order to read them. "" goes back to the plain list.
+func show_job(job: String) -> void:
+	var steps: Array = JOBS[job][2] if job != "" else []
+	for id: String in _names:
+		var at := steps.find(id)
+		(_names[id] as Button).text = _name(id) if at < 0 else "%d. %s" % [at + 1, _name(id)]
+		(_names[id] as Button).modulate.a = 1.0 if at >= 0 or steps.is_empty() else 0.45
+	if job == "":
+		_say(START)
+		return
+	show_view(JOBS[job][0])
+	_say("[b]%s[/b]\n%s\n\nRead the numbered layers in order. At each one, work out what you would do and why. Then tap Start here again: did you ask all four?" % [job, JOBS[job][1]])
 
 
 func _build_ui() -> void:
 	_ui = CanvasLayer.new()
 	add_child(_ui)
+	_page = Control.new()
+	_page.theme = preload("res://assets/theme/hud_theme.tres")
+	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_page)
 	var panel := PanelContainer.new()
-	panel.theme = preload("res://assets/theme/hud_theme.tres")
-	panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	panel.offset_right = 430
-	_ui.add_child(panel)
+	panel.name = "Menu"
+	_page.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	_text(box, "See inside the house")
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_button(top, "Menu", func() -> void:
+		_body.visible = not _body.visible
+		_fit())
+	_button(top, "Start here", show_job.bind(""))
+	_body = VBoxContainer.new()
+	box.add_child(_body)
+	_text(_body, "Practice jobs")
+	var jobs := HFlowContainer.new()
+	_body.add_child(jobs)
+	for j: String in JOBS:
+		_button(jobs, j, show_job.bind(j))
+	_text(_body, "Look at")
 	var views := HFlowContainer.new()
-	box.add_child(views)
+	_body.add_child(views)
 	for v: String in VIEWS:
-		var b := Button.new()
-		b.text = v
-		b.pressed.connect(show_view.bind(v))
-		views.add_child(b)
-	_text(box, "Pull apart")
-	_apart = _slider(box, func(x: float) -> void: house.pull_apart(x))
-	_text(box, "Cut open")
+		_button(views, v, show_view.bind(v))
+	_text(_body, "Pull apart")
+	_apart = _slider(_body, func(x: float) -> void: house.pull_apart(x))
+	_text(_body, "Cut open")
 	_cut_way = OptionButton.new()
+	_cut_way.custom_minimum_size.y = TOUCH
 	for t in ["No cut", "From the street", "From the side", "From above"]:
 		_cut_way.add_item(t)
 	_cut_way.item_selected.connect(func(_i: int) -> void: _apply_cut())
-	box.add_child(_cut_way)
-	_cut = _slider(box, func(_x: float) -> void: _apply_cut())
-	_text(box, "Layers, outside to inside")
+	_body.add_child(_cut_way)
+	_cut = _slider(_body, func(_x: float) -> void: _apply_cut())
+	_text(_body, "Layers, outside to inside. Tick to show, tap the name to read.")
 	for l: Array in RWSeeThroughHouse.LAYERS:
+		var row := HBoxContainer.new()
+		_body.add_child(row)
 		var c := CheckBox.new()
-		c.text = l[1]
 		c.button_pressed = true
-		c.toggled.connect(func(on: bool) -> void:
-			house.show_layer(l[0], on)
-			_show_note(l[0]))
-		c.mouse_entered.connect(_show_note.bind(l[0]))
-		box.add_child(c)
+		c.custom_minimum_size = Vector2(TOUCH, TOUCH)
+		c.tooltip_text = "Show " + l[1]
+		c.toggled.connect(func(on: bool) -> void: house.show_layer(l[0], on))
+		row.add_child(c)
 		_ticks[l[0]] = c
-	_note = _text(box, "Point at a layer to see what it does.")
-	_note.custom_minimum_size.y = 260
+		var b := _button(row, l[1], _show_note.bind(l[0]))
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_names[l[0]] = b
+	_card = PanelContainer.new()
+	_card.name = "Note"
+	_page.add_child(_card)
+	var inside := VBoxContainer.new()
+	_card.add_child(inside)
+	_note = RichTextLabel.new()
+	_note.bbcode_enabled = true
+	_note.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inside.add_child(_note)
+	_button(inside, "Close", _card.hide)
+	get_viewport().size_changed.connect(_fit)
+	_say(START)
+
+
+const TOUCH := 44.0
+
+## Lays the menu and the note out for the screen. On a phone everything is drawn bigger. On a narrow screen the menu runs
+## across the top and the note across the bottom; both can be put away, so the house stays in sight.
+func _fit() -> void:
+	var px := Vector2(get_viewport().get_visible_rect().size)
+	var k := maxf(1.0, minf(px.x, px.y) / 400.0) if OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args() else 1.0
+	_page.scale = Vector2.ONE * k
+	var s := px / k
+	_page.size = s
+	var menu: Control = _page.get_node("Menu")
+	var narrow := s.x < 900.0
+	var tall := s.y > s.x
+	var w := s.x if tall else minf(400.0, s.x * 0.45)
+	menu.position = Vector2.ZERO
+	menu.size = Vector2(w if _body.visible or tall else 220.0, (s.y * (0.5 if tall else 1.0)) if _body.visible else TOUCH + 20.0)
+	var cw := s.x if tall else minf(460.0, s.x * 0.5)
+	var ch := minf(s.y * (0.5 if tall else 0.96 if narrow else 0.8), 560.0)
+	_card.size = Vector2(cw, ch)
+	_card.position = s - _card.size
+
+
+func _button(box: Control, t: String, f: Callable) -> Button:
+	var b := Button.new()
+	b.text = t
+	b.custom_minimum_size.y = TOUCH
+	b.pressed.connect(f)
+	box.add_child(b)
+	return b
 
 
 func _text(box: Control, t: String) -> Label:
@@ -213,7 +354,7 @@ func _slider(box: Control, f: Callable) -> HSlider:
 	var s := HSlider.new()
 	s.max_value = 1.0
 	s.step = 0.002
-	s.custom_minimum_size.y = 36
+	s.custom_minimum_size.y = TOUCH
 	s.value_changed.connect(f)
 	box.add_child(s)
 	return s

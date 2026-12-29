@@ -226,13 +226,25 @@ def walls():
         for p, q in ((s0, s1), (s1, s0)):
             c = F0 - .0012
             stick("frame-" + side, "galvanised", (*loc(side, p, c), .03), (*loc(side, q, c), PLATE - .03), .0012, .030, side=(0, 1, 0) if side in "SN" else (1, 0, 0))
-        # Wall wrap over the outside of the frame, cut round the openings. It laps over the flashings, so water sheds outward.
-        for p in panels(F0 - .001, L - F0 + .001, -.03, PLATE, holes):
+        # Wall wrap over the outside of the frame, cut round the openings. It laps over the flashings, so water sheds
+        # outward: above a window tray it ends in front of the upturn, and below it starts again under the tray.
+        trays = [(h[0] - .14, h[1] + .14, h[2] - .094, h[2] - .066) for h in holes if h[2] > .1]
+        for p in panels(F0 - .001, L - F0 + .001, -.03, PLATE, holes + trays):
             sbox(box, "wrap-" + side, "wall_wrap", side, p[0], p[1], F0 - .0065, F0 - .0050, p[2], p[3])
-        # Cavity flashing: from the frame, across the cavity and out through the brick joint one course below floor level.
-        for p in panels(0, L, 0, 1, [h for h in holes if h[2] <= 0]):
-            sbox(box, "flashing-" + side, "black_plastic", side, max(p[0], F0), min(p[1], L - F0), F0 - .0040, F0 - .0022, -.08, .15)
-            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], -.004, F0 - .0022, -.0815, -.0795)
+        # Cavity flashing: down the frame, falling 20 mm across the cavity and out through the brick joint one course below floor
+        # level. It carries on under the doors.
+        def tray(q0, q1, zj):
+            """The flashing through one brick joint at zj, then rising across the cavity to the frame."""
+            m = (q0 + q1) / 2
+            sbox(box, "flashing-" + side, "black_plastic", side, q0, q1, -.004, BRICK, zj - .001, zj + .001)
+            stick("flashing-" + side, "black_plastic", (*loc(side, m, BRICK), zj), (*loc(side, m, F0 - .003), zj + .020), q1 - q0, .0018,
+                  side=(1, 0, 0) if side in "SN" else (0, 1, 0))
+        tray(0, L, -.0805)
+        for p in panels(F0, L - F0, 0, 1, [h for h in holes if h[2] <= 0]):
+            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], F0 - .0040, F0 - .0022, -.0612, .15)
+        for h in holes:
+            if h[2] <= 0:
+                sbox(box, "flashing-" + side, "black_plastic", side, h[0], h[1], F0 - .0040, F0 - .0022, -.0612, -.003)
         # Brick skin. Openings are cut to the top: the eave lining closes over the heads.
         bh = [(o["a"][0] - .004, o["a"][1] + .004, (o["z"][0] - .102) if o["z"][0] > 0 else -.0005, 9) for o in EXT if o["side"] == side]
         b0, b1 = (0, L) if side in "SN" else (BRICK, L - BRICK)
@@ -259,14 +271,17 @@ def walls():
                 sbox(box, "brick-" + side, "mortar", side, a, b, -.010, .10, z - .1, z - .036)
                 # Sill flashing: under the sill bricks, back across the cavity, up the frame behind the wrap. It runs 150 mm
                 # past the opening each side, in the cavity (HP 5.7.4).
-                sbox(box, "flashing-" + side, "black_plastic", side, a, b, -.012, BRICK, z - .102, z - .1002)
-                sbox(box, "flashing-" + side, "black_plastic", side, a - .15, b + .15, BRICK, F0 - .0022, z - .102, z - .1002)
-                sbox(box, "flashing-" + side, "black_plastic", side, a - .15, b + .15, F0 - .0040, F0 - .0022, z - .1002, z - .012)
+                tray(a, b, z - .101)
+                for q0, q1 in ((a - .15, a), (b, b + .15)):
+                    stick("flashing-" + side, "black_plastic", (*loc(side, (q0 + q1) / 2, BRICK), z - .101), (*loc(side, (q0 + q1) / 2, F0 - .003), z - .081), .15, .0018,
+                          side=(1, 0, 0) if side in "SN" else (0, 1, 0))
+                sbox(box, "flashing-" + side, "black_plastic", side, a - .15, b + .15, F0 - .0040, F0 - .0022, z - .0817, z - .0100)
+                sbox(box, "flashing-" + side, "black_plastic", side, a - .008, b + .008, F0 - .0040, F0 + .05, z - .0098, z - .0082)
         # Weepholes: open upright joints in the course above the flashing, 1.2 m apart at most.
         k = .6
         while k < L:
             if not any(h[0] - .02 < k < h[1] + .02 and h[2] <= 0 for h in bh):
-                sbox(box, "brick-" + side, "dark_gap", side, k - .005, k + .005, -.0006, .02, -.074, -.004)
+                sbox(box, "brick-" + side, "dark_gap", side, k - .005, k + .005, -.0006, BRICK + .0006, -.074, -.004)
             k += 1.2 if k + 1.2 < L else 9
         for a in JOINTS[side]:
             sbox(box, "brick-" + side, "sealant", side, a - .005, a + .005, -.0006, .012, BRICK0, SOFFIT - .02)

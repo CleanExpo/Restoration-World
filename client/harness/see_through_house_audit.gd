@@ -8,7 +8,8 @@ extends SceneTree
 ## 4. Solids: closed parts are wound outward (signed volume above zero), because the cut paints back faces as cut faces.
 ## 5. Pull apart moves the bricks out and the tiles up, and 0 puts every part back exactly.
 ## 6. Light: the bake is present and lights every part it should.
-## `--control` plants one defect for each of 3, 4 and 5 and fails unless each is found.
+## 7. Cut: the cut face of the slab edge has the area of the edge beam as drawn (0.35 x 0.138 + 0.21 x 0.087 m), with no hole.
+## `--control` plants one defect for each of 3, 4, 5 and 7 and fails unless each is found.
 ## Not in CI. Exit 0 = all pass, 1 = a check failed.
 
 const DIR := "res://assets/see_through_house/"
@@ -32,6 +33,7 @@ func _initialize() -> void:
 	_bad.append_array(_solids(h))
 	_bad.append_array(_moves(h))
 	_light(h)
+	_cut(1.0)
 	if control:
 		_control(h)
 	for b: String in _bad:
@@ -65,8 +67,8 @@ func _layers(h: RWSeeThroughHouse) -> void:
 		if (h.parts[l[0]] as Array).is_empty():
 			_bad.append("LAYER: %s holds no part" % l[0])
 			continue
-		if not RWHouseViewer.NOTES.has(l[0]) or not RWHouseViewer.ASKS.has(l[0]):
-			_bad.append("LAYER: %s has no note or question" % l[0])
+		if not RWHouseViewer.NOTES.has(l[0]) or not RWHouseViewer.ASKS.has(l[0]) or not RWHouseViewer.CHOICES.has(l[0]):
+			_bad.append("LAYER: %s has no note, question or choice" % l[0])
 		h.show_layer(l[0], false)
 		if h.layer_shown(l[0]):
 			_bad.append("LAYER: %s does not hide" % l[0])
@@ -135,6 +137,23 @@ func _light(h: RWSeeThroughHouse) -> void:
 			_bad.append("LIGHT: %s is not in the bake" % mi.name)
 
 
+func _cut(keep: float) -> bool:
+	var ok := true
+	for part: String in ["slab-edgeW", "slab-edgeS"]:
+		var normal := Vector3.BACK if part.ends_with("W") else Vector3.RIGHT
+		var m: Dictionary = RWHouseCaps.new().build(normal, 5.3, {part: [part, Vector3.ZERO]})
+		var area := 0.0
+		if m.has(part):
+			var v: PackedVector3Array = (m[part] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for i in range(0, int(v.size() * keep) / 3 * 3, 3):
+				area += (v[i + 1] - v[i]).cross(v[i + 2] - v[i]).length() * 0.5
+		if absf(area - (0.35 * 0.138 + 0.21 * 0.087)) > 0.0005:
+			ok = false
+			if keep == 1.0:
+				_bad.append("CUT: the face of %s is %.4f m2" % [part, area])
+	return ok
+
+
 func _control(h: RWSeeThroughHouse) -> void:
 	var brick: MeshInstance3D = h.parts["brick"][0]
 	var was := brick.mesh
@@ -156,6 +175,7 @@ func _control(h: RWSeeThroughHouse) -> void:
 		(h.parts["tiles"] as Array).append_array(many)
 	caught.append(_triangles(h) > MAX_TRIANGLES)
 	h.parts["tiles"] = many
+	caught.append(not _cut(0.7))
 	print("CONTROLS: %d of %d planted defects found" % [caught.count(true), caught.size()])
 	if caught.has(false):
 		_bad.append("CONTROL: a planted defect was not found")

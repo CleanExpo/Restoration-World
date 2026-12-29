@@ -15,7 +15,7 @@
   "fans": 448,
   "fence": 2616,
   "fitout": 6884,
-  "flashing": 420,
+  "flashing": 720,
   "floor": 192,
   "frame": 5964,
   "furniture": 13676,
@@ -38,28 +38,28 @@
   "steel": 1608,
   "street": 56,
   "ties": 10848,
-  "tiles": 35556,
+  "tiles": 35564,
   "trusses": 3420,
   "walltile": 156,
   "waterproofing": 96,
   "windows": 4368,
-  "wrap": 372
+  "wrap": 540
  },
- "triangles": 142650,
+ "triangles": 143126,
  "files": {
   "house_core.glb": {
-   "bytes": 5081788,
-   "sha256": "80ac130422737c1d68a7ff4fac200f34c2d1b1d6ce28c24dde0094828b2087bd",
+   "bytes": 5114040,
+   "sha256": "638ea2625104e0a20ebce46f986f7942880da45e03209897eebd5110328f154c",
    "parts": 79
   },
   "house_shell.glb": {
    "bytes": 1749436,
-   "sha256": "eb8d63dbd7f9d6bd78ca8b5cf1b2a9f2fbf56167121e55bcda2b34ea6bb792d2",
+   "sha256": "1aa4aa655399eccf8c0bf702f6a2062d66289dc8dac586cecdea5bb1c00bdcf0",
    "parts": 125
   },
   "site.glb": {
-   "bytes": 1475356,
-   "sha256": "ae9ba86087a956bb082fccdd136b62e7e5ceef6c64b5f01a63d43c31b78d2fd0",
+   "bytes": 1475352,
+   "sha256": "41b751c0492e54a1f5b6be71b8184fcae7f92000509dca8f4a3270ee05cb057c",
    "parts": 19
   }
  }

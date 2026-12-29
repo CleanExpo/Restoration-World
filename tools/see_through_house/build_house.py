@@ -734,11 +734,12 @@ def services():
     up = PLATE + .25
     kx, ky = 9.95, D - F0 - .045      # kitchen sink wall
     ly = 5.515                        # wall between bathroom and laundry holds the laundry taps on one side, vanity on the other
+    # The kitchen pair comes down beside the window, then along to the sink.
     # Mains in through the slab at the laundry corner, up the wall, along the roof space, down to each fitting.
     for c, o in ((cold, 0), (hot, .06)):
         tube("plumbing-supply", c, under_roof([(F0 + .045, 5.62 + o, .05 if c == cold else 1.30), (F0 + .045, 5.62 + o, up), (2.2 + o, 5.62 + o, up), (2.2 + o, ly, up), (2.2 + o, ly, 1.05)]), .010)
         tube("plumbing-supply", c, under_roof([(2.2 + o, 5.62 + o, up), (2.92 + o, 5.62 + o, up), (2.92 + o, ly, up), (2.92 + o, ly, 1.25 if o == 0 else 1.25)]), .010)
-        tube("plumbing-supply", c, under_roof([(2.92 + o, 5.62 + o, up), (kx + o, 5.62 + o, up), (kx + o, ky, up), (kx + o, ky, .62)]), .010)
+        tube("plumbing-supply", c, under_roof([(2.92 + o, 5.62 + o, up), (11.02 + o, 5.62 + o, up), (11.02 + o, ky, up), (11.02 + o, ky, .62 + o), (kx + o, ky, .62 + o)]), .010)
         tube("plumbing-supply", c, under_roof([(1.0 + o, 5.62 + o, up), (1.0 + o, 3.505, up), (1.0 + o, 3.505, 1.05)]), .010)
         if c == cold:
             tube("plumbing-supply", c, under_roof([(2.62, 5.62, up), (2.62, 3.505, up), (2.62, 3.505, .2)]), .010)

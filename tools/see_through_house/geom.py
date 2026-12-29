@@ -205,21 +205,21 @@ def sweep(name, mat, path, profile, closed=False, inward=1):
 
 
 def panels(a0, a1, z0, z1, holes):
-    """The rectangles left of a wall a0..a1 by z0..z1 after its holes [(a0, a1, z0, z1)] are cut out."""
+    """The rectangles left of a wall a0..a1 by z0..z1 after its holes [(a0, a1, z0, z1)] are cut out. Holes may overlap."""
+    cuts = sorted({a0, a1, *(min(max(c, a0), a1) for h in holes for c in h[:2])})
     out = []
-    hs = sorted([h for h in holes if h[1] > a0 and h[0] < a1], key=lambda h: h[0])
-    at = a0
-    for h in hs:
-        if h[0] > at:
-            out.append((at, h[0], z0, z1))
-        lo, hi = max(h[0], a0), min(h[1], a1)
-        if h[2] > z0:
-            out.append((lo, hi, z0, h[2]))
-        if h[3] < z1:
-            out.append((lo, hi, h[3], z1))
-        at = max(at, hi)
-    if at < a1:
-        out.append((at, a1, z0, z1))
+    for lo, hi in zip(cuts, cuts[1:]):
+        if hi - lo < 1e-6:
+            continue
+        at = z0
+        for h in sorted((h for h in holes if h[0] < hi - 1e-6 and h[1] > lo + 1e-6), key=lambda h: h[2]):
+            if h[2] > at:
+                out.append((lo, hi, at, min(h[2], z1)))
+            at = max(at, h[3])
+            if at >= z1:
+                break
+        if at < z1:
+            out.append((lo, hi, at, z1))
     return out
 
 

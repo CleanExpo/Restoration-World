@@ -30,7 +30,7 @@
   "neighbours": 740,
   "paving": 84,
   "plants": 17864,
-  "plumbing": 2568,
+  "plumbing": 2600,
   "pods": 960,
   "sarking": 12,
   "slab": 1056,
@@ -43,13 +43,13 @@
   "walltile": 156,
   "waterproofing": 96,
   "windows": 4368,
-  "wrap": 540
+  "wrap": 792
  },
- "triangles": 143126,
+ "triangles": 143410,
  "files": {
   "house_core.glb": {
-   "bytes": 5114040,
-   "sha256": "638ea2625104e0a20ebce46f986f7942880da45e03209897eebd5110328f154c",
+   "bytes": 5130224,
+   "sha256": "87ebfaebb3b8fa13c3fcdfda8fab4818acb89ca79518c92e1b926481e4411697",
    "parts": 79
   },
   "house_shell.glb": {

@@ -37,7 +37,14 @@ void fragment() {
 	AO = orm.r;
 	ROUGHNESS = clamp(orm.g * roughness_mul, 0.02, 1.0);
 	METALLIC = clamp(orm.b + metallic_add, 0.0, 1.0);
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = normal_depth;
+	// A sliver of a triangle can reach here with no direction along its surface, which would draw as a burst of light.
+	if (dot(TANGENT, TANGENT) > 0.01 && dot(BINORMAL, BINORMAL) > 0.01) {
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
+		NORMAL_MAP_DEPTH = normal_depth;
+	} else {
+		TANGENT = vec3(1.0, 0.0, 0.0);
+		BINORMAL = vec3(0.0, 1.0, 0.0);
+		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+	}
 	EMISSION = ALBEDO * (vec3(0.92, 0.97, 1.0) * open_fill * (0.75 + 0.25 * facing_up) + glow);
 }

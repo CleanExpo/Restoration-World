@@ -572,7 +572,7 @@ def roof_cover():
         if L - 2 * HALF < .01:
             q = q[:3]
         poly("sarking-" + s, "sarking", q, uvs=[(a, v) for a, v in top][:len(q)])
-        poly("sarking-" + s, "sarking_under", q[::-1], uvs=[(a, v) for a, v in top][:len(q)][::-1])
+        poly("sarking-" + s, "sarking_under", [at(a, v, .0005) for a, v in top][:len(q)][::-1], uvs=[(a, v) for a, v in top][:len(q)][::-1])
         rows = 18
         g = (slope - .06) / rows
         for k in range(rows + 1):   # 38 x 25 battens at the tile gauge
@@ -685,15 +685,13 @@ def under_roof(pts):
     """Keeps a run under the rafters: where it meets an outside wall it slopes down to the top of the frame first."""
     out = []
     for i, p in enumerate(pts):
-        r = min(p[0], p[1], W - p[0], D - p[1])
-        if p[2] > 2.6 and r < .9:
-            q = pts[i - 1] if i and pts[i - 1][2] > 2.6 and min(pts[i - 1][0], pts[i - 1][1], W - pts[i - 1][0], D - pts[i - 1][1]) >= .9 else pts[i + 1] if i + 1 < len(pts) else p
-            low = (p[0], p[1], PLATE + .012)
-            to = Vector((max(.95, min(W - .95, p[0])), max(.95, min(D - .95, p[1])), p[2]))
-            inner = tuple(to)
-            out += [inner, low] if i and pts[i - 1] is q else [low, inner]
-        else:
+        if p[2] < 2.6 or min(p[0], p[1], W - p[0], D - p[1]) >= .9:
             out.append(p)
+            continue
+        inner = (max(.95, min(W - .95, p[0])), max(.95, min(D - .95, p[1])), p[2])
+        drop = lambda q: q[2] < 2.6 and math.dist(q[:2], p[:2]) < 1e-6
+        low = (p[0], p[1], PLATE + .012)
+        out += [low, inner] if i and drop(pts[i - 1]) else [inner, low] if i + 1 < len(pts) and drop(pts[i + 1]) else [inner]
     return [p for i, p in enumerate(out) if i == 0 or math.dist(p, out[i - 1]) > 1e-4]
 
 

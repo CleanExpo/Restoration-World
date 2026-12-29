@@ -41,6 +41,18 @@ const BAKED := ["brick", "eaves", "windows", "doors", "lining", "walltile", "joi
 	"furniture", "ground", "paving", "neighbours", "street"]
 const LIGHT_DATA := "res://assets/see_through_house/light/house_light.lmbake"
 
+## Each room and the roof space: [low corner, high corner]. Shiny things in a room reflect that room, not the sky.
+const ROOMS := {
+	"living": [Vector3(5.17, 0, 3.05), Vector3(11.75, 2.41, 9.75)], "kitchen": [Vector3(8.21, 0, 0.25), Vector3(11.75, 2.41, 3.05)],
+	"hall": [Vector3(3.96, 0, 1.85), Vector3(5.06, 2.41, 9.75)], "bed1": [Vector3(0.25, 0, 6.55), Vector3(3.85, 2.41, 9.75)],
+	"bath": [Vector3(0.25, 0, 4.54), Vector3(3.85, 2.41, 6.44)], "laundry": [Vector3(0.25, 0, 3.05), Vector3(3.85, 2.41, 4.43)],
+	"bed2": [Vector3(0.25, 0, 0.25), Vector3(3.85, 2.41, 2.94)], "study": [Vector3(5.17, 0, 0.25), Vector3(8.10, 2.41, 2.94)],
+	"roof": [Vector3(0.2, 2.46, 0.2), Vector3(11.8, 4.7, 9.8)],
+}
+
+## The house is drawn with its final light.
+signal lit
+
 ## layer id: Array of MeshInstance3D.
 var parts := {}
 var _apart := 0.0
@@ -80,11 +92,42 @@ func _init() -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			parts[l[0]].append(mi)
 		scene.free()
+
+
+## The baked light and the rooms' reflections go in once the parts have been drawn. The first frame that holds baked light
+## makes the engine build a second set of shaders; if the parts' own shaders are still being built the two can wait on each
+## other for ever (Godot 4.7.2, seen with four worker threads). `lit` tells the screen it can lift its cover.
+func _ready() -> void:
+	for i in 3:
+		await get_tree().process_frame
+	add_light()
+	for i in 3:
+		await get_tree().process_frame
+	lit.emit()
+
+
+func add_light() -> void:
+	if has_node("LightmapGI"):
+		return
 	if ResourceLoader.exists(LIGHT_DATA):
 		var lm := LightmapGI.new()
 		lm.name = "LightmapGI"
 		lm.light_data = load(LIGHT_DATA)
 		add_child(lm)
+	for r: String in ROOMS:
+		var box := AABB(ROOMS[r][0], ROOMS[r][1] - ROOMS[r][0]).grow(0.03)
+		var probe := ReflectionProbe.new()
+		probe.name = "Reflections_" + r
+		probe.position = box.get_center()
+		probe.size = box.size
+		probe.origin_offset = Vector3(0, 0.25, 0) if r != "roof" else Vector3.ZERO
+		probe.box_projection = true
+		probe.interior = true
+		probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+		probe.enable_shadows = true
+		probe.max_distance = 30.0
+		probe.blend_distance = 0.02
+		add_child(probe)
 
 
 ## The afternoon sun: about 45 degrees up, off the street corner, warm against the blue sky.

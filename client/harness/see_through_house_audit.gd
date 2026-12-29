@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_files()
 	var h := RWSeeThroughHouse.new()
 	root.add_child(h)
+	h.add_light()
 	_layers(h)
 	var tris := _triangles(h)
 	if tris > MAX_TRIANGLES:

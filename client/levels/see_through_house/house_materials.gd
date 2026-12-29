@@ -149,7 +149,7 @@ static func material(name: String) -> Material:
 
 ## How the cut face of a material is drawn: [colour, look (house_cap.gdshader), how far it is lifted off the cut].
 static func cap(name: String) -> Array:
-	return [TABLE[name][5] if TABLE.has(name) else Color(0.7, 0.8, 0.8), CAPS.get(name, 0), LIFTS.get(name, 0.0)]
+	return [(TABLE[name][5] if TABLE.has(name) else Color(0.7, 0.8, 0.8)).srgb_to_linear(), CAPS.get(name, 0), LIFTS.get(name, 0.0)]
 
 
 ## Cuts every material on one plane (normal, distance along it), or stops cutting (normal zero). The whole house draws with

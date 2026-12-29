@@ -41,6 +41,7 @@ Sources:
 | Brick ties | 450 mm along, 600 mm up | HP 5.6.5 |
 | Wall wrap | continuous over the frame, cut round openings | T1; laps UNV |
 | Wall frame | 90 x 35 mm pine studs at 450 mm, one row of noggings, one bottom plate, two top plates | YH |
+| Bracing | a steel strap cross in the longest clear run of each outside wall | UNV; a real house has a bracing layout worked out for its site |
 | Lintels over openings | 90 x 190 mm timber, no brick above: openings run up to the eave lining | UNV |
 | Wall batts | cut to each bay between studs | T1; thickness UNV |
 | Plasterboard | 10 mm, held 10 mm off the slab | UNV |
@@ -57,14 +58,14 @@ Sources:
 | Trusses | 90 x 35 mm chords, about 600 mm apart, steel nail plates; cut-off trusses, a doubled girder and jacks at each hip end | T1 gives trusses; layout UNV |
 | Sarking | foil, over the trusses and under the battens, into the gutter | UNV |
 | Tile battens | 38 x 25 mm, one to each course | UNV |
-| Tiles | flat concrete, 300 mm cover, laid broken bond, bedded ridge and hip caps | T1 gives tile; profile UNV |
+| Tiles | flat concrete, 300 mm cover, 22 mm thick, laid broken bond, each hung on a batten and lapped over the course below, black vented comb at the eave, bedded ridge and hip caps | T1 gives tile; profile UNV |
 | Eaves | 450 mm, sheet lining, metal fascia, quad gutter, four downpipes | UNV |
 
 ## Wet rooms, pipes and wiring
 
 | Part | Drawn | Source |
 |---|---|---|
-| Waterproofing | walls to 1.8 m round the shower and 150 mm elsewhere | UNV; the floor membrane is not drawn yet |
+| Waterproofing | whole bathroom floor, walls to 1.8 m round the shower and 150 mm elsewhere | UNV |
 | Water pipes | hot red and cold blue, over the ceiling and down inside the walls | colours chosen here to tell them apart; route UNV |
 | Drains | 100 mm toilet drain and 50 mm wastes, under the slab, falling to the side of the house; one vent through the roof | UNV |
 | Fans | bathroom and laundry, ducted to the eave | UNV |

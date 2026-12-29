@@ -76,6 +76,7 @@ func setup(house: Node3D) -> void:
 		var made := _soak(id, false)
 		var under := _soak(id, false)   # hard boards hide the water below them: only the trace shows it
 		under.set_shader_parameter("darken", 0.0)
+		under.set_shader_parameter("tide", 0.0)
 		for mi: MeshInstance3D in house.parts[id]:
 			if not String(mi.name) in SKIP:
 				_add_soak(mi, under if String(mi.name) in HIDDEN else made, float(SOAKS[id][5]))
@@ -86,6 +87,7 @@ func setup(house: Node3D) -> void:
 	# The pool on the cupboard base stands higher than the floor, so it cannot use the floor's mirror. It runs out under the
 	# doors and down the front of the kickboard.
 	_pool = _material("film.gdshader")
+	_pool.set_shader_parameter("ripple", 0.09)
 	_sheet(Rect2(9.566, 0.27, 0.868, 0.54), 0.1172, _pool)
 	_run = _material("run.gdshader")
 	var front := QuadMesh.new()
@@ -188,7 +190,7 @@ func _aim_mirror(delta: float) -> void:
 	if not on:
 		_seen = []
 		return
-	var now := [eye.global_transform, eye.projection, eye.size, eye.frustum_offset, get_viewport().get_visible_rect().size, _cut]
+	var now := [eye.global_transform, eye.projection, eye.size, eye.frustum_offset, get_viewport().get_visible_rect().size, _cut, _house._apart, _house.parts.keys().map(_house.layer_shown)]
 	if now != _seen:
 		_seen = now
 		_fresh = -REST
@@ -388,6 +390,8 @@ func _hoses() -> void:
 func _valves() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var handles := SurfaceTool.new()
+	handles.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for at: Vector3 in [Vector3(9.95, 0.62, 0.0), Vector3(10.01, 0.68, 0.0)]:
 		var rod := CylinderMesh.new()
 		rod.top_radius = 0.010
@@ -405,11 +409,15 @@ func _valves() -> void:
 		st.append_from(nut, 0, Transform3D(Basis.IDENTITY, Vector3(at.x, at.y - 0.012, 0.337)))
 		st.append_from(nut, 0, Transform3D(Basis.IDENTITY, Vector3(9.98 if at.x < 10.0 else 10.03, 0.862, 0.32)))
 		var lever := BoxMesh.new()
-		lever.size = Vector3(0.009, 0.034, 0.006)
-		st.append_from(lever, 0, Transform3D(Basis.IDENTITY, Vector3(at.x, at.y + 0.026, 0.31)))
+		lever.size = Vector3(0.012, 0.046, 0.009)
+		handles.append_from(lever, 0, Transform3D(Basis.IDENTITY, Vector3(at.x, at.y + 0.030, 0.315)))
 	var metal := _material("hose.gdshader")
 	metal.set_shader_parameter("braid", 0.0)
 	add_child(_instance(st.commit(), metal))
+	var paint := _material("hose.gdshader")
+	paint.set_shader_parameter("braid", 0.0)
+	paint.set_shader_parameter("paint", Color(0.75, 0.04, 0.03, 1.0))   # so the thing to turn off can be found
+	add_child(_instance(handles.commit(), paint))
 
 
 static func _tube(c: Curve3D, r: float, steps: int, sides: int) -> ArrayMesh:

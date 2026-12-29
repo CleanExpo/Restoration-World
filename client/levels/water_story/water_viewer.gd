@@ -10,6 +10,7 @@ extends Node3D
 
 const HOUSE_VIEWER := "res://levels/see_through_house/viewer.gd"
 const LABEL := "Illustrative, not a measurement. Time is squeezed: water spreads in minutes, boards draw it up over hours."
+const LABEL_SMALL := "Illustrative, not a measurement. Time is squeezed."
 const MARKERS := 5
 const TOUCH := 44.0
 ## The marker stage, the other room to look at in it, and the stage that shows what the markers found.
@@ -62,6 +63,8 @@ var _fov := 50.0
 var _bar: PanelContainer
 var _title: Label
 var _text: Label
+var _words: VBoxContainer
+var _roll: ScrollContainer
 var _ask: Label
 var _slider: HSlider
 var _trace: Button
@@ -69,6 +72,7 @@ var _play: Button
 var _next: Button
 var _back: Button
 var _answer: Button
+var _label_note: Label
 var _other: Button
 
 
@@ -102,16 +106,7 @@ func _ready() -> void:
 func go(to: int) -> void:
 	stage = clampi(to, 0, STAGES.size() - 1)
 	var s: Array = STAGES[stage]
-	(viewer._cam.attributes as CameraAttributesPractical).exposure_multiplier = s[7]
-	for l: Array in viewer.house.LAYERS:
-		viewer._set_layer(l[0], not l[0] in s[8])
-	viewer._apart.set_value_no_signal(0.0)
-	viewer.house.pull_apart(0.0)
-	viewer._cut_way.select(0)
-	viewer.house.cut(Vector3.ZERO if s[9] == null else s[9][0], 0.0 if s[9] == null else s[9][1])
-	viewer._look(s[4], s[5])
-	_fov = s[6]
-	_other.text = "Look in the study"
+	_view()
 	_trace.set_pressed_no_signal(s[10])
 	_show_trace(s[10])
 	_title.text = "%d of %d. %s" % [stage + 1, STAGES.size(), s[0]]
@@ -123,7 +118,6 @@ func go(to: int) -> void:
 	_answer.set_pressed_no_signal(false)
 	_show_answer(false)
 	_other.visible = stage == TEST
-	_other.set_pressed_no_signal(false)
 	_trace.visible = stage != TEST   # the answer comes in the next stage, not before the markers are down
 	if stage == TEST:
 		_ready_to_test.call_deferred()
@@ -134,9 +128,25 @@ func go(to: int) -> void:
 	_fit.call_deferred()
 
 
+## Sets the house and the camera up for this stage.
+func _view() -> void:
+	var s: Array = STAGES[stage]
+	(viewer._cam.attributes as CameraAttributesPractical).exposure_multiplier = s[7]
+	for l: Array in viewer.house.LAYERS:
+		viewer._set_layer(l[0], not l[0] in s[8])
+	viewer._apart.set_value_no_signal(0.0)
+	viewer.house.pull_apart(0.0)
+	viewer._cut_way.select(0)
+	viewer.house.cut(Vector3.ZERO if s[9] == null else s[9][0], 0.0 if s[9] == null else s[9][1])
+	viewer._look(s[4], s[5])
+	_fov = s[6]
+	_other.text = "See the study"
+	_other.set_pressed_no_signal(false)
+
+
 func _show_trace(on: bool) -> void:
 	water.set_trace(1.0 if on else 0.0)
-	_trace.text = "Hide the blue trace" if on else "Trace the water in blue"
+	_trace.text = "Hide the blue" if on else "Trace in blue"
 
 
 func _run(to: float, speed: float) -> void:
@@ -175,9 +185,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.pressed:
 		_touch_from = e.position
 	elif _touch_from.distance_to(e.position) < 8.0 * viewer._scale:
-		var hit: Variant = pick(e.position)
-		if hit != null:
-			mark(hit)
+		var hit := pick(e.position)
+		if hit.get("soaks", false):
+			mark(hit.at)
+			_show_answer(_answer.button_pressed)
+		elif not hit.is_empty():
+			_ask.text = "Put it on the floor, a wall or a cabinet. A meter tells you nothing about furniture, stone or steel."
 
 
 ## The way out of the eye through a point of the screen. Camera3D's own project_ray_normal leaves out the sideways shift that
@@ -196,6 +209,19 @@ func _ready_part(mi: MeshInstance3D) -> void:
 		_solid[mi] = mi.mesh.generate_triangle_mesh()
 
 
+## Boards, carpet, plaster, trim and cabinets take up water. Stone, steel, glass and loose furniture do not.
+func _soaks_up(mi: MeshInstance3D, layer: String, face: int) -> bool:
+	if layer != "fitout":
+		return layer in ["floor", "lining"]
+	if String(mi.name) != "fitout-kitchen":
+		return false
+	for s in mi.mesh.get_surface_count():
+		face -= mi.mesh.surface_get_array_index_len(s) / 3
+		if face < 0:
+			return mi.get_surface_override_material(s).resource_name in RWWaterStory.SOFT
+	return false
+
+
 ## Gets the house ready to be tapped, so the first tap does not wait.
 func _ready_to_test() -> void:
 	for id: String in SOLID:
@@ -203,11 +229,12 @@ func _ready_to_test() -> void:
 			_ready_part(mi)
 
 
-## The nearest visible surface of the house under a point of the screen, or null.
-func pick(at: Vector2) -> Variant:
+## The nearest visible surface of the house under a point of the screen: at, where; soaks, whether it can take up water. Empty
+## when there is none.
+func pick(at: Vector2) -> Dictionary:
 	var from: Vector3 = viewer._cam.project_ray_origin(at)
 	var dir := ray(viewer._cam, at)
-	var best: Variant = null
+	var best := {}
 	for id: String in SOLID:
 		for mi: MeshInstance3D in viewer.house.parts[id]:
 			if not mi.visible:
@@ -218,8 +245,8 @@ func pick(at: Vector2) -> Variant:
 			if hit.is_empty():
 				continue
 			var p: Vector3 = mi.global_transform * (hit.position as Vector3)
-			if best == null or from.distance_squared_to(p) < from.distance_squared_to(best):
-				best = p
+			if best.is_empty() or from.distance_squared_to(p) < from.distance_squared_to(best.at):
+				best = {"at": p, "soaks": _soaks_up(mi, id, hit.face_index)}
 	return best
 
 
@@ -276,16 +303,29 @@ func _result() -> String:
 		missed.append("beside the kitchen cabinets")
 	if not wet.any(func(m: Node3D) -> bool: return m.position.x < 8.16 and m.position.z < 3.0):
 		missed.append("the study")
-	if not wet.any(func(m: Node3D) -> bool: return m.position.z > 3.1 and [Vector3(-0.5, 0, 0), Vector3(0, 0, 0.5), Vector3(-0.4, 0, 0.4)].any(func(d: Vector3) -> bool: return not water.reached(m.position + d))):
+	if not wet.any(func(m: Node3D) -> bool: return _at_edge(m.position)):
 		missed.append("the edge, where wet turns to dry")
 	if wet.size() == _markers.size():
 		missed.append("a dry spot to compare with")
 	return "%s of your markers found water, shown pink. Dry ones are white. %s" % [COUNT[wet.size()], "You found every place that matters." if missed.is_empty() else "You did not test: %s." % ", ".join(missed)]
 
 
+## True where the same room has dry floor within half a metre.
+func _at_edge(at: Vector3) -> bool:
+	for room: Array in viewer.house.ROOMS.values():
+		var floor_of := Rect2(room[0].x, room[0].z, room[1].x - room[0].x, room[1].z - room[0].z)
+		if floor_of.grow(0.03).has_point(Vector2(at.x, at.z)):
+			for i in 8:
+				var p := at + Vector3(0.5, 0, 0).rotated(Vector3.UP, TAU * i / 8.0)
+				if floor_of.has_point(Vector2(p.x, p.z)) and not water.reached(p):
+					return true
+	return false
+
+
 func _show_answer(on: bool) -> void:
 	_ask.text = STAGES[stage][13] if on else STAGES[stage][12]
-	_answer.text = "Hide the answer" if on else "Show an answer"
+	_answer.text = "Hide answer" if on else "Answer"
+	_fit()
 
 
 func _look_next_door(on: bool) -> void:
@@ -294,7 +334,7 @@ func _look_next_door(on: bool) -> void:
 	(viewer._cam.attributes as CameraAttributesPractical).exposure_multiplier = v[3]
 	_fov = v[2]
 	viewer._look(v[0], v[1])
-	_other.text = "Back to the kitchen" if on else "Look in the study"
+	_other.text = "See the kitchen" if on else "See the study"
 	_aim()
 
 
@@ -312,8 +352,14 @@ func _build_bar() -> void:
 	_bar.add_child(box)
 	_title = _label(box)
 	_title.add_theme_font_size_override("font_size", 22)
-	_text = _label(box)
-	_ask = _label(box)
+	_roll = ScrollContainer.new()
+	_roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(_roll)
+	_words = VBoxContainer.new()
+	_words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_roll.add_child(_words)
+	_text = _label(_words)
+	_ask = _label(_words)
 	_ask.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
 	_slider = HSlider.new()
 	_slider.max_value = 1.0
@@ -338,25 +384,48 @@ func _build_bar() -> void:
 	_trace = _button(row, "", func() -> void: pass)
 	_trace.toggle_mode = true
 	_trace.toggled.connect(_show_trace)
-	var note := _label(box)
-	note.text = LABEL
-	note.name = "Illustrative"
-	note.add_theme_font_size_override("font_size", 14)
+	_label_note = _label(box)
+	_label_note.text = LABEL
+	_label_note.name = "Illustrative"
+	_label_note.add_theme_font_size_override("font_size", 14)
 	_bar.resized.connect(_fit)
+	_words.minimum_size_changed.connect(_fit.call_deferred)
 	# The house's own note and menu open in the same corner: this card makes way for them.
 	for other: Control in [viewer._card, viewer._body]:
-		other.visibility_changed.connect(func() -> void: _bar.visible = not (viewer._card.visible or viewer._body.visible))
+		other.visibility_changed.connect(_make_way)
 	_fit()
 
 
+## The house's own views expect a plain camera, so it goes back to one while its menu or note is open.
+func _make_way() -> void:
+	var mine: bool = not (viewer._card.visible or viewer._body.visible)
+	if mine == _bar.visible:
+		return
+	_bar.visible = mine
+	if mine:
+		_view()
+		_fit()
+	else:
+		_run(_to, 0.0)
+		viewer._cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		viewer._cam.fov = _fov
+
+
 func _fit() -> void:
+	if not _bar.visible:
+		return
 	var page: Control = viewer._page
 	var small := minf(page.size.x, page.size.y) < 600.0
-	_text.visible = not small or page.size.y > page.size.x or stage >= TEST
+	# On a small screen the answer takes the place of the words above it, and long words scroll, so the picture keeps its
+	# share and the buttons stay in reach.
+	_text.visible = not (small and _answer.button_pressed)
+	_label_note.text = LABEL_SMALL if small and page.size.y < page.size.x else LABEL
+	var rest := _bar.get_combined_minimum_size().y - _roll.custom_minimum_size.y
+	_roll.custom_minimum_size.y = maxf(48.0, minf(_words.get_combined_minimum_size().y, page.size.y * (0.55 if page.size.y > page.size.x else 1.0) - 16.0 - rest))
 	# On a wide screen the card stands at the right and the picture is moved over to clear it. On an upright phone it lies
 	# along the bottom and the picture is moved up.
 	var tall := page.size.y > page.size.x
-	var wide := page.size.x - 16.0 if tall else clampf(page.size.x * 0.32, 300.0, 440.0)
+	var wide := page.size.x - 16.0 if tall else clampf(page.size.x * (0.42 if small else 0.32), 300.0, 440.0)
 	# Held at the bottom right corner and grown upwards, so the last line is never off the screen.
 	_bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN

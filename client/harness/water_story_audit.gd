@@ -30,6 +30,7 @@ func _run() -> void:
 	var map := (load(DIR + "hose_map.tres") as Texture2D).get_image()
 	_bad.append_array(_map(map))
 	_bad.append_array(_words(RWWaterViewer.STAGES, RWWaterViewer.LABEL))
+	_bad.append_array(_words([], RWWaterViewer.LABEL_SMALL))
 	_bad.append_array(_taps(false))
 	if ResourceLoader.exists(HOUSE):
 		_bad.append_array(_house(false))

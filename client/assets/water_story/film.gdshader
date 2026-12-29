@@ -8,6 +8,8 @@ render_mode blend_premul_alpha, cull_back, depth_draw_never, shadows_disabled;
 uniform float stir = 0.0;
 // 0 = all there, 1 = mopped up.
 uniform float mopped = 0.0;
+// How rough falling drops make it.
+uniform float ripple = 0.02;
 uniform float trace = 0.0;
 // The room as the floor sees it: drawn by a second camera under the floor (water_story.gd). Without it, on a phone, the
 // room's ready-made reflection is used.
@@ -55,11 +57,17 @@ void fragment() {
 		float dir = float(i) * 2.1 + 0.6;
 		w += vec2(cos(dir), sin(dir)) * cos(dot(p, vec2(cos(dir), sin(dir))) * k + TIME * (2.5 + float(i) * 1.7) + 5.0 * grain2(p * 2.0 + float(i))) / (1.0 + float(i));
 	}
-	vec2 tilt = rim + w * 0.02 * stir * near + (vec2(grain2(p * 5.0), grain2(p * 5.0 + 9.0)) - 0.5) * 0.006;
+	vec2 tilt = rim + w * ripple * stir * near + (vec2(grain2(p * 5.0), grain2(p * 5.0 + 9.0)) - 0.5) * 0.006;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(-tilt.x, 1.0, -tilt.y)), 0.0)).xyz);
 	ALBEDO = trace_colour * trace * 0.8;
 	ROUGHNESS = 0.03;
-	vec3 seen = min(textureLod(mirror, vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + tilt * vec2(0.5, 1.0), 0.0).rgb, vec3(6.0));
+	// Four samples side by side: the mirror is a smaller picture, and one sample shows its steps.
+	vec2 way = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + tilt * vec2(0.12, 0.25);
+	vec2 dot_size = 0.75 / vec2(textureSize(mirror, 0));
+	vec3 seen = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		seen += 0.25 * min(textureLod(mirror, way + dot_size * vec2(float(i & 1) * 2.0 - 1.0, float(i >> 1) * 2.0 - 1.0), 0.0).rgb, vec3(4.0));
+	}
 	// Water sends back a fiftieth of the light straight on and nearly all of it at a glance.
 	float mirror_part = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 	EMISSION = seen * mirror_on * mirror_part * there;

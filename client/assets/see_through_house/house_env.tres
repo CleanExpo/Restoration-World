@@ -4,7 +4,7 @@
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_material"]
 panorama = ExtResource("1_hdri")
-energy_multiplier = 1.25
+energy_multiplier = 1.0
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_material")

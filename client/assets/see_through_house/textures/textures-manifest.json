@@ -254,6 +254,15 @@
    "bytes": 410391,
    "sha256": "c313c6ea53e42e4cc8bb22261216065ca96930c1e7e0f407edbc7ed71e04738e"
   },
+  "gum_diff.png": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": null,
+   "bytes": 787443,
+   "sha256": "63496b05dfeda7372b5db5b2515bf020bf123d8d70e1e8f594833aa7766684b9"
+  },
   "lawn_diff.jpg": {
    "px": [
     1024,
@@ -479,6 +488,42 @@
    "bytes": 399162,
    "sha256": "fe3f715ca2e51f4cb1a02f8690eb4ac079bf04877a74cdb83ac0af918fc1e15c"
   },
+  "roof_far_diff.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.28
+   ],
+   "bytes": 287435,
+   "sha256": "492c02744614304ffd58ccec2333bd9db6456d8a04147a05f77d5c1acd45b585"
+  },
+  "roof_far_nor.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.28
+   ],
+   "bytes": 60926,
+   "sha256": "58d892447f5c58c185846f4cc8c8c5298493100bccc90f4710ba58cf0044c81f"
+  },
+  "roof_far_orm.jpg": {
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.28
+   ],
+   "bytes": 48290,
+   "sha256": "2df87c1f9c369761d3c2f0eb1682d3c85119f0b8d841bee463170a6e3ee8c160"
+  },
   "roof_tile_diff.jpg": {
    "px": [
     1024,
@@ -586,6 +631,15 @@
    ],
    "bytes": 29303,
    "sha256": "b08588372ff7cae8794de80391ce464739c2a1fe40f308f8023dd149c2ed7e3a"
+  },
+  "treeline_diff.png": {
+   "px": [
+    2048,
+    256
+   ],
+   "size_m": null,
+   "bytes": 1028363,
+   "sha256": "e240645140924dff3bd15908b84bda563d6042ef5094e3e3c1df21085e7d9f60"
   },
   "vinyl_diff.jpg": {
    "px": [

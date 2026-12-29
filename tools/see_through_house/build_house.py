@@ -9,10 +9,12 @@ and house-manifest.json (triangles and sha256 per file, triangles per layer).
 Axes here: x along the street, y from the street to the back, z up; 0 is the top of the slab. Part names are
 "<layer>-<where>"; the game reads the layer from the name. Sizes and their sources: docs/see-through-house/CONSTRUCTION.md.
 """
+import base64
 import hashlib
 import json
 import math
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,7 +95,7 @@ def along(side):
 # ---------------------------------------------------------------- slab
 def slab():
     e = F0
-    box("slab-top", "concrete", e, W - e, e, D - e, -0.085, 0.0, skip="z")
+    box("slab-top", "concrete", e, W - e, e, D - e, -0.085, 0.0)
     # Edge beam 300 wide with the 172 mm brick rebate, ribs 110 between 1090 pods.
     for n, (x0, x1, y0, y1) in {"S": (0.01, W - .01, 0.01, 0.31), "N": (0.01, W - .01, D - .31, D - .01),
                                "W": (0.01, 0.31, 0.31, D - .31), "E": (W - .31, W - .01, 0.31, D - .31)}.items():
@@ -208,13 +210,19 @@ def walls():
                 rbox("batts-" + side, "glasswool", s0, s1, lo + .004, lo + .086 - j, z0, z1, r=.012)
             else:
                 rbox("batts-" + side, "glasswool", lo + .004, lo + .086 - j, s0, s1, z0, z1, r=.012)
+        # Steel strap bracing, a cross in the longest clear run of each wall, nailed to the outside of the studs.
+        s0, s1 = max(zip([a0] + [h[1] + .1 for h in sorted(holes)], [h[0] - .1 for h in sorted(holes)] + [a1]), key=lambda q: q[1] - q[0])
+        s1 = min(s1, s0 + 2.7)
+        for p, q in ((s0, s1), (s1, s0)):
+            c = F0 - .0012
+            stick("frame-" + side, "galvanised", (*loc(side, p, c), .03), (*loc(side, q, c), PLATE - .03), .0012, .030, side=(0, 1, 0) if side in "SN" else (1, 0, 0))
         # Wall wrap over the outside of the frame, cut round the openings.
         for p in panels(F0 - .001, L - F0 + .001, -.03, PLATE, holes):
-            sbox(box, "wrap-" + side, "wall_wrap", side, p[0], p[1], F0 - .0015, F0 - .0002, p[2], p[3])
+            sbox(box, "wrap-" + side, "wall_wrap", side, p[0], p[1], F0 - .0040, F0 - .0025, p[2], p[3])
         # Cavity flashing: from the frame, across the cavity and out through the brick joint one course below floor level.
         for p in panels(0, L, 0, 1, [h for h in holes if h[2] <= 0]):
-            sbox(box, "flashing-" + side, "black_plastic", side, max(p[0], F0), min(p[1], L - F0), F0 - .004, F0 - .002, -.08, .15)
-            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], -.004, F0 - .002, -.0815, -.0795)
+            sbox(box, "flashing-" + side, "black_plastic", side, max(p[0], F0), min(p[1], L - F0), F0 - .0065, F0 - .0045, -.08, .15)
+            sbox(box, "flashing-" + side, "black_plastic", side, p[0], p[1], -.004, F0 - .0045, -.0815, -.0795)
         # Brick skin. Openings are cut to the top: the eave lining closes over the heads.
         bh = [(o["a"][0] - .004, o["a"][1] + .004, (o["z"][0] - .086) if o["z"][0] > 0 else -.0005, 9) for o in EXT if o["side"] == side]
         b0, b1 = (0, L) if side in "SN" else (BRICK, L - BRICK)
@@ -250,8 +258,8 @@ def walls():
         while a < L - .3:
             for z in (.12, .72, 1.32, 1.92):
                 if not any(h[0] - .05 < a < h[1] + .05 and h[2] - .05 < z < h[3] + .05 for h in bh):
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .002, z, z + .002)
-                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .003, F0 - .0015, z, z + .04)
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, .055, F0 - .0045, z, z + .002)
+                    sbox(box, "ties-" + side, "galvanised", side, a - .012, a + .012, F0 - .0058, F0 - .0045, z, z + .04)
             a += .45
     for w in INT:
         holes = [(o[0], o[1], 0.0, HEAD) for o in w["op"]]
@@ -347,7 +355,9 @@ def linings():
         sweep("cornice-" + room, "ceiling_paint", pts, cove, closed=True)
         t = {"carpet": .012, "oak_floor": .008, "floor_tile": .012, "vinyl": .003}[floor]
         for (x0, y0), (x1, y1) in rects:
-            box("floor-" + room, floor, x0, x1, y0, y1, 0.0005, t, grain="x" if floor == "oak_floor" else None)
+            if room == "bath":   # floor membrane, turned up the walls above
+                box("waterproofing-floor", "waterproofing", x0, x1, y0, y1, .0002, .0018)
+            box("floor-" + room, floor, x0, x1, y0, y1, .002 if room == "bath" else 0.0005, t, grain="x" if floor == "oak_floor" else None)
     # Floor finish through the doorways.
     for w in INT:
         for o in w["op"]:
@@ -562,13 +572,15 @@ def roof_cover():
         if L - 2 * HALF < .01:
             q = q[:3]
         poly("sarking-" + s, "sarking", q, uvs=[(a, v) for a, v in top][:len(q)])
-        poly("sarking-" + s, "sarking", q[::-1], uvs=[(a, v) for a, v in top][:len(q)][::-1])
+        poly("sarking-" + s, "sarking_under", q[::-1], uvs=[(a, v) for a, v in top][:len(q)][::-1])
         rows = 18
         g = (slope - .06) / rows
         for k in range(rows + 1):   # 38 x 25 battens at the tile gauge
             v = min(.05 + k * g, slope - .07)
             r = v * cosp
             stick("battens-" + s, "pine", at(r + .03, v, .0165), at(L - r - .03, v, .0165), .038, .025, side=[up[0] * cosp, up[1] * cosp, sinp])
+        # Eave comb: the vented black strip that closes the gap under the first course.
+        stick("battens-" + s, "black_plastic", at(.06, .022, .026), at(L - .06, .022, .026), .006, .040, side=[up[0] * cosp, up[1] * cosp, sinp])
         # Flat-profile concrete tiles, 300 cover, broken bond, each nose lapped over the course below.
         w = .300
         bm = bmesh.new()
@@ -585,25 +597,29 @@ def roof_cover():
                     continue
                 t, y = (RND.random() - .5) * .0035, (RND.random() - .5) * .004
                 ou, ov = RND.random() * 1.2, RND.random() * 1.2
-                hn, hb = .062 + t, .036 + t * .5
+                # A 22 mm tile hung on the batten above, its nose resting on the course below.
+                hn, hb = .070 + t, .047 + t * .5
                 E = [(a0 + .0015, hn - .006), (a0 + .008, hn), (a0 + w - .008, hn), (a0 + w - .0015, hn - .006)]
-                front = [bm.verts.new((a, v0 + y, h)) for a, h in E]
-                back = [bm.verts.new((a, v1 + .02, h - hn + hb)) for a, h in E]
-                low = [bm.verts.new((E[0][0], v0 + y + .004, hn - .030)), bm.verts.new((E[3][0], v0 + y + .004, hn - .030))]
-                fs = [bm.faces.new((front[j], front[j + 1], back[j + 1], back[j])) for j in range(3)]
-                fs.append(bm.faces.new((low[0], low[1], front[3], front[0])))
+                fr = [bm.verts.new((a, v0 + y, h)) for a, h in E]
+                bk = [bm.verts.new((a, v1 + .055, h - hn + hb)) for a, h in E]
+                lo = [bm.verts.new((E[q][0], v0 + y + .004, hn - .024)) for q in (0, 3)]
+                bl = [bm.verts.new((E[q][0], v1 + .055, hb - .017)) for q in (0, 3)]
+                fs = [bm.faces.new((fr[j], fr[j + 1], bk[j + 1], bk[j])) for j in range(3)]
+                fs += [bm.faces.new((lo[0], lo[1], fr[3], fr[2], fr[1], fr[0])), bm.faces.new((bl[1], bl[0], bk[0], bk[1], bk[2], bk[3])),
+                       bm.faces.new((lo[1], lo[0], bl[0], bl[1])), bm.faces.new((lo[0], fr[0], bk[0], bl[0])), bm.faces.new((fr[3], lo[1], bl[1], bk[3]))]
                 for f in fs:
                     for l in f.loops:
-                        l[uvl].uv = (l.vert.co.x + ou, l.vert.co.y + ov - (l.vert.co.z if l.vert in low else 0))
+                        l[uvl].uv = (l.vert.co.x + ou, l.vert.co.y + ov - (l.vert.co.z if l.vert in lo else 0))
         for co, no in (((0, 0, 0), (cosp, 0, 0)), ((L, 0, 0), (-cosp, 0, 0))):
             n = Vector((1 if no[0] > 0 else -1, -cosp, 0)).normalized()
             geo = list(bm.verts) + list(bm.edges) + list(bm.faces)
-            bmesh.ops.bisect_plane(bm, geom=geo, plane_co=co, plane_no=n, clear_inner=True)
+            cut = bmesh.ops.bisect_plane(bm, geom=geo, plane_co=co, plane_no=n, clear_inner=True)
+            bmesh.ops.holes_fill(bm, edges=[e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)], sides=0)
         for f in bm.faces:
-            poly("tiles-" + s, "roof_tile", [at(*l.vert.co) for l in f.loops], uvs=[tuple(l[uvl].uv) for l in f.loops])
+            poly("tiles-" + s, "roof_tile", [at(*l.vert.co) for l in f.loops], uvs=[tuple(l[uvl].uv) if l[uvl].uv.length > 1e-9 else (l.vert.co.x, l.vert.co.z) for l in f.loops])
         bm.free()
     # Ridge and hip caps bedded in mortar.
-    zz = lambda r: zt(-(F0 + O)) + r * PITCH + .066
+    zz = lambda r: zt(-(F0 + O)) + r * PITCH + .074
     lines = [((HALF - O, HALF - O), (W - HALF + O, HALF - O), zz(HALF), zz(HALF))]
     for sx in (0, 1):
         for sy in (0, 1):
@@ -630,6 +646,10 @@ def roof_cover():
             g0 = [P + d * a + s * x + n * (h - .012) for x, h in prof]
             for j in range(5):
                 poly("tiles-caps", "roof_tile", [g0[j], g0[j + 1], f0[j + 1], f0[j]][::-1] if False else [f0[j], f0[j + 1], g0[j + 1], g0[j]][::-1])
+        if z0 != z1:   # the open end of a hip run is filled with bedding
+            e = [P + d * .012 + s * x + n * (h - .004) for x, h in prof]
+            poly("tiles-caps", "bedding", e, uvs=[(x, h) for x, h in prof])
+            poly("tiles-caps", "bedding", e[::-1], uvs=[(x, h) for x, h in prof][::-1])
         for sg in (-1, 1):
             a0, a1 = P + s * sg * .112 - n * (drop + .03), Q + s * sg * .112 - n * (drop + .03)
             b0, b1 = P + s * sg * .100 + n * .0, Q + s * sg * .100 + n * .0
@@ -661,6 +681,22 @@ def roof_cover():
 
 
 # ---------------------------------------------------------------- pipes and wires
+def under_roof(pts):
+    """Keeps a run under the rafters: where it meets an outside wall it slopes down to the top of the frame first."""
+    out = []
+    for i, p in enumerate(pts):
+        r = min(p[0], p[1], W - p[0], D - p[1])
+        if p[2] > 2.6 and r < .9:
+            q = pts[i - 1] if i and pts[i - 1][2] > 2.6 and min(pts[i - 1][0], pts[i - 1][1], W - pts[i - 1][0], D - pts[i - 1][1]) >= .9 else pts[i + 1] if i + 1 < len(pts) else p
+            low = (p[0], p[1], PLATE + .012)
+            to = Vector((max(.95, min(W - .95, p[0])), max(.95, min(D - .95, p[1])), p[2]))
+            inner = tuple(to)
+            out += [inner, low] if i and pts[i - 1] is q else [low, inner]
+        else:
+            out.append(p)
+    return [p for i, p in enumerate(out) if i == 0 or math.dist(p, out[i - 1]) > 1e-4]
+
+
 def services():
     hot, cold, pvc = "pipe_hot", "pipe_cold", "pvc"
     up = PLATE + .25
@@ -668,12 +704,12 @@ def services():
     ly = 5.515                        # wall between bathroom and laundry holds the laundry taps on one side, vanity on the other
     # Mains in through the slab at the laundry corner, up the wall, along the roof space, down to each fitting.
     for c, o in ((cold, 0), (hot, .06)):
-        tube("plumbing-supply", c, [(F0 + .045, 5.62 + o, .05), (F0 + .045, 5.62 + o, up), (2.2 + o, 5.62 + o, up), (2.2 + o, ly, up), (2.2 + o, ly, 1.05)], .010)
-        tube("plumbing-supply", c, [(2.2 + o, 5.62 + o, up), (2.92 + o, 5.62 + o, up), (2.92 + o, ly, up), (2.92 + o, ly, 1.25 if o == 0 else 1.25)], .010)
-        tube("plumbing-supply", c, [(2.92 + o, 5.62 + o, up), (kx + o, 5.62 + o, up), (kx + o, ky, up), (kx + o, ky, .62)], .010)
-        tube("plumbing-supply", c, [(1.0 + o, 5.62 + o, up), (1.0 + o, 3.505, up), (1.0 + o, 3.505, 1.05)], .010)
+        tube("plumbing-supply", c, under_roof([(F0 + .045, 5.62 + o, .05), (F0 + .045, 5.62 + o, up), (2.2 + o, 5.62 + o, up), (2.2 + o, ly, up), (2.2 + o, ly, 1.05)]), .010)
+        tube("plumbing-supply", c, under_roof([(2.2 + o, 5.62 + o, up), (2.92 + o, 5.62 + o, up), (2.92 + o, ly, up), (2.92 + o, ly, 1.25 if o == 0 else 1.25)]), .010)
+        tube("plumbing-supply", c, under_roof([(2.92 + o, 5.62 + o, up), (kx + o, 5.62 + o, up), (kx + o, ky, up), (kx + o, ky, .62)]), .010)
+        tube("plumbing-supply", c, under_roof([(1.0 + o, 5.62 + o, up), (1.0 + o, 3.505, up), (1.0 + o, 3.505, 1.05)]), .010)
         if c == cold:
-            tube("plumbing-supply", c, [(2.75, 5.62, up), (2.75, 3.505, up), (2.75, 3.505, .2)], .010)
+            tube("plumbing-supply", c, under_roof([(2.75, 5.62, up), (2.75, 3.505, up), (2.75, 3.505, .2)]), .010)
     main = -.42
     tube("plumbing-waste", pvc, [(2.75, 3.95, .05), (2.75, 3.95, main), (2.75, 5.0, main - .02), (1.9, 6.1, main - .04), (-1.2, 6.1, main - .10)], .05, n=12)
     tube("plumbing-waste", pvc, [(2.5, 5.72, .45), (2.5, 5.72, main + .02), (1.9, 6.1, main - .02)], .025)
@@ -702,8 +738,8 @@ def services():
         P = (lambda d, a_: (d, a_)) if ax == "x" else (lambda d, a_: (a_, d))
         x, y = P(inside, a)
         rise = 2.72
-        tube("electrical-cable", "cable", [(F0 + .045, 7.25, 1.5), (F0 + .045, 7.25, rise), (x, 7.25, rise), (x, y, rise), (x, y, z)] if abs(y - 7.25) > .05 else
-             [(F0 + .045, 7.25, 1.5), (F0 + .045, 7.25, rise), (x, y, rise), (x, y, z)], .005, n=5, cap=False)
+        tube("electrical-cable", "cable", under_roof([(F0 + .045, 7.25, 1.5), (F0 + .045, 7.25, rise), (x, 7.25, rise), (x, y, rise), (x, y, z)] if abs(y - 7.25) > .05 else
+             [(F0 + .045, 7.25, 1.5), (F0 + .045, 7.25, rise), (x, y, rise), (x, y, z)]), .005, n=5, cap=False)
         lo, hi = sorted((face, face - s * .009))
         gp = z < 1.05 or z > 1.09 and (z == 1.10 and ax == "y") or z == 1.25
         hw, hh = (.058, .036) if gp else (.036, .058)
@@ -736,6 +772,37 @@ CORE = ("slab", "pods", "steel", "membrane", "frame", "batts", "wrap", "flashing
         "battens", "plumbing", "fans", "electrical", "waterproofing", "tiles", "lights")
 
 
+def write_solids():
+    """The closed solids as numbers (client/levels/see_through_house/house_solids.gd), for drawing cut faces. Stops the
+    build if a solid is wound inside out."""
+    parts, mats, heads, pts, cor, wrong, sheets = [], [], [], [], [], [], {}
+    for name, mat, p, t, closed, vol, bulges in geom.solids():
+        word = name.split("-")[0]
+        if word in ("street", "neighbours", "plants", "glass"):
+            continue
+        if not closed:
+            sheets[name] = sheets.get(name, 0) + 1
+            continue
+        if vol < -1e-9:
+            wrong.append((name, mat, tuple(round(c, 2) for c in p[0])))
+        for lst, v in ((parts, name), (mats, mat)):
+            if v not in lst:
+                lst.append(v)
+        heads += [parts.index(name), mats.index(mat), len(pts), len(p), len(cor), 3 * len(t), int(bulges), 0]
+        pts += [(q[0], q[2], D - q[1]) for q in p]
+        cor += [i for q in t for i in q]
+    if wrong:
+        sys.exit("solids wound inside out: %d, first %s" % (len(wrong), wrong[:12]))
+    b64 = lambda fmt, v: base64.b64encode(struct.pack("<%d%s" % (len(v), fmt), *v)).decode()
+    strs = lambda v: "PackedStringArray(%s)" % ", ".join('"%s"' % x for x in v)
+    with open(os.path.join(OUT, "house_solids.tres"), "w", newline="\n") as f:
+        f.write('[gd_resource type="Resource" script_class="RWHouseSolids" load_steps=2 format=4]\n\n'
+                '[ext_resource type="Script" path="res://levels/see_through_house/house_solids.gd" id="1"]\n\n[resource]\nscript = ExtResource("1")\n'
+                'part_names = %s\nmaterial_names = %s\nheads = PackedInt32Array(%s)\npoints = PackedByteArray("%s")\ncorners = PackedByteArray("%s")\n'
+                % (strs(parts), strs(mats), ", ".join(map(str, heads)), b64("f", [c for q in pts for c in q]), b64("i", cor)))
+    print("solids", len(heads) // 8, "points", len(pts), "open sheets", sheets)
+
+
 def main():
     import fitout
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -747,6 +814,7 @@ def main():
     roof_cover()
     services()
     fitout.build(sys.modules[__name__])
+    write_solids()
     objs = geom.build({})
     site = [o for n, o in objs.items() if n.split("-")[0] in fitout.SITE]
     core = [o for n, o in objs.items() if n.split("-")[0] in CORE and o not in site]

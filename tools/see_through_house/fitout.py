@@ -359,6 +359,18 @@ def leafcard(n, c, s, mat="leaves"):
     poly(n, mat, [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], uvs=uv, smooth=False)
 
 
+def slab_uv(q, along, vscale=1.0):
+    """UVs for a roof slope: u along the eave, v up the slope."""
+    a, b = q[0], q[along]
+    L = math.dist(a[:2], b[:2])
+    d = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    out = []
+    for p in q:
+        u = (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]
+        out.append((u, math.sqrt(max(0, math.dist(p, a) ** 2 - u * u))))
+    return out
+
+
 def shrub(c, r, h, cards, mat="leaves"):
     for _ in range(cards):
         t, k = RND.random() * 6.28, math.acos(1 - RND.random())
@@ -367,16 +379,21 @@ def shrub(c, r, h, cards, mat="leaves"):
 
 
 def tree(x, y, h, spread, cards):
+    """A suburban gum: a leaning trunk that forks, bare limbs, and hanging leaf sprays in clumps at the ends."""
     z = -.26
-    fork = h * .42
-    tube("plants-trees", "bark", [(x, y, z), (x + .06, y, z + fork * .5), (x + .02, y + .05, z + fork)], .15, n=8)
-    for b in range(5):
-        t = b * 1.257 + RND.random()
-        e = (x + spread * .55 * math.cos(t), y + spread * .55 * math.sin(t), z + h * (.68 + .16 * RND.random()))
-        tube("plants-trees", "bark", [(x + .02, y + .05, z + fork - .1), ((x + e[0]) / 2, (y + e[1]) / 2, z + h * .58), e], .055, n=5)
-        for _ in range(cards // 5):
-            a, k, q = RND.random() * 6.28, math.acos(2 * RND.random() - 1), RND.random() ** .4
-            leafcard("plants-trees", (e[0] + spread * .55 * q * math.sin(k) * math.cos(a), e[1] + spread * .55 * q * math.sin(k) * math.sin(a), e[2] + spread * .38 * q * math.cos(k)), 1.0)
+    fork = h * .36
+    lean = RND.uniform(-.25, .25)
+    tube("plants-trees", "bark", [(x, y, z), (x + lean * .4, y, z + fork * .5), (x + lean, y + .05, z + fork)], .030 * h, n=8)
+    limbs = 6
+    for b in range(limbs):
+        t = b * 2 * math.pi / limbs + RND.random() * .7
+        k = RND.uniform(.45, .8)
+        e = (x + lean + spread * k * math.cos(t), y + spread * k * math.sin(t), z + h * RND.uniform(.66, .9))
+        m = (x + lean + (e[0] - x - lean) * .4, y + (e[1] - y) * .4, z + fork + (e[2] - z - fork) * .55)
+        tube("plants-trees", "bark", [(x + lean, y + .05, z + fork - .1), m, e], .013 * h, n=5)
+        for _ in range(cards // limbs):
+            a, k, q = RND.random() * 6.28, math.acos(2 * RND.random() - 1), RND.random() ** .33
+            leafcard("plants-trees", (e[0] + spread * .50 * q * math.sin(k) * math.cos(a), e[1] + spread * .50 * q * math.sin(k) * math.sin(a), e[2] - .2 + spread * .34 * q * math.cos(k)), .24 * h * RND.uniform(.75, 1.1), "gum")
 
 
 def site(H):
@@ -388,27 +405,28 @@ def site(H):
     # Lawn round the house, garden beds along the front, path to the door, hardstand down the side.
     lawn = [(x0, 3.85, y0, -bed), (5.15, 12.4, y0, -bed), (x0, 0, -bed, D), (W, 12.4, -bed, D), (12.4, x1, 4.0, D), (x0, x1, D, y1)]
     for a in lawn:
-        box("ground-lawn", "lawn", *a, G - .03, G, skip="z")
+        box("ground-lawn", "lawn", *a, G - .03, G)
     for a in ((.0, 3.85, -bed, 0), (5.15, W, -bed, 0)):
-        box("ground-beds", "mulch", *a, G - .03, G + .012, skip="z")
+        box("ground-beds", "mulch", *a, G - .03, G + .012)
         box("paving-edge", "paver", a[0], a[1], a[2] - .05, a[2], G - .04, G + .03)
     box("paving-path", "paver", *path, y0, -1.25, G - .07, G + .012)
     box("paving-path", "paver", *path, -1.25, -.012, G - .07, -.170)
     box("paving-drive", "concrete", 12.4, x1, y0, 4.0, G - .10, G + .012)
     box("paving-patio", "paver", W + .012, 14.9, 4.05, 7.4, G - .07, -.170)
     box("paving-path", "paver", -1.0, -.012, 5.6, 6.9, G - .07, -.170)
-    for a in ((x0, x1, y0, 0), (x0, x1, D, y1), (x0, 0, 0, D), (W, x1, 0, D)):
-        box("soil-around", "soil", *a, -1.15, G - .03, skip="Z")
-    box("soil-under", "soil", 0, W, 0, D, -1.15, -.3625)
+    # Deep ground, so a cut through the house is a cut through the site as well.
+    for a in ((-60, 60, y0, 0), (-60, 60, D, 70), (-60, 0, 0, D), (W, 60, 0, D)):
+        box("soil-around", "soil", *a, -7, G - .03)
+    box("soil-under", "soil", 0, W, 0, D, -7, -.3625)
     box("soil-sand", "sand", .0, W, .0, D, -.3625, -.3125)
     # Street, nature strip, and grass beyond.
-    box("street-road", "asphalt", -60, 60, -17.0, -10.4, G - .4, G - .12, skip="xXyYz")
+    box("street-road", "asphalt", -60, 60, -17.0, -10.4, G - .4, G - .12)
     for y in (-10.4, -17.15):
         box("street-kerb", "concrete", -60, 60, y, y + .15, G - .3, G + .0)
     box("street-verge", "lawn", -60, 60, -10.25, y0, G - .3, G - .001, skip="z")
     box("street-verge", "lawn", -60, 60, -40, -17.15, G - .3, G - .001, skip="z")
     for a in ((-60, x0, y0, 70), (x1, 60, y0, 70), (x0, x1, y1, 70)):
-        box("ground-far", "lawn", *a, G - .3, G - .002, skip="z")
+        box("ground-far", "lawn", *a, G - .03, G - .002)
     # Steel sheet fence, 1.8 m, down both sides and across the back.
     def fence(p, q):
         L = math.dist(p, q)
@@ -435,8 +453,10 @@ def site(H):
         o, z, k = .5, 2.1, 2.1
         a, b, c_, d_ = (nx - o, ny - o, z), (nx + 13 + o, ny - o, z), (nx + 13 + o, ny + 9 + o, z), (nx - o, ny + 9 + o, z)
         r0, r1 = (nx + 4.6, ny + 4.5, z + k), (nx + 8.4, ny + 4.5, z + k)
-        for f in ([a, b, r1, r0], [c_, d_, r0, r1], [d_, a, r0], [b, c_, r1], [d_, c_, b, a]):
-            poly("neighbours-all", "roof_plain", f)
+        for f in ([a, b, r1, r0], [c_, d_, r0, r1], [d_, a, r0], [b, c_, r1]):
+            poly("neighbours-all", "roof_plain", f, uvs=slab_uv(f, 1))
+        poly("neighbours-all", "soffit_paint", [d_, c_, b, a])
+        box("neighbours-all", "fascia_paint", nx - o - .1, nx + 13 + o + .1, ny - o - .1, ny + 9 + o + .1, z - .06, z + .07)
         for wx in (1.2, 5.2, 9.2):
             box("neighbours-all", "glass_dark", nx + wx, nx + wx + 2.1, ny - .012, ny, .7, 2.0)
             box("neighbours-all", "glass_dark", nx + wx, nx + wx + 2.1, ny + 9, ny + 9.012, .7, 2.0)
@@ -451,8 +471,17 @@ def site(H):
         shrub((x0 + .6, 2.2 + i * 1.9, G), .55, 1.2 + .5 * RND.random(), 44)
     for i in range(8):
         shrub((-1.8 + i * 2.2, y1 - .7, G), .65, 1.4 + .6 * RND.random(), 44)
-    for t in ((-1.2, -4.6, 5.2, 2.6), (11.0, 15.8, 6.0, 3.2), (1.0, 16.4, 5.2, 2.8), (-9, -9.0, 7.0, 3.6), (19.5, -8.9, 6.4, 3.2), (-24, 14, 9, 5), (32, 16, 9, 5), (12, 40, 10, 6), (-8, 42, 10, 6)):
+    for t in ((-1.4, -4.6, 5.4, 2.4), (11.6, 15.6, 6.4, 3.0), (1.0, 16.4, 5.4, 2.6)):
+        tree(*t, 330)
+    for t in ((-9, -9.0, 7.5, 3.4), (19.8, -8.9, 6.8, 3.0), (-24, 14, 10, 4.6), (33, 15, 10, 4.6), (12, 41, 12, 5.4), (-8, 44, 11, 5.2)):
         tree(*t, 210)
+    # The rest of the suburb, a far line of trees all round.
+    n, R, cx, cy = 28, 58, 6, 14
+    for i in range(n):
+        a, b = (2 * math.pi * k / n for k in (i, i + 1))
+        p, q = (cx + R * math.cos(a), cy + R * math.sin(a)), (cx + R * math.cos(b), cy + R * math.sin(b))
+        u0, u1 = i * .25, (i + 1) * .25
+        poly("plants-far", "treeline", [(*q, G - .1), (*p, G - .1), (*p, 5.6), (*q, 5.6)], uvs=[(u1, .02), (u0, .02), (u0, .98), (u1, .98)])
 
 
 def build(H):

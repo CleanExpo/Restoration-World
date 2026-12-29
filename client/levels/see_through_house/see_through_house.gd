@@ -44,6 +44,10 @@ const LIGHT_DATA := "res://assets/see_through_house/light/house_light.lmbake"
 ## layer id: Array of MeshInstance3D.
 var parts := {}
 var _apart := 0.0
+var _caps: RWHouseCaps
+var _cap_nodes := {}
+var _cut_normal := Vector3.ZERO
+var _cut_distance := 0.0
 
 
 func _init() -> void:
@@ -89,11 +93,12 @@ static func build_sun() -> DirectionalLight3D:
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-42, 38, 0)
 	sun.light_color = Color(1.0, 0.94, 0.85)
-	sun.light_energy = 3.2
+	sun.light_energy = 2.7
 	sun.light_angular_distance = 0.5
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 45.0
 	sun.light_bake_mode = Light3D.BAKE_DYNAMIC
 	return sun
@@ -109,6 +114,8 @@ static func build_environment() -> WorldEnvironment:
 func show_layer(id: String, on: bool) -> void:
 	for mi: MeshInstance3D in parts[id]:
 		mi.visible = on
+	if _cap_nodes.has(id):
+		_cap_nodes[id].visible = on
 
 
 func layer_shown(id: String) -> bool:
@@ -127,8 +134,37 @@ func pull_apart(t: float) -> void:
 	for id: String in parts:
 		for mi: MeshInstance3D in parts[id]:
 			mi.position = (mi.get_meta("home") as Vector3) + (mi.get_meta("move") as Vector3) * _apart
+	if _cut_normal != Vector3.ZERO:
+		_draw_caps()
 
 
 ## Cuts the house on a plane: nothing further than `distance` along `normal` is drawn. A zero normal stops cutting.
 func cut(normal: Vector3, distance: float = 0.0) -> void:
-	RWHouseMaterials.cut(normal.normalized() if normal != Vector3.ZERO else normal, distance)
+	_cut_normal = normal.normalized() if normal != Vector3.ZERO else normal
+	_cut_distance = distance
+	RWHouseMaterials.cut(_cut_normal, distance)
+	if _cut_normal != Vector3.ZERO:
+		_draw_caps()
+	for id: String in _cap_nodes:
+		_cap_nodes[id].visible = _cut_normal != Vector3.ZERO and layer_shown(id)
+
+
+## Draws the inside of every solid the cut passes through.
+func _draw_caps() -> void:
+	if _caps == null:
+		_caps = RWHouseCaps.new()
+	var moved := {}
+	for id: String in parts:
+		for mi: MeshInstance3D in parts[id]:
+			moved[String(mi.name)] = [id, mi.position - (mi.get_meta("home") as Vector3)]
+	var meshes := _caps.build(_cut_normal, _cut_distance, moved)
+	for id: String in parts:
+		if not _cap_nodes.has(id):
+			var node := MeshInstance3D.new()
+			node.name = "Cut_" + id
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			node.visible = layer_shown(id)
+			add_child(node)
+			_cap_nodes[id] = node
+		_cap_nodes[id].mesh = meshes.get(id)

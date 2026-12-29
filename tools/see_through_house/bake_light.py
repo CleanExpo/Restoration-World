@@ -30,13 +30,13 @@ func _init() -> void:
 	var lm := LightmapGI.new()
 	lm.name = "LightmapGI"
 	lm.quality = %d
-	lm.bounces = 5
+	lm.bounces = 3
 	lm.directional = false
-	lm.max_texture_size = 4096
+	lm.max_texture_size = 2048
 	lm.use_denoiser = true
 	lm.denoiser_strength = 0.1
 	lm.environment_mode = LightmapGI.ENVIRONMENT_MODE_SCENE
-	lm.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
+	lm.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_4
 	h.add_child(lm)
 	for c in h.get_children():
 		c.owner = h
@@ -116,7 +116,7 @@ def main():
         os.makedirs(os.path.join(c, LIGHT))
         lv = os.path.join("levels", "see_through_house")
         os.makedirs(os.path.join(c, lv))
-        for n in ("see_through_house.gd", "house_materials.gd"):
+        for n in ("see_through_house.gd", "house_materials.gd", "house_solids.gd", "house_caps.gd"):
             shutil.copyfile(os.path.join(CLIENT, lv, n), os.path.join(c, lv, n))
         write = lambda p, t: (os.makedirs(os.path.dirname(os.path.join(c, p)), exist_ok=True), open(os.path.join(c, p), "w", newline="\n").write(t))
         write("make_bake_scene.gd", MAKE % a.quality)
@@ -124,7 +124,7 @@ def main():
         write("addons/rw_house_bake/plugin.gd", PLUGIN)
         write("project.godot", 'config_version=5\n\n[application]\n\nconfig/name="bake"\nconfig/features=PackedStringArray("4.7", "Forward Plus")\n\n[editor_plugins]\n\nenabled=PackedStringArray("res://addons/rw_house_bake/plugin.cfg")\n')
         subprocess.run([a.godot, "--headless", "--path", c, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for cmd in ([a.godot, "--headless", "--path", c, "--script", "res://make_bake_scene.gd"], [a.godot, "--audio-driver", "Dummy", "--editor", "--path", c]):
+        for cmd in ([a.godot, "--headless", "--path", c, "--script", "res://make_bake_scene.gd"], [a.godot, "--verbose", "--audio-driver", "Dummy", "--editor", "--path", c]):
             t = time.time()
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             for line in p.stdout:

@@ -102,12 +102,10 @@ def stick(name, mat, p0, p1, wide, deep, side=None, uoff=None):
     for i in range(4):
         a, b = ring[i], ring[(i + 1) % 4]
         v = ov + i * 0.11
-        poly(name, mat, [p0 + a, p0 + b, p1 + b, p1 + a][::-1],
-             uvs=[(ou, v), (ou, v + dims[i]), (ou + L, v + dims[i]), (ou + L, v)][::-1] and
-             [(ou + L, v), (ou + L, v + dims[i]), (ou, v + dims[i]), (ou, v)])
+        poly(name, mat, [p0 + a, p0 + b, p1 + b, p1 + a], uvs=[(ou, v), (ou, v + dims[i]), (ou + L, v + dims[i]), (ou + L, v)])
     e = [(ou, ov), (ou + wide, ov), (ou + wide, ov + deep), (ou, ov + deep)]
-    poly(name, mat, [p0 + ring[3], p0 + ring[2], p0 + ring[1], p0 + ring[0]][::-1], uvs=e)
-    poly(name, mat, [p1 + ring[i] for i in (0, 1, 2, 3)][::-1], uvs=e)
+    poly(name, mat, [p0 + ring[i] for i in (3, 2, 1, 0)], uvs=e)
+    poly(name, mat, [p1 + ring[i] for i in (0, 1, 2, 3)], uvs=e)
 
 
 def tube(name, mat, pts, r, n=8, cap=True):
@@ -194,14 +192,14 @@ def sweep(name, mat, path, profile, closed=False, inward=1):
             v0 = acc[q]
             v1 = acc[q2] if q2 else acc[q] + math.dist(profile[q], profile[0])
             uv = [(run, v0), (run + L, v0), (run + L, v1), (run, v1)]
-            if cw == (inward > 0):
+            if cw != (inward > 0):
                 pts, uv = pts[::-1], uv[::-1]
             poly(name, mat, pts, uvs=uv)
         run += L
     if not closed:
         for i in (0, n - 1):
             ring = [(*at(i, d), z) for d, z in profile]
-            if (i == 0) == (cw == (inward > 0)):
+            if (i == 0) == (cw != (inward > 0)):
                 ring = ring[::-1]
             poly(name, mat, ring)
 
@@ -223,6 +221,58 @@ def panels(a0, a1, z0, z1, holes):
     if at < a1:
         out.append((at, a1, z0, z1))
     return out
+
+
+def solids():
+    """Splits every part into its separate pieces. Yields (part, material, points, triangles, closed, volume, bulges):
+    closed if every edge joins two faces, bulges if no point lies outside any face."""
+    for name, p in PARTS.items():
+        key, up, ids = {}, [], []
+
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        for v in p.v:
+            k = tuple(round(c, 5) for c in v)
+            if k not in key:
+                key[k] = len(up)
+                up.append(len(up))
+            ids.append(key[k])
+        pos = list(key)
+        for f in p.f:
+            for i in f[1:]:
+                up[root(ids[i])] = root(ids[f[0]])
+        groups = {}
+        for f, m in zip(p.f, p.m):
+            groups.setdefault(root(ids[f[0]]), []).append((f, m))
+        for g in groups.values():
+            at, pts, tris, edges = {}, [], [], {}
+            for f, _ in g:
+                q = []
+                for i in f:
+                    i = ids[i]
+                    if i not in at:
+                        at[i] = len(pts)
+                        pts.append(Vector(pos[i]))
+                    if not q or (q[-1] != at[i] and q[0] != at[i]):
+                        q.append(at[i])
+                for i in range(len(q)):
+                    e = (q[i], q[(i + 1) % len(q)])
+                    edges[e] = edges.get(e, 0) + 1
+                tris += [(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)]
+            closed = all(edges.get((b, a), 0) == n for (a, b), n in edges.items())
+            twisted = any(n > 1 for n in edges.values())
+            o = pts[0]
+            vol = sum((pts[a] - o).dot((pts[b] - o).cross(pts[c] - o)) for a, b, c in tris) / 6
+            bulges = True
+            for a, b, c in tris:
+                n = (pts[b] - pts[a]).cross(pts[c] - pts[a])
+                if n.length > 1e-10 and any(n.normalized().dot(q - pts[a]) > 2e-5 for q in pts):
+                    bulges = False
+                    break
+            yield name, p.mats[g[0][1]], pts, tris, closed or twisted and all((edges.get((b, a), 0) + n) % 2 == 0 for (a, b), n in edges.items()), vol, bulges
 
 
 def build(materials):

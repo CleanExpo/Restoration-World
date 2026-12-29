@@ -7,18 +7,20 @@ extends RefCounted
 
 const TEX := "res://assets/see_through_house/textures/"
 const HOUSE_SHADER := preload("res://assets/see_through_house/house.gdshader")
+const CUT_SHADER := preload("res://assets/see_through_house/house_cut.gdshader")
+const GLASS_SHADER := preload("res://assets/see_through_house/house_glass.gdshader")
 const LEAF_SHADER := preload("res://assets/see_through_house/leaves.gdshader")
 
 const SIZES := {"brick": Vector2(1.92, 1.376), "pine": Vector2(2.4, 0.6), "walnut": Vector2(2.4, 0.6), "oak_floor": Vector2(3.6, 1.44),
 	"wall_tile": Vector2(1.2, 1.2), "floor_tile": Vector2(1.2, 1.2), "paver": Vector2(1.2, 1.2), "paint": Vector2(0.8, 0.8),
 	"board_paper": Vector2(1.2, 1.2), "concrete": Vector2(2, 2), "glasswool": Vector2(0.6, 0.6), "wall_wrap": Vector2(1, 1),
 	"sarking": Vector2(1.2, 1.2), "carpet": Vector2(0.4, 0.4), "vinyl": Vector2(1, 1), "stone": Vector2(0.6, 0.6),
-	"roof_tile": Vector2(1.2, 1.2), "mulch": Vector2(1, 1), "lawn": Vector2(1.6, 1.6), "fabric": Vector2(0.35, 0.35)}
+	"roof_tile": Vector2(1.2, 1.2), "roof_far": Vector2(1.2, 1.28), "mulch": Vector2(1, 1), "lawn": Vector2(1.6, 1.6), "fabric": Vector2(0.35, 0.35)}
 
 const W := Color(1, 1, 1)
 ## name: [texture set, tint, roughness x, metal +, normal depth, cut colour]
 const TABLE := {
-	"brick": ["brick", W, 1.0, 0.0, 1.0, Color(0.55, 0.27, 0.19)],
+	"brick": ["brick", Color(0.84, 0.8, 0.78), 1.0, 0.0, 1.0, Color(0.55, 0.27, 0.19)],
 	"brick_pale": ["brick", Color(1.12, 1.15, 1.1), 1.0, 0.0, 0.6, Color(0.6, 0.5, 0.4)],
 	"mortar": ["concrete", Color(1.1, 1.05, 0.97), 1.0, 0.0, 1.0, Color(0.7, 0.67, 0.6)],
 	"bedding": ["concrete", Color(0.42, 0.42, 0.43), 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.25)],
@@ -32,6 +34,7 @@ const TABLE := {
 	"glasswool": ["glasswool", W, 1.0, 0.0, 1.0, Color(0.93, 0.78, 0.42)],
 	"wall_wrap": ["wall_wrap", W, 1.0, 0.0, 1.0, Color(0.3, 0.45, 0.62)],
 	"sarking": ["sarking", W, 1.0, 0.0, 1.0, Color(0.6, 0.63, 0.66)],
+	"sarking_under": ["paint", Color(0.56, 0.6, 0.63), 0.75, 0.0, 1.5, Color(0.6, 0.63, 0.66)],
 	"black_plastic": ["paint", Color(0.05, 0.05, 0.055), 0.6, 0.0, 1.0, Color(0.02, 0.02, 0.02)],
 	"dark_gap": ["paint", Color(0.03, 0.025, 0.02), 1.3, 0.0, 0.0, Color(0.02, 0.02, 0.02)],
 	"galvanised": ["concrete", Color(1.02, 1.05, 1.08), 0.5, 0.85, 0.15, Color(0.4, 0.42, 0.44)],
@@ -62,14 +65,14 @@ const TABLE := {
 	"rug": ["carpet", Color(1.22, 1.2, 1.14), 1.0, 0.0, 1.0, Color(0.6, 0.57, 0.5)],
 	"oak_floor": ["oak_floor", W, 1.0, 0.0, 1.0, Color(0.6, 0.45, 0.3)],
 	"roof_tile": ["roof_tile", W, 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
-	"roof_plain": ["roof_tile", Color(1.5, 1.2, 1.05), 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
+	"roof_plain": ["roof_far", W, 1.0, 0.0, 1.0, Color(0.25, 0.25, 0.26)],
 	"asphalt": ["roof_tile", Color(0.8, 0.8, 0.82), 1.05, 0.0, 1.5, Color(0.15, 0.15, 0.15)],
 	"paver": ["paver", W, 1.0, 0.0, 1.0, Color(0.55, 0.52, 0.46)],
 	"lawn": ["lawn", W, 1.0, 0.0, 1.0, Color(0.27, 0.2, 0.13)],
-	"soil": ["mulch", Color(0.9, 0.78, 0.66), 1.0, 0.0, 1.0, Color(0.34, 0.235, 0.16)],
+	"soil": ["mulch", Color(0.9, 0.78, 0.66), 1.0, 0.0, 1.0, Color(0.3, 0.19, 0.115)],
 	"sand": ["concrete", Color(1.15, 1.0, 0.75), 1.0, 0.0, 1.0, Color(0.76, 0.66, 0.47)],
 	"mulch": ["mulch", W, 1.0, 0.0, 1.0, Color(0.3, 0.2, 0.14)],
-	"bark": ["mulch", Color(1.75, 1.65, 1.6), 1.0, 0.0, 1.0, Color(0.4, 0.3, 0.2)],
+	"bark": ["mulch", Color(2.3, 2.55, 2.9), 1.0, 0.0, 1.0, Color(0.4, 0.3, 0.2)],
 	"pipe_hot": ["paint", Color(0.72, 0.07, 0.05), 0.5, 0.0, 0.0, Color(0.6, 0.05, 0.05)],
 	"pipe_cold": ["paint", Color(0.05, 0.2, 0.62), 0.5, 0.0, 0.0, Color(0.05, 0.15, 0.5)],
 	"pvc": ["paint", W, 0.5, 0.0, 0.0, Color(0.8, 0.8, 0.78)],
@@ -95,6 +98,14 @@ const TABLE := {
 	"fruit_orange": ["paint", Color(0.9, 0.42, 0.06), 0.6, 0.0, 0.3, Color(0.95, 0.6, 0.2)],
 }
 
+const LEAF_TINTS := {"leaves": Color(0.7, 0.74, 0.66), "gum": Color(0.82, 0.84, 0.8), "treeline": Color(0.8, 0.84, 0.82)}
+
+## How the cut face of a material is drawn (house_cap.gdshader); the rest are flat.
+const CAPS := {"brick": 1, "soil": 2, "concrete": 3, "pine": 3, "glasswool": 3, "walnut": 3}
+## Things buried in another solid are lifted off the cut plane so they show, in metres.
+const LIFTS := {"steel_bar": 0.004, "pipe_hot": 0.006, "pipe_cold": 0.006, "pvc": 0.005, "cable": 0.006, "cable_box": 0.004,
+	"galvanised": 0.004, "black_plastic": 0.004, "dark_gap": 0.002, "vapour_film": 0.002, "waterproofing": 0.002, "wall_wrap": 0.002}
+
 static var _cache := {}
 
 
@@ -105,17 +116,16 @@ static func material(name: String) -> Material:
 	var out: Material
 	match name:
 		"glass", "glass_obscure":
-			var g := StandardMaterial3D.new()
-			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			g.albedo_color = Color(0.86, 0.93, 0.92, 0.10) if name == "glass" else Color(0.9, 0.94, 0.94, 0.72)
-			g.roughness = 0.02 if name == "glass" else 0.45
-			g.metallic_specular = 0.6
+			var g := ShaderMaterial.new()
+			g.shader = GLASS_SHADER
+			g.set_shader_parameter("tint", Color(0.86, 0.93, 0.92, 0.10) if name == "glass" else Color(0.9, 0.94, 0.94, 0.72))
+			g.set_shader_parameter("rough", 0.02 if name == "glass" else 0.45)
 			out = g
-		"leaves":
+		"leaves", "gum", "treeline":
 			var l := ShaderMaterial.new()
 			l.shader = LEAF_SHADER
-			l.set_shader_parameter("albedo_tex", load(TEX + "leaves_diff.png"))
-			l.set_shader_parameter("tint", Color(0.8, 0.82, 0.78))
+			l.set_shader_parameter("albedo_tex", load("%s%s_diff.png" % [TEX, name]))
+			l.set_shader_parameter("tint", LEAF_TINTS[name])
 			out = l
 		_:
 			if not TABLE.has(name):
@@ -131,15 +141,22 @@ static func material(name: String) -> Material:
 			m.set_shader_parameter("roughness_mul", r[2])
 			m.set_shader_parameter("metallic_add", r[3])
 			m.set_shader_parameter("normal_depth", r[4])
-			m.set_shader_parameter("cap_colour", r[5])
 			out = m
 	out.resource_name = name
 	_cache[name] = out
 	return out
 
 
-## Cuts every solid material on one plane (normal, distance along it), or stops cutting (normal zero).
+## How the cut face of a material is drawn: [colour, look (house_cap.gdshader), how far it is lifted off the cut].
+static func cap(name: String) -> Array:
+	return [TABLE[name][5] if TABLE.has(name) else Color(0.7, 0.8, 0.8), CAPS.get(name, 0), LIFTS.get(name, 0.0)]
+
+
+## Cuts every material on one plane (normal, distance along it), or stops cutting (normal zero). The whole house draws with
+## the plain shader; only a cut house pays for the cutting one.
 static func cut(normal: Vector3, distance: float) -> void:
 	for m: Material in _cache.values():
-		if m is ShaderMaterial and (m as ShaderMaterial).shader == HOUSE_SHADER:
-			(m as ShaderMaterial).set_shader_parameter("cut_plane", Vector4(normal.x, normal.y, normal.z, distance))
+		var sm := m as ShaderMaterial
+		if sm.shader == HOUSE_SHADER or sm.shader == CUT_SHADER:
+			sm.shader = HOUSE_SHADER if normal == Vector3.ZERO else CUT_SHADER
+		sm.set_shader_parameter("cut_plane", Vector4(normal.x, normal.y, normal.z, distance))

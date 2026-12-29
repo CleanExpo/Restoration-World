@@ -275,6 +275,90 @@ def leaves():
     MADE["leaves_diff.png"] = {"px": [n, n], "size_m": None, "bytes": os.path.getsize(p), "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()}
 
 
+def _png(name, im):
+    p = os.path.join(OUT, name)
+    im.save(p)
+    MADE[name] = {"px": list(im.size), "size_m": None, "bytes": os.path.getsize(p), "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()}
+
+
+def gum():
+    """Four hanging sprays of long, curved gum leaves on clear ground (colour with alpha, PNG)."""
+    if ARGS and "gum" not in ARGS:
+        return
+    from PIL import ImageDraw
+    n = 2048
+    im = Image.new("RGBA", (n, n), (92, 104, 72, 0))
+    dr = ImageDraw.Draw(im)
+    r = np.random.default_rng(91)
+    q = n // 2
+    for cx in (0, 1):
+        for cy in (0, 1):
+            for tw in range(13):
+                x, y = cx * q + q * r.uniform(.18, .82), cy * q + q * r.uniform(.05, .5)
+                a = np.pi / 2 + r.uniform(-1.0, 1.0)
+                for st in range(9):
+                    x2, y2 = x + np.cos(a) * q * .032, y + np.sin(a) * q * .032
+                    dr.line((x, y, x2, y2), fill=(112, 82, 62, 255), width=5)
+                    x, y = x2, y2
+                    a += (np.pi / 2 - a) * .2 + r.uniform(-.2, .2)
+                    for sgn in (-1, 1):
+                        b, bend = np.pi / 2 + sgn * r.uniform(.05, .75), r.uniform(-.5, .5)
+                        L, wd = q * r.uniform(.13, .21), q * r.uniform(.009, .0145)
+                        t = np.linspace(0, 1, 12)
+                        an = b + bend * (t - .3)
+                        px, py = x + np.cumsum(np.cos(an)) * L / 12, y + np.cumsum(np.sin(an)) * L / 12
+                        hw = wd * np.sin(np.pi * t ** .8) ** .9
+                        pts = np.r_[np.c_[px - np.sin(an) * hw, py + np.cos(an) * hw], np.c_[px + np.sin(an) * hw, py - np.cos(an) * hw][::-1]]
+                        m = q * .015
+                        if pts[:, 0].min() < cx * q + m or pts[:, 0].max() > (cx + 1) * q - m or pts[:, 1].min() < cy * q + m or pts[:, 1].max() > (cy + 1) * q - m:
+                            continue
+                        g, k = r.uniform(.7, 1.2), r.uniform(-6, 10)
+                        c = (int((88 + k) * g), int(103 * g), int((70 - k) * g), 255)
+                        dr.polygon([tuple(p_) for p_ in pts], fill=c)
+                        dr.line([tuple(p_) for p_ in np.c_[px, py]], fill=(int(c[0] * 1.3), int(c[1] * 1.22), int(c[2] * 1.2), 255), width=2)
+    _png("gum_diff.png", im.resize((n // 2, n // 2), Image.LANCZOS))
+
+
+def treeline():
+    """A far line of suburban gums for the horizon (colour with alpha, PNG). Repeats along its length."""
+    if ARGS and "treeline" not in ARGS:
+        return
+    h, w = 256, 2048
+    r = np.random.default_rng(92)
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    a, shade = np.zeros((h, w)), np.zeros((h, w))
+    for _ in range(170):
+        cx, top = r.uniform(0, w), h * r.uniform(.12, .75)
+        for _ in range(9):
+            ox, oy, rad = cx + r.normal(0, 26), top + abs(r.normal(0, 34)), r.uniform(9, 27)
+            dx = (x - ox + w / 2) % w - w / 2
+            d = np.sqrt((dx / 1.25) ** 2 + (y - oy) ** 2) / rad
+            inside = d < 1
+            a = np.maximum(a, np.clip((1 - d) * 5, 0, 1))
+            shade = np.where(inside, .72 + .42 * np.clip(-(y - oy) / rad, -1, 1) * .7 + .12 * r.uniform(-1, 1), shade)
+    a = np.maximum(a, y > h * .86)
+    shade = np.where(shade == 0, .5, shade) + .10 * noise(h, w, 1.0, 93)
+    a = np.clip(a * 1.3 + .22 * noise(h, w, .8, 94) * (a < .98), 0, 1)
+    rgb = np.clip(np.stack([shade * v for v in (98, 112, 92)], -1), 0, 255)
+    _png("treeline_diff.png", Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), "RGBA"))
+
+
+def roof_far():
+    """Tiled roof for the neighbouring houses: the courses and joints drawn, not modelled."""
+    if ARGS and "roof_far" not in ARGS:
+        return
+    h, w = 1024, 1024
+    size = (1.2, 1.28)
+    ids, d, u, v = cells(h, w, size, .3, .32, .5, .004)
+    t = per_cell(ids, 96)
+    base = srgb(140, 104, 88) * (.82 + .36 * t) * (1 + .05 * noise(h, w, 1.2, 97)[..., None])
+    y = (np.arange(h)[:, None] / h * size[1]) % .32 / .32 * np.ones((1, w))
+    lip = np.clip(1 - np.minimum(y, 1 - y) * .32 / .022, 0, 1)
+    col = base * (1 - .72 * lip[..., None])
+    col = np.where((d < 0)[..., None], col * .55, col)
+    save("roof_far", size, np.clip(col, 0, 1), -.012 * lip, .85)
+
+
 ARGS = sys.argv[1:]
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
@@ -290,5 +374,8 @@ if __name__ == "__main__":
     tiles("paver", (1.2, 1.2), 1024, 1024, 0.4, 0.4, 0.5, 0.005, srgb(176, 168, 154), srgb(128, 120, 106), 0.85, 1.2, 47, 0.004)
     plain()
     leaves()
+    gum()
+    treeline()
+    roof_far()
     json.dump({"source": "tools/see_through_house/make_textures.py", "licence": "made here, project-owned",
                "files": dict(sorted(MADE.items()))}, open(man, "w", newline="\n"), indent=1)

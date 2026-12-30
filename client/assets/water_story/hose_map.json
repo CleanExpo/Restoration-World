@@ -1,0 +1,18 @@
+{
+ "what": "Illustrative spread of water from a burst hose under the kitchen sink. Not a measurement.",
+ "made_by": "tools/water_story/make_hose_map.py",
+ "licence": "Made for Restoration World",
+ "width": 240,
+ "height": 200,
+ "cell_m": 0.05,
+ "source_xz": [
+  10.0,
+  0.4
+ ],
+ "settled": 3.0,
+ "channels": [
+  "arrival (1 = tap off)",
+  "settled depth (1 = 4 mm, drawing only)"
+ ],
+ "sha256_of_values": "086a8a97976ea2adb20c00d8af4d74b82a5f6ffd8c4d0eeb8ba9f83fdb8d0a1a"
+}

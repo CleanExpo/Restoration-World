@@ -149,8 +149,8 @@ func show_claim(claim: Dictionary) -> void:
 	_fields.site.text = "Site: " + String(claim.get("site", NONE))
 	_fields.technician.text = "Technician: " + String(claim.get("technician", NONE))
 	_fields.fee.text = "Claim fee: " + (aud(int(claim.feeAud)) if claim.has("feeAud") else NONE)
-	_fields.stage.text = "Claim stage: " + String(claim.get("stage", NONE))
-	_fields.evidence.text = "Evidence level: " + String(claim.get("evidenceLevel", NONE))
+	_fields.stage.text = "Job status: " + RWPlainStatus.word(claim.get("stage"))
+	_fields.evidence.text = RWPlainStatus.practice(claim.get("evidenceLevel"))
 	var options: Array = claim.get("options", []) if typeof(claim.get("options")) == TYPE_ARRAY else []
 	_on_site = claim.get("stage") == RWTypes.CLAIMSTAGE_ON_SITE
 	# The card has no room for the notes and the verdict beside a decided plan (B1 run: the learning outcome fell below the

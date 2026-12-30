@@ -50,6 +50,9 @@ STATS = {"reputation": "Reputation", "businessCredits": "Business Credits", "cap
 STAT_SOURCES = {"reputation": "business", "businessCredits": "business", "capability": "person", "industryContribution": "person"}
 AREAS = ["office", "dispatch", "equipment-bay", "vehicle-area", "drying-storage"]
 ZONES = ["laundry-floor", "lounge-carpet", "lounge-wall"]  # client/levels/l2_claim_site/claim_site.gd ZONE_ANCHORS
+# SP-02: the plain words for a stage id, copies of WORDS and PRACTICE in client/ui/plain_status.gd; a control binds them.
+STATUS_WORDS = {"on-site": "On site", "decided": "Plan chosen", "complete": "Finished"}
+PRACTICE_WORDS = {"simulated": "Practice job"}
 BOUNDARY = "SIMULATION BOUNDARY: unsafe shortcut"  # client/ui/claim_panel.gd BOUNDARY
 
 
@@ -240,6 +243,15 @@ def aud(n):
     return f"AUD {n:,}"
 
 
+def job_status(state):
+    """SP-02: the HUD's one job status (RWPlainStatus.of): an open claim, then a library job on site, then a finished one."""
+    records = [r for r in (state.get("claim"), state.get("job")) if isinstance(r, dict)]
+    for r in records:
+        if r.get("stage") != "complete":
+            return STATUS_WORDS.get(r.get("stage"), NONE)
+    return STATUS_WORDS["complete"] if records else "No job yet"
+
+
 def signed(n):
     return f"+{n}" if n > 0 else str(n)
 
@@ -269,8 +281,8 @@ def expected_claim(claim):
         "site": f"Site: {claim.get('site', NONE)}",
         "technician": f"Technician: {claim.get('technician', NONE)}",
         "fee": f"Claim fee: {aud(int(claim['feeAud']))}" if "feeAud" in claim else f"Claim fee: {NONE}",
-        "stage": f"Claim stage: {claim.get('stage', NONE)}",
-        "evidence": f"Evidence level: {claim.get('evidenceLevel', NONE)}",
+        "stage": f"Job status: {STATUS_WORDS.get(claim.get('stage'), NONE)}",
+        "evidence": PRACTICE_WORDS.get(claim.get("evidenceLevel"), NONE),
         # B1 (claim_panel.gd NOTES_PREFIX, CALL_PREFIX): the notes while the call is due, the verdict until a plan is
         # chosen; both empty on today's claim, which has no notes and no call.
         "notes": ("On arrival: " + " ".join(str(n) for n in notes))
@@ -368,7 +380,7 @@ def expected_display(state, table=STAT_SOURCES):
         "address": f"{a['line1']}, {a['suburb']} {a['region']} {a['postcode']}, {a['country']}" if a else NONE,
         "currency": str(business["currency"]) if business else NONE,
         "time_zone": str(business["timeZone"]) if business else NONE,
-        "stage": str(state.get("stage", NONE)),
+        "job_status": job_status(state),
         "revision": str(int(state["revision"])) if "revision" in state else NONE,
         "job_board": expected_job_board(state),
     }
@@ -786,9 +798,9 @@ def single(state, name="synthetic"):
     return {"checkpoints": [{"name": name, "after_action": 0}]}, {"states": [state], "display": {name: copy.deepcopy(expected_display(state))}}
 
 
-def hud_table(text):
-    """The STAT_SOURCES literal of a hud.gd text, or None when the text holds no single one that parses as JSON."""
-    found = re.findall(r"^const STAT_SOURCES := (\{.*\})$", text, re.M)
+def hud_table(text, name="STAT_SOURCES"):
+    """The `name` literal of a client script's text, or None when the text holds no single one that parses as JSON."""
+    found = re.findall(rf"^const {name} := (\{{.*\}})$", text, re.M)
     try:
         return json.loads(found[0]) if len(found) == 1 else None
     except ValueError:
@@ -849,6 +861,13 @@ def stat_source_controls(spec, rec):
     edited = text.replace('"capability": "person"', '"capability": "business"', 1)
     self_test = edited != text and hud_table(edited) is not None and hud_table(edited) != STAT_SOURCES
     out.append(("the HUD source table differs from STAT_SOURCES in client/ui/hud.gd", self_test and hud_table(text) == STAT_SOURCES))
+
+    with open(os.path.join(ROOT, "client", "ui", "plain_status.gd"), encoding="utf-8") as f:
+        text = f.read()
+    edited = text.replace('"On site"', '"Briefing"', 1)
+    self_test = hud_table(edited, "WORDS") not in (None, STATUS_WORDS)
+    out.append(("the plain status words differ from client/ui/plain_status.gd",
+                self_test and hud_table(text, "WORDS") == STATUS_WORDS and hud_table(text, "PRACTICE") == PRACTICE_WORDS))
     return out
 
 

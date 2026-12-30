@@ -98,6 +98,7 @@ and Use the meter (M) move the camera only and send nothing.
 
 | Date | Change |
 |---|---|
+| 18/12/2026 | Plain job status on the HUD and the claim card (On site, Plan chosen, Finished); the revision and the service's stage ids are off the screen (SP-02). The pictures above were rendered before this change |
 | 15/11/2026 | ACTIVE.json is local state and no longer tracked in git (#15) |
 | 15/11/2026 | Checks plant each test fault in a temporary copy, never in the real file (#14) |
 | 15/11/2026 | Economy save kept on the device (#13) |

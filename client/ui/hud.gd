@@ -28,7 +28,10 @@ var _nav_buttons: Array[Button] = []
 var _stat_labels := {}
 ## Value labels of the service panel, by field; displayed() reads their text, never a cache (review L1 round 1, finding 4).
 var _values := {}
-const FIELDS := {"business_name": "Business", "address": "Address", "currency": "Currency", "time_zone": "Time zone", "stage": "Stage", "revision": "Revision"}
+const FIELDS := {"business_name": "Business", "address": "Address", "currency": "Currency", "time_zone": "Time zone", "job_status": "Job status"}
+## The revision of the last state drawn. Not on screen (SP-02: a player has no use for it); displayed() reports it so a
+## level run still proves which service state the HUD drew.
+var _drawn_revision := NONE
 ## The panel a nav button opens; hidden until a button is pressed.
 var _menu: PanelContainer
 var _menu_title: Label
@@ -91,7 +94,9 @@ func _init(with_business := false) -> void:
 	bottom.theme = THEME
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	bottom.offset_left = 16
-	bottom.offset_top = -236
+	# As tall as its rows, growing up from the bottom edge, so a row fewer leaves no gap under the last line.
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.offset_top = -16
 	bottom.offset_bottom = -16
 	bottom.offset_right = 720
 	add_child(bottom)
@@ -160,13 +165,14 @@ func show_state(state: Dictionary) -> void:
 	_values.address.text = address
 	_values.currency.text = String(business.get("currency", NONE)) if has else NONE
 	_values.time_zone.text = String(business.get("timeZone", NONE)) if has else NONE
-	_values.stage.text = String(state.get("stage", NONE))
-	_values.revision.text = str(int(state.get("revision", 0))) if state.has("revision") else NONE
+	_values.job_status.text = RWPlainStatus.of(state)
+	_drawn_revision = str(int(state.get("revision", 0))) if state.has("revision") else NONE
 	if self.business != null:  # the member panel; the local `business` above is the state's business record
 		self.business.show_state(state)
 
 
-## Exactly what the HUD shows right now, read back from the controls' text (not from the state that was given to show_state).
+## Exactly what the HUD shows right now, read back from the controls' text (not from the state that was given to
+## show_state), plus the one thing it does not show: the revision it last drew.
 func displayed() -> Dictionary:
 	var nav: Array = []
 	for b in _nav_buttons:
@@ -181,4 +187,5 @@ func displayed() -> Dictionary:
 		shown["business"] = business.displayed()
 	for field in FIELDS:
 		shown[field] = _values[field].text
+	shown["revision"] = _drawn_revision
 	return shown

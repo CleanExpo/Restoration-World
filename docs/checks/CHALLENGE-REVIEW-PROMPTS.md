@@ -10,11 +10,13 @@ in CleanExpo/Unite-Group (`apps/web/src/lib/restoration-world`, called rw-servic
 - The reviewer must not be the agent that built the change. For Claude-built work, prompt 1 goes to another vendor's model.
 - **These prompts do not replace the release review.** `docs/governance/enforcer/run_review.py` runs one fixed prompt
   (`docs/governance/enforcer/REVIEW-PROMPT.md`), takes no other, and is the only thing that stamps a review for the
-  push gate. Run these beside it, for example with the prompt saved outside the repository:
+  push gate. Run these beside it. For prompts 1 and 3, for example, with the prompt saved outside the repository:
 
   ```bash
   codex exec --sandbox read-only "$(cat /path/to/prompt.txt)" < /dev/null
   ```
+
+  Prompt 2 needs a reviewer that can write to a temporary folder; a read-only sandbox cannot run it.
 
 - **What blocks:** BLOCKING means a wrong result a player or learner would see, a broken rule in the prompt, a security
   or data-loss fault, a broken build or test, or a check that cannot fail. Everything else is a NOTE and does not block.
@@ -37,7 +39,7 @@ Check the change on every axis that applies:
 
 1. Architecture ("One World State, Many Renderers"). Does the Godot client compute any rule, score, drying outcome,
    permission check or physics constant that belongs in rw-service? If the service's world.schema.json changed, does
-   client/core/rw_types.gd match a fresh generation byte for byte (tools/check_types.py)?
+   client/core/rw_types.gd match a fresh generation (tools/check_types.py, which ignores line endings)?
 2. Governance and safety. Any edit to docs/governance/**, .claude/settings.json, .claude/gate-receipt.json or existing
    files in receipts/? Any citation of the S500 facts file, copied standard text, unsourced number, or "certified"
    applied to a person? Any breach of P1 to P4 or DR-001 to DR-009?
@@ -71,8 +73,8 @@ Leave the words in brackets out of your verdict line.
 
 ```text
 You are an independent reviewer with shell access, checking Restoration World commit <HEAD> on macOS or Linux. You did
-not write this change. Do not modify tracked files. Do not push, merge or deploy. Do not open
-docs/research/IICRC-S500-facts.md.
+not write this change. Do not modify any file in this repository; edits belong only in the throwaway clone of step 1.
+Do not push, merge or deploy. Do not open docs/research/IICRC-S500-facts.md.
 
 1. Confirm that git rev-parse HEAD prints <HEAD> and git status --porcelain prints nothing. Then work only in a
    throwaway clone of <HEAD>, with HOME set to a new empty folder, so the checks cannot write in this repository or in
@@ -86,28 +88,37 @@ docs/research/IICRC-S500-facts.md.
      python3 tools/test_check_completion.py
      python3 -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
 4. Read every log yourself. An exit code of 0 is not a pass on its own. For each command report the exit code, the
-   summary line exactly as printed, and the number of tests, findings or planted defects it states. Count it as FAILED
-   if the log holds SCRIPT ERROR, or if it ran nothing: no summary line, "Ran 0 tests", or "No test cases found".
-   Compare the numbers with the same command on <BASE>; a lower number that the change does not explain is BLOCKING.
-   Import prints no summary and exits 0 even when a file could not be imported: look for ERROR in its log and for
-   valid=false in the .import files under client/. The renderer refusal check is meant to print errors and to refuse.
-   On macOS the two render-profile checks fail at one value (a cabinet door turned 180 degrees reads as 179.99998).
-   Report them as NOT RUN and rely on step 2 for them. Any other difference they print is a finding.
-5. For each .gd file the change touches, run "$GODOT" --headless --path client --check-only --script on its res:// path.
-   This says nothing useful when the file is good, so first run it on a file you broke on purpose and see it refuse.
+   summary line exactly as printed, and how many tests ran, were skipped and failed. Where the summary gives no number
+   of planted defects, count the lines that name each one caught. Count the command as FAILED if its log holds SCRIPT
+   ERROR, or if nothing really ran: no summary line, "Ran 0 tests", "No test cases found", or every test skipped.
+   Compare the numbers with the same command on <BASE>; a lower number, or a part newly marked SKIPPED, that the change
+   does not explain is BLOCKING. Four special cases:
+   - Import prints no summary and exits 0 even when a file could not be imported. It is good only if its log has no
+     ERROR, no .import file under client/ says valid=false, and every file they name in res://.godot/imported exists.
+   - The water story audit does not say whether its planted defects were caught. Say so. To check, break one of its
+     expectations in the clone and see it report a CONTROL failure.
+   - The renderer refusal check must exit 1 inside its wrapper and print "the engine runs renderer gl_compatibility".
+   - On macOS the two render-profile checks run, then fail at one value (a cabinet door turned 180 degrees reads as
+     179.99998) and stop before their planted defects. Report that failure, mark the two checks NOT RUN, and rely on
+     step 2 for them. Any other difference they print is a finding.
+5. For each .gd file the change adds or edits, run "$GODOT" --headless --path client --check-only --script on its
+   res:// path. The exit code can be 0 even for a broken or missing file, so read the output: a parse error, or a
+   message that the script cannot be loaded, is a failure. First run it on a file you broke on purpose and see the
+   parse error.
 6. If rw-service is available (RW_SERVICE_DIR is a CleanExpo/Unite-Group checkout with packages installed), run the
-   service checks. On Windows: tools/service_check.py and tools/check_types.py with --service-dir, then
-   tools/check_l2_values.py --control. On macOS and Linux those tools cannot start (they call cmd, tsx.cmd or
-   node.exe), so run what they run, from "$RW_SERVICE_DIR/apps/web":
+   service checks and name the commit that checkout is on. tools/service_check.py, tools/check_types.py and
+   tools/check_l2_values.py start only on Windows (they call cmd, tsx.cmd or node.exe), so run what the first two run,
+   from "$RW_SERVICE_DIR/apps/web":
      node_modules/.bin/vitest run src/lib/restoration-world
      node_modules/.bin/tsc with the options and files listed in src/lib/restoration-world/service/check.cmd
      node_modules/.bin/tsx src/lib/restoration-world/schema/gen-gdscript.ts "$OUT_FILE"
-   then compare "$OUT_FILE" with client/core/rw_types.gd using cmp. OUT_FILE is a new file outside both repositories.
-   tools/check_l2_values.py has no macOS or Linux form yet: report it as NOT RUN. A service check that did not run is
+   OUT_FILE is a new file outside both repositories. Then, back in the clone, compare it with client/core/rw_types.gd
+   using diff --strip-trailing-cr. tools/check_l2_values.py has no macOS or Linux form yet: report it as NOT RUN (even
+   on Windows it reads one fixed service folder, whatever RW_SERVICE_DIR says). A service check that did not run is
    BLOCKING only when the change touches what it compares (client/core/rw_types.gd, or the values files in
    client/harness that tools/check_l2_values.py names).
 7. Mutation check, in the clone only. For each new guard or branch in <BASE>..<HEAD>, plant one defect that defeats it,
-   confirm the matching check fails, and record the exact failing line.
+   confirm the matching check fails, record the exact failing line, and undo the defect before the next one.
 8. Delete the clone and confirm that git status --porcelain here still prints nothing.
 
 Then write numbered findings (input, expected, actual, file:line), each tagged BLOCKING or NOTE. BLOCKING means a wrong
@@ -136,14 +147,17 @@ Check every item that applies:
    client/harness/see_through_house_audit.gd.
 2. UVs and materials. Is every tiling material projected at 1 UV unit = 1 m? (A picture mapped once across its frame,
    such as wall art, is the exception: check that it fills the frame the right way up.) Do materials use the audited
-   role names with no unapproved next_pass shader? Is every texture CC0 (Poly Haven) or project-owned, with its publisher hash logged?
+   role names, with no next_pass at all (client/harness/material_audit.gd refuses every one)? Is every texture CC0
+   (Poly Haven) or project-owned, with its publisher hash logged?
 3. File layout and triangle ceiling. Equipment files (client/assets/equipment) must have one scene, one buffer in the
    BIN chunk, no data-URI buffer, no sparse accessor, no morph target, no animation and no skin; tools/check_kit.py
    checks this for equipment only. In any other file, report such a feature as a NOTE unless it changes what Godot
    draws. Does the whole visible scene, with the worst of the audit's 120 trial cuts, stay under 150,000 triangles?
    State the number and what is left.
-4. Manifests and lightmaps. Do client/assets/kit/kit-manifest.json, client/assets/see_through_house/house-manifest.json
-   and client/assets/see_through_house/textures/textures-manifest.json match the SHA-256 of every file they list? If
+4. Manifests and lightmaps. Does the manifest of each asset set the change touches match the SHA-256 of every file it
+   lists, and is every file in the set listed? They are client/assets/kit/kit-manifest.json,
+   client/assets/equipment/equipment-manifest.json, client/assets/see_through_house/house-manifest.json and
+   client/assets/see_through_house/textures/textures-manifest.json; for any other set, find and name its own. If
    the home base or the house moved, were the lightmaps rebaked in a throwaway copy (tools/bake_home_base_lightmap.py,
    tools/see_through_house/bake_light.py), not by opening the Godot editor on client/?
 5. Construction honesty (DR-005, docs/see-through-house/CONSTRUCTION.md). Does each new building dimension name an open

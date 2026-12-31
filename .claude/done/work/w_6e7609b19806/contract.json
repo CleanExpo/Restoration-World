@@ -1,0 +1,40 @@
+{
+  "schema": "done/1",
+  "work_id": "w_6e7609b19806",
+  "version": 3,
+  "supersedes": "w_91dcbe652efd",
+  "goal": "Godot 4.7.2 is installed on the MacBook and the three challenge and review prompts are in the repository, naming only files that exist; prompt 2's client checks run on this Mac from the prompt text, refuse a Python older than 3.11, and report the two render-profile checks macOS cannot match as NOT RUN, never as passed",
+  "created_at_utc": "2026-12-31T13:09:06Z",
+  "identity_key": "claude/challenge-review-prompts@/Users/phillmcgurk/T3-Restoration-World-2026-12-30/.git/worktrees/rw-challenge-prompts",
+  "baseline_observed": {
+    "head": "2a1066230d6bf78e392bab6ca367e2f1bf53856a",
+    "branch": "claude/challenge-review-prompts",
+    "dirty_count": 1
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Godot 4.7.2 official is installed, signed, accepted by macOS and runs as godot",
+      "recipe": "python3 .claude/done/work/w_6e7609b19806/check.py godot",
+      "timeout": 120
+    },
+    {
+      "id": "C2",
+      "text": "All three prompts are complete and name only files that exist; the first draft's faults are caught when planted",
+      "recipe": "python3 .claude/done/work/w_6e7609b19806/check.py prompts",
+      "timeout": 60
+    },
+    {
+      "id": "C3",
+      "text": "Only the prompt document changes",
+      "recipe": "python3 .claude/done/work/w_6e7609b19806/check.py scope",
+      "timeout": 60
+    },
+    {
+      "id": "C4",
+      "text": "On this Mac prompt 2's client checks, run from the prompt text, pass 15 of 17, name exactly the two render-profile checks as NOT RUN with exit 3, leave no changed files, and exit 1 on a planted unparsable script",
+      "recipe": "python3 .claude/done/work/w_6e7609b19806/check.py suite",
+      "timeout": 1200
+    }
+  ]
+}

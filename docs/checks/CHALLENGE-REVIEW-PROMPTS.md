@@ -76,7 +76,8 @@ not write this change. Do not modify tracked files. Do not push, merge or deploy
 docs/research/IICRC-S500-facts.md.
 
 1. Confirm that git rev-parse HEAD prints <HEAD> and git status --porcelain prints nothing.
-2. Set GODOT to a Godot 4.7.2 program and run the "client checks" script from docs/checks/CHALLENGE-REVIEW-PROMPTS.md
+2. Set GODOT to a Godot 4.7.2 program, and PYTHON to Python 3.11 or newer if python3 is older (Apple's own is 3.9,
+   and one test fails under it for that reason alone). Run the "client checks" script from docs/checks/CHALLENGE-REVIEW-PROMPTS.md
    from the repository root. It prints one line per check. Exit 0: every check ran and gave the expected result. Exit 1:
    a check failed. Exit 3: nothing failed, but the checks it names as NOT RUN did not run. That is always so on macOS,
    where the two render-profile checks cannot match their baseline (a cabinet door turned 180 degrees reads as
@@ -114,6 +115,8 @@ Client checks. Each check gets its own temporary home folder, so it never touche
 ```bash
 : "${GODOT:?set GODOT to a Godot 4.7.2 program}"
 case "$("$GODOT" --version)" in 4.7.2.stable.*) ;; *) echo "GODOT is not 4.7.2"; exit 2 ;; esac
+PYTHON=${PYTHON:-python3}
+"$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 11))' || { echo "set PYTHON to Python 3.11 or newer"; exit 2; }
 export GODOT
 OUT=$(mktemp -d) || exit 2
 export OUT
@@ -150,11 +153,11 @@ else
 fi
 start refuses_compatibility 1 "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile --rw-service=offline:
 start gdunit 0 "$GODOT" --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
-start kit 0 python3 tools/check_kit.py --control
-start staff_framework 0 python3 tools/check_staff_framework.py --control
-start render_writes 0 python3 tools/check_render_writes.py --control
-start completion 0 python3 tools/test_check_completion.py
-start push_gate 0 python3 -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
+start kit 0 "$PYTHON" tools/check_kit.py --control
+start staff_framework 0 "$PYTHON" tools/check_staff_framework.py --control
+start render_writes 0 "$PYTHON" tools/check_render_writes.py --control
+start completion 0 "$PYTHON" tools/test_check_completion.py
+start push_gate 0 "$PYTHON" -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
 wait
 
 # Exit 1 alone could be any failure: the refusal must name the renderer.

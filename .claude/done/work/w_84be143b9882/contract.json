@@ -1,0 +1,40 @@
+{
+  "schema": "done/1",
+  "work_id": "w_84be143b9882",
+  "version": 5,
+  "supersedes": "w_c876efbe24ab",
+  "goal": "Godot 4.7.2 is installed on the MacBook and the three challenge and review prompts are in the repository, naming only things that exist; prompt 2 sends the reviewer to GitHub's own check commands plus four that run on this Mac, and carries no test runner of its own",
+  "created_at_utc": "2026-12-31T14:06:35Z",
+  "identity_key": "claude/challenge-review-prompts@/Users/phillmcgurk/T3-Restoration-World-2026-12-30/.git/worktrees/rw-challenge-prompts",
+  "baseline_observed": {
+    "head": "a9abbd35b8f1e2eabe12461bc024c52328cd24e6",
+    "branch": "claude/challenge-review-prompts",
+    "dirty_count": 1
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "text": "Godot 4.7.2 official is installed, signed, accepted by macOS and runs as godot",
+      "recipe": "python3 .claude/done/work/w_84be143b9882/check.py godot",
+      "timeout": 120
+    },
+    {
+      "id": "C2",
+      "text": "All three prompts are complete and every name in them is in the repository or on the short list of things that live elsewhere; nine planted wrong names or gaps are caught",
+      "recipe": "python3 .claude/done/work/w_84be143b9882/check.py prompts",
+      "timeout": 60
+    },
+    {
+      "id": "C3",
+      "text": "Only the prompt document changes",
+      "recipe": "python3 .claude/done/work/w_84be143b9882/check.py scope",
+      "timeout": 60
+    },
+    {
+      "id": "C4",
+      "text": "The four commands prompt 2 adds to GitHub's own run on this Mac as written and print their own results, with the known test counts",
+      "recipe": "python3 .claude/done/work/w_84be143b9882/check.py commands",
+      "timeout": 600
+    }
+  ]
+}

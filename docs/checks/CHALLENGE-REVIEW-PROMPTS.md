@@ -69,24 +69,33 @@ Leave the words in brackets out of your verdict line.
 
 ## 2. Reviewer with a shell: run every check
 
-Give the reviewer the text and the script that follows it.
-
 ```text
 You are an independent reviewer with shell access, checking Restoration World commit <HEAD> on macOS or Linux. You did
 not write this change. Do not modify tracked files. Do not push, merge or deploy. Do not open
 docs/research/IICRC-S500-facts.md.
 
-1. Confirm that git rev-parse HEAD prints <HEAD> and git status --porcelain prints nothing.
-2. Set GODOT to a Godot 4.7.2 program, and PYTHON to Python 3.11 or newer if python3 is older (Apple's own is 3.9, and
-   one test fails under it for that reason alone). From the repository root, run the "client checks" script in
-   docs/checks/CHALLENGE-REVIEW-PROMPTS.md. It checks a throwaway copy of the commit and prints one line per check.
-   Exit 0: every check ran and gave the expected result. Exit 1: a check failed. Exit 3: nothing failed, but the
-   checks it names as NOT RUN did not run. That is always so on macOS, where the two render-profile checks cannot
-   match their baseline (a cabinet door turned 180 degrees reads as 179.99998). Take those two from GitHub's
-   client-checks run on <HEAD>, which runs them on Linux; name the run. If that run is missing or not successful, the
-   gap is BLOCKING. Exit 2: it could not start (wrong Godot, old Python, no copy), so nothing was checked; fix that
-   and run it again, or the verdict is BLOCKED.
-3. If rw-service is available (RW_SERVICE_DIR is a CleanExpo/Unite-Group checkout with packages installed), run the
+1. Confirm that git rev-parse HEAD prints <HEAD> and git status --porcelain prints nothing. Then work only in a
+   throwaway clone of <HEAD>, with HOME set to a new empty folder, so the checks cannot write in this repository or in
+   your own Godot settings. You need Godot 4.7.2 as "$GODOT", and python3 at 3.11 or newer (Apple's own is 3.9, and one
+   test fails under it for that reason alone).
+2. Find GitHub's client-checks run on <HEAD> and name it. If there is none, or it did not succeed, that is BLOCKING.
+3. In the clone, run each command in .github/workflows/ci.yml from "Import assets" to the end, in order. Then run these
+   four, which GitHub does not run:
+     "$GODOT" --headless --path client --script res://harness/see_through_house_audit.gd -- --control
+     "$GODOT" --headless --path client --script res://harness/water_story_audit.gd -- --control
+     python3 tools/test_check_completion.py
+     python3 -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
+4. Read every log yourself. An exit code of 0 is not a pass on its own. For each command report the exit code, the
+   summary line exactly as printed, and the number of tests, findings or planted defects it states. Count it as FAILED
+   if the log holds SCRIPT ERROR, or if it ran nothing: no summary line, "Ran 0 tests", or "No test cases found".
+   Compare the numbers with the same command on <BASE>; a lower number that the change does not explain is BLOCKING.
+   Import prints no summary and exits 0 even when a file could not be imported: look for ERROR in its log and for
+   valid=false in the .import files under client/. The renderer refusal check is meant to print errors and to refuse.
+   On macOS the two render-profile checks fail at one value (a cabinet door turned 180 degrees reads as 179.99998).
+   Report them as NOT RUN and rely on step 2 for them. Any other difference they print is a finding.
+5. For each .gd file the change touches, run "$GODOT" --headless --path client --check-only --script on its res:// path.
+   This says nothing useful when the file is good, so first run it on a file you broke on purpose and see it refuse.
+6. If rw-service is available (RW_SERVICE_DIR is a CleanExpo/Unite-Group checkout with packages installed), run the
    service checks. On Windows: tools/service_check.py and tools/check_types.py with --service-dir, then
    tools/check_l2_values.py --control. On macOS and Linux those tools cannot start (they call cmd, tsx.cmd or
    node.exe), so run what they run, from "$RW_SERVICE_DIR/apps/web":
@@ -97,128 +106,19 @@ docs/research/IICRC-S500-facts.md.
    tools/check_l2_values.py has no macOS or Linux form yet: report it as NOT RUN. A service check that did not run is
    BLOCKING only when the change touches what it compares (client/core/rw_types.gd, or the values files in
    client/harness that tools/check_l2_values.py names).
-4. Mutation check, only in a scratch copy made with mktemp -d. For each new guard or branch in <BASE>..<HEAD>, plant
-   one defect that defeats it, confirm the matching check fails, record the exact failing line, then delete the copy.
-5. Confirm git status --porcelain still prints nothing.
+7. Mutation check, in the clone only. For each new guard or branch in <BASE>..<HEAD>, plant one defect that defeats it,
+   confirm the matching check fails, and record the exact failing line.
+8. Delete the clone and confirm that git status --porcelain here still prints nothing.
 
-Report each command's exit code and summary line, then numbered findings (input, expected, actual, file:line), each
-tagged BLOCKING or NOTE. BLOCKING means a wrong result a player or learner would see, a security or data-loss fault, a
-broken build or test, a check that cannot fail, or a gap that steps 2 and 3 call BLOCKING. End with exactly two lines
-and nothing after them: the verdict, then the head.
+Then write numbered findings (input, expected, actual, file:line), each tagged BLOCKING or NOTE. BLOCKING means a wrong
+result a player or learner would see, a security or data-loss fault, a broken build or test, a check that cannot fail,
+or a gap that a step above calls BLOCKING. If you could not start the checks at all (wrong Godot, old Python, no clone),
+the verdict is BLOCKED. End with exactly two lines and nothing after them: the verdict, then the head.
 
 VERDICT: CLEARED FOR USE   (no BLOCKING finding; otherwise write VERDICT: BLOCKED)
 REVIEWED-HEAD: <HEAD>
 
 Leave the words in brackets out of your verdict line.
-```
-
-Client checks, for Bash on macOS or Linux. Everything they write goes in one temporary folder, named on the last line.
-
-<!-- client-checks -->
-```bash
-: "${GODOT:?set GODOT to a Godot 4.7.2 program}"
-case "$("$GODOT" --version)" in 4.7.2.stable.*) ;; *) echo "GODOT is not 4.7.2"; exit 2 ;; esac
-PYTHON=${PYTHON:-python3}
-"$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 11))' || { echo "set PYTHON to Python 3.11 or newer"; exit 2; }
-OUT=$(mktemp -d) || exit 2
-export GODOT OUT
-# Work on a throwaway copy of the commit, so nothing is written to the repository or to the reviewer's home folder.
-git clone -q --shared . "$OUT/repo" && cd "$OUT/repo" || { echo "could not copy the commit"; exit 2; }
-echo "checking commit $(git rev-parse HEAD)"
-running=0
-failed=0
-
-# start NAME EXIT LINE COMMAND... : four at a time. A check is ok only when it ends with EXIT, prints LINE (its own
-# last word), and logs no script error: Godot can abandon a function half way and still print PASS and exit 0.
-start() {
-  name=$1; want=$2; line=$3; shift 3
-  mkdir -p "$OUT/home-$name"
-  printf '%s\n' "$name" >> "$OUT/names"
-  printf '%s\n' "$want" > "$OUT/$name.want"
-  printf '%s\n' "$line" > "$OUT/$name.line"
-  ( HOME="$OUT/home-$name" "$@" > "$OUT/$name.log" 2>&1; echo "$?" > "$OUT/$name.exit" ) &
-  running=$((running + 1))
-  if [ $((running % 4)) -eq 0 ]; then wait; fi
-}
-audit() { start "$1" 0 "$2: PASS" "$GODOT" --headless --path client --script "res://harness/$1.gd" -- --control; }
-
-# Import exits 0 even when a file cannot be imported, so every output file that the .import files name must exist.
-mkdir -p "$OUT/home"
-HOME="$OUT/home" "$GODOT" --headless --path client --import > "$OUT/import.log" 2>&1
-code=$?
-grep -rl --include='*.import' '^valid=false' client > "$OUT/not-imported"
-grep -rhoE --include='*.import' 'res://\.godot/imported/[^"]+' client | sort -u > "$OUT/outputs"
-while read -r file; do [ -s "client/${file#res://}" ] || echo "missing $file"; done < "$OUT/outputs" >> "$OUT/not-imported"
-if [ "$code" -ne 0 ] || [ ! -s "$OUT/outputs" ] || [ -s "$OUT/not-imported" ] || grep -q 'ERROR' "$OUT/import.log"; then
-  grep 'ERROR' "$OUT/import.log" | head -10; head -10 "$OUT/not-imported"
-  echo "FAIL import (exit $code)"; echo "full output in $OUT"; exit 1
-fi
-echo "ok   import"
-
-audit scene_audit "SCENE AUDIT"
-audit claim_audit "CLAIM AUDIT"
-audit material_audit "MATERIAL AUDIT"
-audit look_audit "LOOK AUDIT"
-audit ui_audit "UI AUDIT"
-audit see_through_house_audit "SEE-THROUGH HOUSE AUDIT"
-audit water_story_audit "WATER STORY AUDIT"
-if [ "$(uname)" = Darwin ]; then
-  # Their baseline is compared byte for byte, and macOS rounds one angle differently. Never loosen the baseline for it.
-  not_run="profile_desktop profile_mobile"
-else
-  not_run=""
-  start profile_desktop 0 "PROFILE LIVE CHECK: PASS" "$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control --rw-service=offline:
-  start profile_mobile 0 "PROFILE LIVE CHECK: PASS" "$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control --rw-service=offline:
-fi
-start refuses_compatibility 1 "the engine runs renderer gl_compatibility" "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile --rw-service=offline:
-start gdunit 0 "Exit code: 0" "$GODOT" --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
-start kit 0 "MESH CHECK: PASS" "$PYTHON" tools/check_kit.py --control
-start staff_framework 0 "STAFF FRAMEWORK CHECK: PASS" "$PYTHON" tools/check_staff_framework.py --control
-start render_writes 0 "RENDER WRITES: PASS" "$PYTHON" tools/check_render_writes.py --control
-start completion 0 "OK" "$PYTHON" tools/test_check_completion.py
-start push_gate 0 "OK" "$PYTHON" -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
-wait
-
-while read -r name; do
-  got=$(cat "$OUT/$name.exit" 2>/dev/null)
-  want=$(cat "$OUT/$name.want")
-  line=$(cat "$OUT/$name.line")
-  why=""
-  [ "$got" = "$want" ] || why="exit ${got:-none}, expected $want"
-  grep -qF -- "$line" "$OUT/$name.log" || why="$why; did not print '$line'"
-  if grep -q 'SCRIPT ERROR' "$OUT/$name.log"; then why="$why; logged a script error"; fi
-  if [ -z "$why" ]; then
-    echo "ok   $name"
-  else
-    failed=1; grep -A1 'SCRIPT ERROR' "$OUT/$name.log" | head -4; tail -12 "$OUT/$name.log"; echo "FAIL $name (${why#; })"
-  fi
-done < "$OUT/names"
-
-# Every client script must parse. Each worker writes one line per script, and the lines are counted: a script that was
-# never read cannot be missed.
-parse_one() {
-  said=$(HOME="$OUT/home" "$GODOT" --headless --path client --check-only --script "res://${1#client/}" 2>&1)
-  code=$?
-  if [ "$code" -ne 0 ] || printf '%s' "$said" | grep -qE 'SCRIPT ERROR|Parse Error|ERROR:'; then echo "BAD  $1"; else echo "good $1"; fi
-}
-export -f parse_one
-git ls-files -z -- ':(glob)client/**/*.gd' ':!client/addons' > "$OUT/scripts"
-listed=$?
-xargs -0 -n 1 -P 4 bash -c 'parse_one "$1"' _ < "$OUT/scripts" > "$OUT/parse.log" 2>&1
-ran=$?
-count=$(tr -cd '\0' < "$OUT/scripts" | wc -c | tr -d ' ')
-good=$(grep -c '^good ' "$OUT/parse.log")
-if [ "$listed" -eq 0 ] && [ "$ran" -eq 0 ] && [ "$count" -gt 0 ] && [ "$good" -eq "$count" ]; then
-  echo "ok   parse ($good scripts)"
-else
-  failed=1; grep -v '^good ' "$OUT/parse.log"; echo "FAIL parse ($good of $count scripts parse)"
-fi
-
-for name in $not_run; do echo "NOT RUN $name (macOS; see GitHub's client-checks on this commit)"; done
-echo "full output in $OUT"
-if [ "$failed" -ne 0 ]; then exit 1; fi
-if [ -n "$not_run" ]; then exit 3; fi
-exit 0
 ```
 
 ## 3. See-through house and Blender assets (DR-007, DR-008)

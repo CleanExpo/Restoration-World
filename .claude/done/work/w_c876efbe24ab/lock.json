@@ -1,0 +1,12 @@
+{
+  "schema": "done/1",
+  "work_id": "w_c876efbe24ab",
+  "contract_digest": "e68d1499e4e5b7703695aa756723aef291de161595bf1654fe0e20ed77e852ce",
+  "baseline_head": "72149e402d1486c61252107e6a50159ee0b40654",
+  "identity_key": "claude/challenge-review-prompts@/Users/phillmcgurk/T3-Restoration-World-2026-12-30/.git/worktrees/rw-challenge-prompts",
+  "locked_at_utc": "2026-12-31T13:49:44Z",
+  "criteria_count": 4,
+  "recipe_pins": {
+    "work/w_c876efbe24ab/check.py": "dd455dc14fcd1e7df7684b6a36feef68dfd5499af6040f97e0066f13e709e43e"
+  }
+}

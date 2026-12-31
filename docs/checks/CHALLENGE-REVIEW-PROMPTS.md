@@ -77,11 +77,22 @@ docs/research/IICRC-S500-facts.md.
 
 1. Confirm that git rev-parse HEAD prints <HEAD> and git status --porcelain prints nothing.
 2. Set GODOT to a Godot 4.7.2 program and run the "client checks" script from docs/checks/CHALLENGE-REVIEW-PROMPTS.md
-   from the repository root. It prints one line per check and exits 0 only when every check gave the expected result.
-3. The service checks (tools/service_check.py, tools/check_types.py, tools/check_l2_values.py) run only on Windows
-   today: they call cmd, tsx.cmd or node.exe, and tools/check_l2_values.py reads a fixed D: folder. On Windows with
-   rw-service present, run all three (the last with --control). Anywhere else report them as NOT RUN; if the change
-   touches client/core/rw_types.gd or the values those tools compare, that gap is BLOCKING until someone runs them.
+   from the repository root. It prints one line per check. Exit 0: every check ran and gave the expected result. Exit 1:
+   a check failed. Exit 3: nothing failed, but the checks it names as NOT RUN did not run. That is always so on macOS,
+   where the two render-profile checks cannot match their baseline (a cabinet door turned 180 degrees reads as
+   179.99998). Take those two from GitHub's client-checks run on <HEAD>, which runs them on Linux; name the run. If
+   that run is missing or not successful, the gap is BLOCKING.
+3. If rw-service is available (RW_SERVICE_DIR is a CleanExpo/Unite-Group checkout with packages installed), run the
+   service checks. On Windows: tools/service_check.py and tools/check_types.py with --service-dir, then
+   tools/check_l2_values.py --control. On macOS and Linux those tools cannot start (they call cmd, tsx.cmd or
+   node.exe), so run what they run, from "$RW_SERVICE_DIR/apps/web":
+     node_modules/.bin/vitest run src/lib/restoration-world
+     node_modules/.bin/tsc with the options and files listed in src/lib/restoration-world/service/check.cmd
+     node_modules/.bin/tsx src/lib/restoration-world/schema/gen-gdscript.ts "$OUT_FILE"
+   then compare "$OUT_FILE" with client/core/rw_types.gd using cmp. OUT_FILE is a new file outside both repositories.
+   tools/check_l2_values.py has no macOS or Linux form yet: report it as NOT RUN. A service check that did not run is
+   BLOCKING only when the change touches what it compares (client/core/rw_types.gd, or the values files in
+   client/harness that tools/check_l2_values.py names).
 4. Mutation check, only in a scratch copy made with mktemp -d. For each new guard or branch in <BASE>..<HEAD>, plant
    one defect that defeats it, confirm the matching check fails, record the exact failing line, then delete the copy.
 5. Confirm git status --porcelain still prints nothing.
@@ -129,8 +140,14 @@ audit look_audit
 audit ui_audit
 audit see_through_house_audit
 audit water_story_audit
-start profile_desktop 0 "$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control --rw-service=offline:
-start profile_mobile 0 "$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control --rw-service=offline:
+if [ "$(uname)" = Darwin ]; then
+  # Their baseline is compared byte for byte, and macOS rounds one angle differently. Never loosen the baseline for it.
+  not_run="profile_desktop profile_mobile"
+else
+  not_run=""
+  start profile_desktop 0 "$GODOT" --headless --path client --script res://harness/profile_live_check.gd -- --expect=desktop --control --rw-service=offline:
+  start profile_mobile 0 "$GODOT" --headless --rendering-method mobile --path client --script res://harness/profile_live_check.gd -- --expect=mobile --control --rw-service=offline:
+fi
 start refuses_compatibility 1 "$GODOT" --headless --rendering-method gl_compatibility --path client --script res://harness/profile_live_check.gd -- --expect=mobile --rw-service=offline:
 start gdunit 0 "$GODOT" --headless --path client -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
 start kit 0 python3 tools/check_kit.py --control
@@ -139,6 +156,9 @@ start render_writes 0 python3 tools/check_render_writes.py --control
 start completion 0 python3 tools/test_check_completion.py
 start push_gate 0 python3 -m unittest discover -s docs/governance/enforcer/tests -p test_gate.py
 wait
+
+# Exit 1 alone could be any failure: the refusal must name the renderer.
+grep -q 'the engine runs renderer gl_compatibility' "$OUT/refuses_compatibility.log" || echo "no-refusal 1" > "$OUT/refuses_compatibility.exit"
 
 # Every client script must parse. Godot can print a parse error and still exit 0, so the output is read as well.
 parse_one() {
@@ -163,9 +183,12 @@ for f in "$OUT"/*.exit; do
   fi
 done
 total=$(ls "$OUT"/*.exit | wc -l | tr -d ' ')
-[ "$total" -eq 17 ] || { echo "FAIL only $total of 17 checks reported"; failed=1; }
+for name in $not_run; do echo "NOT RUN $name (macOS; see GitHub's client-checks on this commit)"; total=$((total + 1)); done
+[ "$total" -eq 17 ] || { echo "FAIL only $total of 17 checks accounted for"; failed=1; }
 echo "$count scripts parsed; full output in $OUT"
-exit $failed
+if [ "$failed" -ne 0 ]; then exit 1; fi
+if [ -n "$not_run" ]; then exit 3; fi
+exit 0
 ```
 
 ## 3. See-through house and Blender assets (DR-007, DR-008)
